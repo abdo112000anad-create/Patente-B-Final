@@ -15,6 +15,9 @@ test('legal assistant UI is initialized once and only shown on the home view', (
 test('Firebase AI Logic endpoint is allowed while Groq is not configured as a client fallback', () => {
   const security = read('scripts/security.cjs');
   const assistant = read('src/legal-assistant.mjs');
+  assert.match(assistant, /LEGAL_ASSISTANT_MODEL = 'gemini-3\.8-flash'/u);
+  assert.match(assistant, /LEGAL_ASSISTANT_FALLBACK_MODEL = 'gemini-3\.5-flash-lite'/u);
+  assert.match(assistant, /Number\(status\) === 429/u);
   assert.match(security, /https:\/\/firebasevertexai\.googleapis\.com/u);
   assert.match(assistant, /GROQ_FALLBACK_ENABLED = false/u);
   assert.doesNotMatch(assistant, /GROQ_API_KEY|api\.groq\.com|Authorization.*Bearer/u);

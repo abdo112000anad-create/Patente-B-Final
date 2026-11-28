@@ -3,7 +3,8 @@ import {getAI, getGenerativeModel, GoogleAIBackend} from 'firebase/ai';
 import {firebaseConfig} from './firebase-config.mjs';
 
 export const MAX_QUESTION_LENGTH = 200;
-export const LEGAL_ASSISTANT_MODEL = 'gemini-3.5-flash-lite';
+export const LEGAL_ASSISTANT_MODEL = 'gemini-3.8-flash';
+export const LEGAL_ASSISTANT_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
 // Groq fallback intentionally remains inactive: a browser bundle cannot safely hold a Groq API key.
 // No server-side Groq secret or paid backend has been approved or configured.
 export const GROQ_FALLBACK_ENABLED = false;
@@ -17,6 +18,11 @@ function safeErrorCode(error) {
   return typeof error?.code === 'string' ? error.code : 'unknown';
 }
 
+function isRateLimitError(error) {
+  const status = error?.customErrorData?.status ?? error?.status ?? error?.response?.status;
+  return Number(status) === 429;
+}
+
 export function createLegalAssistantService({
   sdk = firebaseSdk,
   config = firebaseConfig,
@@ -24,6 +30,7 @@ export function createLegalAssistantService({
   contextPath = '/assets/codice_strada_summary.txt'
 } = {}) {
   let generativeModel = null;
+  let fallbackModel = null;
   let initializationPromise = null;
   let lastFailure = null;
 
@@ -59,12 +66,25 @@ export function createLegalAssistantService({
 ملخص القواعد ومصادرها:
 ${trafficRulesText}
 `;
-
-        generativeModel = sdk.getGenerativeModel(ai, {
-          model: LEGAL_ASSISTANT_MODEL,
-          systemInstruction,
+        const systemInstructionContent = {
+          role: 'system',
+          parts: [{text: systemInstruction}]
+        };
+        const modelOptions = {
+          systemInstruction: systemInstructionContent,
           generationConfig: {temperature: 0.2, maxOutputTokens: 500}
+        };
+
+        const primary = sdk.getGenerativeModel(ai, {
+          ...modelOptions,
+          model: LEGAL_ASSISTANT_MODEL
         });
+        const fallback = sdk.getGenerativeModel(ai, {
+          ...modelOptions,
+          model: LEGAL_ASSISTANT_FALLBACK_MODEL
+        });
+        generativeModel = primary;
+        fallbackModel = fallback;
         lastFailure = null;
         return true;
       } catch (error) {
@@ -88,11 +108,21 @@ ${trafficRulesText}
     if (!generativeModel && !(await initLegalAssistant())) return NOT_READY_MESSAGE;
 
     try {
-      const result = await generativeModel.generateContent(question);
+      let result;
+      try {
+        result = await generativeModel.generateContent(question);
+      } catch (primaryError) {
+        if (!isRateLimitError(primaryError)) throw primaryError;
+        // Best-effort only: Firebase AI Logic also has project-wide limits shared across models.
+        console.info('Gemini primary model returned HTTP 429; trying the configured fallback once.');
+        result = await fallbackModel.generateContent(question);
+      }
       const answer = result?.response?.text?.();
-      return typeof answer === 'string' && answer.trim()
-        ? answer.trim()
-        : 'عذرًا، لم أتمكن من صياغة إجابة. · Non sono riuscito a formulare una risposta.';
+      if (typeof answer === 'string' && answer.trim()) {
+        lastFailure = null;
+        return answer.trim();
+      }
+      return 'عذرًا، لم أتمكن من صياغة إجابة. · Non sono riuscito a formulare una risposta.';
     } catch (error) {
       lastFailure = error;
       console.warn('Firebase AI Logic request failed:', safeErrorCode(error));

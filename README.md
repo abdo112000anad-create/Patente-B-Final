@@ -4,7 +4,7 @@
 
 ## المساعد القانوني التعليمي
 
-يفتح زر الصفحة الرئيسية نافذة محادثة داكنة تعتمد على ملخص ثنائي اللغة لعشر قواعد وإحالات إلى مصادر رسمية. يستخدم التنفيذ Firebase AI Logic ونموذج `gemini-3.5-flash-lite`، ويُبقي Groq متوقفًا كيلا يُكشف مفتاحه داخل الحزمة. توثيق Firebase يدرج النموذج ضمن الخيارات التي لا تتطلب تفعيل الفوترة، لكن نجاح الطلب يتطلب إعداد AI Logic وApp Check للمشروع؛ وجود ملفات الإعداد وحده لا يثبت الاتصال. لا يفعّل هذا التغيير فوترة أو خدمة مدفوعة، ولا يعطّل App Check. انظر [متطلبات إعداد Firebase AI Logic](https://firebase.google.com/docs/ai-logic/get-started) و[قائمة النماذج](https://firebase.google.com/docs/ai-logic/models).
+يفتح زر الصفحة الرئيسية نافذة محادثة داكنة تعتمد على ملخص ثنائي اللغة لعشر قواعد وإحالات إلى مصادر رسمية. يستخدم التنفيذ Firebase AI Logic مع `gemini-3.8-flash` أولاً، ويحاول مرة واحدة `gemini-3.5-flash-lite` إذا عاد الطلب بخطأ HTTP 429؛ هذا احتياط محدود، وليس تجاوزاً لحصة Firebase المشتركة بين النماذج. يبقى Groq متوقفاً كيلا يُكشف مفتاحه داخل الحزمة. النموذجان مدرجان ضمن خيارات Gemini Developer API التي لا تتطلب تفعيل الفوترة، لكن نجاح الطلب يتطلب إعداد Firebase AI Logic وApp Check للمشروع. لم ينجح اختبار الاتصال الفعلي بعد تفعيل واجهة Firebase AI Logic، لأن إعداد موفّر Gemini لم يكن مكتملاً؛ لا يثبت وجود ملفات الإعداد وحده الاتصال. لا يفعّل هذا التغيير فوترة أو خدمة مدفوعة، ولا يعطّل App Check. انظر [متطلبات إعداد Firebase AI Logic](https://firebase.google.com/docs/ai-logic/get-started)، و[قائمة النماذج](https://firebase.google.com/docs/ai-logic/models)، و[الحصص](https://firebase.google.com/docs/ai-logic/quotas).
 
 ## الصوت والترجمة
 

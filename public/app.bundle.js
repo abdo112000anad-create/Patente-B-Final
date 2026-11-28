@@ -49330,12 +49330,18 @@ This typically indicates that your device does not have a healthy Internet conne
 
   // src/legal-assistant.mjs
   var MAX_QUESTION_LENGTH = 200;
-  var LEGAL_ASSISTANT_MODEL = "gemini-3.5-flash-lite";
+  var LEGAL_ASSISTANT_MODEL = "gemini-3.8-flash";
+  var LEGAL_ASSISTANT_FALLBACK_MODEL = "gemini-3.5-flash-lite";
   var NOT_READY_MESSAGE = "عذرًا، المساعد غير مهيأ حاليًا. يلزم إعداد Firebase AI Logic ووسيلة App Check لهذا المشروع قبل إرسال الأسئلة.";
   var REQUEST_ERROR_MESSAGE = "تعذر الاتصال بمساعد Gemini عبر Firebase AI Logic. تحقق من الاتصال وإعداد الخدمة وApp Check ثم أعد المحاولة.";
   var firebaseSdk = { getApps, initializeApp, getAI, getGenerativeModel, GoogleAIBackend };
   function safeErrorCode(error) {
     return typeof (error == null ? void 0 : error.code) === "string" ? error.code : "unknown";
+  }
+  function isRateLimitError(error) {
+    var _a12, _b;
+    const status = ((_a12 = error == null ? void 0 : error.customErrorData) == null ? void 0 : _a12.status) ?? (error == null ? void 0 : error.status) ?? ((_b = error == null ? void 0 : error.response) == null ? void 0 : _b.status);
+    return Number(status) === 429;
   }
   function createLegalAssistantService({
     sdk = firebaseSdk,
@@ -49344,6 +49350,7 @@ This typically indicates that your device does not have a healthy Internet conne
     contextPath = "/assets/codice_strada_summary.txt"
   } = {}) {
     let generativeModel = null;
+    let fallbackModel = null;
     let initializationPromise = null;
     let lastFailure = null;
     async function initLegalAssistant2() {
@@ -49376,11 +49383,24 @@ This typically indicates that your device does not have a healthy Internet conne
 ملخص القواعد ومصادرها:
 ${trafficRulesText}
 `;
-          generativeModel = sdk.getGenerativeModel(ai, {
-            model: LEGAL_ASSISTANT_MODEL,
-            systemInstruction,
+          const systemInstructionContent = {
+            role: "system",
+            parts: [{ text: systemInstruction }]
+          };
+          const modelOptions = {
+            systemInstruction: systemInstructionContent,
             generationConfig: { temperature: 0.2, maxOutputTokens: 500 }
+          };
+          const primary = sdk.getGenerativeModel(ai, {
+            ...modelOptions,
+            model: LEGAL_ASSISTANT_MODEL
           });
+          const fallback = sdk.getGenerativeModel(ai, {
+            ...modelOptions,
+            model: LEGAL_ASSISTANT_FALLBACK_MODEL
+          });
+          generativeModel = primary;
+          fallbackModel = fallback;
           lastFailure = null;
           return true;
         } catch (error) {
@@ -49402,9 +49422,20 @@ ${trafficRulesText}
       }
       if (!generativeModel && !await initLegalAssistant2()) return NOT_READY_MESSAGE;
       try {
-        const result = await generativeModel.generateContent(question);
+        let result;
+        try {
+          result = await generativeModel.generateContent(question);
+        } catch (primaryError) {
+          if (!isRateLimitError(primaryError)) throw primaryError;
+          console.info("Gemini primary model returned HTTP 429; trying the configured fallback once.");
+          result = await fallbackModel.generateContent(question);
+        }
         const answer = (_b = (_a12 = result == null ? void 0 : result.response) == null ? void 0 : _a12.text) == null ? void 0 : _b.call(_a12);
-        return typeof answer === "string" && answer.trim() ? answer.trim() : "عذرًا، لم أتمكن من صياغة إجابة. · Non sono riuscito a formulare una risposta.";
+        if (typeof answer === "string" && answer.trim()) {
+          lastFailure = null;
+          return answer.trim();
+        }
+        return "عذرًا، لم أتمكن من صياغة إجابة. · Non sono riuscito a formulare una risposta.";
       } catch (error) {
         lastFailure = error;
         console.warn("Firebase AI Logic request failed:", safeErrorCode(error));
