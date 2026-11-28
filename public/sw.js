@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patente-ar-v73-native-tts-1';
+const CACHE_NAME = 'patente-ar-v76-native-tts-1';
 const FETCH_TIMEOUT_MS = 10000;
 const SHELL = [
   '/',
@@ -18,6 +18,8 @@ const SHELL = [
   '/src/v53-mobile-nav.css',
   '/src/v57-learning-path.css',
   '/src/v64-ui-fixes.css',
+  '/src/legal-assistant.css',
+  '/assets/codice_strada_summary.txt',
   '/app.bundle.js',
   '/manifest.webmanifest',
   '/favicon.svg',
@@ -59,6 +61,8 @@ const NETWORK_FIRST = new Set([
   '/src/v53-mobile-nav.css',
   '/src/v57-learning-path.css',
   '/src/v64-ui-fixes.css',
+  '/src/legal-assistant.css',
+  '/assets/codice_strada_summary.txt',
   '/app.bundle.js',
   '/manifest.webmanifest',
   '/data/lessons.json',
@@ -302,7 +306,7 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
   const cacheable = url.pathname === '/' || url.pathname === '/index.html' ||
     url.pathname.startsWith('/data/') || url.pathname.startsWith('/src/') ||
-    url.pathname.startsWith('/quiz-images/') || url.pathname.startsWith('/lessons/') ||
+    url.pathname.startsWith('/assets/') || url.pathname.startsWith('/quiz-images/') || url.pathname.startsWith('/lessons/') ||
     url.pathname.startsWith('/app-icon-') || url.pathname.startsWith('/fonts/') || url.pathname.endsWith('.webmanifest') ||
     url.pathname === '/app.bundle.js' || url.pathname === '/favicon.svg' || url.pathname === '/offline-assets.json';
   if (!cacheable) return;

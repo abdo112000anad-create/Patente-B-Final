@@ -37,6 +37,8 @@ import {referenceData} from './reference-data.mjs';
 import {renderReferencePage} from './reference-pages.mjs';
 import {renderLessonSections,renderLessonVisualSection} from './lesson-template.mjs';
 import {createSetEditTracker} from './progress-set-edits.mjs';
+import {initializeLegalAssistantUI} from './legal-assistant-ui.mjs';
+const legalAssistantUI=initializeLegalAssistantUI();
 const NativeRewardedAds=registerPlugin('RewardedAds');
 const NativeTts=registerPlugin('NativeTts');
 const examSourcePage='https://www.ilportaledellautomobilista.it/web/portale-automobilista/-/quiz-per-le-patenti-am-b-superiori-e-cqc';
@@ -635,6 +637,7 @@ function render(view,options={}){
   stopTimer();stopSpeech();currentView=view;
   if(view!=='quiz'&&view!=='result')quiz=null;
   setActiveNav(view);
+  legalAssistantUI.setHomeVisible(view === 'home' || view === 'lessons');
   if(view==='home'||view==='lessons')main.innerHTML=homePage();
   else if(view==='lesson'){
     currentLessonId=options.moduleId||currentLessonId;

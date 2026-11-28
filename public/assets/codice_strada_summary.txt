@@ -1,0 +1,53 @@
+ملخص تعليمي لقواعد المرور الإيطالية — Codice della Strada
+
+تنبيه: هذه خلاصة تعليمية مختصرة وليست استشارة قانونية أو قائمة كاملة بكل الاستثناءات. لا تفترض أن كل الحدود تنطبق على كل مركبة أو ظرف. بعض الصفحات الرسمية الثابتة قد تعرض تاريخ تحديث أقدم؛ إذا كان السؤال عن تعديل حديث أو حالة شخصية، صرّح بأنك لا تستطيع تأكيد الحكم وأحِل المستخدم إلى النص الموحّد الحالي على Normattiva أو جهة مختصة. لا تخترع مواد أو أرقامًا أو استثناءات.
+
+1) ضبط السرعة والسيطرة على المركبة — المادة 141
+العربية: يجب ضبط السرعة وفق حالة المركبة والطريق وحركة المرور وسائر الظروف لتجنب الخطر؛ وعلى السائق أن يحافظ على السيطرة وأن يستطيع التوقف بأمان ضمن مدى الرؤية أمام العوائق المتوقعة. لا تضع رقمًا واحدًا للسرعة من هذه المادة.
+Italiano: La velocità va regolata considerando veicolo, strada, traffico e altre circostanze per evitare pericoli. Il conducente deve mantenere il controllo e poter arrestare il veicolo in sicurezza entro il campo visivo davanti agli ostacoli prevedibili. Questo articolo non stabilisce un unico limite numerico.
+المصدر الرسمي: ACI، المادة 141: https://www.aci.it/fileadmin/cds/art-141.php ; Normattiva: https://www.normattiva.it/uri/res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art141!vig=
+
+2) الحدود العامة للسرعة — المادة 142 (Art. 142)
+العربية: الحدود العامة القصوى المعتادة للسيارات الخفيفة هي 130 كم/س على الطرق السريعة (autostrade)، و110 على الطرق الرئيسية خارج المدن (strade extraurbane principali)، و90 على الطرق الثانوية/المحلية خارج المدن، و50 داخل المراكز الحضرية. الإشارة الأقل، وظروف الطقس، وفئة المركبة أو القيود الأخرى قد تفرض حدًا أقل.
+Italiano: I limiti massimi generali usuali per le autovetture sono 130 km/h in autostrada, 110 sulle strade extraurbane principali, 90 sulle strade extraurbane secondarie/locali e 50 nei centri abitati. Segnali più restrittivi, condizioni meteo, categoria del veicolo o altre limitazioni possono imporre un limite inferiore.
+المصدر الرسمي: Normattiva، المادة 142: https://www.normattiva.it/uri/res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285!vig=2026-11-05~art142
+
+3) أولوية القادم من اليمين — المادة 145
+العربية: عند اقتراب مركبتين من دخول تقاطع أو تداخل مساريهما، تُعطى الأولوية للمركبة القادمة من اليمين ما لم تدل الإشارات على أولوية مختلفة؛ توجد حالات خاصة في القانون.
+Italiano: Quando due veicoli stanno per impegnare un’intersezione o le loro traiettorie stanno per intersecarsi, si dà precedenza a chi proviene da destra, salvo diversa segnalazione; la legge prevede casi particolari.
+المصادر الرسمية: Normattiva، المادة 145: https://www.normattiva.it/uri/res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art145!vig= ; ACI: https://www.aci.it/fileadmin/cds/art-145.php
+
+4) تغيير المسار أو الاتجاه — المادة 154
+العربية: قبل تغيير المسار أو الاتجاه، تأكد من إمكان المناورة دون خطر أو إعاقة للآخرين، مع مراعاة موقعهم ومسافتهم واتجاههم، وأعلن نيتك بوقت كافٍ.
+Italiano: Prima di cambiare corsia o direzione, verifica che la manovra non crei pericolo o intralcio agli altri utenti, considerando posizione, distanza e direzione, e segnala l’intenzione con sufficiente anticipo.
+المصدر الرسمي: Normattiva، المادة 154: https://www.normattiva.it/uri/res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art154
+
+5) ممرات المشاة والدراجات — المادة 158
+العربية: تحظر المادة التوقف والوقوف على ممرات عبور المشاة وممرات عبور الدراجات. وللتقاطعات مسافات وأحكام مختلفة داخل المراكز الحضرية وخارجها؛ لا تعمم مسافة واحدة على كل طريق.
+Italiano: L’articolo vieta fermata e sosta sui passaggi e attraversamenti pedonali e sui passaggi per ciclisti. Per le intersezioni valgono regole e distanze diverse dentro e fuori i centri abitati: non generalizzare un’unica distanza.
+المصادر الرسمية: Normattiva، المادة 158: https://www.normattiva.it/uri/res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art158!vig= ; ACI: https://www.aci.it/fileadmin/cds/art-158.php
+
+6) أحزمة الأمان ومقاعد الأطفال — المادة 172
+العربية: في المركبات المشمولة بالمادة والمجهزة بأحزمة، يجب على السائق والركاب استخدامها أثناء السير. الطفل الذي يقل طوله عن 1.50 متر يحتاج إلى نظام تثبيت ملائم ومعتمد. توجد استثناءات قانونية محددة، فلا تعممها.
+Italiano: Nei veicoli contemplati dall’articolo e muniti di cinture, conducente e passeggeri devono usarle durante la marcia. I bambini di statura inferiore a 1,50 m devono usare un sistema di ritenuta adeguato e omologato. Sono previste esenzioni specifiche: non generalizzarle.
+المصدر الرسمي: ACI، المادة 172 (صفحة محدّثة في 15-11-2026): https://aci.gov.it/codice-della-strada/art-172/ ; Normattiva: https://www.normattiva.it/uri/res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art172!vig=
+
+7) الهاتف والأجهزة أثناء القيادة — المادة 173
+العربية: أثناء السير، يُمنع استعمال الهاتف الذكي أو الأجهزة المذكورة إذا تطلب ذلك إبعاد اليدين عن عجلة القيادة ولو مؤقتًا. يسمح القانون ببعض أجهزة التحدث الحر أو سماعة الأذن إذا لم يتطلب تشغيلها استخدام اليدين وظلت القدرة السمعية مناسبة في الأذنين.
+Italiano: Durante la marcia è vietato usare smartphone e dispositivi indicati quando ciò comporta anche solo temporaneamente l’allontanamento delle mani dal volante. Viva voce o auricolare sono ammessi solo se il funzionamento non richiede le mani e resta adeguata la capacità uditiva a entrambe le orecchie.
+المصدر الرسمي: ACI، المادة 173 (صفحة محدّثة في 18-10-2026): https://aci.gov.it/codice-della-strada/art-173/ ; Normattiva: https://www.normattiva.it/uri/res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art173!vig=
+
+8) السرعات الخاصة بالسائقين الجدد — المادة 117، الفقرة 2
+العربية: خلال السنوات الثلاث الأولى من اجتياز الاختبار، لا يجوز لحاملي رخص A2 أو A أو B1 أو B تجاوز 100 كم/س على الطرق السريعة و90 كم/س على الطرق الرئيسية خارج المدن. هذه حدود خاصة بهذين النوعين من الطريق؛ التزم بأي حد أقل معلن.
+Italiano: Nei primi tre anni dal superamento dell’esame, i titolari di patente A2, A, B1 o B non possono superare 100 km/h in autostrada e 90 km/h sulle strade extraurbane principali. Si tratta dei limiti speciali per questi tipi di strada; valgono sempre eventuali limiti segnalati più restrittivi.
+المصدر الرسمي: Normattiva، المادة 117: https://www.normattiva.it/uri/res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285!vig=~art117 ; وزارة النقل الإيطالية (MIT): https://www.mit.gov.it/normativa/decreto-legislativo-numero-285-del-30041992
+
+9) قدرة المركبة لحاملي رخصة B الجدد — المادة 117، الفقرة 2 مكرر
+العربية: تنطبق القاعدة المعدّلة على رخص B التي تم الحصول عليها ابتداءً من 14 ديسمبر 2024: خلال السنوات الثلاث الأولى من إصدار الرخصة، لا يجوز قيادة مركبة تتجاوز قدرتها النوعية 75 كيلوواط/طن من الوزن الفارغ؛ ولمركبات الفئة M1 حد إجمالي إضافي قدره 105 كيلوواط. توجد استثناءات قانونية، لذا تحقّق من الفئة وتاريخ الرخصة.
+Italiano: La regola modificata si applica alle patenti B conseguite dal 14 dicembre 2024: nei primi tre anni dal rilascio non si possono guidare veicoli con potenza specifica superiore a 75 kW/t riferita alla tara; per i veicoli M1 si aggiunge il limite massimo complessivo di 105 kW. Esistono eccezioni: verificare categoria e data della patente.
+المصادر الرسمية: Normattiva، المادة 117: https://www.normattiva.it/uri/res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285!vig=~art117 ; القانون 177/2024، المادة 7: https://www.normattiva.it/uri/res/N2Ls?urn:nir:stato:legge:2024;177!vig=2026-11-05~art7 ; Gazzetta Ufficiale: https://www.gazzettaufficiale.it/eli/id/2024/11/29/24G00199/sg
+
+10) منع الكحول لبعض السائقين — المادة 186-bis
+العربية: يحظر النص القيادة بعد تناول المشروبات الكحولية وتحت تأثيرها على من لم يبلغ 21 سنة، وكذلك على السائق خلال السنوات الثلاث الأولى من الحصول على رخصة B. عبارة «صفر كحول» اختصار تعليمي؛ لا تنسبها كنص حرفي للفقرة الأولى ولا تخلطها بالفئات الأخرى في المادة.
+Italiano: La norma vieta di guidare dopo aver assunto bevande alcoliche e sotto la loro influenza ai conducenti di età inferiore a 21 anni e, separatamente, ai conducenti nei primi tre anni dal conseguimento della patente B. “Zero alcol” è una sintesi didattica: non attribuirla come formulazione letterale del comma 1 né confonderla con le altre categorie dell’articolo.
+المصدر الرسمي: Normattiva، المادة 186-bis: https://www.normattiva.it/uri/res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art186bis!vig= ; Gazzetta Ufficiale، القانون 177/2024: https://www.gazzettaufficiale.it/eli/id/2024/11/29/24G00199/sg

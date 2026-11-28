@@ -35,11 +35,11 @@ test('v54 dictionary includes contextual translations for the three words in the
   }
 });
 
-test('v73 release metadata agrees across the PWA and Android package', () => {
-  assert.equal(json('package.json').version, '73.0.0');
-  assert.equal(json('package-lock.json').version, '73.0.0');
-  assert.equal(json('public/release.json').version, 73);
-  assert.match(read('android/app/build.gradle'), /versionCode 73/u);
-  assert.match(read('android/app/build.gradle'), /versionName "73\.0\.0"/u);
-  assert.match(read('.github/workflows/build.yml'), /patente-b-v73-debug-apk/u);
+test('v76 release metadata agrees across the PWA and Android package', () => {
+  assert.equal(json('package.json').version, '76.0.0');
+  assert.equal(json('package-lock.json').version, '76.0.0');
+  assert.equal(json('public/release.json').version, 76);
+  assert.match(read('android/app/build.gradle'), /versionCode 76/u);
+  assert.match(read('android/app/build.gradle'), /versionName "76\.0\.0"/u);
+  assert.match(read('.github/workflows/build.yml'), /patente-b-v76-debug-apk/u);
 });

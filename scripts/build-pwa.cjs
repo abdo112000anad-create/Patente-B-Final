@@ -29,6 +29,8 @@ esbuild.buildSync({
   bundle: true, format: 'iife', platform: 'browser', target: ['chrome80'],
   charset: 'utf8', legalComments: 'none', sourcemap: false
 });
+const bundlePath = path.join(publicDir, 'app.bundle.js');
+fs.writeFileSync(bundlePath, fs.readFileSync(bundlePath, 'utf8').replace(/^[\t ]+$/gm, ''));
 const headers = makeSecurityHeaders(index);
 const metaCsp = headers['content-security-policy'].replace(/; frame-ancestors 'none'/, '');
 index = index.replace('<head>', `<head>\n  <meta http-equiv="Content-Security-Policy" content="${metaCsp}">`);
