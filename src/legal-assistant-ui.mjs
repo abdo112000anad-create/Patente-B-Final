@@ -9,6 +9,7 @@ function isArabic(text) {
 export function initializeLegalAssistantUI({
   documentRef = globalThis.document,
   assistant = {initLegalAssistant, askLegalAssistant},
+  isAvailable = () => true,
   setTimeoutImpl = (callback, delay) => globalThis.setTimeout(callback, delay)
 } = {}) {
   const fab = documentRef?.querySelector('#legalAssistantFab');
@@ -69,7 +70,7 @@ export function initializeLegalAssistantUI({
     if (status && dialog.open) {
       status.textContent = ready
         ? ''
-        : 'تعذر تحميل ملخص القواعد أو إعداد Firebase AI Logic. تحقق من الخدمة وApp Check. · Impossibile preparare il contesto o Firebase AI Logic. Verifica il servizio e App Check.';
+        : 'المساعد الآمن غير متاح بعد. يلزم إعداد Android App Check وProxy الخادم. · L’assistente sicuro non è ancora configurato: servono App Check Android e il proxy server.';
     }
   }
 
@@ -107,7 +108,7 @@ export function initializeLegalAssistantUI({
       const ready = await assistant.initLegalAssistant();
       const answer = ready
         ? await assistant.askLegalAssistant(question)
-        : 'تعذر تهيئة Firebase AI Logic لهذا المشروع. لم يُرسل السؤال إلى خدمة احتياطية. · Firebase AI Logic non è pronto per questo progetto. La domanda non è stata inviata a un servizio alternativo.';
+        : 'المساعد الآمن غير مهيأ؛ لم يُرسل سؤالك إلى أي خدمة. · L’assistente sicuro non è configurato; la domanda non è stata inviata.';
       pending.querySelector('.legal-assistant-message-text').textContent = answer;
       pending.querySelector('.legal-assistant-message-text').lang = isArabic(answer) ? 'ar' : 'it';
       if (status) status.textContent = '';
@@ -126,8 +127,10 @@ export function initializeLegalAssistantUI({
   updateCharacterCount();
   return {
     setHomeVisible(visible) {
-      fab.hidden = !visible;
-      if (!visible && dialog.open) dialog.close();
+      let available = false;
+      try { available = isAvailable() === true; } catch {}
+      fab.hidden = !visible || !available;
+      if ((!visible || !available) && dialog.open) dialog.close();
     }
   };
 }

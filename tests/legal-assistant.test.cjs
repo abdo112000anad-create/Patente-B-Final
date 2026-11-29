@@ -2,182 +2,108 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 
-test('Firebase AI Logic uses the documented models and the SDK Content system-instruction shape', async () => {
-  const {
-    createLegalAssistantService,
-    LEGAL_ASSISTANT_MODEL,
-    LEGAL_ASSISTANT_FALLBACK_MODEL,
-    GROQ_FALLBACK_ENABLED
-  } = await import('../src/legal-assistant.mjs');
-  const calls = {initialize: 0, generated: [], fetch: []};
-  const modelOptions = [];
-  const sdk = {
-    getApps: () => [],
-    initializeApp: (config, name) => { calls.initialize += 1; return {name, config}; },
-    GoogleAIBackend: class {},
-    getAI: (app, options) => ({app, options}),
-    getGenerativeModel: (_ai, options) => {
-      modelOptions.push(options);
-      return {
-        generateContent: async question => {
-          calls.generated.push({model: options.model, question});
-          return {response: {text: () => 'إجابة تعليمية من مصدر سياقي.'}};
-        }
-      };
-    }
+const endpoint = 'https://patente-b-legal-assistant-proxy.abdo112000anad.workers.dev/ask';
+const jwt = 'header.payload.signature';
+const appCheckPlugin = {getToken: async () => ({token: jwt})};
+
+function serviceOptions(overrides = {}) {
+  return {
+    endpoint,
+    appCheckPlugin,
+    proxyPlugin: {ask: async () => ({answer: 'إجابة تعليمية آمنة.'})},
+    getIdToken: async () => jwt,
+    isAndroidNative: () => true,
+    ...overrides
   };
-  const service = createLegalAssistantService({
-    sdk,
-    config: {apiKey: 'public-test', projectId: 'project-test', appId: 'app-test'},
-    fetchImpl: async (url, options) => {
-      calls.fetch.push({url, options});
-      return {ok: true, text: async () => 'Art. 142 — limiti generali della velocità. https://www.normattiva.it/'};
-    }
-  });
+}
+
+test('uses only the pinned native proxy and passes Firebase Auth plus App Check tokens', async () => {
+  const {createLegalAssistantService, LEGAL_ASSISTANT_MODEL, LEGAL_ASSISTANT_FALLBACK_MODEL, GROQ_FALLBACK_ENABLED} = await import('../src/legal-assistant.mjs');
+  const calls = [];
+  const service = createLegalAssistantService(serviceOptions({proxyPlugin: {ask: async data => { calls.push(data); return {answer: 'إجابة تعليمية آمنة.'}; }}}));
 
   assert.equal(LEGAL_ASSISTANT_MODEL, 'gemini-3.8-flash');
   assert.equal(LEGAL_ASSISTANT_FALLBACK_MODEL, 'gemini-3.5-flash-lite');
   assert.equal(GROQ_FALLBACK_ENABLED, false);
   assert.equal(await service.initLegalAssistant(), true);
-  assert.equal(calls.initialize, 1);
-  assert.equal(calls.fetch[0].url, '/assets/codice_strada_summary.txt');
-  assert.equal(modelOptions.length, 2);
-  assert.deepEqual(modelOptions.map(options => options.model), [LEGAL_ASSISTANT_MODEL, LEGAL_ASSISTANT_FALLBACK_MODEL]);
-  for (const options of modelOptions) {
-    assert.equal(options.systemInstruction.role, 'system');
-    assert.match(options.systemInstruction.parts[0].text, /Art\. 142/u);
-    assert.match(options.systemInstruction.parts[0].text, /لا تخترع/u);
-  }
-  assert.equal(await service.askLegalAssistant('Qual è il limite generale?'), 'إجابة تعليمية من مصدر سياقي.');
-  assert.deepEqual(calls.generated, [{model: LEGAL_ASSISTANT_MODEL, question: 'Qual è il limite generale?'}]);
-});
-
-test('one HTTP 429 triggers exactly one Gemini Flash Lite fallback attempt', async () => {
-  const {createLegalAssistantService, LEGAL_ASSISTANT_MODEL, LEGAL_ASSISTANT_FALLBACK_MODEL} = await import('../src/legal-assistant.mjs');
-  const attempts = [];
-  const sdk = {
-    getApps: () => [],
-    initializeApp: (_config, name) => ({name}),
-    GoogleAIBackend: class {},
-    getAI: () => ({}),
-    getGenerativeModel: (_ai, options) => ({
-      generateContent: async question => {
-        attempts.push({model: options.model, question});
-        if (options.model === LEGAL_ASSISTANT_MODEL) {
-          const error = new Error('rate limit reached');
-          error.code = 'request-error';
-          error.customErrorData = {status: 429};
-          throw error;
-        }
-        return {response: {text: () => 'إجابة بديلة.'}};
-      }
-    })
-  };
-  const service = createLegalAssistantService({
-    sdk,
-    config: {apiKey: 'x', projectId: 'p', appId: 'a'},
-    fetchImpl: async () => ({ok: true, text: async () => 'context'})
-  });
-
-  assert.equal(await service.askLegalAssistant('Domanda breve'), 'إجابة بديلة.');
-  assert.deepEqual(attempts, [
-    {model: LEGAL_ASSISTANT_MODEL, question: 'Domanda breve'},
-    {model: LEGAL_ASSISTANT_FALLBACK_MODEL, question: 'Domanda breve'}
-  ]);
+  assert.equal(await service.askLegalAssistant('  Qual è il limite generale?  '), 'إجابة تعليمية آمنة.');
+  assert.deepEqual(calls, [{endpoint, question: 'Qual è il limite generale?', firebaseIdToken: jwt, appCheckToken: jwt}]);
   assert.equal(service.getLastFailure(), null);
 });
 
-test('a failed 429 fallback stops after one attempt and returns a connection error', async () => {
-  const {createLegalAssistantService, LEGAL_ASSISTANT_MODEL, LEGAL_ASSISTANT_FALLBACK_MODEL} = await import('../src/legal-assistant.mjs');
-  const attempts = [];
-  const sdk = {
-    getApps: () => [],
-    initializeApp: (_config, name) => ({name}),
-    GoogleAIBackend: class {},
-    getAI: () => ({}),
-    getGenerativeModel: (_ai, options) => ({
-      generateContent: async () => {
-        attempts.push(options.model);
-        const error = new Error('quota exhausted');
-        error.code = 'fetch-error';
-        error.customErrorData = {status: 429};
-        throw error;
-      }
-    })
-  };
-  const service = createLegalAssistantService({
-    sdk,
-    config: {apiKey: 'x', projectId: 'p', appId: 'a'},
-    fetchImpl: async () => ({ok: true, text: async () => 'context'})
-  });
-
-  assert.match(await service.askLegalAssistant('Domanda'), /تعذر الاتصال/u);
-  assert.deepEqual(attempts, [LEGAL_ASSISTANT_MODEL, LEGAL_ASSISTANT_FALLBACK_MODEL]);
-  assert.equal(service.getLastFailure().customErrorData.status, 429);
+test('missing endpoint fails closed before requesting tokens or sending the question', async () => {
+  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  let tokenCalls = 0, appCheckCalls = 0, proxyCalls = 0;
+  const service = createLegalAssistantService(serviceOptions({
+    endpoint: '',
+    getIdToken: async () => { tokenCalls++; return jwt; },
+    appCheckPlugin: {getToken: async () => { appCheckCalls++; return {token: jwt}; }},
+    proxyPlugin: {ask: async () => { proxyCalls++; return {answer: 'no'}; }}
+  }));
+  assert.equal(await service.initLegalAssistant(), false);
+  assert.match(await service.askLegalAssistant('سؤال صالح'), /غير مهيأ|لم يُرسل/u);
+  assert.deepEqual([tokenCalls, appCheckCalls, proxyCalls], [0, 0, 0]);
 });
 
-test('non-429 errors such as a disabled Firebase API do not call the fallback model', async () => {
-  const {createLegalAssistantService, LEGAL_ASSISTANT_MODEL} = await import('../src/legal-assistant.mjs');
-  const attempts = [];
-  const sdk = {
-    getApps: () => [],
-    initializeApp: (_config, name) => ({name}),
-    GoogleAIBackend: class {},
-    getAI: () => ({}),
-    getGenerativeModel: (_ai, options) => ({
-      generateContent: async question => {
-        attempts.push({model: options.model, question});
-        const error = new Error('The Firebase AI Logic API is not enabled.');
-        error.code = 'api-not-enabled';
-        error.customErrorData = {status: 403};
-        throw error;
-      }
-    })
-  };
-  const service = createLegalAssistantService({
-    sdk,
-    config: {apiKey: 'x', projectId: 'p', appId: 'a'},
-    fetchImpl: async () => ({ok: true, text: async () => 'context'})
-  });
-
-  assert.match(await service.askLegalAssistant('Domanda'), /تعذر الاتصال/u);
-  assert.deepEqual(attempts, [{model: LEGAL_ASSISTANT_MODEL, question: 'Domanda'}]);
-  assert.equal(service.getLastFailure().code, 'api-not-enabled');
+test('sign-in is required; invalid or missing Firebase ID tokens never reach App Check or the proxy', async () => {
+  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  for (const idToken of [null, '', 'not-a-jwt']) {
+    let appCheckCalls = 0, proxyCalls = 0;
+    const service = createLegalAssistantService(serviceOptions({
+      getIdToken: async () => idToken,
+      appCheckPlugin: {getToken: async () => { appCheckCalls++; return {token: jwt}; }},
+      proxyPlugin: {ask: async () => { proxyCalls++; return {answer: 'no'}; }}
+    }));
+    assert.match(await service.askLegalAssistant('سؤال صالح'), /تسجيل الدخول/u);
+    assert.deepEqual([appCheckCalls, proxyCalls], [0, 0]);
+  }
 });
 
-test('questions are capped at 200 characters and invalid input never reaches the model', async () => {
-  const {createLegalAssistantService, MAX_QUESTION_LENGTH, LEGAL_ASSISTANT_MODEL} = await import('../src/legal-assistant.mjs');
-  const modelCalls = [];
-  const sdk = {
-    getApps: () => [], initializeApp: (_config, name) => ({name}), GoogleAIBackend: class {},
-    getAI: () => ({}), getGenerativeModel: (_ai, options) => ({generateContent: async question => {
-      modelCalls.push({model: options.model, question});
-      return {response: {text: () => 'ok'}};
-    }})
-  };
-  const service = createLegalAssistantService({sdk, config: {apiKey:'x',projectId:'p',appId:'a'}, fetchImpl: async () => ({ok:true,text:async()=> 'context'})});
+test('web, iOS, unconfigured native plugins and App Check failures do not send questions', async () => {
+  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  let proxyCalls = 0;
+  const blockedProxy = {ask: async () => { proxyCalls++; return {answer: 'no'}; }};
+  const web = createLegalAssistantService(serviceOptions({isAndroidNative: () => false, proxyPlugin: blockedProxy}));
+  assert.equal(await web.initLegalAssistant(), false);
+  assert.match(await web.askLegalAssistant('سؤال صالح'), /غير مهيأ|لم يُرسل/u);
+
+  const noAppCheck = createLegalAssistantService(serviceOptions({appCheckPlugin: null, proxyPlugin: blockedProxy}));
+  assert.equal(await noAppCheck.initLegalAssistant(), false);
+  assert.match(await noAppCheck.askLegalAssistant('سؤال صالح'), /غير مهيأ|لم يُرسل/u);
+  assert.equal(proxyCalls, 0);
+});
+
+test('questions are limited to 200 Unicode code points and invalid input never reaches a provider', async () => {
+  const {createLegalAssistantService, MAX_QUESTION_LENGTH} = await import('../src/legal-assistant.mjs');
+  const calls = [];
+  const service = createLegalAssistantService(serviceOptions({proxyPlugin: {ask: async data => { calls.push(data); return {answer: 'ok'}; }}}));
   assert.equal(MAX_QUESTION_LENGTH, 200);
   assert.match(await service.askLegalAssistant('x'.repeat(201)), /200/u);
+  assert.match(await service.askLegalAssistant('💡'.repeat(201)), /200/u);
   assert.match(await service.askLegalAssistant('   '), /اكتب|Scrivi/u);
-  assert.equal(modelCalls.length, 0);
-  assert.equal(await service.askLegalAssistant('x'.repeat(200)), 'ok');
-  assert.deepEqual(modelCalls, [{model: LEGAL_ASSISTANT_MODEL, question: 'x'.repeat(200)}]);
+  assert.equal(calls.length, 0);
+  assert.equal(await service.askLegalAssistant('💡'.repeat(200)), 'ok');
+  assert.equal(calls.length, 1);
 });
 
-test('initialization fails closed when the official traffic-rule context is unavailable', async () => {
+test('native transport failures return a safe message without retry or direct-model fallback', async () => {
   const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
-  let modelCreated = false;
-  const sdk = {
-    getApps: () => [], initializeApp: (_config, name) => ({name}), GoogleAIBackend: class {},
-    getAI: () => ({}), getGenerativeModel: () => { modelCreated = true; return {}; }
-  };
-  const service = createLegalAssistantService({sdk, config: {apiKey:'x',projectId:'p',appId:'a'}, fetchImpl: async () => ({ok:false,status:404})});
-  assert.equal(await service.initLegalAssistant(), false);
-  assert.equal(modelCreated, false);
-  assert.match(await service.askLegalAssistant('Domanda'), /Firebase AI Logic/u);
+  let calls = 0;
+  const service = createLegalAssistantService(serviceOptions({proxyPlugin: {ask: async () => { calls++; throw new Error(`private TLS details ${jwt}`); }}}));
+  const answer = await service.askLegalAssistant('Domanda breve');
+  assert.match(answer, /تعذر الحصول/u);
+  assert.doesNotMatch(answer, /private TLS details|header\.payload\.signature/u);
+  assert.equal(calls, 1);
 });
 
-test('the chat UI is dark, home-only, bilingual, bounded, and does not store the chat history', () => {
+test('client source contains no Firebase AI Logic or Gemini HTTP request path', async () => {
+  const fs = require('node:fs');
+  const assistant = fs.readFileSync(require.resolve('../src/legal-assistant.mjs'), 'utf8');
+  const client = fs.readFileSync(require.resolve('../src/legal-proxy-client.mjs'), 'utf8');
+  assert.doesNotMatch(`${assistant}\n${client}`, /GoogleAIBackend|getGenerativeModel|generativelanguage\.googleapis\.com|firebasevertexai\.googleapis\.com|fetchImpl/u);
+});
+
+test('the chat UI is dark, home-only, bilingual, bounded, and does not store chat history', () => {
   const fs = require('node:fs');
   const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
   const css = fs.readFileSync(require.resolve('../src/legal-assistant.css'), 'utf8');

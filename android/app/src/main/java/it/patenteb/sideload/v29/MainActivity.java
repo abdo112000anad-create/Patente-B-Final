@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(FirebaseAppCheckPlugin.class);
+        registerPlugin(LegalAssistantProxyPlugin.class);
         registerPlugin(RewardedAdsPlugin.class);
         registerPlugin(NativeTtsPlugin.class);
         initializeFirebaseAppCheck();

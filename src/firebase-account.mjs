@@ -132,6 +132,15 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
     } catch(e){set('error',safeError(e));throw new Error(safeError(e));}
   }
   async function signOut() { await initialized; try { if(isNative() && nativeAuth) { try { await nativeAuth.signOut(); } catch {} } await sdk.signOut(auth); } catch(e){set('error',safeError(e));throw new Error(safeError(e));} }
+  async function getIdTokenForLegalAssistant() {
+    await initialized;
+    const who = user, currentEpoch = epoch, current = auth?.currentUser;
+    if (!who || !current || current.uid !== who.uid || typeof sdk?.getIdToken !== 'function') return null;
+    try {
+      const token = await sdk.getIdToken(current);
+      return live(who, currentEpoch) && typeof token === 'string' && token.trim() ? token : null;
+    } catch { return null; }
+  }
   async function importGuestProgress() {
     if(!user) throw new Error('سجّل الدخول أولًا لدمج تقدم الزائر.');
     const guest=getGuestState(); if(!guest) { set('ready','لا يوجد تقدم زائر محفوظ لدمجه.'); return; }
@@ -157,5 +166,5 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
       onAccountDeleted(who.uid);
     } catch(e) { if(live(who,token)) set('error',safeError(e,'delete')); throw new Error(safeError(e,'delete')); }
   }
-  return { get isConfigured(){return configured;}, subscribe(listener){listeners.add(listener); listener(snapshot()); return ()=>listeners.delete(listener);}, signInGoogle,signInEmail,registerEmail,sendPasswordReset,sendVerification,syncNow,importGuestProgress,signOut,deleteAccount,notifyLocalChange };
+  return { get isConfigured(){return configured;}, subscribe(listener){listeners.add(listener); listener(snapshot()); return ()=>listeners.delete(listener);}, signInGoogle,signInEmail,registerEmail,sendPasswordReset,sendVerification,syncNow,importGuestProgress,signOut,deleteAccount,notifyLocalChange,getIdTokenForLegalAssistant };
 }

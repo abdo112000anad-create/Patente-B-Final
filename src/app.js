@@ -38,9 +38,12 @@ import {renderReferencePage} from './reference-pages.mjs';
 import {renderLessonSections,renderLessonVisualSection} from './lesson-template.mjs';
 import {createSetEditTracker} from './progress-set-edits.mjs';
 import {initializeLegalAssistantUI} from './legal-assistant-ui.mjs';
-const legalAssistantUI=initializeLegalAssistantUI();
+import {configureLegalAssistantProxy} from './legal-assistant.mjs';
+const legalAssistantUI=initializeLegalAssistantUI({isAvailable:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android'});
 const NativeRewardedAds=registerPlugin('RewardedAds');
 const NativeTts=registerPlugin('NativeTts');
+const NativeFirebaseAppCheck=registerPlugin('FirebaseAppCheck');
+const NativeLegalAssistantProxy=registerPlugin('LegalAssistantProxy');
 const examSourcePage='https://www.ilportaledellautomobilista.it/web/portale-automobilista/-/quiz-per-le-patenti-am-b-superiori-e-cqc';
 const stateKey='patente-ar-state-v1';
 const welcomeKey='patente-b-welcome-dismissed-v37';
@@ -862,6 +865,7 @@ async function boot(){
     document.querySelector('#navCount').textContent=bank.count.toLocaleString('ar');updateSourceDialog();
     initializeProgressBackup({readState:()=>state,replaceState:next=>{const active=state.activeQuiz;Object.assign(state,next);state.activeQuiz=active;applyFontSize();applyThemeMode();return persistState();},getContext:()=>({questionIds:new Set(questions.map(q=>Number(q.id))),lessonKeys:progressLessonKeys(),sourceCheckIds:new Set(lessonModules.flatMap(m=>m.lessons.map(l=>l.source_check?.id).filter(Boolean))),topics:new Set(Object.keys(topicLabels))}),onImported:()=>{applyLanguageOrder();render('home')}});
     accountService=createAccountService({firebaseConfig,getState:()=>state,replaceState:applySyncedProgress,getContext:()=>({questionIds:new Set(questions.map(q=>Number(q.id))),lessonKeys:progressLessonKeys(),sourceCheckIds:new Set(lessonModules.flatMap(m=>m.lessons.map(l=>l.source_check?.id).filter(Boolean))),topics:new Set(Object.keys(topicLabels))}),onOwnerChanged:setStudyOwner,getGuestState:()=>loadState(stateKey),onAccountDeleted:uid=>{const key=`patente-ar-account-v1:${uid}`;if(activeStateKey===key)setStudyOwner(null,{discardCurrent:true});try{localStorage.removeItem(key);}catch{}}});
+    configureLegalAssistantProxy({appCheckPlugin:NativeFirebaseAppCheck,proxyPlugin:NativeLegalAssistantProxy,getIdToken:()=>accountService?.getIdTokenForLegalAssistant?.()??null,isAndroidNative:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android'});
     initializeAccountUI({service:accountService});
     const welcomeAccount=initializeWelcomeAccount({service:accountService,dialog:welcomeDialog,button:document.querySelector('#welcomeGoogle'),note:document.querySelector('#welcomeGoogleNote')});
     render('home');window.dispatchEvent(new Event('patente:ready'));requestOfflineContentCache();try{if(localStorage.getItem(welcomeKey)!=='1'&&!welcomeAccount.isSignedIn()&&welcomeDialog&&!welcomeDialog.open)welcomeDialog.showModal();}catch{if(!welcomeAccount.isSignedIn()&&welcomeDialog&&!welcomeDialog.open)welcomeDialog.showModal();}

@@ -6,10 +6,11 @@ const path = require('node:path');
 const { webcrypto } = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const project = '268043467624';
+const firebaseProjectId = 'patente-b-arabic';
 const appId = '1:268043467624:android:fbc12e96aa0f2fa3edf4dd';
 const b64u = value => Buffer.from(value).toString('base64url');
 const header = value => ({ 'content-type': 'application/json', ...value });
-let worker, DOClass, verifyAppCheck, privateKey, publicJwk, now;
+let worker, DOClass, verifyAppCheck, verifyFirebaseIdToken, privateKey, publicJwk, now;
 async function loadWorker() {
   if (worker) return;
   const filename = path.join(root, 'worker/index.mjs');
@@ -21,6 +22,7 @@ async function loadWorker() {
   worker = module.default;
   DOClass = module.QuotaDurableObject;
   verifyAppCheck = module.verifyAppCheck;
+  verifyFirebaseIdToken = module.verifyFirebaseIdToken;
   const pair = await webcrypto.subtle.generateKey({ name: 'RSASSA-PKCS1-v1_5', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, true, ['sign', 'verify']);
   privateKey = pair.privateKey;
   publicJwk = await webcrypto.subtle.exportKey('jwk', pair.publicKey);
@@ -30,6 +32,14 @@ async function loadWorker() {
 async function token(claims = {}) {
   const h = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: publicJwk.kid }));
   const p = b64u(JSON.stringify({ iss: `https://firebaseappcheck.googleapis.com/${project}`, aud: `projects/${project}`, sub: appId, iat: Math.floor(now / 1000), exp: Math.floor(now / 1000) + 300, ...claims }));
+  const input = `${h}.${p}`;
+  const sig = await webcrypto.subtle.sign('RSASSA-PKCS1-v1_5', privateKey, Buffer.from(input));
+  return `${input}.${b64u(sig)}`;
+}
+async function authToken(claims = {}) {
+  const h = b64u(JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: publicJwk.kid }));
+  const iat = Math.floor(now / 1000);
+  const p = b64u(JSON.stringify({ iss: `https://securetoken.google.com/${firebaseProjectId}`, aud: firebaseProjectId, sub: 'firebase-user-123', user_id: 'firebase-user-123', auth_time: iat - 60, iat, exp: iat + 3600, ...claims }));
   const input = `${h}.${p}`;
   const sig = await webcrypto.subtle.sign('RSASSA-PKCS1-v1_5', privateKey, Buffer.from(input));
   return `${input}.${b64u(sig)}`;
@@ -44,22 +54,23 @@ function mockLimiter({ allow = true, fail = false } = {}) {
 }
 function env(overrides = {}) {
   const limiter = mockLimiter();
-  return { value: { GEMINI_API_KEY: 'secret-test-only', APP_CHECK_APP_ID: appId, RATE_LIMITER: limiter.binding, ...overrides }, limiter };
+  return { value: { GEMINI_API_KEY: 'secret-test-only', APP_CHECK_APP_ID: appId, FIREBASE_PROJECT_ID: firebaseProjectId, RATE_LIMITER: limiter.binding, ...overrides }, limiter };
 }
 function appFetch(fetcher) {
   return async (url, init) => {
-    if (url === 'https://firebaseappcheck.googleapis.com/v1/jwks') return Response.json({ keys: [publicJwk] });
+    if (url === 'https://firebaseappcheck.googleapis.com/v1/jwks' || url === 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com') return Response.json({ keys: [publicJwk] });
     return fetcher(url, init);
   };
 }
-async function request({ tokenValue, body = { question: 'ما حد السرعة في الطريق السريع؟' }, contentType = 'application/json', extraHeaders = {} } = {}) {
+async function request({ tokenValue, idTokenValue, body = { question: 'ما حد السرعة في الطريق السريع؟' }, contentType = 'application/json', extraHeaders = {} } = {}) {
   const h = { 'content-type': contentType, 'CF-Connecting-IP': '203.0.113.10', ...extraHeaders };
   if (tokenValue) h['X-Firebase-AppCheck'] = tokenValue;
+  if (idTokenValue) h.Authorization = `Bearer ${idTokenValue}`;
   return new Request('https://worker.example/ask', { method: 'POST', headers: h, body: typeof body === 'string' ? body : JSON.stringify(body) });
 }
 test('fails closed when secret, App Check config or limiter binding is missing', async () => {
   await loadWorker();
-  for (const missing of [{ GEMINI_API_KEY: '' }, { APP_CHECK_APP_ID: '' }, { RATE_LIMITER: undefined }]) {
+  for (const missing of [{ GEMINI_API_KEY: '' }, { APP_CHECK_APP_ID: '' }, { FIREBASE_PROJECT_ID: '' }, { RATE_LIMITER: undefined }]) {
     const cfg = env(missing).value;
     const response = await worker.fetch(await request(), cfg);
     assert.equal(response.status, 503);
@@ -68,7 +79,7 @@ test('fails closed when secret, App Check config or limiter binding is missing',
 test('rejects wrong methods, content types, malformed, oversized and out-of-range questions', async () => {
   await loadWorker();
   const cfg = env().value;
-  assert.equal((await worker.fetch(new Request('https://worker.example', { method: 'GET' }), cfg)).status, 405);
+  assert.equal((await worker.fetch(new Request('https://worker.example/ask', { method: 'GET' }), cfg)).status, 405);
   const cases = [
     await request({ contentType: 'text/plain' }), await request({ body: '{' }),
     await request({ body: { question: '' } }), await request({ body: { question: 'x'.repeat(201) } }),
@@ -76,6 +87,15 @@ test('rejects wrong methods, content types, malformed, oversized and out-of-rang
     await request({ body: { question: 7 } }),
   ];
   for (const req of cases) assert.equal((await worker.fetch(req, cfg)).status, 400);
+});
+test('serves only the exact /ask route and rejects other paths before quota or upstream', async () => {
+  await loadWorker();
+  const setup = env();
+  for (const url of ['https://worker.example/', 'https://worker.example/other', 'https://worker.example/ask?next=other']) {
+    const req = new Request(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: 'سؤال صالح' }) });
+    assert.equal((await worker.fetch(req, setup.value)).status, 404, url);
+  }
+  assert.equal(setup.limiter.calls.length, 0);
 });
 test('stream body limit cancels as soon as bytes exceed the cap, without buffering the rest', async () => {
   await loadWorker();
@@ -108,22 +128,56 @@ test('App Check verifies signature, RS256/JWT header, project issuer/audience, e
   assert.equal(await verifyAppCheck(await token({ exp: Math.floor(now / 1000) + 1000 }), { APP_CHECK_APP_ID: appId }, async () => new Response('', { status: 503 }), now + 6 * 60_000), null);
   assert.equal(await verifyAppCheck(`${parts[0]}.${parts[1]}.${b64u('tampered')}`, { APP_CHECK_APP_ID: appId }, jwks, now), null);
 });
+test('Firebase Auth verifies its own JWKS, project, user identity, lifetime, auth_time and signature', async () => {
+  await loadWorker();
+  const valid = await authToken();
+  const jwks = async url => url === 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com' ? Response.json({ keys: [publicJwk] }) : new Response('', { status: 500 });
+  const claims = await verifyFirebaseIdToken(valid, { FIREBASE_PROJECT_ID: firebaseProjectId }, jwks, now);
+  assert.equal(claims.sub, 'firebase-user-123');
+  const nowSec = Math.floor(now / 1000);
+  for (const bad of [
+    await authToken({ iss: 'wrong' }), await authToken({ aud: 'wrong' }),
+    await authToken({ sub: '' }), await authToken({ user_id: 'someone-else' }),
+    await authToken({ exp: nowSec - 1 }), await authToken({ auth_time: nowSec + 120 }),
+    await authToken({ iat: nowSec + 120 }), await authToken({ exp: nowSec + 7200 }),
+  ]) assert.equal(await verifyFirebaseIdToken(bad, { FIREBASE_PROJECT_ID: firebaseProjectId }, jwks, now), null);
+  const parts = valid.split('.');
+  assert.equal(await verifyFirebaseIdToken(`${parts[0]}.${parts[1]}.${b64u('tampered')}`, { FIREBASE_PROJECT_ID: firebaseProjectId }, jwks, now), null);
+});
+test('missing or invalid Firebase Auth is rejected before App Check, quota, and Gemini', async () => {
+  await loadWorker();
+  const signedAppCheck = await token();
+  const invalidAuth = await authToken({ aud: 'another-project' });
+  const { value: cfg, limiter } = env();
+  let upstreamCalls = 0;
+  const original = global.fetch;
+  global.fetch = appFetch(async () => { upstreamCalls++; return new Response('', { status: 500 }); });
+  try {
+    assert.equal((await worker.fetch(await request({ tokenValue: signedAppCheck }), cfg)).status, 401);
+    assert.equal((await worker.fetch(await request({ tokenValue: signedAppCheck, idTokenValue: invalidAuth }), cfg)).status, 401);
+    assert.equal((await worker.fetch(await request({ idTokenValue: await authToken() }), cfg)).status, 401);
+    assert.equal(limiter.calls.length, 0);
+    assert.equal(upstreamCalls, 0);
+  } finally { global.fetch = original; }
+});
 test('quota is enforced independent of CORS; unavailable limiter fails closed', async () => {
   await loadWorker();
   const signed = await token();
+  const auth = await authToken();
   const blocked = mockLimiter({ allow: false });
-  const cfg = { GEMINI_API_KEY: 'secret-test-only', APP_CHECK_APP_ID: appId, RATE_LIMITER: blocked.binding };
-  const result = await worker.fetch(await request({ tokenValue: signed }), cfg);
+  const cfg = { GEMINI_API_KEY: 'secret-test-only', APP_CHECK_APP_ID: appId, FIREBASE_PROJECT_ID: firebaseProjectId, RATE_LIMITER: blocked.binding };
+  const result = await worker.fetch(await request({ tokenValue: signed, idTokenValue: auth }), cfg);
   assert.equal(result.status, 429);
   assert.equal(blocked.calls.length, 1);
   assert.equal(blocked.calls[0].id, 'shared-quota-v1');
   const broken = mockLimiter({ fail: true });
-  const denied = await worker.fetch(await request({ tokenValue: signed }), { ...cfg, RATE_LIMITER: broken.binding });
+  const denied = await worker.fetch(await request({ tokenValue: signed, idTokenValue: auth }), { ...cfg, RATE_LIMITER: broken.binding });
   assert.equal(denied.status, 429);
 });
 test('forwards only validated question, 429 falls back once, and responses never expose key/upstream details', async () => {
   await loadWorker();
   const signed = await token();
+  const auth = await authToken();
   const cfg = env().value;
   const calls = [];
   const fetcher = appFetch(async (url, init) => {
@@ -133,7 +187,7 @@ test('forwards only validated question, 429 falls back once, and responses never
   const original = global.fetch;
   global.fetch = fetcher;
   try {
-    const response = await worker.fetch(await request({ tokenValue: signed, extraHeaders: { origin: 'https://not-allowed.example' } }), cfg);
+    const response = await worker.fetch(await request({ tokenValue: signed, idTokenValue: auth, extraHeaders: { origin: 'https://not-allowed.example' } }), cfg);
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { answer: 'إجابة تعليمية.' });
     assert.equal(calls.length, 2);
@@ -145,17 +199,17 @@ test('forwards only validated question, 429 falls back once, and responses never
     assert.match(sent.systemInstruction.parts[0].text, /الملخص أدناه/u);
     assert.match(sent.systemInstruction.parts[0].text, /المادة 142/u);
     assert.equal(response.headers.get('access-control-allow-origin'), null);
-    const upstreamError = await worker.fetch(await request({ tokenValue: signed }), { ...cfg, RATE_LIMITER: env().value.RATE_LIMITER });
+    const upstreamError = await worker.fetch(await request({ tokenValue: signed, idTokenValue: auth }), { ...cfg, RATE_LIMITER: env().value.RATE_LIMITER });
     assert.equal(upstreamError.status, 502);
   } finally { global.fetch = original; }
 });
-test('CORS preflight is limited to configured origin; it does not bypass POST App Check/quota', async () => {
+test('CORS preflight is limited to configured origin; native POST still requires Firebase Auth and App Check', async () => {
   await loadWorker();
   const cfg = env({ ALLOWED_ORIGIN: 'https://app.example' }).value;
-  const good = await worker.fetch(new Request('https://worker.example', { method: 'OPTIONS', headers: { origin: 'https://app.example' } }), cfg);
+  const good = await worker.fetch(new Request('https://worker.example/ask', { method: 'OPTIONS', headers: { origin: 'https://app.example' } }), cfg);
   assert.equal(good.status, 204);
   assert.equal(good.headers.get('access-control-allow-origin'), 'https://app.example');
-  const bad = await worker.fetch(new Request('https://worker.example', { method: 'OPTIONS', headers: { origin: 'https://attacker.example' } }), cfg);
+  const bad = await worker.fetch(new Request('https://worker.example/ask', { method: 'OPTIONS', headers: { origin: 'https://attacker.example' } }), cfg);
   assert.equal(bad.headers.get('access-control-allow-origin'), null);
   assert.equal((await worker.fetch(await request(), cfg)).status, 401);
 });
@@ -170,7 +224,9 @@ test('Durable Object uses SQLite counters and Wrangler declares SQLite migration
   const config = fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8');
   assert.match(config, /new_sqlite_classes/u);
   assert.match(config, new RegExp(appId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
-  assert.match(config, /review the plan\/cost limits/u);
+  assert.match(config, /"workers_dev": true/u);
+  assert.match(config, /"FIREBASE_PROJECT_ID": "patente-b-arabic"/u);
+  assert.doesNotMatch(config, /GEMINI_API_KEY|AIza/u);
 });
 test('Durable Object enforces per-client minute/day and global thresholds with persisted counter semantics', async () => {
   await loadWorker();
@@ -233,6 +289,7 @@ test('no debug token, key, token logging or error-detail response path is embedd
 test('UTF-8 questions survive a request stream split across multi-byte characters', async () => {
   await loadWorker();
   const signed = await token();
+  const auth = await authToken();
   const bytes = new TextEncoder().encode(JSON.stringify({ question: 'ما السرعة؟' }));
   const stream = new ReadableStream({
     start(controller) {
@@ -242,7 +299,7 @@ test('UTF-8 questions survive a request stream split across multi-byte character
   });
   const req = new Request('https://worker.example/ask', {
     method: 'POST',
-    headers: { 'content-type': 'application/json', 'CF-Connecting-IP': '203.0.113.10', 'X-Firebase-AppCheck': signed },
+    headers: { 'content-type': 'application/json', 'CF-Connecting-IP': '203.0.113.10', 'X-Firebase-AppCheck': signed, 'Authorization': `Bearer ${auth}` },
     body: stream, duplex: 'half'
   });
   let forwarded;
