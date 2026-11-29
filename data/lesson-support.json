@@ -1113,16 +1113,24 @@
           "title": "D.P.R. 495/1992, regolamento di esecuzione (testo pubblicato in GU)",
           "title_it": "D.P.R. 495/1992, regolamento di esecuzione (testo pubblicato in GU)",
           "title_ar": "D.P.R. 495/1992، اللائحة التنفيذية (النص المنشور بالجريدة الرسمية)",
-          "legal_reference": "83; 124–136",
-          "legal_reference_it": "83; 124–136"
+          "legal_reference": "D.P.R. 495/1992, regolamento di esecuzione (riferimento generale; nessun articolo specifico citato per la regola STOP)",
+          "legal_reference_it": "D.P.R. 495/1992, regolamento di esecuzione (riferimento generale; nessun articolo specifico citato per la regola STOP)"
         },
         {
           "url": "https://aci.gov.it/codice-della-strada/art-145/",
           "title": "ACI, precedenza",
           "title_it": "ACI, precedenza",
           "title_ar": "ACI، الأولوية",
-          "legal_reference": "145, commi 6 e 8",
-          "legal_reference_it": "145, commi 6 e 8"
+          "legal_reference": "Art. 145, commi 4–5",
+          "legal_reference_it": "Art. 145, commi 4–5"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-40/",
+          "title": "ACI — Segnali orizzontali",
+          "title_it": "ACI — Segnali orizzontali",
+          "title_ar": "ACI — الإشارات الأفقية",
+          "legal_reference": "Art. 40, comma 5",
+          "legal_reference_it": "Art. 40, comma 5"
         }
       ],
       "syllabus_items": [
@@ -1534,16 +1542,24 @@
           "title": "D.P.R. 495/1992, regolamento di esecuzione (testo pubblicato in GU)",
           "title_it": "D.P.R. 495/1992, regolamento di esecuzione (testo pubblicato in GU)",
           "title_ar": "D.P.R. 495/1992، اللائحة التنفيذية (النص المنشور بالجريدة الرسمية)",
-          "legal_reference": "83; 124–136",
-          "legal_reference_it": "83; 124–136"
+          "legal_reference": "D.P.R. 495/1992, regolamento di esecuzione (riferimento generale; nessun articolo specifico citato per la regola STOP)",
+          "legal_reference_it": "D.P.R. 495/1992, regolamento di esecuzione (riferimento generale; nessun articolo specifico citato per la regola STOP)"
         },
         {
           "url": "https://aci.gov.it/codice-della-strada/art-145/",
           "title": "ACI, precedenza",
           "title_it": "ACI, precedenza",
           "title_ar": "ACI، الأولوية",
-          "legal_reference": "Art. 145, comma 5",
-          "legal_reference_it": "Art. 145, comma 5"
+          "legal_reference": "Art. 145, commi 4–5",
+          "legal_reference_it": "Art. 145, commi 4–5"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-40/",
+          "title": "ACI — Segnali orizzontali",
+          "title_it": "ACI — Segnali orizzontali",
+          "title_ar": "ACI — الإشارات الأفقية",
+          "legal_reference": "Art. 40, comma 5",
+          "legal_reference_it": "Art. 40, comma 5"
         }
       ],
       "syllabus_items": [],
@@ -2849,8 +2865,8 @@
           "title": "Gazzetta Ufficiale — Regolamento di esecuzione del Codice della strada",
           "title_it": "Gazzetta Ufficiale — Regolamento di esecuzione del Codice della strada",
           "title_ar": "الجريدة الرسمية — اللائحة التنفيذية لقانون الطرق",
-          "legal_reference": "D.P.R. 495/1992, artt. 105–107 (riferimento; testo dettagliato non verificato nella pagina aperta)",
-          "legal_reference_it": "D.P.R. 495/1992, artt. 105–107 (riferimento; testo dettagliato non verificato nella pagina aperta)"
+          "legal_reference": "D.P.R. 495/1992 (riferimento generale al regolamento di esecuzione; articolo specifico non verificato)",
+          "legal_reference_it": "D.P.R. 495/1992 (riferimento generale al regolamento di esecuzione; articolo specifico non verificato)"
         }
       ],
       "syllabus_items": [
@@ -3076,8 +3092,8 @@
           "title": "Gazzetta Ufficiale — Regolamento di esecuzione del Codice della strada",
           "title_it": "Gazzetta Ufficiale — Regolamento di esecuzione del Codice della strada",
           "title_ar": "الجريدة الرسمية — اللائحة التنفيذية لقانون الطرق",
-          "legal_reference": "D.P.R. 495/1992, artt. 105–107 (riferimento; testo dettagliato non verificato nella pagina aperta)",
-          "legal_reference_it": "D.P.R. 495/1992, artt. 105–107 (riferimento; testo dettagliato non verificato nella pagina aperta)"
+          "legal_reference": "D.P.R. 495/1992 (riferimento generale al regolamento di esecuzione; articolo specifico non verificato)",
+          "legal_reference_it": "D.P.R. 495/1992 (riferimento generale al regolamento di esecuzione; articolo specifico non verificato)"
         }
       ],
       "syllabus_items": [],
@@ -3193,7 +3209,7 @@
       "bank_topics": [
         "Esempi di precedenza (ordine di precedenza agli incroci)",
         "Segnali di precedenza",
-        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di"
+        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di motocicli"
       ],
       "review_question_ids": [
         23042,
@@ -3304,8 +3320,8 @@
           "title": "Gazzetta Ufficiale — Regolamento di esecuzione del Codice della strada",
           "title_it": "Gazzetta Ufficiale — Regolamento di esecuzione del Codice della strada",
           "title_ar": "الجريدة الرسمية — اللائحة التنفيذية لقانون الطرق",
-          "legal_reference": "D.P.R. 495/1992, artt. 105–107 (riferimento; testo dettagliato non verificato nella pagina aperta)",
-          "legal_reference_it": "D.P.R. 495/1992, artt. 105–107 (riferimento; testo dettagliato non verificato nella pagina aperta)"
+          "legal_reference": "D.P.R. 495/1992 (riferimento generale al regolamento di esecuzione; articolo specifico non verificato)",
+          "legal_reference_it": "D.P.R. 495/1992 (riferimento generale al regolamento di esecuzione; articolo specifico non verificato)"
         },
         {
           "url": "https://aci.gov.it/codice-della-strada/art-148/",
@@ -3434,7 +3450,7 @@
         }
       ],
       "bank_topics": [
-        "Norme sulla circol. dei veicoli; pos. dei veicoli sulla carreggiata; cambio di direz. di corsia (svolta); comp. in presenza di",
+        "Norme sulla circol. dei veicoli; pos. dei veicoli sulla carreggiata; cambio di direz. di corsia (svolta); comp. in presenza di funerali, cortei, convogli militari; comp. agli incroci; norme di prec.; obblighi verso veicoli di Polizia e di emergenza; rischi legati a manovra e a guida dei diversi tipi di veicolo e relativo campo visivo del cond.",
         "Segnali di precedenza"
       ],
       "review_question_ids": [
@@ -3546,8 +3562,8 @@
           "title": "Gazzetta Ufficiale — Regolamento di esecuzione del Codice della strada",
           "title_it": "Gazzetta Ufficiale — Regolamento di esecuzione del Codice della strada",
           "title_ar": "الجريدة الرسمية — اللائحة التنفيذية لقانون الطرق",
-          "legal_reference": "D.P.R. 495/1992, artt. 105–107 (riferimento; testo dettagliato non verificato nella pagina aperta)",
-          "legal_reference_it": "D.P.R. 495/1992, artt. 105–107 (riferimento; testo dettagliato non verificato nella pagina aperta)"
+          "legal_reference": "D.P.R. 495/1992 (riferimento generale al regolamento di esecuzione; articolo specifico non verificato)",
+          "legal_reference_it": "D.P.R. 495/1992 (riferimento generale al regolamento di esecuzione; articolo specifico non verificato)"
         },
         {
           "url": "https://aci.gov.it/codice-della-strada/art-177/",
@@ -3674,7 +3690,7 @@
         }
       ],
       "bank_topics": [
-        "Norme sulla circol. dei veicoli; pos. dei veicoli sulla carreggiata; cambio di direz. di corsia (svolta); comp. in presenza di"
+        "Norme sulla circol. dei veicoli; pos. dei veicoli sulla carreggiata; cambio di direz. di corsia (svolta); comp. in presenza di funerali, cortei, convogli militari; comp. agli incroci; norme di prec.; obblighi verso veicoli di Polizia e di emergenza; rischi legati a manovra e a guida dei diversi tipi di veicolo e relativo campo visivo del cond."
       ],
       "review_question_ids": [
         22662,
@@ -4353,7 +4369,7 @@
         }
       ],
       "bank_topics": [
-        "Norme sulla circol. dei veicoli; pos. dei veicoli sulla carreggiata; cambio di direz. di corsia (svolta); comp. in presenza di"
+        "Norme sulla circol. dei veicoli; pos. dei veicoli sulla carreggiata; cambio di direz. di corsia (svolta); comp. in presenza di funerali, cortei, convogli militari; comp. agli incroci; norme di prec.; obblighi verso veicoli di Polizia e di emergenza; rischi legati a manovra e a guida dei diversi tipi di veicolo e relativo campo visivo del cond."
       ],
       "review_question_ids": [
         22662,
@@ -7024,7 +7040,7 @@
         }
       ],
       "bank_topics": [
-        "Patenti di guida; documenti di circolazione del veicolo; obbligo verso funzionari ed agenti; sistema sanzionatorio; patente a",
+        "Patenti di guida; documenti di circolazione del veicolo; obbligo verso funzionari ed agenti; sistema sanzionatorio; patente a punti; uso di lenti e di altri apparecchi",
         "Guida in relazione alle qualità e condizioni fisiche e psichiche; alcool, droga e farmaci ; primo soccorso"
       ],
       "review_question_ids": [
@@ -7268,7 +7284,7 @@
         }
       ],
       "bank_topics": [
-        "Patenti di guida; documenti di circolazione del veicolo; obbligo verso funzionari ed agenti; sistema sanzionatorio; patente a"
+        "Patenti di guida; documenti di circolazione del veicolo; obbligo verso funzionari ed agenti; sistema sanzionatorio; patente a punti; uso di lenti e di altri apparecchi"
       ],
       "review_question_ids": [
         24457,
@@ -7756,7 +7772,7 @@
         }
       ],
       "bank_topics": [
-        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di"
+        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di motocicli"
       ],
       "review_question_ids": [
         24697,
@@ -8007,7 +8023,7 @@
       ],
       "bank_topics": [
         "Responsabilità civile, penale, amministrativa; assicurazione R.C.A.; altre forme assicurative legate al veicolo",
-        "Patenti di guida; documenti di circolazione del veicolo; obbligo verso funzionari ed agenti; sistema sanzionatorio; patente a"
+        "Patenti di guida; documenti di circolazione del veicolo; obbligo verso funzionari ed agenti; sistema sanzionatorio; patente a punti; uso di lenti e di altri apparecchi"
       ],
       "review_question_ids": [
         24457,
@@ -8774,7 +8790,7 @@
       ],
       "bank_topics": [
         "Guida in relazione alle qualità e condizioni fisiche e psichiche; alcool, droga e farmaci ; primo soccorso",
-        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di"
+        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di motocicli"
       ],
       "review_question_ids": [
         24697,
@@ -9038,7 +9054,7 @@
         }
       ],
       "bank_topics": [
-        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di"
+        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di motocicli"
       ],
       "review_question_ids": [
         24697,
@@ -9316,7 +9332,7 @@
         }
       ],
       "bank_topics": [
-        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di",
+        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di motocicli",
         "Guida in relazione alle qualità e condizioni fisiche e psichiche; alcool, droga e farmaci ; primo soccorso"
       ],
       "review_question_ids": [
@@ -9583,7 +9599,7 @@
         }
       ],
       "bank_topics": [
-        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di",
+        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di motocicli",
         "Distanza di sicurezza"
       ],
       "review_question_ids": [
@@ -10067,7 +10083,7 @@
       ],
       "bank_topics": [
         "Limitazione dei consumi; rispetto dell'ambiente; inquinamento: atmosferico, acustico, da cattivo smaltimento dei rifiuti",
-        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di"
+        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di motocicli"
       ],
       "review_question_ids": [
         24697,

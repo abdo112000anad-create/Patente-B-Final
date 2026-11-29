@@ -564,7 +564,7 @@
         },
         {
           "correct_index": 0,
-          "explanation_ar": "تميّز اللائحة بين علامة إعطاء الأولوية وعلامة التوقف وإعطاء الأولوية؛ معنى الأخيرة يتضمن التوقف ثم إعطاء الأولوية. انظر D.P.R. 495/1992، المادة 84 وأحكام العلامات ذات الصلة.",
+          "explanation_ar": "تفرض إشارة «توقف وأعطِ الأفضلية» التوقف قبل دخول التقاطع وإعطاء الأفضلية. وتوضح المادة 145، الفقرتان 4 و5، واجب الأفضلية والتوقف عند خط التوقف إذا قررت السلطة المختصة ذلك وفق المادة 37 وأعلنته بإشارة مناسبة؛ وتبين المادة 40، الفقرة 5، أن الخط العرضي المتصل يحدد حدّ التوقف.",
           "options_ar": [
             "التوقف عند الموضع المحدد ثم إعطاء الأولوية",
             "المتابعة دون توقف إذا لم تر سيارة مباشرة",
@@ -572,7 +572,7 @@
           ],
           "prompt_ar": "تصل إلى تقاطع بعلامة «توقف وأعطِ الأولوية». ما التصرف الموافق لدلالتها؟",
           "prompt_it": "Arrivi a un incrocio con il segnale «fermarsi e dare precedenza». Quale comportamento corrisponde al suo significato?",
-          "explanation_it": "Il regolamento distingue tra il segnale di dare precedenza e quello di fermarsi e dare precedenza; il significato di quest'ultimo comprende l'arresto e poi l'obbligo di dare la precedenza. Vedi D.P.R. 495/1992, articolo 84 e le disposizioni relative ai segnali pertinenti.",
+          "explanation_it": "Il segnale «Fermarsi e dare precedenza» impone di fermarsi prima di impegnare l’intersezione e di dare la precedenza. Gli artt. 145, commi 4–5, e 40, comma 5, del C.d.S. disciplinano la precedenza, l’arresto alla striscia di arresto e il limite segnato dalla striscia trasversale continua. L’obbligo è stabilito dall’autorità competente ai sensi dell’art. 37 e reso noto con apposito segnale.",
           "options_it": [
             "Fermarsi nel punto stabilito e poi dare la precedenza",
             "Proseguire senza fermarsi se non si vede subito un'auto",
@@ -619,16 +619,32 @@
           "title": "D.P.R. 495/1992, regolamento di esecuzione (testo pubblicato in GU)",
           "title_it": "D.P.R. 495/1992, regolamento di esecuzione (testo pubblicato in GU)",
           "title_ar": "D.P.R. 495/1992، اللائحة التنفيذية (النص المنشور بالجريدة الرسمية)",
-          "legal_reference": "83; 124–136",
-          "legal_reference_it": "83; 124–136"
+          "legal_reference": "D.P.R. 495/1992, regolamento di esecuzione (riferimento generale; nessun articolo specifico citato per la regola STOP)",
+          "legal_reference_it": "D.P.R. 495/1992, regolamento di esecuzione (riferimento generale; nessun articolo specifico citato per la regola STOP)"
         },
         {
           "url": "https://aci.gov.it/codice-della-strada/art-145/",
           "title": "ACI, precedenza",
           "title_it": "ACI, precedenza",
           "title_ar": "ACI، الأولوية",
-          "legal_reference": "145, commi 6 e 8",
-          "legal_reference_it": "145, commi 6 e 8"
+          "legal_reference": "Art. 145, commi 4–5, 6 e 8",
+          "legal_reference_it": "Art. 145, commi 4–5, 6 e 8"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-145/",
+          "title": "ACI — Precedenza e obbligo di fermata",
+          "title_it": "ACI — Precedenza e obbligo di fermata",
+          "title_ar": "ACI — أولوية المرور ووجوب التوقف",
+          "legal_reference": "Art. 145, commi 4–5",
+          "legal_reference_it": "Art. 145, commi 4–5"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-40/",
+          "title": "ACI — Segnali orizzontali",
+          "title_it": "ACI — Segnali orizzontali",
+          "title_ar": "ACI — الإشارات الأفقية",
+          "legal_reference": "Art. 40, comma 5",
+          "legal_reference_it": "Art. 40, comma 5"
         }
       ],
       "title_ar": "قراءة إشارات المرور الإيطالية",
@@ -1225,7 +1241,7 @@
         },
         {
           "correct_index": 1,
-          "explanation_ar": "إشارة Fermarsi e dare precedenza تقتضي التوقف ثم إعطاء الأولوية؛ وتحدد المادة 145(5) التوقف عند خط التوقف عندما تكون الإشارة مقررة.",
+          "explanation_ar": "تفرض إشارة «توقف وأعطِ الأفضلية» الوقوف حتى إن لم ترَ مركبات، ثم إعطاء الأفضلية قبل المتابعة. وتنص المادة 145، الفقرتان 4 و5، على الأفضلية والتوقف عند خط التوقف قبل التقاطع عندما تقرر السلطة المختصة ذلك وفق المادة 37 وتعلنه بإشارة مناسبة؛ وتحدد المادة 40، الفقرة 5، حدّ التوقف الذي يشير إليه الخط العرضي المتصل.",
           "options_ar": [
             "أتابع دون توقف لأن الطريق خالٍ",
             "أتوقف ثم أعطي الأولوية قبل المتابعة",
@@ -1233,7 +1249,7 @@
           ],
           "prompt_ar": "أمام لوحة STOP لا ترى مركبات على الطريق المتقاطع. ماذا تفعل؟",
           "prompt_it": "Davanti a un segnale STOP non vedi veicoli sulla strada che incroci. Che cosa fai?",
-          "explanation_it": "Il segnale Fermarsi e dare precedenza impone di fermarsi e poi dare precedenza; l'articolo 145(5) prescrive l'arresto alla linea di arresto quando il segnale è previsto.",
+          "explanation_it": "Il segnale «Fermarsi e dare precedenza» impone di fermarsi anche quando non si vedono veicoli, e poi di dare la precedenza prima di proseguire. L’art. 145, commi 4–5, prevede la precedenza e l’arresto alla striscia prima dell’intersezione quando la prescrizione è stabilita dall’autorità competente ai sensi dell’art. 37 e resa nota con un segnale; l’art. 40, comma 5, definisce il limite indicato dalla striscia trasversale continua.",
           "options_it": [
             "Proseguo senza fermarmi perché la strada è libera",
             "Mi fermo e poi do precedenza prima di proseguire",
@@ -1287,8 +1303,24 @@
           "title": "Gazzetta Ufficiale — Regolamento di esecuzione del Codice della strada",
           "title_it": "Gazzetta Ufficiale — Regolamento di esecuzione del Codice della strada",
           "title_ar": "الجريدة الرسمية — اللائحة التنفيذية لقانون الطرق",
-          "legal_reference": "D.P.R. 495/1992, artt. 105–107 (riferimento; testo dettagliato non verificato nella pagina aperta)",
-          "legal_reference_it": "D.P.R. 495/1992, artt. 105–107 (riferimento; testo dettagliato non verificato nella pagina aperta)"
+          "legal_reference": "D.P.R. 495/1992 (riferimento generale al regolamento di esecuzione; articolo specifico non verificato)",
+          "legal_reference_it": "D.P.R. 495/1992 (riferimento generale al regolamento di esecuzione; articolo specifico non verificato)"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-145/",
+          "title": "ACI — Precedenza e obbligo di fermata",
+          "title_it": "ACI — Precedenza e obbligo di fermata",
+          "title_ar": "ACI — أولوية المرور ووجوب التوقف",
+          "legal_reference": "Art. 145, commi 4–5",
+          "legal_reference_it": "Art. 145, commi 4–5"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-40/",
+          "title": "ACI — Segnali orizzontali",
+          "title_it": "ACI — Segnali orizzontali",
+          "title_ar": "ACI — الإشارات الأفقية",
+          "legal_reference": "Art. 40, comma 5",
+          "legal_reference_it": "Art. 40, comma 5"
         }
       ],
       "title_ar": "الأولوية والتقاطعات في القيادة الإيطالية",
@@ -1309,7 +1341,7 @@
       ],
       "caveats_it": [
         "La legge 177/2024, in vigore dal 14 dicembre 2024, ha aggiunto all’art. 145 regole per le biciclette (commi 4-bis e 4-ter), senza sostituire la precedenza generale a destra. Normattiva indica aggiornamenti al 24 aprile 2026 per il Codice e al 24 febbraio 2025 per il regolamento; non è stata verificata una modifica successiva sulla precedenza.",
-        "Il regolamento ufficiale è collegato alla scheda completa in Gazzetta Ufficiale. Non è stato possibile estrarre gli artt. 105–107; sono stati usati i riferimenti normativi e il supporto ACI, senza basarsi su estratti dei risultati di ricerca.",
+        "Il regolamento ufficiale è collegato alla scheda completa in Gazzetta Ufficiale. La pagina consultata non ha consentito di verificare il testo operativo del regolamento; la spiegazione STOP qui si fonda sui riferimenti ACI verificati agli artt. 145, commi 4–5, e 40, comma 5, del Codice della strada, senza citare un articolo non verificato del D.P.R. 495/1992.",
         "Non sono stati inclusi gli importi delle multe né le sanzioni, perché non sono necessari per raggiungere gli obiettivi della lezione. Gli esempi e la frase «controlla prima a destra» sono una semplificazione didattica; il testo vincolante è costituito dagli articoli citati e dalle loro condizioni."
       ],
       "course_visual_src": null

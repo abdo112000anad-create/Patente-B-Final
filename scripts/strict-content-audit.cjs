@@ -7,15 +7,18 @@ const ROOT = path.resolve(__dirname, '..');
 const FILES = Object.freeze({
   database: 'public/assets/local_legal_database.json',
   course: 'data/lessons.json',
-  support: 'data/lesson-support.json'
+  support: 'data/lesson-support.json',
+  questionBank: 'data/questions.json'
 });
 const EXPECTED_MODULES = 11;
 const EXPECTED_LESSONS = 50;
 const EXPECTED_SUPPORT_RECORDS = 50;
+const EXPECTED_QUESTION_BANK_RECORDS = 7020;
 const ARABIC_SCRIPT = /\p{Script=Arabic}/u;
 const LATIN_SCRIPT = /\p{Script=Latin}/u;
 const SOURCE_ARTICLE = /\bArt\.\s*(\d+)\b/iu;
 const ARABIC_ARTICLES = /المادة\s*(\d+)(?!\d)/gu;
+const TRUNCATED_TOPIC_ENDING = /\s+(?:di|a|ad|da|in|con|su|per|tra|fra|del|dello|della|dell|dei|degli|delle|alla|allo|alle|agli|all|nel|nello|nella|nei|negli|nelle|sul|sullo|sulla|sui|sugli|sulle)$/iu;
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -154,6 +157,91 @@ function auditDatabase(records, errors) {
       }
     });
   });
+}
+
+function auditQuestionBank(bank, support, errors, warnings) {
+  if (!isObject(bank)) {
+    errors.push('question bank: expected a JSON object');
+    return {questions: 0, topics: 0};
+  }
+  if (!Array.isArray(bank.questions)) {
+    errors.push('question bank.questions: expected an array');
+    return {questions: 0, topics: 0};
+  }
+
+  const records = bank.questions;
+  if (!Number.isSafeInteger(bank.count) || bank.count !== records.length) {
+    errors.push(`question bank.count: declared ${bank.count}; found ${records.length} records`);
+  }
+  if (records.length !== EXPECTED_QUESTION_BANK_RECORDS) {
+    errors.push(`question bank: expected ${EXPECTED_QUESTION_BANK_RECORDS} records; found ${records.length}`);
+  }
+  if (!isHttpsUrl(bank.sourceUrl)) errors.push('question bank.sourceUrl: must be a valid HTTPS URL');
+  if (!isHttpsUrl(bank.sourcePortalPage)) errors.push('question bank.sourcePortalPage: must be a valid HTTPS URL');
+  checkText(errors, 'question bank.translationMethod', bank.translationMethod, {minimum: 20});
+  if (bank.translationLanguage !== 'ar') errors.push('question bank.translationLanguage: expected ar');
+  if (typeof bank.translationReviewedByHuman !== 'boolean') {
+    errors.push('question bank.translationReviewedByHuman: expected a boolean');
+  } else if (!bank.translationReviewedByHuman) {
+    warnings.push('question bank: Arabic translations have not been reviewed by a human; structural checks do not establish semantic translation accuracy.');
+  }
+
+  const seenIds = new Set();
+  const topics = new Set();
+  records.forEach((record, index) => {
+    const label = `question bank record ${record?.id ?? index + 1}`;
+    if (!isObject(record)) {
+      errors.push(`${label}: expected an object`);
+      return;
+    }
+    if (!Number.isSafeInteger(record.id) || record.id < 1) {
+      errors.push(`${label}.id: must be a positive safe integer`);
+    } else if (seenIds.has(record.id)) {
+      errors.push(`${label}.id: duplicate`);
+    } else {
+      seenIds.add(record.id);
+    }
+    checkText(errors, `${label}.it`, record.it, {minimum: 5, script: LATIN_SCRIPT});
+    checkText(errors, `${label}.ar`, record.ar, {minimum: 5, script: ARABIC_SCRIPT});
+    checkText(errors, `${label}.topic`, record.topic, {script: LATIN_SCRIPT});
+    if (typeof record.topic === 'string' && record.topic.trim()) {
+      topics.add(record.topic);
+      if (TRUNCATED_TOPIC_ENDING.test(record.topic.trim())) {
+        errors.push(`${label}.topic: appears truncated at a trailing Italian preposition`);
+      }
+    }
+    if (!['VERO', 'FALSO'].includes(record.answer)) errors.push(`${label}.answer: must be VERO or FALSO`);
+    if (!Number.isSafeInteger(record.page) || record.page < 1) errors.push(`${label}.page: must be a positive integer`);
+    if (typeof record.hasFigureRef !== 'boolean') errors.push(`${label}.hasFigureRef: must be a boolean`);
+    if (!(record.image === undefined || record.image === null || (typeof record.image === 'string' && record.image.trim()))) {
+      errors.push(`${label}.image: expected a non-empty path or null`);
+    }
+  });
+
+  const supportTopics = new Set();
+  if (!isObject(support?.lessons)) {
+    errors.push('question bank: lesson support map is required to verify bank_topics');
+  } else {
+    for (const [lessonId, entry] of Object.entries(support.lessons)) {
+      if (!isObject(entry)) continue;
+      if (!Array.isArray(entry.bank_topics) || entry.bank_topics.length === 0) {
+        errors.push(`lesson support ${lessonId}.bank_topics: expected a non-empty array`);
+        continue;
+      }
+      for (const topic of entry.bank_topics) {
+        if (typeof topic !== 'string' || !topic.trim()) {
+          errors.push(`lesson support ${lessonId}.bank_topics: entries must be non-empty strings`);
+          continue;
+        }
+        if (!topics.has(topic)) errors.push(`lesson support ${lessonId}.bank_topics: topic is not present in the question bank`);
+        else supportTopics.add(topic);
+      }
+    }
+    for (const topic of topics) {
+      if (!supportTopics.has(topic)) errors.push(`question bank topic is not mapped to lesson support: ${topic}`);
+    }
+  }
+  return {questions: records.length, topics: topics.size};
 }
 
 function auditModuleSources(module, label, errors) {
@@ -398,14 +486,19 @@ function auditLessonSupport(support, lessonIds, errors) {
   }
 }
 
-function auditProjectData({database, course, support}) {
+function auditProjectData({database, questionBank, course, support}) {
   const errors = [];
+  const warnings = [];
   auditDatabase(database, errors);
+  const bankSummary = auditQuestionBank(questionBank, support, errors, warnings);
   const courseSummary = auditCourse(course, support, errors);
   return {
     errors,
+    warnings,
     summary: {
       databaseRecords: Array.isArray(database) ? database.length : 0,
+      questionBankQuestions: bankSummary.questions,
+      questionBankTopics: bankSummary.topics,
       modules: courseSummary.modules,
       lessons: courseSummary.lessons,
       supportRecords: isObject(support?.lessons) ? Object.keys(support.lessons).length : 0
@@ -426,22 +519,24 @@ function readJson(root, relativePath, errors) {
 function runAudit(root = ROOT) {
   const loadErrors = [];
   const database = readJson(root, FILES.database, loadErrors);
+  const questionBank = readJson(root, FILES.questionBank, loadErrors);
   const course = readJson(root, FILES.course, loadErrors);
   const support = readJson(root, FILES.support, loadErrors);
-  const result = auditProjectData({database, course, support});
+  const result = auditProjectData({database, questionBank, course, support});
   return {...result, errors: [...loadErrors, ...result.errors]};
 }
 
 if (require.main === module) {
   const result = runAudit();
+  for (const warning of result.warnings) console.warn(`WARNING: ${warning}`);
   if (result.errors.length > 0) {
     console.error(`STRICT CONTENT AUDIT FAILED: ${result.errors.length} issue(s)`);
     for (const error of result.errors) console.error(`- ${error}`);
     process.exitCode = 1;
   } else {
-    const {databaseRecords, modules, lessons, supportRecords} = result.summary;
-    console.log(`Strict content audit passed (structural/reference checks only): ${databaseRecords} assistant legal records; ${modules} modules; ${lessons} lessons; ${supportRecords} support records.`);
-    console.log('This audit checks required text, language scripts, citations, source metadata, counts, and lesson/support alignment; it does not certify legal accuracy or completeness.');
+    const {databaseRecords, questionBankQuestions, questionBankTopics, modules, lessons, supportRecords} = result.summary;
+    console.log(`Strict content audit passed (structural/reference checks only): ${databaseRecords} assistant legal records; ${questionBankQuestions} bank questions across ${questionBankTopics} topics; ${modules} modules; ${lessons} lessons; ${supportRecords} support records.`);
+    console.log('This audit checks required text, language scripts, IDs, source metadata, counts, bank-topic/support alignment, and lesson/support alignment; it does not certify legal accuracy or semantic Arabic translation.');
   }
 }
 
