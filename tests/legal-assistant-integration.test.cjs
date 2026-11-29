@@ -6,25 +6,25 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('legal assistant stays on Android study screens and shows an explicit cloud-consent control', () => {
+test('legal assistant stays on Android study screens and requires per-question cloud consent', () => {
   const app = read('src/app.js');
   const ui = read('src/legal-assistant-ui.mjs');
+  const assistant = read('src/legal-assistant.mjs');
   const html = read('index.html');
   assert.match(app, /initializeLegalAssistantUI\(\{isAvailable:\(\)=>Capacitor\.isNativePlatform\(\)&&Capacitor\.getPlatform\(\)==='android'\}\)/u);
   assert.match(app, /legalAssistantUI\.setHomeVisible\(view === 'lessons'\)/u);
   assert.doesNotMatch(app, /setHomeVisible\(view === 'home'/u);
-  assert.doesNotMatch(app, /configureLegalAssistantProxy|NativeFirebaseAppCheck|NativeLegalAssistantProxy/u);
   assert.match(ui, /legalAssistantCloudConsent/u);
-  assert.match(ui, /assistant\.askLegalAssistant\(question, \{allowCloud\}\)/u);
+  assert.match(ui, /assistant\.askLegalAssistant\(question, options\)/u);
+  assert.match(ui, /options\.signal = requestController\.signal/u);
   assert.match(ui, /result\?\.kind === 'ai'/u);
   assert.match(html, /id="legalAssistantCloudConsent" type="checkbox"/u);
   assert.match(html, /pollinations\.ai\/privacy/u);
+  assert.match(assistant, /text\.pollinations\.ai/u);
   assert.match(ui, /fab\.hidden = !visible \|\| !available/u);
 });
 
-test('active assistant returns source-backed local answers first and sends unmatched questions only to Pollinations after consent', () => {
-  const app = read('src/app.js');
-  const bundle = read('public/app.bundle.js');
+test('active assistant answers locally first and only uses the public endpoint after consent', () => {
   const assistant = read('src/legal-assistant.mjs');
   const ui = read('src/legal-assistant-ui.mjs');
   assert.match(assistant, /findLocalLegalAnswer/u);
@@ -35,50 +35,33 @@ test('active assistant returns source-backed local answers first and sends unmat
   assert.match(assistant, /credentials: 'omit'/u);
   assert.match(assistant, /referrerPolicy: 'no-referrer'/u);
   assert.match(ui, /CLOUD_DRAFT_NOTICE/u);
-  assert.doesNotMatch(`${app}\n${bundle}\n${assistant}`, /configureLegalAssistantProxy|NativeFirebaseAppCheck|NativeLegalAssistantProxy|createLegalProxyClient|PINNED_PROXY_HOST|GROQ_API_KEY|GEMINI_API_KEY|api\.groq\.com|generativelanguage\.googleapis\.com/iu);
-  assert.doesNotMatch(assistant, /GoogleAIBackend|getGenerativeModel|firebasevertexai\.googleapis\.com|legal-proxy/u);
 });
 
-test('legacy Worker still checks signed Firebase Auth and App Check before quota; the assistant no longer calls it', () => {
-  const worker = read('worker/index.mjs');
-  const config = read('wrangler.jsonc');
-  const app = read('src/app.js');
-  assert.match(worker, /verifyFirebaseIdToken\(match\[1\], env\)/u);
-  assert.match(worker, /verifyAppCheck\(token, env\)/u);
-  assert.ok(worker.indexOf('if (!userClaims)') < worker.indexOf('takeQuota(env, userClaims.sub)'));
-  assert.ok(worker.indexOf('if (!appClaims)') < worker.indexOf('takeQuota(env, userClaims.sub)'));
-  assert.doesNotMatch(worker, /allowedOrigins\(env\)\.length === 0/u);
-  assert.match(config, /"workers_dev": true/u);
-  assert.match(config, /"FIREBASE_PROJECT_ID": "patente-b-arabic"/u);
-  assert.doesNotMatch(config, /GEMINI_API_KEY|AIza/u);
-  assert.doesNotMatch(app, /configureLegalAssistantProxy|NativeLegalAssistantProxy/u);
-});
-
-test('legacy Android proxy source copies remain matched and are not referenced by the PWA', () => {
-  const app = read('src/app.js');
+test('unused backend implementation and Android bridge files are absent; historical notes remain', () => {
+  const removed = [
+    'worker/index.mjs',
+    'wrangler.jsonc',
+    'src/legal-proxy-assistant.mjs',
+    'src/legal-proxy-client.mjs',
+    'android/app/src/main/java/it/patenteb/sideload/v29/FirebaseAppCheckPlugin.java',
+    'android/app/src/main/java/it/patenteb/sideload/v29/LegalAssistantProxyPlugin.java',
+    'android/app/src/main/java/it/patenteb/sideload/v29/LegalAssistantPinPolicy.java',
+    'native/android/src/main/java/it/patenteb/sideload/v29/LegalAssistantProxyPlugin.java',
+    'native/android/src/main/java/it/patenteb/sideload/v29/LegalAssistantPinPolicy.java',
+    'android/app/src/test/java/it/patenteb/sideload/v29/LegalAssistantPinPolicyTest.java'
+  ];
+  for (const file of removed) assert.equal(fs.existsSync(path.join(root, file)), false, `${file} should not ship`);
   const main = read('android/app/src/main/java/it/patenteb/sideload/v29/MainActivity.java');
-  const nativeMain = read('native/android/src/main/java/it/patenteb/sideload/v29/MainActivity.java');
   const gradle = read('android/app/build.gradle');
-  const appPlugin = read('android/app/src/main/java/it/patenteb/sideload/v29/LegalAssistantProxyPlugin.java');
-  const nativePlugin = read('native/android/src/main/java/it/patenteb/sideload/v29/LegalAssistantProxyPlugin.java');
-  const appPins = read('android/app/src/main/java/it/patenteb/sideload/v29/LegalAssistantPinPolicy.java');
-  const nativePins = read('native/android/src/main/java/it/patenteb/sideload/v29/LegalAssistantPinPolicy.java');
-  assert.equal(main, nativeMain);
-  assert.doesNotMatch(app, /configureLegalAssistantProxy|NativeLegalAssistantProxy/u);
-  assert.match(main, /registerPlugin\(FirebaseAppCheckPlugin\.class\)/u);
-  assert.match(main, /registerPlugin\(LegalAssistantProxyPlugin\.class\)/u);
-  assert.match(main, /installAppCheckProviderFactory\(PlayIntegrityAppCheckProviderFactory\.getInstance\(\)\)/u);
-  assert.match(gradle, /com\.squareup\.okhttp3:okhttp:4\.12\.0/u);
-  assert.match(appPlugin, /certificatePinner\(LegalAssistantPinPolicy\.createCertificatePinner\(\)\)/u);
-  assert.match(appPlugin, /header\("Authorization", "Bearer " \+ firebaseIdToken\)/u);
-  assert.match(appPlugin, /header\("X-Firebase-AppCheck", appCheckToken\)/u);
-  assert.match(appPlugin, /followRedirects\(false\)/u);
-  assert.match(appPlugin, /LegalAssistantPinPolicy\.isAllowedEndpoint\(endpoint\)/u);
-  assert.equal(nativePlugin, appPlugin);
-  assert.equal(nativePins, appPins);
+  const runtimeConfig = read('public/runtime-config.js');
+  assert.doesNotMatch(main, /FirebaseAppCheck|LegalAssistantProxy|PlayIntegrityAppCheck/u);
+  assert.doesNotMatch(gradle, /firebase-appcheck-playintegrity|okhttp3/u);
+  assert.doesNotMatch(runtimeConfig, /legalAssistantProxyEndpoint/u);
+  assert.match(read('worker/README.md'), /سجل تاريخي فقط/u);
+  assert.match(read('worker/TLS-PINNING.md'), /أرشيف فقط/u);
 });
 
-test('traffic summary remains packaged for offline fixtures and the retired Worker only', () => {
+test('traffic summary remains packaged for offline fixtures', () => {
   const sw = read('public/sw.js');
   const builder = read('scripts/build-pwa.cjs');
   const summary = read('public/assets/codice_strada_summary.txt');

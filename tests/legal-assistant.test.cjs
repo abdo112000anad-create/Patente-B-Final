@@ -65,11 +65,70 @@ test('cloud failures return a safe message and never disclose transport errors',
   assert.equal(service.getLastFailure(), 'network-or-timeout');
 });
 
-test('active assistant source contains no Groq, Gemini, provider key, auth token, or legacy proxy path', () => {
+test('enforces a hard cloud timeout even if fetch ignores abort or AbortController is unavailable', async () => {
+  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  let signal;
+  const service = createLegalAssistantService({
+    fetchImpl: (_url, init) => { signal = init.signal; return new Promise(() => {}); },
+    timeoutMs: 20
+  });
+  const result = await service.askLegalAssistant('Domanda non coperta?', {allowCloud: true});
+  assert.equal(result.kind, 'unavailable');
+  assert.equal(signal?.aborted, true);
+  assert.equal(service.getLastFailure(), 'network-or-timeout');
+
+  const withoutAbortController = createLegalAssistantService({
+    fetchImpl: () => new Promise(() => {}),
+    timeoutMs: 20,
+    AbortControllerImpl: null
+  });
+  const fallbackResult = await withoutAbortController.askLegalAssistant('Domanda non coperta?', {allowCloud: true});
+  assert.equal(fallbackResult.kind, 'unavailable');
+  assert.equal(withoutAbortController.getLastFailure(), 'network-or-timeout');
+});
+
+test('rejects unsuccessful HTTP, unexpected content type, empty replies, and oversized replies', async () => {
+  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  const cases = [
+    {response: new Response('busy', {status: 503, headers: {'content-type': 'text/plain'}}), failure: 'http-or-content-type'},
+    {response: new Response('{"answer":"no"}', {headers: {'content-type': 'application/json'}}), failure: 'http-or-content-type'},
+    {response: new Response('', {headers: {'content-type': 'text/plain'}}), failure: 'empty-or-large-response'},
+    {response: new Response('x'.repeat(12_001), {headers: {'content-type': 'text/plain'}}), failure: 'empty-or-large-response'}
+  ];
+  for (const item of cases) {
+    const service = createLegalAssistantService({fetchImpl: async () => item.response});
+    const result = await service.askLegalAssistant('Domanda non coperta?', {allowCloud: true});
+    assert.equal(result.kind, 'unavailable');
+    assert.equal(service.getLastFailure(), item.failure);
+    assert.doesNotMatch(result.answer, /busy|answer|x{50}/u);
+  }
+});
+
+test('cancels a pending cloud request when its caller aborts', async () => {
+  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  const caller = new AbortController();
+  let requestSignal;
+  const service = createLegalAssistantService({
+    fetchImpl: (_url, init) => new Promise((_, reject) => {
+      requestSignal = init.signal;
+      init.signal.addEventListener('abort', () => reject(new Error('aborted')), {once: true});
+    }),
+    timeoutMs: 1_000
+  });
+  const pending = service.askLegalAssistant('Domanda non coperta?', {allowCloud: true, signal: caller.signal});
+  await new Promise(resolve => setImmediate(resolve));
+  caller.abort();
+  const result = await pending;
+  assert.equal(result.kind, 'cancelled');
+  assert.equal(requestSignal.aborted, true);
+  assert.equal(service.getLastFailure(), null);
+});
+
+test('active assistant source contains no legacy proxy path or server credential', () => {
   const assistant = read('src/legal-assistant.mjs');
   const app = read('src/app.js');
   assert.match(assistant, /https:\/\/text\.pollinations\.ai\//u);
-  assert.doesNotMatch(`${assistant}\n${app}`, /GROQ_API_KEY|GEMINI_API_KEY|api\.groq\.com|generativelanguage\.googleapis\.com|firebasevertexai\.googleapis\.com|NativeLegalAssistantProxy|configureLegalAssistantProxy|LegalAssistantProxy/u);
+  assert.doesNotMatch(`${assistant}\n${app}`, /createLegalProxyClient|NativeLegalAssistantProxy|configureLegalAssistantProxy|Authorization:\s*Bearer/u);
 });
 
 test('the chat UI is dark, Android-only, consent-based, bounded, and does not store chat history', () => {

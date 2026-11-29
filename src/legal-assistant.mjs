@@ -38,6 +38,8 @@ function stopOrParkingAnswer(question) {
 }
 
 async function readBoundedText(response) {
+  const declaredLength = Number(response.headers?.get?.('content-length'));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_RESPONSE_BYTES) throw new Error('response-too-large');
   const reader = response.body?.getReader?.();
   if (!reader) {
     const text = await response.text();
@@ -53,7 +55,7 @@ async function readBoundedText(response) {
       if (done) break;
       bytes += value.byteLength;
       if (bytes > MAX_RESPONSE_BYTES) {
-        await reader.cancel();
+        try { await reader.cancel(); } catch {}
         throw new Error('response-too-large');
       }
       parts.push(decoder.decode(value, {stream: true}));
@@ -101,7 +103,8 @@ export function createLocalLegalAssistantService() {
 export function createLegalAssistantService({
   localAssistant = createLocalLegalAssistantService(),
   fetchImpl = (...args) => globalThis.fetch(...args),
-  timeoutMs = 15_000
+  timeoutMs = 15_000,
+  AbortControllerImpl = globalThis.AbortController
 } = {}) {
   let lastFailure = null;
 
@@ -109,7 +112,7 @@ export function createLegalAssistantService({
     try { return await localAssistant.initLegalAssistant() === true; } catch { return false; }
   }
 
-  async function askLegalAssistant(userQuestion, {allowCloud = false} = {}) {
+  async function askLegalAssistant(userQuestion, {allowCloud = false, signal} = {}) {
     const localResult = await localAssistant.askLegalAssistant(userQuestion);
     if (localResult?.kind !== 'not-found') return localResult;
     if (allowCloud !== true) {
@@ -122,38 +125,82 @@ export function createLegalAssistantService({
       lastFailure = 'unavailable';
       return {kind: 'unavailable', answer: CLOUD_UNAVAILABLE_MESSAGE, sources: []};
     }
+    if (signal?.aborted) return {kind: 'cancelled', answer: '', sources: []};
 
-    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const controller = typeof AbortControllerImpl === 'function' ? new AbortControllerImpl() : null;
+    const effectiveTimeoutMs = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 15_000;
     let timer;
+    let onExternalAbort = null;
     try {
-      const question = userQuestion.trim();
-      const prompt = `${CLOUD_PROMPT_PREFIX}${question}`;
-      if (controller && Number.isFinite(timeoutMs) && timeoutMs > 0) timer = setTimeout(() => controller.abort(), timeoutMs);
-      const response = await fetchImpl(`${POLLINATIONS_ENDPOINT}${encodeURIComponent(prompt)}`, {
-        method: 'GET',
-        mode: 'cors',
-        credentials: 'omit',
-        referrerPolicy: 'no-referrer',
-        redirect: 'error',
-        ...(controller ? {signal: controller.signal} : {})
-      });
-      if (!response?.ok || !/^text\/plain(?:\s*;|$)/iu.test(response.headers?.get?.('content-type') || '')) {
-        lastFailure = 'http-or-content-type';
-        return {kind: 'unavailable', answer: CLOUD_UNAVAILABLE_MESSAGE, sources: []};
+      let resolveCancellation;
+      const cancellationPromise = typeof signal?.addEventListener === 'function'
+        ? new Promise(resolve => { resolveCancellation = resolve; })
+        : null;
+      onExternalAbort = () => {
+        if (controller) controller.abort();
+        resolveCancellation?.({kind: 'cancelled'});
+      };
+      if (cancellationPromise) {
+        signal.addEventListener('abort', onExternalAbort, {once: true});
+        if (signal.aborted) {
+          onExternalAbort();
+          lastFailure = null;
+          return {kind: 'cancelled', answer: '', sources: []};
+        }
       }
-      const answer = (await readBoundedText(response)).trim();
-      if (!answer || [...answer].length > MAX_RESPONSE_BYTES) {
-        lastFailure = 'empty-or-large-response';
+
+      const timeoutPromise = new Promise((_, reject) => {
+        timer = setTimeout(() => {
+          if (controller) controller.abort();
+          const error = new Error('request-timeout');
+          error.code = 'request-timeout';
+          reject(error);
+        }, effectiveTimeoutMs);
+      });
+
+      const requestPromise = (async () => {
+        const question = userQuestion.trim();
+        const prompt = `${CLOUD_PROMPT_PREFIX}${question}`;
+        const response = await fetchImpl(`${POLLINATIONS_ENDPOINT}${encodeURIComponent(prompt)}`, {
+          method: 'GET',
+          mode: 'cors',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          redirect: 'error',
+          ...(controller ? {signal: controller.signal} : {})
+        });
+        if (!response?.ok || !/^text\/plain(?:\s*;|$)/iu.test(response.headers?.get?.('content-type') || '')) {
+          return {failure: 'http-or-content-type'};
+        }
+        const answer = (await readBoundedText(response)).trim();
+        if (!answer || [...answer].length > MAX_RESPONSE_BYTES) {
+          return {failure: 'empty-or-large-response'};
+        }
+        return {answer};
+      })();
+
+      const races = [requestPromise, timeoutPromise];
+      if (cancellationPromise) races.push(cancellationPromise);
+      const outcome = await Promise.race(races);
+      if (outcome?.kind === 'cancelled') {
+        lastFailure = null;
+        return {kind: 'cancelled', answer: '', sources: []};
+      }
+      if (outcome?.failure) {
+        lastFailure = outcome.failure;
         return {kind: 'unavailable', answer: CLOUD_UNAVAILABLE_MESSAGE, sources: []};
       }
       lastFailure = null;
-      return {kind: 'ai', answer, sources: [], verified: false, provider: 'Pollinations Free API Classic'};
-    } catch {
-      lastFailure = 'network-or-timeout';
+      return {kind: 'ai', answer: outcome.answer, sources: [], verified: false, provider: 'Pollinations Free API Classic'};
+    } catch (error) {
+      lastFailure = error?.message === 'response-too-large' ? 'empty-or-large-response' : 'network-or-timeout';
       return {kind: 'unavailable', answer: CLOUD_UNAVAILABLE_MESSAGE, sources: []};
     } finally {
       if (controller) controller.abort();
       if (timer) clearTimeout(timer);
+      if (onExternalAbort && typeof signal?.removeEventListener === 'function') {
+        signal.removeEventListener('abort', onExternalAbort);
+      }
     }
   }
 

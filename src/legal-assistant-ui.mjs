@@ -42,6 +42,8 @@ export function initializeLegalAssistantUI({
   let sending = false;
   let welcomed = false;
   let initializing = false;
+  let requestGeneration = 0;
+  let activeRequestController = null;
 
   function scrollToLatest() {
     history.scrollTop = history.scrollHeight;
@@ -96,6 +98,14 @@ export function initializeLegalAssistantUI({
     sendButton.disabled = sending || !input.value.trim() || [...input.value].length > MAX_QUESTION_LENGTH;
   }
 
+  function cancelCurrentRequest() {
+    requestGeneration += 1;
+    if (activeRequestController) activeRequestController.abort();
+    activeRequestController = null;
+    sending = false;
+    updateSendButton();
+  }
+
   function updateCharacterCount() {
     if (characterCount) characterCount.textContent = `${[...input.value].length}/${MAX_QUESTION_LENGTH}`;
     updateSendButton();
@@ -125,7 +135,10 @@ export function initializeLegalAssistantUI({
 
   fab.addEventListener('click', openDialog);
   closeButton.addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => { if (cloudConsent) cloudConsent.checked = false; });
+  dialog.addEventListener('close', () => {
+    if (cloudConsent) cloudConsent.checked = false;
+    cancelCurrentRequest();
+  });
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();
   });
@@ -138,6 +151,9 @@ export function initializeLegalAssistantUI({
 
     const allowCloud = cloudConsent?.checked === true;
     if (cloudConsent) cloudConsent.checked = false;
+    const requestId = ++requestGeneration;
+    const requestController = typeof AbortController === 'function' ? new AbortController() : null;
+    activeRequestController = requestController;
     sending = true;
     updateSendButton();
     appendMessage('user', question);
@@ -149,17 +165,27 @@ export function initializeLegalAssistantUI({
     const pending = appendMessage('assistant', 'جارٍ البحث… · Ricerca…');
     try {
       const ready = await assistant.initLegalAssistant();
-      const result = ready ? await assistant.askLegalAssistant(question, {allowCloud}) : NOT_READY_MESSAGE;
+      if (requestId !== requestGeneration || !dialog.open) return;
+      const options = {allowCloud};
+      if (requestController) options.signal = requestController.signal;
+      const result = ready ? await assistant.askLegalAssistant(question, options) : NOT_READY_MESSAGE;
+      if (requestId !== requestGeneration || !dialog.open) return;
       renderResult(pending, result);
       if (status) status.textContent = '';
     } catch {
+      if (requestId !== requestGeneration || !dialog.open) return;
       renderResult(pending, REQUEST_ERROR_MESSAGE);
       if (status) status.textContent = '';
       console.warn('Legal assistant UI request failed.');
     } finally {
-      await new Promise(resolve => setTimeoutImpl(resolve, 2000));
-      sending = false;
-      updateSendButton();
+      if (requestId === requestGeneration) {
+        await new Promise(resolve => setTimeoutImpl(resolve, 2000));
+        if (requestId === requestGeneration) {
+          if (activeRequestController === requestController) activeRequestController = null;
+          sending = false;
+          updateSendButton();
+        }
+      }
     }
   });
 

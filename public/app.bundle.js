@@ -47651,8 +47651,10 @@ This typically indicates that your device does not have a healthy Internet conne
     };
   }
   async function readBoundedText(response) {
-    var _a12, _b, _c;
-    const reader = (_b = (_a12 = response.body) == null ? void 0 : _a12.getReader) == null ? void 0 : _b.call(_a12);
+    var _a12, _b, _c, _d, _e;
+    const declaredLength = Number((_b = (_a12 = response.headers) == null ? void 0 : _a12.get) == null ? void 0 : _b.call(_a12, "content-length"));
+    if (Number.isFinite(declaredLength) && declaredLength > MAX_RESPONSE_BYTES) throw new Error("response-too-large");
+    const reader = (_d = (_c = response.body) == null ? void 0 : _c.getReader) == null ? void 0 : _d.call(_c);
     if (!reader) {
       const text2 = await response.text();
       if (new TextEncoder().encode(text2).byteLength > MAX_RESPONSE_BYTES) throw new Error("response-too-large");
@@ -47667,7 +47669,10 @@ This typically indicates that your device does not have a healthy Internet conne
         if (done) break;
         bytes += value.byteLength;
         if (bytes > MAX_RESPONSE_BYTES) {
-          await reader.cancel();
+          try {
+            await reader.cancel();
+          } catch {
+          }
           throw new Error("response-too-large");
         }
         parts.push(decoder.decode(value, { stream: true }));
@@ -47675,7 +47680,7 @@ This typically indicates that your device does not have a healthy Internet conne
       parts.push(decoder.decode());
       return parts.join("");
     } finally {
-      (_c = reader.releaseLock) == null ? void 0 : _c.call(reader);
+      (_e = reader.releaseLock) == null ? void 0 : _e.call(reader);
     }
   }
   function createLocalLegalAssistantService() {
@@ -47710,7 +47715,8 @@ This typically indicates that your device does not have a healthy Internet conne
   function createLegalAssistantService({
     localAssistant = createLocalLegalAssistantService(),
     fetchImpl = (...args) => globalThis.fetch(...args),
-    timeoutMs = 15e3
+    timeoutMs = 15e3,
+    AbortControllerImpl = globalThis.AbortController
   } = {}) {
     let lastFailure = null;
     async function initLegalAssistant2() {
@@ -47720,8 +47726,7 @@ This typically indicates that your device does not have a healthy Internet conne
         return false;
       }
     }
-    async function askLegalAssistant2(userQuestion, { allowCloud = false } = {}) {
-      var _a12, _b;
+    async function askLegalAssistant2(userQuestion, { allowCloud = false, signal } = {}) {
       const localResult = await localAssistant.askLegalAssistant(userQuestion);
       if ((localResult == null ? void 0 : localResult.kind) !== "not-found") return localResult;
       if (allowCloud !== true) {
@@ -47734,37 +47739,79 @@ This typically indicates that your device does not have a healthy Internet conne
         lastFailure = "unavailable";
         return { kind: "unavailable", answer: CLOUD_UNAVAILABLE_MESSAGE, sources: [] };
       }
-      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      if (signal == null ? void 0 : signal.aborted) return { kind: "cancelled", answer: "", sources: [] };
+      const controller = typeof AbortControllerImpl === "function" ? new AbortControllerImpl() : null;
+      const effectiveTimeoutMs = Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 15e3;
       let timer;
+      let onExternalAbort = null;
       try {
-        const question = userQuestion.trim();
-        const prompt = `${CLOUD_PROMPT_PREFIX}${question}`;
-        if (controller && Number.isFinite(timeoutMs) && timeoutMs > 0) timer = setTimeout(() => controller.abort(), timeoutMs);
-        const response = await fetchImpl(`${POLLINATIONS_ENDPOINT}${encodeURIComponent(prompt)}`, {
-          method: "GET",
-          mode: "cors",
-          credentials: "omit",
-          referrerPolicy: "no-referrer",
-          redirect: "error",
-          ...controller ? { signal: controller.signal } : {}
-        });
-        if (!(response == null ? void 0 : response.ok) || !/^text\/plain(?:\s*;|$)/iu.test(((_b = (_a12 = response.headers) == null ? void 0 : _a12.get) == null ? void 0 : _b.call(_a12, "content-type")) || "")) {
-          lastFailure = "http-or-content-type";
-          return { kind: "unavailable", answer: CLOUD_UNAVAILABLE_MESSAGE, sources: [] };
+        let resolveCancellation;
+        const cancellationPromise = typeof (signal == null ? void 0 : signal.addEventListener) === "function" ? new Promise((resolve) => {
+          resolveCancellation = resolve;
+        }) : null;
+        onExternalAbort = () => {
+          if (controller) controller.abort();
+          resolveCancellation == null ? void 0 : resolveCancellation({ kind: "cancelled" });
+        };
+        if (cancellationPromise) {
+          signal.addEventListener("abort", onExternalAbort, { once: true });
+          if (signal.aborted) {
+            onExternalAbort();
+            lastFailure = null;
+            return { kind: "cancelled", answer: "", sources: [] };
+          }
         }
-        const answer = (await readBoundedText(response)).trim();
-        if (!answer || [...answer].length > MAX_RESPONSE_BYTES) {
-          lastFailure = "empty-or-large-response";
+        const timeoutPromise = new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            if (controller) controller.abort();
+            const error = new Error("request-timeout");
+            error.code = "request-timeout";
+            reject(error);
+          }, effectiveTimeoutMs);
+        });
+        const requestPromise = (async () => {
+          var _a12, _b;
+          const question = userQuestion.trim();
+          const prompt = `${CLOUD_PROMPT_PREFIX}${question}`;
+          const response = await fetchImpl(`${POLLINATIONS_ENDPOINT}${encodeURIComponent(prompt)}`, {
+            method: "GET",
+            mode: "cors",
+            credentials: "omit",
+            referrerPolicy: "no-referrer",
+            redirect: "error",
+            ...controller ? { signal: controller.signal } : {}
+          });
+          if (!(response == null ? void 0 : response.ok) || !/^text\/plain(?:\s*;|$)/iu.test(((_b = (_a12 = response.headers) == null ? void 0 : _a12.get) == null ? void 0 : _b.call(_a12, "content-type")) || "")) {
+            return { failure: "http-or-content-type" };
+          }
+          const answer = (await readBoundedText(response)).trim();
+          if (!answer || [...answer].length > MAX_RESPONSE_BYTES) {
+            return { failure: "empty-or-large-response" };
+          }
+          return { answer };
+        })();
+        const races = [requestPromise, timeoutPromise];
+        if (cancellationPromise) races.push(cancellationPromise);
+        const outcome = await Promise.race(races);
+        if ((outcome == null ? void 0 : outcome.kind) === "cancelled") {
+          lastFailure = null;
+          return { kind: "cancelled", answer: "", sources: [] };
+        }
+        if (outcome == null ? void 0 : outcome.failure) {
+          lastFailure = outcome.failure;
           return { kind: "unavailable", answer: CLOUD_UNAVAILABLE_MESSAGE, sources: [] };
         }
         lastFailure = null;
-        return { kind: "ai", answer, sources: [], verified: false, provider: "Pollinations Free API Classic" };
-      } catch {
-        lastFailure = "network-or-timeout";
+        return { kind: "ai", answer: outcome.answer, sources: [], verified: false, provider: "Pollinations Free API Classic" };
+      } catch (error) {
+        lastFailure = (error == null ? void 0 : error.message) === "response-too-large" ? "empty-or-large-response" : "network-or-timeout";
         return { kind: "unavailable", answer: CLOUD_UNAVAILABLE_MESSAGE, sources: [] };
       } finally {
         if (controller) controller.abort();
         if (timer) clearTimeout(timer);
+        if (onExternalAbort && typeof (signal == null ? void 0 : signal.removeEventListener) === "function") {
+          signal.removeEventListener("abort", onExternalAbort);
+        }
       }
     }
     return { initLegalAssistant: initLegalAssistant2, askLegalAssistant: askLegalAssistant2, getLastFailure: () => lastFailure };
@@ -47813,6 +47860,8 @@ This typically indicates that your device does not have a healthy Internet conne
     let sending = false;
     let welcomed = false;
     let initializing = false;
+    let requestGeneration = 0;
+    let activeRequestController = null;
     function scrollToLatest() {
       history.scrollTop = history.scrollHeight;
     }
@@ -47862,6 +47911,13 @@ This typically indicates that your device does not have a healthy Internet conne
     function updateSendButton() {
       sendButton.disabled = sending || !input.value.trim() || [...input.value].length > MAX_QUESTION_LENGTH;
     }
+    function cancelCurrentRequest() {
+      requestGeneration += 1;
+      if (activeRequestController) activeRequestController.abort();
+      activeRequestController = null;
+      sending = false;
+      updateSendButton();
+    }
     function updateCharacterCount() {
       if (characterCount) characterCount.textContent = `${[...input.value].length}/${MAX_QUESTION_LENGTH}`;
       updateSendButton();
@@ -47893,6 +47949,7 @@ This typically indicates that your device does not have a healthy Internet conne
     closeButton.addEventListener("click", () => dialog.close());
     dialog.addEventListener("close", () => {
       if (cloudConsent) cloudConsent.checked = false;
+      cancelCurrentRequest();
     });
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
@@ -47905,6 +47962,9 @@ This typically indicates that your device does not have a healthy Internet conne
       if (!question || [...question].length > MAX_QUESTION_LENGTH) return;
       const allowCloud = (cloudConsent == null ? void 0 : cloudConsent.checked) === true;
       if (cloudConsent) cloudConsent.checked = false;
+      const requestId = ++requestGeneration;
+      const requestController = typeof AbortController === "function" ? new AbortController() : null;
+      activeRequestController = requestController;
       sending = true;
       updateSendButton();
       appendMessage("user", question);
@@ -47914,17 +47974,27 @@ This typically indicates that your device does not have a healthy Internet conne
       const pending = appendMessage("assistant", "جارٍ البحث… · Ricerca…");
       try {
         const ready = await assistant.initLegalAssistant();
-        const result = ready ? await assistant.askLegalAssistant(question, { allowCloud }) : NOT_READY_MESSAGE;
+        if (requestId !== requestGeneration || !dialog.open) return;
+        const options = { allowCloud };
+        if (requestController) options.signal = requestController.signal;
+        const result = ready ? await assistant.askLegalAssistant(question, options) : NOT_READY_MESSAGE;
+        if (requestId !== requestGeneration || !dialog.open) return;
         renderResult(pending, result);
         if (status) status.textContent = "";
       } catch {
+        if (requestId !== requestGeneration || !dialog.open) return;
         renderResult(pending, REQUEST_ERROR_MESSAGE);
         if (status) status.textContent = "";
         console.warn("Legal assistant UI request failed.");
       } finally {
-        await new Promise((resolve) => setTimeoutImpl(resolve, 2e3));
-        sending = false;
-        updateSendButton();
+        if (requestId === requestGeneration) {
+          await new Promise((resolve) => setTimeoutImpl(resolve, 2e3));
+          if (requestId === requestGeneration) {
+            if (activeRequestController === requestController) activeRequestController = null;
+            sending = false;
+            updateSendButton();
+          }
+        }
       }
     });
     updateCharacterCount();
