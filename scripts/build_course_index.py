@@ -14,7 +14,7 @@ LABELS=ROOT/'data/topic-labels.json'
 
 # Exact Italian subject names copied from the ministry question bank.
 TOPIC_AR={
-"Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di":"الوقاية من حوادث الطريق والتصرف عند وقوعها وخصائص القيادة في الحالات المختلفة",
+"Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di motocicli":"الوقاية من حوادث الطريق والتصرف عند وقوعها وخصائص القيادة في الحالات المختلفة",
 "Definizioni stradali e di traffico; definizioni e classificazione dei veicoli; doveri del conducente nell'uso della strada":"مصطلحات الطريق والمرور وتعريف المركبات وتصنيفها وواجبات السائق",
 "Dispositivi di equipaggiamento: funzione ed uso; cinture di sicurezza e sistemi di ritenuta per bambini; casco protettivo;":"تجهيزات المركبة ووظائفها واستخدامها؛ أحزمة الأمان ومقاعد الأطفال والخوذة الواقية",
 "Distanza di sicurezza":"مسافة الأمان",
@@ -26,9 +26,9 @@ TOPIC_AR={
 "Limitazione dei consumi; rispetto dell'ambiente; inquinamento: atmosferico, acustico, da cattivo smaltimento dei rifiuti":"ترشيد الاستهلاك واحترام البيئة والتلوث الهوائي والضوضائي والتخلص غير السليم من النفايات",
 "Limiti di velocità; pericolo e intralcio alla circolazione; comportamenti ai passaggi a livello":"حدود السرعة ومخاطر الطريق وإعاقة السير والتصرف عند معابر السكك الحديدية",
 "Norme sul sorpasso":"قواعد التجاوز",
-"Norme sulla circol. dei veicoli; pos. dei veicoli sulla carreggiata; cambio di direz. di corsia (svolta); comp. in presenza di":"قواعد سير المركبات وموضعها على الطريق وتغيير المسار والانعطاف والتصرف قرب مستخدمي الطريق",
+"Norme sulla circol. dei veicoli; pos. dei veicoli sulla carreggiata; cambio di direz. di corsia (svolta); comp. in presenza di funerali, cortei, convogli militari; comp. agli incroci; norme di prec.; obblighi verso veicoli di Polizia e di emergenza; rischi legati a manovra e a guida dei diversi tipi di veicolo e relativo campo visivo del cond.":"قواعد سير المركبات وموضعها على الطريق وتغيير المسار والانعطاف والتصرف قرب مستخدمي الطريق",
 "Pannelli integrativi dei segnali":"اللوحات التكميلية لإشارات المرور",
-"Patenti di guida; documenti di circolazione del veicolo; obbligo verso funzionari ed agenti; sistema sanzionatorio; patente a":"رخص القيادة ووثائق المركبة والتعامل مع الموظفين وأعوان المرور ونظام العقوبات والرخصة",
+"Patenti di guida; documenti di circolazione del veicolo; obbligo verso funzionari ed agenti; sistema sanzionatorio; patente a punti; uso di lenti e di altri apparecchi":"رخص القيادة ووثائق المركبة والتعامل مع الموظفين وأعوان المرور ونظام العقوبات والرخصة",
 "Responsabilità civile, penale, amministrativa; assicurazione R.C.A.; altre forme assicurative legate al veicolo":"المسؤولية المدنية والجنائية والإدارية وتأمين المسؤولية الإلزامي R.C.A. والتأمينات الأخرى",
 "Segnalazioni semaforiche; segnalazioni degli agenti del traffico":"إشارات المرور الضوئية وإشارات رجال المرور",
 "Segnaletica orizzontale; segni sugli ostacoli":"العلامات الأرضية على الطريق والعلامات على العوائق",
@@ -76,8 +76,8 @@ LESSON_MAP={
  (['Esempi di precedenza (ordine di precedenza agli incroci)'],23053),
 ],
 'movement-overtaking':[
- (['Norme sulla circol. dei veicoli; pos. dei veicoli sulla carreggiata; cambio di direz. di corsia (svolta); comp. in presenza di'],22789),
- (['Norme sulla circol. dei veicoli; pos. dei veicoli sulla carreggiata; cambio di direz. di corsia (svolta); comp. in presenza di'],22662),
+ (['Norme sulla circol. dei veicoli; pos. dei veicoli sulla carreggiata; cambio di direz. di corsia (svolta); comp. in presenza di funerali, cortei, convogli militari; comp. agli incroci; norme di prec.; obblighi verso veicoli di Polizia e di emergenza; rischi legati a manovra e a guida dei diversi tipi di veicolo e relativo campo visivo del cond.'],22789),
+ (['Norme sulla circol. dei veicoli; pos. dei veicoli sulla carreggiata; cambio di direz. di corsia (svolta); comp. in presenza di funerali, cortei, convogli militari; comp. agli incroci; norme di prec.; obblighi verso veicoli di Polizia e di emergenza; rischi legati a manovra e a guida dei diversi tipi di veicolo e relativo campo visivo del cond.'],22662),
  (['Norme sul sorpasso'],21906),
  (['Distanza di sicurezza'],21547),
 ],
@@ -95,15 +95,15 @@ LESSON_MAP={
  (['Uso delle luci; uso dei dispositivi acustici; spie e simboli'],24216),
 ],
 'documents-liability':[
- (['Patenti di guida; documenti di circolazione del veicolo; obbligo verso funzionari ed agenti; sistema sanzionatorio; patente a'],'local'),
- (['Patenti di guida; documenti di circolazione del veicolo; obbligo verso funzionari ed agenti; sistema sanzionatorio; patente a'],'local'),
+ (['Patenti di guida; documenti di circolazione del veicolo; obbligo verso funzionari ed agenti; sistema sanzionatorio; patente a punti; uso di lenti e di altri apparecchi'],'local'),
+ (['Patenti di guida; documenti di circolazione del veicolo; obbligo verso funzionari ed agenti; sistema sanzionatorio; patente a punti; uso di lenti e di altri apparecchi'],'local'),
  (['Responsabilità civile, penale, amministrativa; assicurazione R.C.A.; altre forme assicurative legate al veicolo'],'local'),
  (['Responsabilità civile, penale, amministrativa; assicurazione R.C.A.; altre forme assicurative legate al veicolo'],'local'),
 ],
 'driver-health-environment':[
  (['Guida in relazione alle qualità e condizioni fisiche e psichiche; alcool, droga e farmaci ; primo soccorso'],'local'),
- (['Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di'],'local'),
- (['Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di','Guida in relazione alle qualità e condizioni fisiche e psichiche; alcool, droga e farmaci ; primo soccorso'],'local'),
+ (['Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di motocicli'],'local'),
+ (['Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di motocicli','Guida in relazione alle qualità e condizioni fisiche e psichiche; alcool, droga e farmaci ; primo soccorso'],'local'),
  (['Limitazione dei consumi; rispetto dell\'ambiente; inquinamento: atmosferico, acustico, da cattivo smaltimento dei rifiuti'],'local'),
 ],
 }
