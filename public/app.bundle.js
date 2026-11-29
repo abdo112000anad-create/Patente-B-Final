@@ -47467,6 +47467,105 @@ This typically indicates that your device does not have a healthy Internet conne
     return matches[0].entry;
   }
 
+  // src/local-legal-gatekeeper.mjs
+  var ITALIAN_ARTICLE_REFERENCE = /\bArt\.\s*(\d+)\b/iu;
+  var ARABIC_ARTICLE_REFERENCE = /المادة\s*(\d+)(?!\d)/u;
+  var SOURCE_ARTICLE_REFERENCE = /\bArt\.\s*(\d+)\b/iu;
+  var CORRUPTED_TEXT = /(?:\uFFFD|Ã[\u0080-\u00BF]|Â[\u0080-\u00BF]|â€|ï¿½)/u;
+  var ARABIC_SCRIPT = new RegExp("\\p{Script=Arabic}", "u");
+  var LATIN_SCRIPT = new RegExp("\\p{Script=Latin}", "u");
+  var MINIMUM_LENGTHS = Object.freeze({
+    question_ar: 8,
+    question_it: 8,
+    answer_ar: 15,
+    answer_it: 15
+  });
+  var ROAD_FEE_TERMS = /* @__PURE__ */ new Set([
+    "رسوم",
+    "اجره",
+    "pedaggio",
+    "pedaggi",
+    "casello",
+    "caselli",
+    "tariffa",
+    "tariffe",
+    "toll",
+    "tolls"
+  ]);
+  var ROAD_CLOSURE_TERMS = /* @__PURE__ */ new Set([
+    "اغلاق",
+    "مغلق",
+    "مغلقه",
+    "chiusura",
+    "chiusure",
+    "chiuso",
+    "chiusa",
+    "chiudere",
+    "chiude",
+    "chiudono",
+    "closure",
+    "closing",
+    "closed"
+  ]);
+  var CURRENT_DATABASE_CATEGORIES = /* @__PURE__ */ new Set(["velocita", "precedenze"]);
+  function rejected(reason) {
+    return { ok: false, reason };
+  }
+  function expectedArticleNumber(record) {
+    if (!Array.isArray(record.sources) || record.sources.length === 0) return null;
+    const numbers = record.sources.map((source) => {
+      var _a12;
+      if (!source || typeof source.reference !== "string") return null;
+      return ((_a12 = SOURCE_ARTICLE_REFERENCE.exec(source.reference)) == null ? void 0 : _a12[1]) ?? null;
+    });
+    if (numbers.some((number) => number === null) || new Set(numbers).size !== 1) return null;
+    return numbers[0];
+  }
+  function textIsValid(record, field, minimumLength) {
+    const value = record[field];
+    return typeof value === "string" && [...value.trim()].length >= minimumLength && !CORRUPTED_TEXT.test(value);
+  }
+  function hasLanguageDominance(value, languagePattern, citationPattern = null) {
+    const body = citationPattern ? value.replace(citationPattern, " ") : value;
+    const letters = [...body].filter((character) => new RegExp("\\p{L}", "u").test(character));
+    if (!letters.length) return false;
+    const matchingLetters = letters.filter((character) => languagePattern.test(character)).length;
+    return matchingLetters / letters.length >= 0.6;
+  }
+  function categoryMatchesQuery(userQuery, record) {
+    const category = normalizeLegalQuery(record.category)[0];
+    if (!CURRENT_DATABASE_CATEGORIES.has(category)) return true;
+    const terms = new Set(normalizeLegalQuery(userQuery));
+    const mentionsRoadFees = [...terms].some((term) => ROAD_FEE_TERMS.has(term));
+    const mentionsRoadClosure = [...terms].some((term) => ROAD_CLOSURE_TERMS.has(term));
+    return !mentionsRoadFees && !mentionsRoadClosure;
+  }
+  var StrictLegalGatekeeper = class {
+    enforceLegalIntegrity(userQuery, record) {
+      var _a12, _b;
+      if (!record) return rejected("no-record");
+      const articleNumber = expectedArticleNumber(record);
+      if (!articleNumber) return rejected("missing-or-conflicting-source-reference");
+      const italianReference = typeof record.answer_it === "string" ? (_a12 = ITALIAN_ARTICLE_REFERENCE.exec(record.answer_it)) == null ? void 0 : _a12[1] : null;
+      if (!italianReference) return rejected("missing-italian-legal-reference");
+      if (italianReference !== articleNumber) return rejected("italian-legal-reference-mismatch");
+      const arabicReference = typeof record.answer_ar === "string" ? (_b = ARABIC_ARTICLE_REFERENCE.exec(record.answer_ar)) == null ? void 0 : _b[1] : null;
+      if (!arabicReference) return rejected("missing-arabic-legal-reference");
+      if (arabicReference !== articleNumber) return rejected("arabic-legal-reference-mismatch");
+      if (Object.entries(MINIMUM_LENGTHS).some(
+        ([field, minimum]) => !textIsValid(record, field, minimum)
+      )) return rejected("linguistic-integrity-failure");
+      if (!hasLanguageDominance(record.question_ar, ARABIC_SCRIPT) || !hasLanguageDominance(record.answer_ar, ARABIC_SCRIPT, ARABIC_ARTICLE_REFERENCE) || !hasLanguageDominance(record.question_it, LATIN_SCRIPT) || !hasLanguageDominance(record.answer_it, LATIN_SCRIPT, ITALIAN_ARTICLE_REFERENCE)) {
+        return rejected("language-script-mismatch");
+      }
+      if (typeof record.category !== "string" || !record.category.trim()) {
+        return rejected("missing-category");
+      }
+      if (!categoryMatchesQuery(userQuery, record)) return rejected("context-mismatch");
+      return { ok: true, record };
+    }
+  };
+
   // src/legal-assistant.mjs
   var MAX_QUESTION_LENGTH = 200;
   var EMPTY_MESSAGE = "اكتب سؤالك أولًا. · Scrivi prima la tua domanda.";
@@ -47476,6 +47575,7 @@ This typically indicates that your device does not have a healthy Internet conne
     return /[\u0600-\u06ff]/u.test(text2);
   }
   function createLegalAssistantService() {
+    const gatekeeper = new StrictLegalGatekeeper();
     async function initLegalAssistant2() {
       return true;
     }
@@ -47487,12 +47587,15 @@ This typically indicates that your device does not have a healthy Internet conne
       }
       const entry = findLocalLegalAnswer(question);
       if (!entry) return { kind: "not-found", answer: NOT_FOUND_MESSAGE, sources: [] };
+      const integrity = gatekeeper.enforceLegalIntegrity(question, entry);
+      if (!integrity.ok) return { kind: "not-found", answer: NOT_FOUND_MESSAGE, sources: [] };
+      const validatedEntry = integrity.record;
       return {
         kind: "answer",
-        recordId: entry.id,
-        category: entry.category,
-        answer: isArabic(question) ? entry.answer_ar : entry.answer_it,
-        sources: entry.sources
+        recordId: validatedEntry.id,
+        category: validatedEntry.category,
+        answer: isArabic(question) ? validatedEntry.answer_ar : validatedEntry.answer_it,
+        sources: validatedEntry.sources
       };
     }
     return { initLegalAssistant: initLegalAssistant2, askLegalAssistant: askLegalAssistant2, getLastFailure: () => null };

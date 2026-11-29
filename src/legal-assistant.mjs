@@ -1,4 +1,5 @@
 import {findLocalLegalAnswer} from './local-legal-search.mjs';
+import {StrictLegalGatekeeper} from './local-legal-gatekeeper.mjs';
 
 export const MAX_QUESTION_LENGTH = 200;
 export const LOCAL_LEGAL_RECORD_COUNT = 2;
@@ -11,6 +12,8 @@ function isArabic(text) {
 }
 
 export function createLegalAssistantService() {
+  const gatekeeper = new StrictLegalGatekeeper();
+
   async function initLegalAssistant() {
     // The active assistant uses a JSON database bundled into the app package; it needs no network or credentials.
     return true;
@@ -24,12 +27,15 @@ export function createLegalAssistantService() {
     }
     const entry = findLocalLegalAnswer(question);
     if (!entry) return {kind: 'not-found', answer: NOT_FOUND_MESSAGE, sources: []};
+    const integrity = gatekeeper.enforceLegalIntegrity(question, entry);
+    if (!integrity.ok) return {kind: 'not-found', answer: NOT_FOUND_MESSAGE, sources: []};
+    const validatedEntry = integrity.record;
     return {
       kind: 'answer',
-      recordId: entry.id,
-      category: entry.category,
-      answer: isArabic(question) ? entry.answer_ar : entry.answer_it,
-      sources: entry.sources
+      recordId: validatedEntry.id,
+      category: validatedEntry.category,
+      answer: isArabic(question) ? validatedEntry.answer_ar : validatedEntry.answer_it,
+      sources: validatedEntry.sources
     };
   }
 
