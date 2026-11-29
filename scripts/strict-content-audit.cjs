@@ -14,9 +14,8 @@ const EXPECTED_LESSONS = 50;
 const EXPECTED_SUPPORT_RECORDS = 50;
 const ARABIC_SCRIPT = /\p{Script=Arabic}/u;
 const LATIN_SCRIPT = /\p{Script=Latin}/u;
-const ITALIAN_ARTICLE = /\bArt\.\s*(\d+)\b/iu;
 const SOURCE_ARTICLE = /\bArt\.\s*(\d+)\b/iu;
-const ARABIC_ARTICLE = /المادة\s*(\d+)(?!\d)/u;
+const ARABIC_ARTICLES = /المادة\s*(\d+)(?!\d)/gu;
 
 function isObject(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -94,16 +93,32 @@ function auditDatabase(records, errors) {
       }
     }
 
-    const italianMatch = typeof record.answer_it === 'string'
-      ? ITALIAN_ARTICLE.exec(record.answer_it)
-      : null;
-    const arabicMatch = typeof record.answer_ar === 'string'
-      ? ARABIC_ARTICLE.exec(record.answer_ar)
-      : null;
-    if (!italianMatch) errors.push(`${label}.answer_it: missing official Art. citation`);
-    if (!arabicMatch) errors.push(`${label}.answer_ar: missing المادة citation`);
-    if (italianMatch && arabicMatch && italianMatch[1] !== arabicMatch[1]) {
+    const italianArticles = typeof record.answer_it === 'string'
+      ? [...record.answer_it.matchAll(/\bArt\.\s*(\d+)\b/giu)].map(match => match[1])
+      : [];
+    const arabicArticles = typeof record.answer_ar === 'string'
+      ? [...record.answer_ar.matchAll(ARABIC_ARTICLES)].map(match => match[1])
+      : [];
+    const unique = values => [...new Set(values)].sort((a, b) => Number(a) - Number(b));
+    const sourceArticles = Array.isArray(record.sources)
+      ? record.sources.map(source => typeof source?.reference === 'string'
+        ? SOURCE_ARTICLE.exec(source.reference)?.[1] ?? null
+        : null).filter(Boolean)
+      : [];
+    const italianSet = new Set(italianArticles);
+    const arabicSet = new Set(arabicArticles);
+    const sourceSet = new Set(sourceArticles);
+    if (italianArticles.length === 0) errors.push(`${label}.answer_it: missing official Art. citation`);
+    if (arabicArticles.length === 0) errors.push(`${label}.answer_ar: missing المادة citation`);
+    if (italianArticles.length && arabicArticles.length &&
+        JSON.stringify(unique(italianArticles)) !== JSON.stringify(unique(arabicArticles))) {
       errors.push(`${label}: Arabic and Italian article numbers differ`);
+    }
+    for (const article of new Set(italianArticles)) {
+      if (!sourceSet.has(article)) errors.push(`${label}.answer_it: Art. ${article} has no matching source`);
+    }
+    for (const article of new Set(arabicArticles)) {
+      if (!sourceSet.has(article)) errors.push(`${label}.answer_ar: المادة ${article} has no matching source`);
     }
 
     if (!Array.isArray(record.keywords) || record.keywords.length === 0 ||
@@ -134,8 +149,8 @@ function auditDatabase(records, errors) {
         : null;
       if (!sourceMatch) {
         errors.push(`${sourceLabel}.reference: missing Art. number`);
-      } else if (italianMatch && sourceMatch[1] !== italianMatch[1]) {
-        errors.push(`${sourceLabel}.reference: does not match the answer's article number`);
+      } else if (italianSet.size && (!italianSet.has(sourceMatch[1]) || !arabicSet.has(sourceMatch[1]))) {
+        errors.push(`${sourceLabel}.reference: does not match the answer's cited articles`);
       }
     });
   });

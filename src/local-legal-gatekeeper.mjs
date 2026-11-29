@@ -1,8 +1,9 @@
 import {normalizeLegalQuery} from './local-legal-search.mjs';
 
 const ITALIAN_ARTICLE_REFERENCE = /\bArt\.\s*(\d+)\b/iu;
-const ARABIC_ARTICLE_REFERENCE = /المادة\s*(\d+)(?!\d)/u;
-const ARABIC_ARTICLE_CITATION = /(?:\(?\s*)المادة\s*\d+(?:\s+من\s+قانون\s+(?:المرور|السير))?\s*\)?/u;
+const ITALIAN_ARTICLE_REFERENCES = /\bArt\.\s*(\d+)\b/giu;
+const ARABIC_ARTICLE_REFERENCES = /المادة\s*(\d+)(?!\d)/gu;
+const ARABIC_ARTICLE_CITATION = /(?:\(?\s*)المادة\s*\d+(?:\s+من\s+قانون\s+(?:المرور|السير))?\s*\)?/gu;
 const SOURCE_ARTICLE_REFERENCE = /\bArt\.\s*(\d+)\b/iu;
 const CORRUPTED_TEXT = /(?:\uFFFD|Ã[\u0080-\u00BF]|Â[\u0080-\u00BF]|â€|ï¿½)/u;
 const ARABIC_SCRIPT = /\p{Script=Arabic}/u;
@@ -27,14 +28,24 @@ function rejected(reason) {
   return {ok: false, reason};
 }
 
-function expectedArticleNumber(record) {
+function articleNumbers(text, pattern) {
+  return typeof text === 'string' ? [...text.matchAll(pattern)].map(match => match[1]) : [];
+}
+
+function sameArticleSet(left, right) {
+  const a = [...new Set(left)].sort((x, y) => Number(x) - Number(y));
+  const b = [...new Set(right)].sort((x, y) => Number(x) - Number(y));
+  return a.length === b.length && a.every((number, index) => number === b[index]);
+}
+
+function expectedArticleNumbers(record) {
   if (!Array.isArray(record.sources) || record.sources.length === 0) return null;
   const numbers = record.sources.map(source => {
     if (!source || typeof source.reference !== 'string') return null;
     return SOURCE_ARTICLE_REFERENCE.exec(source.reference)?.[1] ?? null;
   });
-  if (numbers.some(number => number === null) || new Set(numbers).size !== 1) return null;
-  return numbers[0];
+  if (numbers.some(number => number === null)) return null;
+  return [...new Set(numbers)];
 }
 
 function textIsValid(record, field, minimumLength) {
@@ -65,20 +76,16 @@ export class StrictLegalGatekeeper {
   enforceLegalIntegrity(userQuery, record) {
     if (!record) return rejected('no-record');
 
-    const articleNumber = expectedArticleNumber(record);
-    if (!articleNumber) return rejected('missing-or-conflicting-source-reference');
+    const sourceArticleNumbers = expectedArticleNumbers(record);
+    if (!sourceArticleNumbers) return rejected('missing-or-conflicting-source-reference');
 
-    const italianReference = typeof record.answer_it === 'string'
-      ? ITALIAN_ARTICLE_REFERENCE.exec(record.answer_it)?.[1]
-      : null;
-    if (!italianReference) return rejected('missing-italian-legal-reference');
-    if (italianReference !== articleNumber) return rejected('italian-legal-reference-mismatch');
+    const italianReferences = articleNumbers(record.answer_it, ITALIAN_ARTICLE_REFERENCES);
+    if (italianReferences.length === 0) return rejected('missing-italian-legal-reference');
+    if (!sameArticleSet(italianReferences, sourceArticleNumbers)) return rejected('italian-legal-reference-mismatch');
 
-    const arabicReference = typeof record.answer_ar === 'string'
-      ? ARABIC_ARTICLE_REFERENCE.exec(record.answer_ar)?.[1]
-      : null;
-    if (!arabicReference) return rejected('missing-arabic-legal-reference');
-    if (arabicReference !== articleNumber) return rejected('arabic-legal-reference-mismatch');
+    const arabicReferences = articleNumbers(record.answer_ar, ARABIC_ARTICLE_REFERENCES);
+    if (arabicReferences.length === 0) return rejected('missing-arabic-legal-reference');
+    if (!sameArticleSet(arabicReferences, sourceArticleNumbers)) return rejected('arabic-legal-reference-mismatch');
 
     if (Object.entries(MINIMUM_LENGTHS).some(([field, minimum]) =>
       !textIsValid(record, field, minimum)

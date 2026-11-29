@@ -21,13 +21,34 @@
       "طريق"
     ],
     "required_signal_groups": [
-      ["velocità", "limite", "limiti", "speed", "سرعة", "السرعة", "حد السرعة", "130", "150", "110", "pioggia", "precipitazioni", "أمطار", "هطول"],
-      ["autostrada", "autostrade", "الطرق السريعة", "الطريق السريع", "طريق سريع"]
+      [
+        "velocità",
+        "limite",
+        "limiti",
+        "speed",
+        "سرعة",
+        "السرعة",
+        "حد السرعة",
+        "130",
+        "150",
+        "110",
+        "pioggia",
+        "precipitazioni",
+        "أمطار",
+        "هطول"
+      ],
+      [
+        "autostrada",
+        "autostrade",
+        "الطرق السريعة",
+        "الطريق السريع",
+        "طريق سريع"
+      ]
     ],
     "question_it": "Qual è il limite massimo generale di velocità in autostrada?",
     "question_ar": "ما الحد الأقصى العام للسرعة على الطرق السريعة؟",
-    "answer_it": "Il limite massimo ordinario in autostrada è 130 km/h (art. 142, comma 1). Il limite può essere diverso se segnalato; su specifici tratti che rispettano le condizioni di legge può arrivare a 150 km/h. In caso di precipitazioni, il massimo è 110 km/h. Si applicano inoltre gli eventuali limiti inferiori previsti per alcune categorie di veicoli.",
-    "answer_ar": "الحد الأقصى العام المعتاد على الطريق السريع هو 130 كم/ساعة (المادة 142، الفقرة 1). قد يختلف الحد إذا وُضعت إشارة بذلك؛ ويمكن رفعه إلى 150 كم/ساعة في مقاطع محددة مستوفية للشروط القانونية. عند الهطول الجوي، الحد الأقصى 110 كم/ساعة. وتسري أيضًا الحدود الأقل المقررة لبعض فئات المركبات.",
+    "answer_it": "Il limite massimo ordinario in autostrada è 130 km/h (art. 142, comma 1). Il limite può essere diverso se segnalato; su specifici tratti che rispettano le condizioni di legge può arrivare a 150 km/h. In caso di precipitazioni, il massimo è 110 km/h. Si applicano inoltre gli eventuali limiti inferiori previsti per alcune categorie di veicoli. Nei primi tre anni dal conseguimento della patente di categoria A2, A, B1 o B, il limite massimo è di 100 km/h in autostrada, ai sensi dell’art. 117, comma 2.",
+    "answer_ar": "الحد الأقصى العام المعتاد على الطريق السريع هو 130 كم/ساعة (المادة 142، الفقرة 1). قد يختلف الحد إذا وُضعت إشارة بذلك؛ ويمكن رفعه إلى 150 كم/ساعة في مقاطع محددة مستوفية للشروط القانونية. عند الهطول الجوي، الحد الأقصى 110 كم/ساعة. وتسري أيضًا الحدود الأقل المقررة لبعض فئات المركبات. وخلال السنوات الثلاث الأولى من الحصول على رخص من الفئات A2 أو A أو B1 أو B، يكون الحد الأقصى على الطريق السريع 100 كم/ساعة، وفق المادة 117، الفقرة 2.",
     "category": "Velocità",
     "sources": [
       {
@@ -39,6 +60,11 @@
         "name": "ACI — Art. 142, Limiti di velocità",
         "url": "https://aci.gov.it/codice-della-strada/art-142/",
         "reference": "Art. 142, commi 1–3"
+      },
+      {
+        "name": "Normattiva — النص الرسمي الساري، المادة 117",
+        "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art117!vig=",
+        "reference": "Art. 117, comma 2"
       }
     ]
   },
@@ -67,8 +93,25 @@
       "للتقاطعات"
     ],
     "required_signal_groups": [
-      ["precedenza", "precedenze", "diritto di precedenza", "priorità", "أفضلية", "الأفضلية", "الأولوية", "اولوية"],
-      ["incrocio", "incroci", "intersezione", "intersezioni", "تقاطع", "التقاطع", "التقاطعات"]
+      [
+        "precedenza",
+        "precedenze",
+        "diritto di precedenza",
+        "priorità",
+        "أفضلية",
+        "الأفضلية",
+        "الأولوية",
+        "اولوية"
+      ],
+      [
+        "incrocio",
+        "incroci",
+        "intersezione",
+        "intersezioni",
+        "تقاطع",
+        "التقاطع",
+        "التقاطعات"
+      ]
     ],
     "question_it": "A chi bisogna dare la precedenza agli incroci?",
     "question_ar": "لمن يجب إعطاء حق الأفضلية عند التقاطعات؟",

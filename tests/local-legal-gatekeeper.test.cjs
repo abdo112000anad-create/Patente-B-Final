@@ -33,11 +33,11 @@ test('strict gate rejects absent records and missing or mismatched legal article
   const speed = LOCAL_LEGAL_DATABASE[0];
   assert.equal(gate.enforceLegalIntegrity('speed autostrada', null).reason, 'no-record');
 
-  const noItalianCitation = {...speed, answer_it: speed.answer_it.replace(/art\.\s*142/iu, 'norma')};
+  const noItalianCitation = {...speed, answer_it: speed.answer_it.replace(/\bart\.\s*\d+\b/giu, 'norma')};
   assert.equal(gate.enforceLegalIntegrity('speed autostrada', noItalianCitation).reason,
     'missing-italian-legal-reference');
 
-  const noArabicCitation = {...speed, answer_ar: speed.answer_ar.replace(/المادة\s*142/u, 'القانون')};
+  const noArabicCitation = {...speed, answer_ar: speed.answer_ar.replace(/المادة\s*\d+/gu, 'القانون')};
   assert.equal(gate.enforceLegalIntegrity('speed autostrada', noArabicCitation).reason,
     'missing-arabic-legal-reference');
 
@@ -55,6 +55,10 @@ test('strict gate rejects absent records and missing or mismatched legal article
   }))};
   assert.equal(gate.enforceLegalIntegrity('speed autostrada', conflictingSource).reason,
     'italian-legal-reference-mismatch');
+
+  const missingSecondaryReference = {...speed, answer_it: speed.answer_it.replace(/\s+Nei primi tre anni[\s\S]*$/u, '')};
+  assert.equal(gate.enforceLegalIntegrity('speed autostrada', missingSecondaryReference).reason,
+    'italian-legal-reference-mismatch');
 });
 
 test('strict gate rejects truncated or visibly corrupted bilingual text', async () => {
@@ -66,11 +70,11 @@ test('strict gate rejects truncated or visibly corrupted bilingual text', async 
   assert.equal(gate.enforceLegalIntegrity('speed autostrada', truncated).reason,
     'linguistic-integrity-failure');
 
-  const corrupted = {...speed, answer_it: 'La velocitÃ  normale è 130 (art. 142).'};
+  const corrupted = {...speed, answer_it: 'La velocitÃ  normale è 130 (art. 142, art. 117).'};
   assert.equal(gate.enforceLegalIntegrity('speed autostrada', corrupted).reason,
     'linguistic-integrity-failure');
 
-  const wrongScript = {...speed, answer_ar: 'The general limit is 130 km/h (المادة 142).'};
+  const wrongScript = {...speed, answer_ar: 'The general limit is 130 km/h (المادة 142، المادة 117).'};
   assert.equal(gate.enforceLegalIntegrity('speed autostrada', wrongScript).reason,
     'language-script-mismatch');
 });
@@ -80,9 +84,9 @@ test('strict gate rejects Italian and English text in the Arabic answer even wit
   const gate = new StrictLegalGatekeeper();
   const speed = LOCAL_LEGAL_DATABASE[0];
   const foreignAnswers = [
-    'The general speed limit is 130 km/h (المادة 142 من قانون المرور).',
-    'Il limite generale è 130 km/h (المادة 142 من قانون المرور).',
-    'Road: المادة 142 من قانون المرور.'
+    'The general speed limit is 130 km/h (المادة 142 من قانون المرور، المادة 117).',
+    'Il limite generale è 130 km/h (المادة 142 من قانون المرور، المادة 117).',
+    'Road: المادة 142 من قانون المرور، المادة 117.'
   ];
 
   for (const answer_ar of foreignAnswers) {

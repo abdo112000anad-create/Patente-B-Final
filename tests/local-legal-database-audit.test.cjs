@@ -6,9 +6,10 @@ const path = require('node:path');
 
 const databasePath = path.join(__dirname, '..', 'public', 'assets', 'local_legal_database.json');
 const records = JSON.parse(fs.readFileSync(databasePath, 'utf8'));
-const italianArticle = /\bArt\.\s*(\d+)\b/iu;
-const arabicArticle = /المادة\s*(\d+)(?!\d)/u;
+const italianArticles = /\bArt\.\s*(\d+)\b/giu;
+const arabicArticles = /المادة\s*(\d+)(?!\d)/gu;
 const sourceArticle = /\bArt\.\s*(\d+)\b/iu;
+const uniqueSorted = values => [...new Set(values)].sort((a, b) => Number(a) - Number(b));
 
 test('local legal JSON has exactly two records with unique positive integer IDs', () => {
   assert.equal(records.length, 2);
@@ -22,16 +23,19 @@ test('local legal JSON has exactly two records with unique positive integer IDs'
 
 test('bilingual answers include explicit article references matching their documented sources', () => {
   for (const item of records) {
-    const itMatch = italianArticle.exec(item.answer_it);
-    const arMatch = arabicArticle.exec(item.answer_ar);
-    assert.ok(itMatch, `record ${item.id}: Italian answer lacks an Art. citation`);
-    assert.ok(arMatch, `record ${item.id}: Arabic answer lacks a المادة citation`);
-    assert.equal(arMatch[1], itMatch[1], `record ${item.id}: Arabic and Italian citations differ`);
+    const itNumbers = [...item.answer_it.matchAll(italianArticles)].map(match => match[1]);
+    const arNumbers = [...item.answer_ar.matchAll(arabicArticles)].map(match => match[1]);
+    assert.ok(itNumbers.length, `record ${item.id}: Italian answer lacks an Art. citation`);
+    assert.ok(arNumbers.length, `record ${item.id}: Arabic answer lacks a المادة citation`);
+    assert.deepEqual(uniqueSorted(arNumbers), uniqueSorted(itNumbers),
+      `record ${item.id}: Arabic and Italian citations differ`);
     assert.ok(Array.isArray(item.sources) && item.sources.length > 0,
       `record ${item.id}: no documented sources`);
     const sourceNumbers = item.sources.map(source => sourceArticle.exec(source.reference)?.[1] ?? null);
-    assert.ok(sourceNumbers.every(number => number === itMatch[1]),
+    assert.ok(sourceNumbers.every(number => number !== null && itNumbers.includes(number) && arNumbers.includes(number)),
       `record ${item.id}: answer citation does not match every source reference`);
+    assert.deepEqual(uniqueSorted(sourceNumbers), uniqueSorted(itNumbers),
+      `record ${item.id}: answers contain an article without a documented source`);
   }
 });
 

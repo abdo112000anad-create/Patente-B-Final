@@ -237,14 +237,14 @@
     "u1-l2": {
       "heading_it": "Il veicolo e le sue categorie",
       "heading_ar": "المركبة وفئاتها",
-      "body_it": "Il Codice della strada distingue diversi tipi di veicoli. Autovetture e rimorchi appartengono a categorie differenti. Punti chiave: veicolo; autoveicolo; autovettura; rimorchio. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo. Le affermazioni di controllo riprendono lo stesso tema; leggile con attenzione e usa le spiegazioni disponibili per il ripasso, senza dedurre regole ulteriori dal titolo o da un singolo esempio.",
-      "body_ar": "يصنّف قانون المرور المركبات (veicoli) إلى أنواع مختلفة؛ فعربية الركوب (autovettura) ليست مقطورة (rimorchio)، ولكل نوع فئته. النقاط الأساسية: مركبة؛ مركبة آلية؛ عربية ركوب؛ مقطورة. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
-      "example_it": "Il Codice della strada distingue diversi tipi di veicoli. Autovetture e rimorchi appartengono a categorie differenti.",
-      "example_ar": "يصنّف قانون المرور المركبات (veicoli) إلى أنواع مختلفة؛ فعربية الركوب (autovettura) ليست مقطورة (rimorchio)، ولكل نوع فئته.",
+      "body_it": "Il Codice della strada distingue diversi tipi di veicoli. L’autovettura è un tipo di autoveicolo; il rimorchio è un tipo distinto. Punti chiave: veicolo; autoveicolo; autovettura; rimorchio. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo. Le affermazioni di controllo riprendono lo stesso tema; leggile con attenzione e usa le spiegazioni disponibili per il ripasso, senza dedurre regole ulteriori dal titolo o da un singolo esempio.",
+      "body_ar": "يميّز قانون المرور أنواعًا مختلفة من المركبات. سيارة الركوب (autovettura) نوع من المركبات الآلية (autoveicolo)، أما المقطورة (rimorchio) فهي نوع مختلف. النقاط الأساسية: مركبة؛ مركبة آلية؛ عربية ركوب؛ مقطورة. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "example_it": "Il Codice della strada distingue diversi tipi di veicoli. L’autovettura è un tipo di autoveicolo; il rimorchio è un tipo distinto.",
+      "example_ar": "يميّز قانون المرور أنواعًا مختلفة من المركبات. سيارة الركوب (autovettura) نوع من المركبات الآلية (autoveicolo)، أما المقطورة (rimorchio) فهي نوع مختلف.",
       "pitfall_it": "Un’autovettura è un rimorchio.",
       "pitfall_ar": "عربية الركوب والمقطورة نوعان مختلفان من المركبات.",
-      "core_it": "Il Codice della strada distingue diversi tipi di veicoli. Autovetture e rimorchi appartengono a categorie differenti.\nveicolo",
-      "core_ar": "يصنّف قانون المرور المركبات (veicoli) إلى أنواع مختلفة؛ فعربية الركوب (autovettura) ليست مقطورة (rimorchio)، ولكل نوع فئته.\nمركبة",
+      "core_it": "Il Codice della strada distingue diversi tipi di veicoli. L’autovettura è un tipo di autoveicolo; il rimorchio è un tipo distinto.\nveicolo",
+      "core_ar": "يميّز قانون المرور أنواعًا مختلفة من المركبات. سيارة الركوب (autovettura) نوع من المركبات الآلية (autoveicolo)، أما المقطورة (rimorchio) فهي نوع مختلف.\nمركبة",
       "key_points": [
         {
           "title_it": "veicolo",
@@ -260,9 +260,9 @@
         },
         {
           "title_it": "autovettura",
-          "title_ar": "عربية ركوب",
+          "title_ar": "سيارة ركوب",
           "it": "autovettura",
-          "ar": "عربية ركوب"
+          "ar": "سيارة ركوب"
         },
         {
           "title_it": "rimorchio",
@@ -289,9 +289,9 @@
       ],
       "quick_check": [
         {
-          "statement_it": "L’autovettura è una categoria di veicolo.",
+          "statement_it": "L’autovettura è un tipo di autoveicolo.",
           "answer": "VERO",
-          "explanation_ar": "نعم، عربية الركوب نوع من المركبات."
+          "explanation_ar": "نعم، سيارة الركوب نوع من المركبات الآلية."
         },
         {
           "statement_it": "Un’autovettura è un rimorchio.",
@@ -447,8 +447,8 @@
         "stages": [
           {
             "key": "concept",
-            "text_it": "Il Codice della strada distingue diversi tipi di veicoli. Autovetture e rimorchi appartengono a categorie differenti.",
-            "text_ar": "يصنّف قانون المرور المركبات (veicoli) إلى أنواع مختلفة؛ فعربية الركوب (autovettura) ليست مقطورة (rimorchio)، ولكل نوع فئته."
+            "text_it": "Il Codice della strada distingue diversi tipi di veicoli. L’autovettura è un tipo di autoveicolo; il rimorchio è un tipo distinto.",
+            "text_ar": "يميّز قانون المرور أنواعًا مختلفة من المركبات. سيارة الركوب (autovettura) نوع من المركبات الآلية (autoveicolo)، أما المقطورة (rimorchio) فهي نوع مختلف."
           },
           {
             "key": "example",
@@ -471,14 +471,14 @@
     "u1-l3": {
       "heading_it": "Prudenza e velocità adeguata",
       "heading_ar": "الحذر والسرعة المناسبة",
-      "body_it": "La velocità deve essere adeguata al veicolo, alla strada, al traffico e alla visibilità. Il conducente deve mantenere il controllo e potersi fermare in sicurezza. Punti chiave: prudenza; velocità adeguata; controllo del veicolo; visibilità. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
-      "body_ar": "على السائق اختيار سرعة مناسبة (velocità adeguata) للمركبة والطريق وحركة المرور والرؤية، مع الحفاظ على السيطرة على المركبة. النقاط الأساسية: الحذر؛ السرعة المناسبة للظروف؛ السيطرة على المركبة؛ مدى الرؤية. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
-      "example_it": "La velocità deve essere adeguata al veicolo, alla strada, al traffico e alla visibilità. Il conducente deve mantenere il controllo e potersi fermare in sicurezza.",
-      "example_ar": "على السائق اختيار سرعة مناسبة (velocità adeguata) للمركبة والطريق وحركة المرور والرؤية، مع الحفاظ على السيطرة على المركبة.",
+      "body_it": "La velocità va adeguata al veicolo, alla strada, al traffico e alla visibilità. Il conducente deve mantenere sempre il controllo e poter arrestare tempestivamente il veicolo entro i limiti del proprio campo di visibilità, davanti a ogni ostacolo prevedibile. Punti chiave: prudenza; velocità adeguata; controllo del veicolo; visibilità. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
+      "body_ar": "يجب ملاءمة السرعة للمركبة والطريق وحركة المرور والرؤية. وعلى السائق الحفاظ دائمًا على السيطرة، والقدرة على إيقاف المركبة في الوقت المناسب ضمن حدود مجال رؤيته (campo di visibilità) وأمام كل عائق متوقع. النقاط الأساسية: الحذر؛ السرعة المناسبة للظروف؛ السيطرة على المركبة؛ مدى الرؤية. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "example_it": "La velocità va adeguata al veicolo, alla strada, al traffico e alla visibilità. Il conducente deve mantenere sempre il controllo e poter arrestare tempestivamente il veicolo entro i limiti del proprio campo di visibilità, davanti a ogni ostacolo prevedibile.",
+      "example_ar": "يجب ملاءمة السرعة للمركبة والطريق وحركة المرور والرؤية. وعلى السائق الحفاظ دائمًا على السيطرة، والقدرة على إيقاف المركبة في الوقت المناسب ضمن حدود مجال رؤيته وأمام كل عائق متوقع.",
       "pitfall_it": "Il conducente può ignorare le condizioni della strada se rispetta il limite indicato.",
       "pitfall_ar": "الالتزام بالحد المعلن لا يلغي ضرورة مراعاة ظروف الطريق.",
-      "core_it": "La velocità deve essere adeguata al veicolo, alla strada, al traffico e alla visibilità. Il conducente deve mantenere il controllo e potersi fermare in sicurezza.\nprudenza",
-      "core_ar": "على السائق اختيار سرعة مناسبة (velocità adeguata) للمركبة والطريق وحركة المرور والرؤية، مع الحفاظ على السيطرة على المركبة.\nالحذر",
+      "core_it": "La velocità va adeguata al veicolo, alla strada, al traffico e alla visibilità. Il conducente deve mantenere sempre il controllo e poter arrestare tempestivamente il veicolo entro i limiti del proprio campo di visibilità, davanti a ogni ostacolo prevedibile.\nprudenza",
+      "core_ar": "يجب ملاءمة السرعة للمركبة والطريق وحركة المرور والرؤية. وعلى السائق الحفاظ دائمًا على السيطرة، والقدرة على إيقاف المركبة في الوقت المناسب ضمن حدود مجال رؤيته (campo di visibilità) وأمام كل عائق متوقع.\nالحذر",
       "key_points": [
         {
           "title_it": "prudenza",
@@ -535,7 +535,7 @@
         {
           "statement_it": "Il conducente deve mantenere il controllo del veicolo.",
           "answer": "VERO",
-          "explanation_ar": "نعم، السيطرة على المركبة واجب أساسي للقيادة الآمنة."
+          "explanation_ar": "نعم، يجب الحفاظ على السيطرة والقدرة على التوقف في الوقت المناسب ضمن مجال الرؤية أمام كل عائق متوقع."
         }
       ],
       "bank_topics": [
@@ -682,8 +682,8 @@
         "stages": [
           {
             "key": "concept",
-            "text_it": "La velocità deve essere adeguata al veicolo, alla strada, al traffico e alla visibilità. Il conducente deve mantenere il controllo e potersi fermare in sicurezza.",
-            "text_ar": "على السائق اختيار سرعة مناسبة (velocità adeguata) للمركبة والطريق وحركة المرور والرؤية، مع الحفاظ على السيطرة على المركبة."
+            "text_it": "La velocità va adeguata al veicolo, alla strada, al traffico e alla visibilità. Il conducente deve mantenere sempre il controllo e poter arrestare tempestivamente il veicolo entro i limiti del proprio campo di visibilità, davanti a ogni ostacolo prevedibile.",
+            "text_ar": "يجب ملاءمة السرعة للمركبة والطريق وحركة المرور والرؤية. وعلى السائق الحفاظ دائمًا على السيطرة، والقدرة على إيقاف المركبة في الوقت المناسب ضمن حدود مجال رؤيته وأمام كل عائق متوقع."
           },
           {
             "key": "example",
@@ -1542,8 +1542,8 @@
           "title": "ACI, precedenza",
           "title_it": "ACI, precedenza",
           "title_ar": "ACI، الأولوية",
-          "legal_reference": "145, commi 6 e 8",
-          "legal_reference_it": "145, commi 6 e 8"
+          "legal_reference": "Art. 145, comma 5",
+          "legal_reference_it": "Art. 145, comma 5"
         }
       ],
       "syllabus_items": [],
@@ -1797,13 +1797,13 @@
       "heading_it": "Linee e simboli sulla strada",
       "heading_ar": "الخطوط والرموز على الطريق",
       "body_it": "La segnaletica orizzontale comprende linee, frecce e attraversamenti. Le sue indicazioni si rispettano insieme alle altre regole della circolazione. Punti chiave: segnaletica orizzontale; linea continua; linea discontinua; attraversamento. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
-      "body_ar": "تشمل العلامات المرسومة على الطريق (segnaletica orizzontale) الخطوط والأسهم والمعابر. ويجب فهمها مع بقية إشارات وقواعد المرور. النقاط الأساسية: علامات الطريق الأرضية؛ خط متصل؛ خط متقطع؛ معبر. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "body_ar": "تشمل العلامات المرسومة على الطريق (segnaletica orizzontale) الخطوط والأسهم والمعابر. ويجب الالتزام بدلالاتها إلى جانب بقية قواعد المرور. النقاط الأساسية: علامات الطريق الأرضية؛ خط متصل؛ خط متقطع؛ معبر. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
       "example_it": "La segnaletica orizzontale comprende linee, frecce e attraversamenti. Le sue indicazioni si rispettano insieme alle altre regole della circolazione.",
-      "example_ar": "تشمل العلامات المرسومة على الطريق (segnaletica orizzontale) الخطوط والأسهم والمعابر. ويجب فهمها مع بقية إشارات وقواعد المرور.",
+      "example_ar": "تشمل العلامات المرسومة على الطريق (segnaletica orizzontale) الخطوط والأسهم والمعابر. ويجب الالتزام بدلالاتها إلى جانب بقية قواعد المرور.",
       "pitfall_it": "Una linea discontinua autorizza sempre qualsiasi manovra.",
       "pitfall_ar": "الخط المتقطع لا يلغي بقية قواعد المرور ولا يسمح تلقائيًا بكل مناورة.",
       "core_it": "La segnaletica orizzontale comprende linee, frecce e attraversamenti. Le sue indicazioni si rispettano insieme alle altre regole della circolazione.\nsegnaletica orizzontale",
-      "core_ar": "تشمل العلامات المرسومة على الطريق (segnaletica orizzontale) الخطوط والأسهم والمعابر. ويجب فهمها مع بقية إشارات وقواعد المرور.\nعلامات الطريق الأرضية",
+      "core_ar": "تشمل العلامات المرسومة على الطريق (segnaletica orizzontale) الخطوط والأسهم والمعابر. ويجب الالتزام بدلالاتها إلى جانب بقية قواعد المرور.\nعلامات الطريق الأرضية",
       "key_points": [
         {
           "title_it": "segnaletica orizzontale",
@@ -2000,7 +2000,7 @@
           {
             "key": "concept",
             "text_it": "La segnaletica orizzontale comprende linee, frecce e attraversamenti. Le sue indicazioni si rispettano insieme alle altre regole della circolazione.",
-            "text_ar": "تشمل العلامات المرسومة على الطريق (segnaletica orizzontale) الخطوط والأسهم والمعابر. ويجب فهمها مع بقية إشارات وقواعد المرور."
+            "text_ar": "تشمل العلامات المرسومة على الطريق (segnaletica orizzontale) الخطوط والأسهم والمعابر. ويجب الالتزام بدلالاتها إلى جانب بقية قواعد المرور."
           },
           {
             "key": "example",
@@ -2022,14 +2022,14 @@
     "u3-l2": {
       "heading_it": "Semafori e segnali luminosi",
       "heading_ar": "الإشارات الضوئية",
-      "body_it": "Il rosso impone l’arresto e il verde consente di procedere se la strada è libera. Con il giallo ci si ferma quando è possibile farlo in sicurezza. Punti chiave: luce rossa; luce gialla; luce verde; giallo lampeggiante. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
-      "body_ar": "عند الإشارة الضوئية (semaforo)، الأحمر يعني التوقف، والأخضر يسمح بالمرور إذا كان المسار متاحًا. وعند الأصفر، توقّف إذا أمكن ذلك بأمان. النقاط الأساسية: الضوء الأحمر؛ الضوء الأصفر؛ الضوء الأخضر؛ الضوء الأصفر الوامض. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
-      "example_it": "Il rosso impone l’arresto e il verde consente di procedere se la strada è libera. Con il giallo ci si ferma quando è possibile farlo in sicurezza.",
-      "example_ar": "عند الإشارة الضوئية (semaforo)، الأحمر يعني التوقف، والأخضر يسمح بالمرور إذا كان المسار متاحًا. وعند الأصفر، توقّف إذا أمكن ذلك بأمان.",
-      "pitfall_it": "Con il verde si può entrare in un incrocio anche se è bloccato.",
-      "pitfall_ar": "لا تدخل التقاطع إذا لم يكن بإمكانك إخلاؤه بأمان.",
-      "core_it": "Il rosso impone l’arresto e il verde consente di procedere se la strada è libera. Con il giallo ci si ferma quando è possibile farlo in sicurezza.\nluce rossa",
-      "core_ar": "عند الإشارة الضوئية (semaforo)، الأحمر يعني التوقف، والأخضر يسمح بالمرور إذا كان المسار متاحًا. وعند الأصفر، توقّف إذا أمكن ذلك بأمان.\nالضوء الأحمر",
+      "body_it": "Il rosso impone l’arresto; il verde consente di procedere, ma non si deve impegnare l’intersezione se non si è certi di poterla sgomberare prima dell’accensione del rosso. Vanno inoltre rispettati i pedoni e i ciclisti ammessi al passaggio; con il giallo ci si ferma quando è possibile farlo in sicurezza. Punti chiave: luce rossa; luce gialla; luce verde; giallo lampeggiante. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
+      "body_ar": "الضوء الأحمر في إشارة المرور (semaforo) يوجب التوقف. ويسمح الأخضر بالمرور، لكن لا تدخل التقاطع إلا إذا كنت واثقًا من إمكان إخلائه قبل إضاءة الأحمر. وتُراعى كذلك أولوية المشاة وراكبي الدراجات المأذون لهم بالمرور. وعند الأصفر، توقّف إذا أمكن ذلك بأمان. النقاط الأساسية: الضوء الأحمر؛ الضوء الأصفر؛ الضوء الأخضر؛ الضوء الأصفر الوامض. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "example_it": "Il rosso impone l’arresto; il verde consente di procedere, ma non si deve impegnare l’intersezione se non si è certi di poterla sgomberare prima dell’accensione del rosso. Vanno inoltre rispettati i pedoni e i ciclisti ammessi al passaggio. Con il giallo ci si ferma quando è possibile farlo in sicurezza.",
+      "example_ar": "الأحمر يوجب التوقف. ويسمح الأخضر بالمرور، لكن لا تدخل التقاطع إلا إذا كنت واثقًا من إمكان إخلائه قبل إضاءة الأحمر. وتُراعى كذلك أولوية المشاة وراكبي الدراجات المأذون لهم بالمرور. وعند الأصفر، توقّف إذا أمكن ذلك بأمان.",
+      "pitfall_it": "Con il verde si può entrare in un’intersezione anche senza la certezza di poterla sgomberare prima del rosso.",
+      "pitfall_ar": "مع الضوء الأخضر، يجوز دخول التقاطع حتى دون التأكد من إمكان إخلائه قبل إضاءة الأحمر.",
+      "core_it": "Il rosso impone l’arresto; il verde consente di procedere, ma non si deve impegnare l’intersezione se non si è certi di poterla sgomberare prima dell’accensione del rosso. Vanno inoltre rispettati i pedoni e i ciclisti ammessi al passaggio; con il giallo ci si ferma quando è possibile farlo in sicurezza.\nluce rossa",
+      "core_ar": "الضوء الأحمر في إشارة المرور (semaforo) يوجب التوقف. ويسمح الأخضر بالمرور، لكن لا تدخل التقاطع إلا إذا كنت واثقًا من إمكان إخلائه قبل إضاءة الأحمر. وتُراعى كذلك أولوية المشاة وراكبي الدراجات المأذون لهم بالمرور. وعند الأصفر، توقّف إذا أمكن ذلك بأمان.\nالضوء الأحمر",
       "key_points": [
         {
           "title_it": "luce rossa",
@@ -2060,8 +2060,8 @@
       "numbers": [],
       "common_mistakes": [
         {
-          "mistake_it": "Con il verde si può entrare in un incrocio anche se è bloccato.",
-          "mistake_ar": "لا تدخل التقاطع إذا لم يكن بإمكانك إخلاؤه بأمان.",
+          "mistake_it": "Con il verde si può entrare in un’intersezione anche senza la certezza di poterla sgomberare prima del rosso.",
+          "mistake_ar": "مع الضوء الأخضر، يجوز دخول التقاطع حتى دون التأكد من إمكان إخلائه قبل إضاءة الأحمر.",
           "why_it": "La spiegazione del controllo rapido chiarisce perché questa affermazione non è corretta.",
           "why_ar": "يوضح تفسير الاختبار السريع سبب عدم صحة هذه العبارة."
         },
@@ -2079,9 +2079,9 @@
           "explanation_ar": "نعم، الضوء الأحمر يوجب التوقف."
         },
         {
-          "statement_it": "Con il verde si può entrare in un incrocio anche se è bloccato.",
+          "statement_it": "Con il verde si può entrare in un’intersezione anche senza la certezza di poterla sgomberare prima del rosso.",
           "answer": "FALSO",
-          "explanation_ar": "لا تدخل التقاطع إذا لم يكن بإمكانك إخلاؤه بأمان."
+          "explanation_ar": "خطأ؛ لا تدخل التقاطع ما لم تكن واثقًا من إمكان إخلائه قبل إضاءة الأحمر، مع مراعاة المشاة وراكبي الدراجات المأذون لهم بالمرور."
         },
         {
           "statement_it": "Con il giallo ci si ferma se è possibile farlo in sicurezza.",
@@ -2157,14 +2157,6 @@
       "visual_question_id": 20970,
       "sources": [
         {
-          "url": "https://aci.gov.it/codice-della-strada/art-40/",
-          "title": "Codice della strada — Segnali orizzontali",
-          "title_it": "Codice della strada — Segnali orizzontali",
-          "title_ar": "قانون الطرق — العلامات الأفقية",
-          "legal_reference": "Art. 40, comma 2",
-          "legal_reference_it": "Art. 40, comma 2"
-        },
-        {
           "url": "https://aci.gov.it/codice-della-strada/art-41/",
           "title": "Codice della strada — Segnali luminosi",
           "title_it": "Codice della strada — Segnali luminosi",
@@ -2179,30 +2171,6 @@
           "title_ar": "قانون الطرق — إشارات رجال المرور",
           "legal_reference": "Art. 43",
           "legal_reference_it": "Art. 43"
-        },
-        {
-          "url": "https://aci.gov.it/codice-della-strada/art-42/",
-          "title": "Codice della strada — Segnali complementari",
-          "title_it": "Codice della strada — Segnali complementari",
-          "title_ar": "قانون الطرق — العلامات التكميلية",
-          "legal_reference": "Art. 42",
-          "legal_reference_it": "Art. 42"
-        },
-        {
-          "url": "https://aci.gov.it/codice-della-strada/art-21/",
-          "title": "Codice della strada — Opere, depositi e cantieri stradali",
-          "title_it": "Codice della strada — Opere, depositi e cantieri stradali",
-          "title_ar": "قانون الطرق — الأعمال والمخازن ومواقع الأشغال على الطرق",
-          "legal_reference": "Art. 21",
-          "legal_reference_it": "Art. 21"
-        },
-        {
-          "url": "https://www.mit.gov.it/sites/default/files/media/normativa/2016-02/Decreto_Ministeriale_10-07-2002_all_1.pdf",
-          "title": "MIT — Segnalamento temporaneo dei cantieri stradali",
-          "title_it": "MIT — Segnalamento temporaneo dei cantieri stradali",
-          "title_ar": "وزارة البنية التحتية والنقل — الإشارات المؤقتة لمواقع الأشغال",
-          "legal_reference": "D.M. 10 luglio 2002, disciplinare tecnico",
-          "legal_reference_it": "D.M. 10 luglio 2002, disciplinare tecnico"
         }
       ],
       "syllabus_items": [],
@@ -2223,8 +2191,8 @@
         "stages": [
           {
             "key": "concept",
-            "text_it": "Il rosso impone l’arresto e il verde consente di procedere se la strada è libera. Con il giallo ci si ferma quando è possibile farlo in sicurezza.",
-            "text_ar": "عند الإشارة الضوئية (semaforo)، الأحمر يعني التوقف، والأخضر يسمح بالمرور إذا كان المسار متاحًا. وعند الأصفر، توقّف إذا أمكن ذلك بأمان."
+            "text_it": "Il rosso impone l’arresto; il verde consente di procedere, ma non si deve impegnare l’intersezione se non si è certi di poterla sgomberare prima dell’accensione del rosso. Vanno inoltre rispettati i pedoni e i ciclisti ammessi al passaggio. Con il giallo ci si ferma quando è possibile farlo in sicurezza.",
+            "text_ar": "الأحمر يوجب التوقف. ويسمح الأخضر بالمرور، لكن لا تدخل التقاطع إلا إذا كنت واثقًا من إمكان إخلائه قبل إضاءة الأحمر. وتُراعى كذلك أولوية المشاة وراكبي الدراجات المأذون لهم بالمرور. وعند الأصفر، توقّف إذا أمكن ذلك بأمان."
           },
           {
             "key": "example",
@@ -2233,8 +2201,8 @@
           },
           {
             "key": "warning",
-            "text_it": "Con il verde si può entrare in un incrocio anche se è bloccato.",
-            "text_ar": "لا تدخل التقاطع إذا لم يكن بإمكانك إخلاؤه بأمان."
+            "text_it": "Con il verde si può entrare in un’intersezione anche senza la certezza di poterla sgomberare prima del rosso.",
+            "text_ar": "مع الضوء الأخضر، يجوز دخول التقاطع حتى دون التأكد من إمكان إخلائه قبل إضاءة الأحمر."
           }
         ]
       },
@@ -3154,13 +3122,13 @@
     },
     "u4-l3": {
       "heading_it": "Precedenza a pedoni e ciclisti",
-      "heading_ar": "الأولوية للمشاة والدراجات",
+      "heading_ar": "الأولوية للمشاة وراكبي الدراجات",
       "body_it": "Quando il traffico non è regolato da agenti o semafori, il conducente dà precedenza ai pedoni sugli attraversamenti o nelle loro immediate vicinanze. Deve prestare attenzione anche ai ciclisti e dar loro precedenza nei casi previsti dalla segnaletica e dalle norme. Punti chiave: attraversamento pedonale; pedone; ciclista; manovra prudente. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
       "body_ar": "عندما لا ينظم شرطي أو إشارة ضوئية حركة المرور، أعطِ الأولوية للمشاة (pedoni) على المعبر أو بجواره مباشرة. انتبه أيضًا لراكبي الدراجات وأفسح لهم الطريق في الحالات التي تحددها القواعد والإشارات. النقاط الأساسية: معبر المشاة؛ مشاة؛ راكب دراجة؛ مناورة حذرة. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
       "example_it": "Quando il traffico non è regolato da agenti o semafori, il conducente dà precedenza ai pedoni sugli attraversamenti o nelle loro immediate vicinanze. Deve prestare attenzione anche ai ciclisti e dar loro precedenza nei casi previsti dalla segnaletica e dalle norme.",
       "example_ar": "عندما لا ينظم شرطي أو إشارة ضوئية حركة المرور، أعطِ الأولوية للمشاة (pedoni) على المعبر أو بجواره مباشرة. انتبه أيضًا لراكبي الدراجات وأفسح لهم الطريق في الحالات التي تحددها القواعد والإشارات.",
-      "pitfall_it": "Il conducente può sorpassare rapidamente un pedone che ha iniziato l’attraversamento.",
-      "pitfall_ar": "يجب التمهّل وعدم تعريض المشاة للخطر أثناء عبورهم.",
+      "pitfall_it": "È consentito sorpassare un veicolo fermo o rallentato per consentire a un pedone di attraversare sulle strisce.",
+      "pitfall_ar": "يُسمح بتجاوز مركبة توقفت أو أبطأت لتسمح لشخص بعبور ممر المشاة.",
       "core_it": "Quando il traffico non è regolato da agenti o semafori, il conducente dà precedenza ai pedoni sugli attraversamenti o nelle loro immediate vicinanze. Deve prestare attenzione anche ai ciclisti e dar loro precedenza nei casi previsti dalla segnaletica e dalle norme.\nattraversamento pedonale",
       "core_ar": "عندما لا ينظم شرطي أو إشارة ضوئية حركة المرور، أعطِ الأولوية للمشاة (pedoni) على المعبر أو بجواره مباشرة. انتبه أيضًا لراكبي الدراجات وأفسح لهم الطريق في الحالات التي تحددها القواعد والإشارات.\nمعبر المشاة",
       "key_points": [
@@ -3172,9 +3140,9 @@
         },
         {
           "title_it": "pedone",
-          "title_ar": "مشاة",
+          "title_ar": "الشخص الماشي",
           "it": "pedone",
-          "ar": "مشاة"
+          "ar": "الشخص الماشي"
         },
         {
           "title_it": "ciclista",
@@ -3193,8 +3161,8 @@
       "numbers": [],
       "common_mistakes": [
         {
-          "mistake_it": "Il conducente può sorpassare rapidamente un pedone che ha iniziato l’attraversamento.",
-          "mistake_ar": "يجب التمهّل وعدم تعريض المشاة للخطر أثناء عبورهم.",
+          "mistake_it": "È consentito sorpassare un veicolo fermo o rallentato per consentire a un pedone di attraversare sulle strisce.",
+          "mistake_ar": "يُسمح بتجاوز مركبة توقفت أو أبطأت لتسمح لشخص بعبور ممر المشاة.",
           "why_it": "La spiegazione del controllo rapido chiarisce perché questa affermazione non è corretta.",
           "why_ar": "يوضح تفسير الاختبار السريع سبب عدم صحة هذه العبارة."
         },
@@ -3212,14 +3180,14 @@
           "explanation_ar": "نعم، من واجبات السائق مراعاة المشاة عند عبورهم."
         },
         {
-          "statement_it": "Il conducente può sorpassare rapidamente un pedone che ha iniziato l’attraversamento.",
+          "statement_it": "È consentito sorpassare un veicolo fermo o rallentato per consentire a un pedone di attraversare sulle strisce?",
           "answer": "FALSO",
-          "explanation_ar": "يجب التمهّل وعدم تعريض المشاة للخطر أثناء عبورهم."
+          "explanation_ar": "لا؛ تحظر المادة 148، الفقرة 13، تجاوز مركبة توقفت أو أبطأت للسماح لشخص بعبور ممر المشاة."
         },
         {
           "statement_it": "Il ciclista deve essere considerato come un altro utente vulnerabile della strada.",
           "answer": "VERO",
-          "explanation_ar": "نعم، راكب الدراجة يحتاج إلى مسافة وأولوية وحيطة إضافية."
+          "explanation_ar": "نعم، راكب الدراجة مستخدم هش؛ وتُمنح له الأولوية حيث تقتضيها القواعد أو الإشارات."
         }
       ],
       "bank_topics": [
@@ -3338,6 +3306,22 @@
           "title_ar": "الجريدة الرسمية — اللائحة التنفيذية لقانون الطرق",
           "legal_reference": "D.P.R. 495/1992, artt. 105–107 (riferimento; testo dettagliato non verificato nella pagina aperta)",
           "legal_reference_it": "D.P.R. 495/1992, artt. 105–107 (riferimento; testo dettagliato non verificato nella pagina aperta)"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-148/",
+          "title": "ACI — Sorpasso",
+          "title_it": "ACI — Sorpasso",
+          "title_ar": "ACI — التجاوز",
+          "legal_reference": "Art. 148, comma 13",
+          "legal_reference_it": "Art. 148, comma 13"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-191/",
+          "title": "ACI — Comportamento dei conducenti nei confronti dei pedoni",
+          "title_it": "ACI — Comportamento dei conducenti nei confronti dei pedoni",
+          "title_ar": "ACI — سلوك السائقين تجاه المشاة",
+          "legal_reference": "Art. 191, comma 1",
+          "legal_reference_it": "Art. 191, comma 1"
         }
       ],
       "syllabus_items": [],
@@ -3353,7 +3337,7 @@
         "scene_id": "vulnerable-road-users",
         "visual_path": "inline-svg:vulnerable-road-users",
         "description_it": "Precedenza a pedoni e ciclisti",
-        "description_ar": "الأولوية للمشاة والدراجات",
+        "description_ar": "الأولوية للمشاة وراكبي الدراجات",
         "narration_locale": "it-IT",
         "stages": [
           {
@@ -3368,8 +3352,8 @@
           },
           {
             "key": "warning",
-            "text_it": "Il conducente può sorpassare rapidamente un pedone che ha iniziato l’attraversamento.",
-            "text_ar": "يجب التمهّل وعدم تعريض المشاة للخطر أثناء عبورهم."
+            "text_it": "È consentito sorpassare un veicolo fermo o rallentato per consentire a un pedone di attraversare sulle strisce.",
+            "text_ar": "يُسمح بتجاوز مركبة توقفت أو أبطأت لتسمح لشخص بعبور ممر المشاة."
           }
         ]
       },
@@ -3439,9 +3423,9 @@
           "explanation_ar": "الحارة المخصصة لا يجوز استخدامها إلا من قبل الفئات المسموح لها."
         },
         {
-          "statement_it": "All’arrivo di un’ambulanza è necessario liberare il passaggio se possibile.",
+          "statement_it": "Quando un veicolo in servizio urgente usa il dispositivo acustico supplementare previsto dall’art. 177, occorre liberare il passo e fermarsi se necessario.",
           "answer": "VERO",
-          "explanation_ar": "نعم، يجب فسح الطريق لمركبة الطوارئ بأمان قدر الإمكان."
+          "explanation_ar": "نعم؛ عند سماع الإنذار الصوتي التكميلي لمركبة تعمل في خدمة عاجلة، يجب إفساح الطريق والتوقف إذا لزم الأمر، مع تنفيذ المناورة بأمان."
         },
         {
           "statement_it": "Il conducente può ignorare i segnali luminosi e sonori delle emergenze.",
@@ -3564,6 +3548,14 @@
           "title_ar": "الجريدة الرسمية — اللائحة التنفيذية لقانون الطرق",
           "legal_reference": "D.P.R. 495/1992, artt. 105–107 (riferimento; testo dettagliato non verificato nella pagina aperta)",
           "legal_reference_it": "D.P.R. 495/1992, artt. 105–107 (riferimento; testo dettagliato non verificato nella pagina aperta)"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-177/",
+          "title": "ACI — Circolazione dei veicoli adibiti a servizi di polizia e antincendio e delle autoambulanze",
+          "title_it": "ACI — Circolazione dei veicoli adibiti a servizi di polizia e antincendio e delle autoambulanze",
+          "title_ar": "ACI — سير مركبات الشرطة والإطفاء وسيارات الإسعاف",
+          "legal_reference": "Art. 177, comma 3",
+          "legal_reference_it": "Art. 177, comma 3"
         }
       ],
       "syllabus_items": [],
@@ -3613,15 +3605,15 @@
     },
     "u5-l1": {
       "heading_it": "Posizione e cambiamento di corsia",
-      "heading_ar": "الموقف وتغيير الحارة",
-      "body_it": "Prima di cambiare corsia il conducente controlla specchi e angoli ciechi e usa gli indicatori. La manovra deve essere graduale e avviene solo quando lo spazio è sufficiente. Punti chiave: cambiare corsia; specchio retrovisore; angolo morto; indicatore di direzione. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
-      "body_ar": "قبل تغيير الحارة، افحص المرايا والزوايا العمياء (angoli ciechi) وشغّل إشارة الاتجاه (indicatore di direzione). نفّذ المناورة تدريجيًا فقط عندما تكون المساحة كافية. النقاط الأساسية: تغيير الحارة؛ مرآة الرؤية الخلفية؛ الزاوية العمياء؛ إشارة الاتجاه. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
-      "example_it": "Prima di cambiare corsia il conducente controlla specchi e angoli ciechi e usa gli indicatori. La manovra deve essere graduale e avviene solo quando lo spazio è sufficiente.",
-      "example_ar": "قبل تغيير الحارة، افحص المرايا والزوايا العمياء (angoli ciechi) وشغّل إشارة الاتجاه (indicatore di direzione). نفّذ المناورة تدريجيًا فقط عندما تكون المساحة كافية.",
+      "heading_ar": "موضع المركبة وتغيير الحارة",
+      "body_it": "Prima di cambiare corsia, il conducente deve accertarsi che la manovra possa avvenire senza pericolo o intralcio, considerando posizione, distanza e direzione degli altri utenti; deve segnalare l’intenzione con sufficiente anticipo. In pratica, è utile controllare gli specchi e gli angoli ciechi e procedere con gradualità quando le condizioni lo consentono. Punti chiave: cambiare corsia; specchio retrovisore; angolo morto; indicatore di direzione. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
+      "body_ar": "قبل تغيير الحارة (cambio di corsia)، يجب على السائق التأكد من إمكان تنفيذ المناورة دون خطر أو عرقلة، مع مراعاة مواضع مستخدمي الطريق الآخرين ومسافاتهم واتجاهاتهم، وإعلان نيته قبل وقت كافٍ. وعمليًا، يساعد فحص المرايا والانتباه إلى النقاط العمياء، كما يُنصح بالمناورة بسلاسة عندما تسمح الظروف. النقاط الأساسية: تغيير الحارة؛ مرآة الرؤية الخلفية؛ الزاوية العمياء؛ إشارة الاتجاه. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "example_it": "Prima di cambiare corsia, il conducente deve accertarsi che la manovra possa avvenire senza pericolo o intralcio, considerando posizione, distanza e direzione degli altri utenti; deve segnalare l’intenzione con sufficiente anticipo. In pratica, è utile controllare gli specchi e gli angoli ciechi e procedere con gradualità quando le condizioni lo consentono.",
+      "example_ar": "قبل تغيير الحارة، يجب على السائق التأكد من إمكان تنفيذ المناورة دون خطر أو عرقلة، مع مراعاة مواضع مستخدمي الطريق الآخرين ومسافاتهم واتجاهاتهم، وإعلان نيته قبل وقت كافٍ. وعمليًا، يساعد فحص المرايا والانتباه إلى النقاط العمياء، كما يُنصح بالمناورة بسلاسة عندما تسمح الظروف.",
       "pitfall_it": "È sufficiente guardare nello specchietto centrale e ignorare gli angoli ciechi.",
       "pitfall_ar": "يجب الانتباه إلى الزوايا العمياء، وليس الاعتماد على مرآة واحدة فقط.",
-      "core_it": "Prima di cambiare corsia il conducente controlla specchi e angoli ciechi e usa gli indicatori. La manovra deve essere graduale e avviene solo quando lo spazio è sufficiente.\ncambiare corsia",
-      "core_ar": "قبل تغيير الحارة، افحص المرايا والزوايا العمياء (angoli ciechi) وشغّل إشارة الاتجاه (indicatore di direzione). نفّذ المناورة تدريجيًا فقط عندما تكون المساحة كافية.\nتغيير الحارة",
+      "core_it": "Prima di cambiare corsia, il conducente deve accertarsi che la manovra possa avvenire senza pericolo o intralcio, considerando posizione, distanza e direzione degli altri utenti; deve segnalare l’intenzione con sufficiente anticipo. In pratica, è utile controllare gli specchi e gli angoli ciechi e procedere con gradualità quando le condizioni lo consentono.\ncambiare corsia",
+      "core_ar": "قبل تغيير الحارة (cambio di corsia)، يجب على السائق التأكد من إمكان تنفيذ المناورة دون خطر أو عرقلة، مع مراعاة مواضع مستخدمي الطريق الآخرين ومسافاتهم واتجاهاتهم، وإعلان نيته قبل وقت كافٍ. وعمليًا، يساعد فحص المرايا والانتباه إلى النقاط العمياء، كما يُنصح بالمناورة بسلاسة عندما تسمح الظروف.\nتغيير الحارة",
       "key_points": [
         {
           "title_it": "cambiare corsia",
@@ -3668,7 +3660,7 @@
         {
           "statement_it": "Prima di cambiare corsia è utile controllare gli specchi.",
           "answer": "VERO",
-          "explanation_ar": "نعم، فحص المرايا ضروري للتحقق من الزحام والمناورة الآمنة."
+          "explanation_ar": "يساعد فحص المرايا على ملاحظة مستخدمي الطريق الآخرين، وهو إرشاد عملي؛ أما المعيار القانوني فهو تنفيذ المناورة دون خطر أو عرقلة."
         },
         {
           "statement_it": "È sufficiente guardare nello specchietto centrale e ignorare gli angoli ciechi.",
@@ -3810,13 +3802,13 @@
         "scene_id": "maneuver",
         "visual_path": "inline-svg:maneuver",
         "description_it": "Posizione e cambiamento di corsia",
-        "description_ar": "الموقف وتغيير الحارة",
+        "description_ar": "موضع المركبة وتغيير الحارة",
         "narration_locale": "it-IT",
         "stages": [
           {
             "key": "concept",
-            "text_it": "Prima di cambiare corsia il conducente controlla specchi e angoli ciechi e usa gli indicatori. La manovra deve essere graduale e avviene solo quando lo spazio è sufficiente.",
-            "text_ar": "قبل تغيير الحارة، افحص المرايا والزوايا العمياء (angoli ciechi) وشغّل إشارة الاتجاه (indicatore di direzione). نفّذ المناورة تدريجيًا فقط عندما تكون المساحة كافية."
+            "text_it": "Prima di cambiare corsia, il conducente deve accertarsi che la manovra possa avvenire senza pericolo o intralcio, considerando posizione, distanza e direzione degli altri utenti; deve segnalare l’intenzione con sufficiente anticipo. In pratica, è utile controllare gli specchi e gli angoli ciechi e procedere con gradualità quando le condizioni lo consentono.",
+            "text_ar": "قبل تغيير الحارة، يجب على السائق التأكد من إمكان تنفيذ المناورة دون خطر أو عرقلة، مع مراعاة مواضع مستخدمي الطريق الآخرين ومسافاتهم واتجاهاتهم، وإعلان نيته قبل وقت كافٍ. وعمليًا، يساعد فحص المرايا والانتباه إلى النقاط العمياء، كما يُنصح بالمناورة بسلاسة عندما تسمح الظروف."
           },
           {
             "key": "example",
@@ -3838,14 +3830,14 @@
     "u5-l2": {
       "heading_it": "Sorpasso sicuro",
       "heading_ar": "التجاوز الآمن",
-      "body_it": "Il sorpasso è consentito solo se la strada e la visibilità lo permettono e non mette a rischio altri veicoli. Il conducente deve tornare alla propria corsia con prudenza. Punti chiave: sorpasso; visibilità; distanza laterale; ritorno nella corsia. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
-      "body_ar": "لا يجوز التجاوز (sorpasso) إلا عند توفر الرؤية والمساحة الآمنة وعدم تعريض الآخرين للخطر. بعد التجاوز، عد إلى حارتك بحذر. النقاط الأساسية: التجاوز؛ الرؤية؛ المسافة الجانبية؛ العودة إلى الحارة. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
-      "example_it": "Il sorpasso è consentito solo se la strada e la visibilità lo permettono e non mette a rischio altri veicoli. Il conducente deve tornare alla propria corsia con prudenza.",
-      "example_ar": "لا يجوز التجاوز (sorpasso) إلا عند توفر الرؤية والمساحة الآمنة وعدم تعريض الآخرين للخطر. بعد التجاوز، عد إلى حارتك بحذر.",
-      "pitfall_it": "Il sorpasso può essere effettuato anche con scarsa visibilità.",
-      "pitfall_ar": "الرؤية المحدودة تجعلك غير قادر على التأكد من سلامة التجاوز.",
-      "core_it": "Il sorpasso è consentito solo se la strada e la visibilità lo permettono e non mette a rischio altri veicoli. Il conducente deve tornare alla propria corsia con prudenza.\nsorpasso",
-      "core_ar": "لا يجوز التجاوز (sorpasso) إلا عند توفر الرؤية والمساحة الآمنة وعدم تعريض الآخرين للخطر. بعد التجاوز، عد إلى حارتك بحذر.\nالتجاوز",
+      "body_it": "Il sorpasso è vietato in caso di scarsa visibilità, salvo i casi specifici previsti dall’art. 148, comma 10; restano sempre le condizioni di sicurezza dell’art. 148, comma 2. Durante la manovra va mantenuta un’adeguata distanza laterale. Punti chiave: sorpasso; visibilità; distanza laterale; ritorno nella corsia. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
+      "body_ar": "يُحظر التجاوز (sorpasso) في حالات ضعف الرؤية، عدا الحالات المحددة في المادة 148، الفقرة 10؛ وتظل شروط السلامة الواردة في الفقرة 2 واجبة في جميع الأحوال. وأثناء التجاوز يجب ترك مسافة جانبية مناسبة. النقاط الأساسية: التجاوز؛ الرؤية؛ المسافة الجانبية؛ العودة إلى الحارة. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "example_it": "Il sorpasso è vietato in caso di scarsa visibilità, salvo i casi specifici previsti dall’art. 148, comma 10; restano sempre le condizioni di sicurezza dell’art. 148, comma 2. Durante la manovra va mantenuta un’adeguata distanza laterale.",
+      "example_ar": "يُحظر التجاوز في حالات ضعف الرؤية، عدا الحالات المحددة في المادة 148، الفقرة 10؛ وتظل شروط السلامة الواردة في الفقرة 2 واجبة في جميع الأحوال. وأثناء التجاوز يجب ترك مسافة جانبية مناسبة.",
+      "pitfall_it": "Il sorpasso in caso di scarsa visibilità è sempre vietato, senza le eccezioni previste dal Codice.",
+      "pitfall_ar": "التجاوز في حالات ضعف الرؤية ممنوع دائمًا، بلا استثناءات ينص عليها القانون.",
+      "core_it": "Il sorpasso è vietato in caso di scarsa visibilità, salvo i casi specifici previsti dall’art. 148, comma 10; restano sempre le condizioni di sicurezza dell’art. 148, comma 2. Durante la manovra va mantenuta un’adeguata distanza laterale.\nsorpasso",
+      "core_ar": "يُحظر التجاوز (sorpasso) في حالات ضعف الرؤية، عدا الحالات المحددة في المادة 148، الفقرة 10؛ وتظل شروط السلامة الواردة في الفقرة 2 واجبة في جميع الأحوال. وأثناء التجاوز يجب ترك مسافة جانبية مناسبة.\nالتجاوز",
       "key_points": [
         {
           "title_it": "sorpasso",
@@ -3876,8 +3868,8 @@
       "numbers": [],
       "common_mistakes": [
         {
-          "mistake_it": "Il sorpasso può essere effettuato anche con scarsa visibilità.",
-          "mistake_ar": "الرؤية المحدودة تجعلك غير قادر على التأكد من سلامة التجاوز.",
+          "mistake_it": "Il sorpasso in caso di scarsa visibilità è sempre vietato, senza le eccezioni previste dal Codice.",
+          "mistake_ar": "التجاوز في حالات ضعف الرؤية ممنوع دائمًا، بلا استثناءات ينص عليها القانون.",
           "why_it": "La spiegazione del controllo rapido chiarisce perché questa affermazione non è corretta.",
           "why_ar": "يوضح تفسير الاختبار السريع سبب عدم صحة هذه العبارة."
         },
@@ -3890,14 +3882,14 @@
       ],
       "quick_check": [
         {
-          "statement_it": "Il sorpasso può essere effettuato anche con scarsa visibilità.",
+          "statement_it": "Il sorpasso in caso di scarsa visibilità è sempre vietato, senza le eccezioni previste dal Codice.",
           "answer": "FALSO",
-          "explanation_ar": "الرؤية المحدودة تجعلك غير قادر على التأكد من سلامة التجاوز."
+          "explanation_ar": "ليست القاعدة مطلقة؛ فالمادة 148، الفقرة 10، تنص على حالات محددة، مع بقاء شروط السلامة واجبة."
         },
         {
-          "statement_it": "Durante il sorpasso è necessario mantenere una distanza sicura.",
+          "statement_it": "Durante il sorpasso è necessario mantenere un’adeguata distanza laterale.",
           "answer": "VERO",
-          "explanation_ar": "نعم، الحفاظ على المسافة الجانبية يقلل خطر الاصطدام."
+          "explanation_ar": "نعم؛ تقتضي المادة 148، الفقرة 3، ترك مسافة جانبية مناسبة أثناء التجاوز."
         },
         {
           "statement_it": "Dopo il sorpasso si torna nella propria corsia solo dopo aver verificato lo spazio.",
@@ -4039,8 +4031,8 @@
         "stages": [
           {
             "key": "concept",
-            "text_it": "Il sorpasso è consentito solo se la strada e la visibilità lo permettono e non mette a rischio altri veicoli. Il conducente deve tornare alla propria corsia con prudenza.",
-            "text_ar": "لا يجوز التجاوز (sorpasso) إلا عند توفر الرؤية والمساحة الآمنة وعدم تعريض الآخرين للخطر. بعد التجاوز، عد إلى حارتك بحذر."
+            "text_it": "Il sorpasso è vietato in caso di scarsa visibilità, salvo i casi specifici previsti dall’art. 148, comma 10; restano sempre le condizioni di sicurezza dell’art. 148, comma 2. Durante la manovra va mantenuta un’adeguata distanza laterale.",
+            "text_ar": "يُحظر التجاوز في حالات ضعف الرؤية، عدا الحالات المحددة في المادة 148، الفقرة 10؛ وتظل شروط السلامة الواردة في الفقرة 2 واجبة في جميع الأحوال. وأثناء التجاوز يجب ترك مسافة جانبية مناسبة."
           },
           {
             "key": "example",
@@ -4049,8 +4041,8 @@
           },
           {
             "key": "warning",
-            "text_it": "Il sorpasso può essere effettuato anche con scarsa visibilità.",
-            "text_ar": "الرؤية المحدودة تجعلك غير قادر على التأكد من سلامة التجاوز."
+            "text_it": "Il sorpasso in caso di scarsa visibilità è sempre vietato, senza le eccezioni previste dal Codice.",
+            "text_ar": "التجاوز في حالات ضعف الرؤية ممنوع دائمًا، بلا استثناءات ينص عليها القانون."
           }
         ]
       },
@@ -4775,7 +4767,7 @@
     "u6-l2": {
       "heading_it": "Arresto, fermata e sosta",
       "heading_ar": "انقطاع السير والتوقف المؤقت والوقوف",
-      "body_it": "Per il Codice della strada, l’arresto è l’interruzione della marcia dovuta alle esigenze della circolazione. La fermata è temporanea e richiede che il conducente resti presente e pronto a ripartire; la sosta è protratta nel tempo e consente al conducente di allontanarsi. Punti chiave: arresto: interruzione dovuta alle esigenze della circolazione; fermata: sospensione temporanea con il conducente presente e pronto a ripartire. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
+      "body_it": "Per il Codice della strada, l’arresto è l’interruzione della marcia dovuta alle esigenze della circolazione. La fermata è temporanea e richiede che il conducente resti presente e pronto a ripartire; la sosta è protratta nel tempo e consente al conducente di allontanarsi. Punti chiave: arresto: interruzione dovuta alle esigenze della circolazione; fermata: sospensione temporanea con il conducente presente e pronto a ripartire; sosta: sospensione protratta con possibilità di allontanamento; divieto di sosta: non lasciare il veicolo in sosta. Rileggi la sintesi e rispondi alle domande VERO/FALSO; confronta le risposte con le spiegazioni. Questa scheda riordina il contenuto del record, senza aggiungere norme o interpretazioni. Per ulteriori dettagli, consulta i riferimenti ufficiali del modulo.",
       "body_ar": "في قانون السير، الانقطاع المرتبط بحركة المرور (arresto) هو توقف تفرضه ظروف السير. أما التوقف المؤقت (fermata) فيكون لصعود أو نزول الأشخاص أو لحاجة وجيزة مع بقاء السائق حاضرًا ومستعدًا للانطلاق؛ والوقوف الممتد (sosta) يسمح للسائق بالابتعاد عن المركبة. النقاط الأساسية: arresto: انقطاع السير بسبب متطلبات حركة المرور؛ fermata: توقف مؤقت مع بقاء السائق حاضرًا ومستعدًا للانطلاق؛ sosta: وقوف ممتد مع إمكانية ابتعاد السائق؛ منع الوقوف: لا تترك المركبة واقفة. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
       "example_it": "Per il Codice della strada, l’arresto è l’interruzione della marcia dovuta alle esigenze della circolazione. La fermata è temporanea e richiede che il conducente resti presente e pronto a ripartire; la sosta è protratta nel tempo e consente al conducente di allontanarsi.",
       "example_ar": "في قانون السير، الانقطاع المرتبط بحركة المرور (arresto) هو توقف تفرضه ظروف السير. أما التوقف المؤقت (fermata) فيكون لصعود أو نزول الأشخاص أو لحاجة وجيزة مع بقاء السائق حاضرًا ومستعدًا للانطلاق؛ والوقوف الممتد (sosta) يسمح للسائق بالابتعاد عن المركبة.",
@@ -6245,14 +6237,14 @@
     "u7-l3": {
       "heading_it": "Luci e visibilità del veicolo",
       "heading_ar": "أضواء المركبة ومدى رؤيتها",
-      "body_it": "Le luci aiutano il conducente a vedere e rendono il veicolo visibile agli altri. Devono essere pulite e funzionanti. Punti chiave: fari; luci posteriori; visibilità. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo. Devono restare sempre funzionanti.",
-      "body_ar": "تساعد أضواء المركبة (luci) السائق على الرؤية وتجعل المركبة واضحة للآخرين؛ لذا حافظ عليها نظيفة وسليمة. النقاط الأساسية: المصابيح الأمامية؛ الأضواء الخلفية؛ مدى الرؤية. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
-      "example_it": "Le luci aiutano il conducente a vedere e rendono il veicolo visibile agli altri. Devono essere pulite e funzionanti.",
-      "example_ar": "تساعد أضواء المركبة (luci) السائق على الرؤية وتجعل المركبة واضحة للآخرين؛ لذا حافظ عليها نظيفة وسليمة.",
+      "body_it": "Le luci aiutano il conducente a vedere e rendono il veicolo visibile agli altri; è buona prassi mantenerle pulite. Durante la circolazione, il veicolo deve essere mantenuto in condizioni di efficienza che garantiscano la sicurezza; l’uso delle luci segue i casi e le modalità previsti dal Codice. Punti chiave: fari; luci posteriori; visibilità. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
+      "body_ar": "تساعد الأضواء (luci) السائق على الرؤية وتجعل المركبة مرئية للآخرين. ومن الممارسات الآمنة إبقاؤها نظيفة. وأثناء السير، يجب الحفاظ على كفاءة المركبة بما يضمن السلامة؛ ويكون استعمال الأضواء وفق الحالات والكيفية التي يحددها القانون. النقاط الأساسية: المصابيح الأمامية؛ الأضواء الخلفية؛ مدى الرؤية. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "example_it": "Le luci aiutano il conducente a vedere e rendono il veicolo visibile agli altri. È buona prassi mantenerle pulite. Durante la circolazione, il veicolo deve essere mantenuto in condizioni di efficienza che garantiscano la sicurezza; l’uso delle luci segue i casi e le modalità previsti dal Codice.",
+      "example_ar": "تساعد الأضواء السائق على الرؤية وتجعل المركبة مرئية للآخرين. ومن الممارسات الآمنة إبقاؤها نظيفة. وأثناء السير، يجب الحفاظ على كفاءة المركبة بما يضمن السلامة؛ ويكون استعمال الأضواء وفق الحالات والكيفية التي يحددها القانون.",
       "pitfall_it": "Una lampada guasta non ha alcuna importanza per la sicurezza.",
       "pitfall_ar": "تعطل الضوء قد يقلل الرؤية أو يجعل المركبة أقل وضوحًا.",
-      "core_it": "Le luci aiutano il conducente a vedere e rendono il veicolo visibile agli altri. Devono essere pulite e funzionanti.\nfari",
-      "core_ar": "تساعد أضواء المركبة (luci) السائق على الرؤية وتجعل المركبة واضحة للآخرين؛ لذا حافظ عليها نظيفة وسليمة.\nالمصابيح الأمامية",
+      "core_it": "Le luci aiutano il conducente a vedere e rendono il veicolo visibile agli altri; è buona prassi mantenerle pulite. Durante la circolazione, il veicolo deve essere mantenuto in condizioni di efficienza che garantiscano la sicurezza; l’uso delle luci segue i casi e le modalità previsti dal Codice.\nfari",
+      "core_ar": "تساعد الأضواء (luci) السائق على الرؤية وتجعل المركبة مرئية للآخرين. ومن الممارسات الآمنة إبقاؤها نظيفة. وأثناء السير، يجب الحفاظ على كفاءة المركبة بما يضمن السلامة؛ ويكون استعمال الأضواء وفق الحالات والكيفية التي يحددها القانون.\nالمصابيح الأمامية",
       "key_points": [
         {
           "title_it": "fari",
@@ -6458,8 +6450,8 @@
         "stages": [
           {
             "key": "concept",
-            "text_it": "Le luci aiutano il conducente a vedere e rendono il veicolo visibile agli altri. Devono essere pulite e funzionanti.",
-            "text_ar": "تساعد أضواء المركبة (luci) السائق على الرؤية وتجعل المركبة واضحة للآخرين؛ لذا حافظ عليها نظيفة وسليمة."
+            "text_it": "Le luci aiutano il conducente a vedere e rendono il veicolo visibile agli altri. È buona prassi mantenerle pulite. Durante la circolazione, il veicolo deve essere mantenuto in condizioni di efficienza che garantiscano la sicurezza; l’uso delle luci segue i casi e le modalità previsti dal Codice.",
+            "text_ar": "تساعد الأضواء السائق على الرؤية وتجعل المركبة مرئية للآخرين. ومن الممارسات الآمنة إبقاؤها نظيفة. وأثناء السير، يجب الحفاظ على كفاءة المركبة بما يضمن السلامة؛ ويكون استعمال الأضواء وفق الحالات والكيفية التي يحددها القانون."
           },
           {
             "key": "example",
@@ -6964,14 +6956,14 @@
     "u8-l1": {
       "heading_it": "Patente e idoneità alla guida",
       "heading_ar": "الرخصة والأهلية للقيادة",
-      "body_it": "Per guidare occorre una patente valida per il veicolo e rispettare le condizioni previste. Il conducente deve conoscere le eventuali limitazioni indicate. Punti chiave: patente di guida; validità; limitazione. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
-      "body_ar": "تتطلب القيادة رخصة سارية ومناسبة لنوع المركبة (patente di guida)، مع الالتزام بأي شروط أو قيود تنطبق عليها. النقاط الأساسية: رخصة القيادة؛ الصلاحية؛ قيد أو شرط. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
-      "example_it": "Per guidare occorre una patente valida per il veicolo e rispettare le condizioni previste. Il conducente deve conoscere le eventuali limitazioni indicate.",
-      "example_ar": "تتطلب القيادة رخصة سارية ومناسبة لنوع المركبة (patente di guida)، مع الالتزام بأي شروط أو قيود تنطبق عليها.",
+      "body_it": "Per circolare con un veicolo a motore, il conducente deve avere con sé una patente valida per la categoria corrispondente e rispettare le eventuali limitazioni riportate. Punti chiave: patente di guida; validità; limitazione. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
+      "body_ar": "للسير بمركبة آلية، يجب أن يحمل السائق رخصة قيادة سارية (patente di guida) للفئة المناسبة للمركبة، وأن يلتزم بالقيود المحتملة المسجلة فيها. النقاط الأساسية: رخصة القيادة؛ الصلاحية؛ قيد أو شرط. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "example_it": "Per circolare con un veicolo a motore, il conducente deve avere con sé una patente valida per la categoria corrispondente e rispettare le eventuali limitazioni riportate.",
+      "example_ar": "للسير بمركبة آلية، يجب أن يحمل السائق رخصة سارية للفئة المناسبة للمركبة، وأن يلتزم بالقيود المحتملة المسجلة فيها.",
       "pitfall_it": "Le limitazioni indicate sulla patente possono essere ignorate.",
       "pitfall_ar": "يجب الالتزام بالشروط والقيود المبيّنة على الرخصة.",
-      "core_it": "Per guidare occorre una patente valida per il veicolo e rispettare le condizioni previste. Il conducente deve conoscere le eventuali limitazioni indicate.\npatente di guida",
-      "core_ar": "تتطلب القيادة رخصة سارية ومناسبة لنوع المركبة (patente di guida)، مع الالتزام بأي شروط أو قيود تنطبق عليها.\nرخصة القيادة",
+      "core_it": "Per circolare con un veicolo a motore, il conducente deve avere con sé una patente valida per la categoria corrispondente e rispettare le eventuali limitazioni riportate.\npatente di guida",
+      "core_ar": "للسير بمركبة آلية، يجب أن يحمل السائق رخصة قيادة سارية (patente di guida) للفئة المناسبة للمركبة، وأن يلتزم بالقيود المحتملة المسجلة فيها.\nرخصة القيادة",
       "key_points": [
         {
           "title_it": "patente di guida",
@@ -7026,9 +7018,9 @@
           "explanation_ar": "يجب الالتزام بالشروط والقيود المبيّنة على الرخصة."
         },
         {
-          "statement_it": "Il conducente deve verificare la validità della propria patente.",
+          "statement_it": "Per circolare, il conducente deve avere con sé una patente valida per la categoria del veicolo.",
           "answer": "VERO",
-          "explanation_ar": "نعم، من المهم التأكد من أن الرخصة ما زالت سارية."
+          "explanation_ar": "نعم، يجب أن يحمل السائق رخصة سارية للفئة المناسبة للمركبة التي يقودها."
         }
       ],
       "bank_topics": [
@@ -7183,8 +7175,8 @@
         "stages": [
           {
             "key": "concept",
-            "text_it": "Per guidare occorre una patente valida per il veicolo e rispettare le condizioni previste. Il conducente deve conoscere le eventuali limitazioni indicate.",
-            "text_ar": "تتطلب القيادة رخصة سارية ومناسبة لنوع المركبة (patente di guida)، مع الالتزام بأي شروط أو قيود تنطبق عليها."
+            "text_it": "Per circolare con un veicolo a motore, il conducente deve avere con sé una patente valida per la categoria corrispondente e rispettare le eventuali limitazioni riportate.",
+            "text_ar": "للسير بمركبة آلية، يجب أن يحمل السائق رخصة سارية للفئة المناسبة للمركبة، وأن يلتزم بالقيود المحتملة المسجلة فيها."
           },
           {
             "key": "example",
@@ -7453,14 +7445,14 @@
     "u8-l3": {
       "heading_it": "Assicurazione e responsabilità",
       "heading_ar": "التأمين والمسؤولية",
-      "body_it": "L’assicurazione obbligatoria e la responsabilità del conducente sono aspetti distinti ma collegati alla circolazione. Occorre verificare che la copertura richiesta sia valida. Punti chiave: assicurazione; copertura; responsabilità. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
-      "body_ar": "التأمين الإلزامي (assicurazione) ومسؤولية السائق أمران مرتبطان باستخدام المركبة؛ تحقق من سريان التغطية المطلوبة. النقاط الأساسية: التأمين؛ التغطية التأمينية؛ المسؤولية. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
-      "example_it": "L’assicurazione obbligatoria e la responsabilità del conducente sono aspetti distinti ma collegati alla circolazione. Occorre verificare che la copertura richiesta sia valida.",
-      "example_ar": "التأمين الإلزامي (assicurazione) ومسؤولية السائق أمران مرتبطان باستخدام المركبة؛ تحقق من سريان التغطية المطلوبة.",
+      "body_it": "L’art. 193, comma 1, pone sul proprietario l’onere di verificare che il veicolo non sia posto in circolazione senza la copertura assicurativa RCA richiesta. La responsabilità di chi circola senza copertura è un profilo distinto. Punti chiave: assicurazione; copertura; responsabilità. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
+      "body_ar": "تُلقي المادة 193، الفقرة 1، على مالك المركبة واجب التحقق من عدم استخدامها على الطريق من دون تغطية التأمين الإلزامي للمسؤولية المدنية (assicurazione RCA). وتُعد مسؤولية من يقود دون تغطية مسألة منفصلة. النقاط الأساسية: التأمين؛ التغطية التأمينية؛ المسؤولية. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "example_it": "L’art. 193, comma 1, pone sul proprietario l’onere di verificare che il veicolo non sia posto in circolazione senza la copertura assicurativa RCA richiesta. La responsabilità di chi circola senza copertura è un profilo distinto.",
+      "example_ar": "تُلقي المادة 193، الفقرة 1، على مالك المركبة واجب التحقق من عدم استخدامها على الطريق من دون تغطية التأمين الإلزامي للمسؤولية المدنية. وتُعد مسؤولية من يقود دون تغطية مسألة منفصلة.",
       "pitfall_it": "La presenza di un’assicurazione autorizza a guidare senza prudenza.",
       "pitfall_ar": "التأمين لا يعفي السائق من الحذر أو المسؤولية عن القيادة.",
-      "core_it": "L’assicurazione obbligatoria e la responsabilità del conducente sono aspetti distinti ma collegati alla circolazione. Occorre verificare che la copertura richiesta sia valida.\nassicurazione",
-      "core_ar": "التأمين الإلزامي (assicurazione) ومسؤولية السائق أمران مرتبطان باستخدام المركبة؛ تحقق من سريان التغطية المطلوبة.\nالتأمين",
+      "core_it": "L’art. 193, comma 1, pone sul proprietario l’onere di verificare che il veicolo non sia posto in circolazione senza la copertura assicurativa RCA richiesta. La responsabilità di chi circola senza copertura è un profilo distinto.\nassicurazione",
+      "core_ar": "تُلقي المادة 193، الفقرة 1، على مالك المركبة واجب التحقق من عدم استخدامها على الطريق من دون تغطية التأمين الإلزامي للمسؤولية المدنية (assicurazione RCA). وتُعد مسؤولية من يقود دون تغطية مسألة منفصلة.\nالتأمين",
       "key_points": [
         {
           "title_it": "assicurazione",
@@ -7505,9 +7497,9 @@
       ],
       "quick_check": [
         {
-          "statement_it": "Il conducente dovrebbe verificare che la copertura assicurativa richiesta sia valida.",
+          "statement_it": "L’art. 193, comma 1, pone sul proprietario l’onere di verificare che il veicolo non circoli senza la copertura RCA richiesta.",
           "answer": "VERO",
-          "explanation_ar": "نعم، يجب التأكد من سريان التغطية المطلوبة للمركبة."
+          "explanation_ar": "نعم؛ تنص المادة 193، الفقرة 1، على واجب مالك المركبة في التحقق من وجود تغطية التأمين المطلوبة."
         },
         {
           "statement_it": "La presenza di un’assicurazione autorizza a guidare senza prudenza.",
@@ -7673,8 +7665,8 @@
         "stages": [
           {
             "key": "concept",
-            "text_it": "L’assicurazione obbligatoria e la responsabilità del conducente sono aspetti distinti ma collegati alla circolazione. Occorre verificare che la copertura richiesta sia valida.",
-            "text_ar": "التأمين الإلزامي (assicurazione) ومسؤولية السائق أمران مرتبطان باستخدام المركبة؛ تحقق من سريان التغطية المطلوبة."
+            "text_it": "L’art. 193, comma 1, pone sul proprietario l’onere di verificare che il veicolo non sia posto in circolazione senza la copertura assicurativa RCA richiesta. La responsabilità di chi circola senza copertura è un profilo distinto.",
+            "text_ar": "تُلقي المادة 193، الفقرة 1، على مالك المركبة واجب التحقق من عدم استخدامها على الطريق من دون تغطية التأمين الإلزامي للمسؤولية المدنية. وتُعد مسؤولية من يقود دون تغطية مسألة منفصلة."
           },
           {
             "key": "example",
@@ -7701,7 +7693,7 @@
       "example_it": "Dopo un incidente si protegge la sicurezza delle persone e si evita di creare altri pericoli. In caso di necessità si chiedono i soccorsi e si seguono le indicazioni delle autorità.",
       "example_ar": "بعد الحادث المروري (incidente stradale)، اجعل سلامة الأشخاص أولوية، وتجنب خلق خطر إضافي، واطلب المساعدة عند الحاجة واتبع تعليمات الجهات المختصة.",
       "pitfall_it": "Dopo un incidente si può lasciare la scena senza valutare la situazione.",
-      "pitfall_ar": "يجب التعامل مع الحادث بمسؤولية واتباع المتطلبات والتعليمات المعمول بها.",
+      "pitfall_ar": "بعد وقوع حادث، يمكن مغادرة المكان دون تقييم الوضع.",
       "core_it": "Dopo un incidente si protegge la sicurezza delle persone e si evita di creare altri pericoli. In caso di necessità si chiedono i soccorsi e si seguono le indicazioni delle autorità.\nincidente stradale",
       "core_ar": "بعد الحادث المروري (incidente stradale)، اجعل سلامة الأشخاص أولوية، وتجنب خلق خطر إضافي، واطلب المساعدة عند الحاجة واتبع تعليمات الجهات المختصة.\nحادث مروري",
       "key_points": [
@@ -7735,7 +7727,7 @@
       "common_mistakes": [
         {
           "mistake_it": "Dopo un incidente si può lasciare la scena senza valutare la situazione.",
-          "mistake_ar": "يجب التعامل مع الحادث بمسؤولية واتباع المتطلبات والتعليمات المعمول بها.",
+          "mistake_ar": "بعد وقوع حادث، يمكن مغادرة المكان دون تقييم الوضع.",
           "why_it": "La spiegazione del controllo rapido chiarisce perché questa affermazione non è corretta.",
           "why_ar": "يوضح تفسير الاختبار السريع سبب عدم صحة هذه العبارة."
         },
@@ -7925,7 +7917,7 @@
           {
             "key": "warning",
             "text_it": "Dopo un incidente si può lasciare la scena senza valutare la situazione.",
-            "text_ar": "يجب التعامل مع الحادث بمسؤولية واتباع المتطلبات والتعليمات المعمول بها."
+            "text_ar": "بعد وقوع حادث، يمكن مغادرة المكان دون تقييم الوضع."
           }
         ]
       },
@@ -8982,8 +8974,8 @@
       "body_ar": "استخدام الهاتف أو الانشغال بأمور أخرى يشتت النظر والانتباه ويزيد الخطر؛ ركز على الطريق أثناء القيادة. النقاط الأساسية: تشتت؛ الهاتف؛ الانتباه للطريق. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
       "example_it": "Usare il telefono o svolgere attività che distolgono lo sguardo e l’attenzione aumenta il rischio. Durante la guida ci si concentra sulla strada.",
       "example_ar": "استخدام الهاتف أو الانشغال بأمور أخرى يشتت النظر والانتباه ويزيد الخطر؛ ركز على الطريق أثناء القيادة.",
-      "pitfall_it": "Guardare il telefono durante la guida non modifica l’attenzione.",
-      "pitfall_ar": "النظر إلى الهاتف يصرف الانتباه عن الطريق.",
+      "pitfall_it": "Guardare il telefono durante la guida non influisce sull’attenzione.",
+      "pitfall_ar": "النظر إلى الهاتف أثناء القيادة لا يؤثر في الانتباه.",
       "core_it": "Usare il telefono o svolgere attività che distolgono lo sguardo e l’attenzione aumenta il rischio. Durante la guida ci si concentra sulla strada.\ndistrazione",
       "core_ar": "استخدام الهاتف أو الانشغال بأمور أخرى يشتت النظر والانتباه ويزيد الخطر؛ ركز على الطريق أثناء القيادة.\nتشتت",
       "key_points": [
@@ -9016,8 +9008,8 @@
       "numbers": [],
       "common_mistakes": [
         {
-          "mistake_it": "Guardare il telefono durante la guida non modifica l’attenzione.",
-          "mistake_ar": "النظر إلى الهاتف يصرف الانتباه عن الطريق.",
+          "mistake_it": "Guardare il telefono durante la guida non influisce sull’attenzione.",
+          "mistake_ar": "النظر إلى الهاتف أثناء القيادة لا يؤثر في الانتباه.",
           "why_it": "La spiegazione del controllo rapido chiarisce perché questa affermazione non è corretta.",
           "why_ar": "يوضح تفسير الاختبار السريع سبب عدم صحة هذه العبارة."
         },
@@ -9192,6 +9184,22 @@
           "title_ar": "ACI — استخدام أجهزة التنبيه الصوتي والضوئي",
           "legal_reference": "Art. 156 Codice della strada",
           "legal_reference_it": "Art. 156 Codice della strada"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-173/",
+          "title": "ACI — Uso di lenti o determinati apparecchi durante la guida",
+          "title_it": "ACI — Uso di lenti o determinati apparecchi durante la guida",
+          "title_ar": "ACI — استخدام العدسات أو أجهزة معينة أثناء القيادة",
+          "legal_reference": "Art. 173",
+          "legal_reference_it": "Art. 173"
+        },
+        {
+          "url": "https://www.mit.gov.it/sites/default/files/media/notizia/2016-03/scheda-distrazione-guida_0.pdf",
+          "title": "MIT — Distrazione alla guida (scheda informativa)",
+          "title_it": "MIT — Distrazione alla guida (scheda informativa)",
+          "title_ar": "وزارة النقل — التشتت أثناء القيادة (ورقة توعوية)",
+          "legal_reference": "Scheda educativa sulla distrazione alla guida; non è una fonte normativa",
+          "legal_reference_it": "Scheda educativa sulla distrazione alla guida; non è una fonte normativa"
         }
       ],
       "syllabus_items": [
@@ -9224,8 +9232,8 @@
           },
           {
             "key": "warning",
-            "text_it": "Guardare il telefono durante la guida non modifica l’attenzione.",
-            "text_ar": "النظر إلى الهاتف يصرف الانتباه عن الطريق."
+            "text_it": "Guardare il telefono durante la guida non influisce sull’attenzione.",
+            "text_ar": "النظر إلى الهاتف أثناء القيادة لا يؤثر في الانتباه."
           }
         ]
       },
@@ -9241,13 +9249,13 @@
       "heading_it": "Emozioni e comportamento del conducente",
       "heading_ar": "المشاعر وسلوك السائق",
       "body_it": "Rabbia, stress o forte agitazione possono influenzare le decisioni. Il conducente guida con calma e rinvia la partenza se non riesce a concentrarsi. Punti chiave: stress; rabbia; decisione; calma. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
-      "body_ar": "قد يؤثر الغضب أو الضغط النفسي في القرارات؛ اهدأ قبل القيادة وأجّل الرحلة إذا لم تستطع التركيز. النقاط الأساسية: ضغط نفسي؛ غضب؛ قرار؛ هدوء. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "body_ar": "قد يؤثر الغضب أو الضغط النفسي (stress) أو الانفعال الشديد في قرارات السائق. يقود السائق بهدوء ويؤجل الرحلة إذا لم يستطع التركيز. النقاط الأساسية: ضغط نفسي؛ غضب؛ قرار؛ هدوء. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
       "example_it": "Rabbia, stress o forte agitazione possono influenzare le decisioni. Il conducente guida con calma e rinvia la partenza se non riesce a concentrarsi.",
-      "example_ar": "قد يؤثر الغضب أو الضغط النفسي في القرارات؛ اهدأ قبل القيادة وأجّل الرحلة إذا لم تستطع التركيز.",
+      "example_ar": "قد يؤثر الغضب أو الضغط النفسي (stress) أو الانفعال الشديد في قرارات السائق. يقود السائق بهدوء ويؤجل الرحلة إذا لم يستطع التركيز.",
       "pitfall_it": "La rabbia aiuta sempre a guidare con maggiore prudenza.",
       "pitfall_ar": "الغضب قد يؤدي إلى قرارات متسرعة وخطرة.",
       "core_it": "Rabbia, stress o forte agitazione possono influenzare le decisioni. Il conducente guida con calma e rinvia la partenza se non riesce a concentrarsi.\nstress",
-      "core_ar": "قد يؤثر الغضب أو الضغط النفسي في القرارات؛ اهدأ قبل القيادة وأجّل الرحلة إذا لم تستطع التركيز.\nضغط نفسي",
+      "core_ar": "قد يؤثر الغضب أو الضغط النفسي (stress) أو الانفعال الشديد في قرارات السائق. يقود السائق بهدوء ويؤجل الرحلة إذا لم يستطع التركيز.\nضغط نفسي",
       "key_points": [
         {
           "title_it": "stress",
@@ -9476,7 +9484,7 @@
           {
             "key": "concept",
             "text_it": "Rabbia, stress o forte agitazione possono influenzare le decisioni. Il conducente guida con calma e rinvia la partenza se non riesce a concentrarsi.",
-            "text_ar": "قد يؤثر الغضب أو الضغط النفسي في القرارات؛ اهدأ قبل القيادة وأجّل الرحلة إذا لم تستطع التركيز."
+            "text_ar": "قد يؤثر الغضب أو الضغط النفسي (stress) أو الانفعال الشديد في قرارات السائق. يقود السائق بهدوء ويؤجل الرحلة إذا لم يستطع التركيز."
           },
           {
             "key": "example",
@@ -9775,14 +9783,14 @@
     "u10-l1": {
       "heading_it": "Guida attenta all’ambiente",
       "heading_ar": "القيادة المراعية للبيئة",
-      "body_it": "Una guida regolare, con accelerazioni e frenate contenute, può ridurre consumi e emissioni. La manutenzione contribuisce al buon funzionamento del veicolo. Punti chiave: consumo; emissione; guida regolare; manutenzione. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
-      "body_ar": "القيادة الهادئة وتجنب التسارع والكبح غير الضروريين قد يقللان الاستهلاك والانبعاثات، كما تساعد الصيانة على كفاءة المركبة. النقاط الأساسية: استهلاك الوقود؛ انبعاث؛ قيادة سلسة؛ صيانة. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
-      "example_it": "Una guida regolare, con accelerazioni e frenate contenute, può ridurre consumi e emissioni. La manutenzione contribuisce al buon funzionamento del veicolo.",
-      "example_ar": "القيادة الهادئة وتجنب التسارع والكبح غير الضروريين قد يقللان الاستهلاك والانبعاثات، كما تساعد الصيانة على كفاءة المركبة.",
+      "body_it": "Una guida regolare, con accelerazioni e frenate contenute, può ridurre consumi ed emissioni. Come indicazione pratica, la manutenzione aiuta a mantenere il buon funzionamento del veicolo. Punti chiave: consumo; emissione; guida regolare; manutenzione. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
+      "body_ar": "قد تساعد القيادة المنتظمة مع الحد من التسارع والكبح على تقليل الاستهلاك والانبعاثات. وباعتبارها إرشادًا عمليًا، تساعد الصيانة (manutenzione) على حسن عمل المركبة. النقاط الأساسية: استهلاك الوقود؛ انبعاث؛ قيادة سلسة؛ صيانة. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "example_it": "Una guida regolare, con accelerazioni e frenate contenute, può ridurre consumi ed emissioni. Come indicazione pratica, la manutenzione aiuta a mantenere il buon funzionamento del veicolo.",
+      "example_ar": "قد تساعد القيادة المنتظمة مع الحد من التسارع والكبح على تقليل الاستهلاك والانبعاثات. وباعتبارها إرشادًا عمليًا، تساعد الصيانة على حسن عمل المركبة.",
       "pitfall_it": "Accelerazioni e frenate brusche migliorano sempre l’efficienza.",
       "pitfall_ar": "التسارع والكبح المفاجئان قد يزيدان الاستهلاك ويؤثران في السلامة.",
-      "core_it": "Una guida regolare, con accelerazioni e frenate contenute, può ridurre consumi e emissioni. La manutenzione contribuisce al buon funzionamento del veicolo.\nconsumo",
-      "core_ar": "القيادة الهادئة وتجنب التسارع والكبح غير الضروريين قد يقللان الاستهلاك والانبعاثات، كما تساعد الصيانة على كفاءة المركبة.\nاستهلاك الوقود",
+      "core_it": "Una guida regolare, con accelerazioni e frenate contenute, può ridurre consumi ed emissioni. Come indicazione pratica, la manutenzione aiuta a mantenere il buon funzionamento del veicolo.\nconsumo",
+      "core_ar": "قد تساعد القيادة المنتظمة مع الحد من التسارع والكبح على تقليل الاستهلاك والانبعاثات. وباعتبارها إرشادًا عمليًا، تساعد الصيانة (manutenzione) على حسن عمل المركبة.\nاستهلاك الوقود",
       "key_points": [
         {
           "title_it": "consumo",
@@ -9963,8 +9971,8 @@
         "stages": [
           {
             "key": "concept",
-            "text_it": "Una guida regolare, con accelerazioni e frenate contenute, può ridurre consumi e emissioni. La manutenzione contribuisce al buon funzionamento del veicolo.",
-            "text_ar": "القيادة الهادئة وتجنب التسارع والكبح غير الضروريين قد يقللان الاستهلاك والانبعاثات، كما تساعد الصيانة على كفاءة المركبة."
+            "text_it": "Una guida regolare, con accelerazioni e frenate contenute, può ridurre consumi ed emissioni. Come indicazione pratica, la manutenzione aiuta a mantenere il buon funzionamento del veicolo.",
+            "text_ar": "قد تساعد القيادة المنتظمة مع الحد من التسارع والكبح على تقليل الاستهلاك والانبعاثات. وباعتبارها إرشادًا عمليًا، تساعد الصيانة على حسن عمل المركبة."
           },
           {
             "key": "example",
@@ -9995,7 +10003,7 @@
       "example_it": "Rumori inutili e comportamenti imprudenti possono disturbare o mettere in pericolo residenti, pedoni e altri utenti. Evita l’uso superfluo del clacson e mantieni il veicolo in buone condizioni.",
       "example_ar": "قد تزعج الضوضاء غير الضرورية والتصرفات غير الحذرة السكان والمشاة ومستخدمي الطريق أو تعرضهم للخطر. تجنب استعمال البوق بلا حاجة وحافظ على المركبة بحالة جيدة.",
       "pitfall_it": "Il rumore inutile non può influire sulla qualità della vita delle persone.",
-      "pitfall_ar": "قد تؤثر الضوضاء غير الضرورية في راحة السكان والبيئة المحيطة.",
+      "pitfall_ar": "الضوضاء غير الضرورية لا يمكن أن تؤثر في جودة حياة الناس.",
       "core_it": "Rumori inutili e comportamenti imprudenti possono disturbare o mettere in pericolo residenti, pedoni e altri utenti. Evita l’uso superfluo del clacson e mantieni il veicolo in buone condizioni.\nrumore",
       "core_ar": "قد تزعج الضوضاء غير الضرورية والتصرفات غير الحذرة السكان والمشاة ومستخدمي الطريق أو تعرضهم للخطر. تجنب استعمال البوق بلا حاجة وحافظ على المركبة بحالة جيدة.\nضوضاء",
       "key_points": [
@@ -10029,7 +10037,7 @@
       "common_mistakes": [
         {
           "mistake_it": "Il rumore inutile non può influire sulla qualità della vita delle persone.",
-          "mistake_ar": "قد تؤثر الضوضاء غير الضرورية في راحة السكان والبيئة المحيطة.",
+          "mistake_ar": "الضوضاء غير الضرورية لا يمكن أن تؤثر في جودة حياة الناس.",
           "why_it": "La spiegazione del controllo rapido chiarisce perché questa affermazione non è corretta.",
           "why_ar": "يوضح تفسير الاختبار السريع سبب عدم صحة هذه العبارة."
         },
@@ -10049,7 +10057,7 @@
         {
           "statement_it": "Il rumore inutile non può influire sulla qualità della vita delle persone.",
           "answer": "FALSO",
-          "explanation_ar": "قد تؤثر الضوضاء غير الضرورية في راحة السكان والبيئة المحيطة."
+          "explanation_ar": "بل قد تؤثر الضوضاء غير الضرورية في جودة حياة الناس."
         },
         {
           "statement_it": "Il conducente dovrebbe evitare comportamenti che disturbano o mettono in pericolo gli altri utenti.",
@@ -10156,6 +10164,22 @@
           "title_ar": "سلوك السائقين تجاه المشاة",
           "legal_reference": "Art. 191",
           "legal_reference_it": "Art. 191"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-155/",
+          "title": "ACI — Limitazione dei rumori",
+          "title_it": "ACI — Limitazione dei rumori",
+          "title_ar": "ACI — الحد من الضوضاء",
+          "legal_reference": "Art. 155",
+          "legal_reference_it": "Art. 155"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-156/",
+          "title": "ACI — Dispositivi di segnalazione acustica e luminosa",
+          "title_it": "ACI — Dispositivi di segnalazione acustica e luminosa",
+          "title_ar": "ACI — أجهزة التنبيه الصوتي والضوئي",
+          "legal_reference": "Art. 156",
+          "legal_reference_it": "Art. 156"
         }
       ],
       "syllabus_items": [
@@ -10190,7 +10214,7 @@
           {
             "key": "warning",
             "text_it": "Il rumore inutile non può influire sulla qualità della vita delle persone.",
-            "text_ar": "قد تؤثر الضوضاء غير الضرورية في راحة السكان والبيئة المحيطة."
+            "text_ar": "الضوضاء غير الضرورية لا يمكن أن تؤثر في جودة حياة الناس."
           }
         ]
       },
@@ -10207,14 +10231,14 @@
     "u10-l3": {
       "heading_it": "Inquinamento e manutenzione",
       "heading_ar": "التلوث والصيانة",
-      "body_it": "Un veicolo mantenuto correttamente può funzionare meglio e contenere emissioni evitabili. Perdite o anomalie richiedono attenzione e verifica. Punti chiave: emissioni; perdita; controllo del veicolo. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo. È opportuno verificare il veicolo regolarmente.",
-      "body_ar": "تساعد صيانة المركبة على عملها بصورة سليمة والحد من الانبعاثات غير الضرورية؛ عالج التسربات والأعطال عند ظهورها. النقاط الأساسية: انبعاثات؛ تسرب؛ فحص المركبة. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "body_it": "Un veicolo mantenuto correttamente può funzionare meglio e contenere emissioni evitabili. Perdite o anomalie richiedono attenzione e verifica. Punti chiave: emissioni; perdita; controllo del veicolo. Per studiare, rileggi con attenzione il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
+      "body_ar": "تساعد صيانة المركبة (manutenzione) على حسن عملها والحد من الانبعاثات التي يمكن تجنبها. وتتطلب التسربات أو الأعطال الانتباه والتحقق منها. النقاط الأساسية: انبعاثات؛ تسرب؛ فحص المركبة. أعد قراءة العنوان والملخص بعناية، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
       "example_it": "Un veicolo mantenuto correttamente può funzionare meglio e contenere emissioni evitabili. Perdite o anomalie richiedono attenzione e verifica.",
-      "example_ar": "تساعد صيانة المركبة على عملها بصورة سليمة والحد من الانبعاثات غير الضرورية؛ عالج التسربات والأعطال عند ظهورها.",
+      "example_ar": "تساعد صيانة المركبة (manutenzione) على حسن عملها والحد من الانبعاثات التي يمكن تجنبها. وتتطلب التسربات أو الأعطال الانتباه والتحقق منها.",
       "pitfall_it": "La manutenzione non ha alcun rapporto con le emissioni.",
       "pitfall_ar": "حالة المركبة وصيانتها قد تؤثران في الانبعاثات.",
       "core_it": "Un veicolo mantenuto correttamente può funzionare meglio e contenere emissioni evitabili. Perdite o anomalie richiedono attenzione e verifica.\nemissioni",
-      "core_ar": "تساعد صيانة المركبة على عملها بصورة سليمة والحد من الانبعاثات غير الضرورية؛ عالج التسربات والأعطال عند ظهورها.\nانبعاثات",
+      "core_ar": "تساعد صيانة المركبة (manutenzione) على حسن عملها والحد من الانبعاثات التي يمكن تجنبها. وتتطلب التسربات أو الأعطال الانتباه والتحقق منها.\nانبعاثات",
       "key_points": [
         {
           "title_it": "emissioni",
@@ -10373,6 +10397,22 @@
           "title_ar": "سلوك السائقين تجاه المشاة",
           "legal_reference": "Art. 191",
           "legal_reference_it": "Art. 191"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-79/",
+          "title": "ACI — Efficienza dei veicoli a motore e loro rimorchi",
+          "title_it": "ACI — Efficienza dei veicoli a motore e loro rimorchi",
+          "title_ar": "ACI — كفاءة المركبات الآلية ومقطوراتها",
+          "legal_reference": "Art. 79",
+          "legal_reference_it": "Art. 79"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-80/",
+          "title": "ACI — Revisioni dei veicoli",
+          "title_it": "ACI — Revisioni dei veicoli",
+          "title_ar": "ACI — الفحوص الفنية الدورية للمركبات",
+          "legal_reference": "Art. 80",
+          "legal_reference_it": "Art. 80"
         }
       ],
       "syllabus_items": [
@@ -10397,7 +10437,7 @@
           {
             "key": "concept",
             "text_it": "Un veicolo mantenuto correttamente può funzionare meglio e contenere emissioni evitabili. Perdite o anomalie richiedono attenzione e verifica.",
-            "text_ar": "تساعد صيانة المركبة على عملها بصورة سليمة والحد من الانبعاثات غير الضرورية؛ عالج التسربات والأعطال عند ظهورها."
+            "text_ar": "تساعد صيانة المركبة (manutenzione) على حسن عملها والحد من الانبعاثات التي يمكن تجنبها. وتتطلب التسربات أو الأعطال الانتباه والتحقق منها."
           },
           {
             "key": "example",
@@ -10425,14 +10465,14 @@
     "u10-l4": {
       "heading_it": "Consumo responsabile e pianificazione",
       "heading_ar": "الاستهلاك المسؤول وتخطيط الرحلة",
-      "body_it": "Pianificare il percorso e guidare senza accelerazioni inutili può rendere il viaggio più efficiente. Il conducente sceglie un ritmo compatibile con sicurezza e condizioni stradali. Punti chiave: pianificazione del percorso; consumo responsabile; sicurezza. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
-      "body_ar": "يساعد تخطيط المسار والقيادة دون تسارع غير لازم على كفاءة الرحلة؛ لكن السلامة وظروف الطريق تظلان الأولوية. النقاط الأساسية: تخطيط المسار؛ استهلاك مسؤول؛ السلامة. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
-      "example_it": "Pianificare il percorso e guidare senza accelerazioni inutili può rendere il viaggio più efficiente. Il conducente sceglie un ritmo compatibile con sicurezza e condizioni stradali.",
-      "example_ar": "يساعد تخطيط المسار والقيادة دون تسارع غير لازم على كفاءة الرحلة؛ لكن السلامة وظروف الطريق تظلان الأولوية.",
+      "body_it": "Pianificare il percorso e guidare senza accelerazioni inutili può rendere il viaggio più efficiente. Il conducente sceglie un ritmo compatibile con la sicurezza e con le condizioni della strada. Punti chiave: pianificazione del percorso; consumo responsabile; sicurezza. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
+      "body_ar": "يساعد تخطيط المسار والقيادة دون تسارع غير لازم على جعل الرحلة أكثر كفاءة (guida efficiente). ويختار السائق وتيرة قيادة تراعي السلامة وظروف الطريق. النقاط الأساسية: تخطيط المسار؛ استهلاك مسؤول؛ السلامة. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "example_it": "Pianificare il percorso e guidare senza accelerazioni inutili può rendere il viaggio più efficiente. Il conducente sceglie un ritmo compatibile con la sicurezza e con le condizioni della strada.",
+      "example_ar": "يساعد تخطيط المسار والقيادة دون تسارع غير لازم على جعل الرحلة أكثر كفاءة. ويختار السائق وتيرة قيادة تراعي السلامة وظروف الطريق.",
       "pitfall_it": "Per risparmiare carburante è sempre corretto ignorare le condizioni stradali.",
       "pitfall_ar": "لا يجوز تقديم التوفير على السلامة وظروف الطريق.",
-      "core_it": "Pianificare il percorso e guidare senza accelerazioni inutili può rendere il viaggio più efficiente. Il conducente sceglie un ritmo compatibile con sicurezza e condizioni stradali.\npianificazione del percorso",
-      "core_ar": "يساعد تخطيط المسار والقيادة دون تسارع غير لازم على كفاءة الرحلة؛ لكن السلامة وظروف الطريق تظلان الأولوية.\nتخطيط المسار",
+      "core_it": "Pianificare il percorso e guidare senza accelerazioni inutili può rendere il viaggio più efficiente. Il conducente sceglie un ritmo compatibile con la sicurezza e con le condizioni della strada.\npianificazione del percorso",
+      "core_ar": "يساعد تخطيط المسار والقيادة دون تسارع غير لازم على جعل الرحلة أكثر كفاءة (guida efficiente). ويختار السائق وتيرة قيادة تراعي السلامة وظروف الطريق.\nتخطيط المسار",
       "key_points": [
         {
           "title_it": "pianificazione del percorso",
@@ -10617,8 +10657,8 @@
         "stages": [
           {
             "key": "concept",
-            "text_it": "Pianificare il percorso e guidare senza accelerazioni inutili può rendere il viaggio più efficiente. Il conducente sceglie un ritmo compatibile con sicurezza e condizioni stradali.",
-            "text_ar": "يساعد تخطيط المسار والقيادة دون تسارع غير لازم على كفاءة الرحلة؛ لكن السلامة وظروف الطريق تظلان الأولوية."
+            "text_it": "Pianificare il percorso e guidare senza accelerazioni inutili può rendere il viaggio più efficiente. Il conducente sceglie un ritmo compatibile con la sicurezza e con le condizioni della strada.",
+            "text_ar": "يساعد تخطيط المسار والقيادة دون تسارع غير لازم على جعل الرحلة أكثر كفاءة. ويختار السائق وتيرة قيادة تراعي السلامة وظروف الطريق."
           },
           {
             "key": "example",
@@ -10643,14 +10683,14 @@
     "u11-l1": {
       "heading_it": "Controlli prima della partenza",
       "heading_ar": "الفحوصات قبل الانطلاق",
-      "body_it": "Prima del viaggio il conducente controlla visivamente pneumatici, luci e condizioni generali del veicolo. Un difetto che compromette la sicurezza va risolto prima di partire. Punti chiave: controllo visivo; pneumatici; luci; sicurezza del veicolo. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
-      "body_ar": "قبل الرحلة افحص الإطارات والأضواء والحالة العامة للمركبة، وعالج أي خلل يؤثر في السلامة قبل الانطلاق. النقاط الأساسية: فحص بصري؛ إطارات؛ أضواء؛ سلامة المركبة. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
-      "example_it": "Prima del viaggio il conducente controlla visivamente pneumatici, luci e condizioni generali del veicolo. Un difetto che compromette la sicurezza va risolto prima di partire.",
-      "example_ar": "قبل الرحلة افحص الإطارات والأضواء والحالة العامة للمركبة، وعالج أي خلل يؤثر في السلامة قبل الانطلاق.",
+      "body_it": "Prima del viaggio è consigliabile controllare visivamente pneumatici, luci e condizioni generali del veicolo. Durante la circolazione, l’art. 79, comma 1, richiede che i veicoli a motore e i loro rimorchi siano mantenuti in condizioni di massima efficienza per garantire la sicurezza. Punti chiave: controllo visivo; pneumatici; luci; sicurezza del veicolo. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
+      "body_ar": "يُنصح قبل الرحلة بفحص الإطارات (pneumatici) والأضواء والحالة العامة للمركبة بصريًا. وأثناء السير، توجب المادة 79، الفقرة 1، إبقاء المركبات الآلية ومقطوراتها في أقصى كفاءة بما يضمن السلامة. النقاط الأساسية: فحص بصري؛ إطارات؛ أضواء؛ سلامة المركبة. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "example_it": "Prima del viaggio è consigliabile controllare visivamente pneumatici, luci e condizioni generali del veicolo. Durante la circolazione, l’art. 79, comma 1, richiede che i veicoli a motore e i loro rimorchi siano mantenuti in condizioni di massima efficienza per garantire la sicurezza.",
+      "example_ar": "يُنصح قبل الرحلة بفحص الإطارات والأضواء والحالة العامة للمركبة بصريًا. وأثناء السير، توجب المادة 79، الفقرة 1، إبقاء المركبات الآلية ومقطوراتها في أقصى كفاءة بما يضمن السلامة.",
       "pitfall_it": "Un difetto che compromette la sicurezza può essere ignorato per un breve viaggio.",
       "pitfall_ar": "لا ينبغي بدء الرحلة مع خلل يؤثر في السلامة.",
-      "core_it": "Prima del viaggio il conducente controlla visivamente pneumatici, luci e condizioni generali del veicolo. Un difetto che compromette la sicurezza va risolto prima di partire.\ncontrollo visivo",
-      "core_ar": "قبل الرحلة افحص الإطارات والأضواء والحالة العامة للمركبة، وعالج أي خلل يؤثر في السلامة قبل الانطلاق.\nفحص بصري",
+      "core_it": "Prima del viaggio è consigliabile controllare visivamente pneumatici, luci e condizioni generali del veicolo. Durante la circolazione, l’art. 79, comma 1, richiede che i veicoli a motore e i loro rimorchi siano mantenuti in condizioni di massima efficienza per garantire la sicurezza.\ncontrollo visivo",
+      "core_ar": "يُنصح قبل الرحلة بفحص الإطارات (pneumatici) والأضواء والحالة العامة للمركبة بصريًا. وأثناء السير، توجب المادة 79، الفقرة 1، إبقاء المركبات الآلية ومقطوراتها في أقصى كفاءة بما يضمن السلامة.\nفحص بصري",
       "key_points": [
         {
           "title_it": "controllo visivo",
@@ -10881,6 +10921,14 @@
           "title_ar": "شروط وقيود السير على الطرق السريعة والطرق الرئيسية خارج المدن",
           "legal_reference": "Art. 175",
           "legal_reference_it": "Art. 175"
+        },
+        {
+          "url": "https://www.lautomobile.aci.it/come-fare-per/vacanze-in-auto-tutti-controlli-da-fare-prima-di-partire/",
+          "title": "ACI — Controlli da fare prima di partire",
+          "title_it": "ACI — Controlli da fare prima di partire",
+          "title_ar": "ACI — فحوص المركبة قبل الانطلاق",
+          "legal_reference": "Indicazioni ACI di sicurezza pre-viaggio; non è una fonte normativa",
+          "legal_reference_it": "Indicazioni ACI di sicurezza pre-viaggio; non è una fonte normativa"
         }
       ],
       "syllabus_items": [
@@ -10903,8 +10951,8 @@
         "stages": [
           {
             "key": "concept",
-            "text_it": "Prima del viaggio il conducente controlla visivamente pneumatici, luci e condizioni generali del veicolo. Un difetto che compromette la sicurezza va risolto prima di partire.",
-            "text_ar": "قبل الرحلة افحص الإطارات والأضواء والحالة العامة للمركبة، وعالج أي خلل يؤثر في السلامة قبل الانطلاق."
+            "text_it": "Prima del viaggio è consigliabile controllare visivamente pneumatici, luci e condizioni generali del veicolo. Durante la circolazione, l’art. 79, comma 1, richiede che i veicoli a motore e i loro rimorchi siano mantenuti in condizioni di massima efficienza per garantire la sicurezza.",
+            "text_ar": "يُنصح قبل الرحلة بفحص الإطارات والأضواء والحالة العامة للمركبة بصريًا. وأثناء السير، توجب المادة 79، الفقرة 1، إبقاء المركبات الآلية ومقطوراتها في أقصى كفاءة بما يضمن السلامة."
           },
           {
             "key": "example",
@@ -11804,14 +11852,14 @@
     "u11-l5": {
       "heading_it": "Conduzione sicura con carico e passeggeri",
       "heading_ar": "القيادة الآمنة مع الحمولة والركاب",
-      "body_it": "Il conducente assicura che passeggeri e carico siano sistemati senza ostacolare i comandi o la visuale. La guida si adatta al peso e all’equilibrio del veicolo. Punti chiave: passeggero; carico fissato; equilibrio del veicolo; comandi. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
-      "body_ar": "تأكد من جلوس الركاب وتثبيت الحمولة دون إعاقة الرؤية أو أدوات التحكم، وعدّل قيادتك بما يناسب وزن المركبة. النقاط الأساسية: راكب؛ حمولة مثبتة؛ توازن المركبة؛ أدوات التحكم. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
-      "example_it": "Il conducente assicura che passeggeri e carico siano sistemati senza ostacolare i comandi o la visuale. La guida si adatta al peso e all’equilibrio del veicolo.",
-      "example_ar": "تأكد من جلوس الركاب وتثبيت الحمولة دون إعاقة الرؤية أو أدوات التحكم، وعدّل قيادتك بما يناسب وزن المركبة.",
+      "body_it": "Il conducente sistema passeggeri e carico senza ostacolare la visuale o la libertà di movimento necessaria alla guida. Il carico non deve cadere, disperdersi o compromettere la stabilità del veicolo; la velocità va regolata tenendone conto. Punti chiave: passeggero; carico fissato; equilibrio del veicolo; comandi. Per studiare, rileggi il titolo e la sintesi, poi rispondi alle tre domande VERO/FALSO. Confronta ogni risposta con la spiegazione già fornita e ripassa il punto collegato. Questa scheda riordina esclusivamente le informazioni presenti nel record della lezione: non aggiunge norme, numeri o interpretazioni. Per dettagli non esplicitati, consulta i riferimenti ufficiali del modulo.",
+      "body_ar": "يرتّب السائق الركاب والحمولة (carico) بحيث لا تُحجب الرؤية ولا تُقيّد حرية الحركة اللازمة للقيادة. ويجب ترتيب الحمولة بما يمنع سقوطها أو تناثرها وألا يضرّ باستقرار المركبة. كما تُكيّف السرعة مع مراعاة الحمولة. النقاط الأساسية: راكب؛ حمولة مثبتة؛ توازن المركبة؛ أدوات التحكم. أعد قراءة العنوان والملخص، ثم أجب عن أسئلة صحيح/خطأ الثلاثة وقارن إجاباتك بالتفسيرات الموجودة. هذا النص يعيد تنظيم المعلومات الواردة في سجل الدرس فقط ولا يضيف قاعدة أو رقمًا أو تفسيرًا قانونيًا جديدًا. للتفاصيل غير المذكورة هنا، راجع المراجع الرسمية المدرجة للوحدة.",
+      "example_it": "Il conducente sistema passeggeri e carico in modo che non siano ostacolate la visuale e la libertà di movimento necessaria alla guida. Il carico non deve cadere o disperdersi né compromettere la stabilità del veicolo. La velocità va regolata tenendo conto anche del carico.",
+      "example_ar": "يرتّب السائق الركاب والحمولة بحيث لا تُحجب الرؤية ولا تُقيّد حرية الحركة اللازمة للقيادة. ويجب ترتيب الحمولة بما يمنع سقوطها أو تناثرها وألا يضرّ باستقرار المركبة. كما تُكيّف السرعة مع مراعاة الحمولة.",
       "pitfall_it": "Il peso del carico non può influire sul comportamento del veicolo.",
-      "pitfall_ar": "قد يؤثر الوزن والتوازن في حركة المركبة واستجابتها.",
-      "core_it": "Il conducente assicura che passeggeri e carico siano sistemati senza ostacolare i comandi o la visuale. La guida si adatta al peso e all’equilibrio del veicolo.\npasseggero",
-      "core_ar": "تأكد من جلوس الركاب وتثبيت الحمولة دون إعاقة الرؤية أو أدوات التحكم، وعدّل قيادتك بما يناسب وزن المركبة.\nراكب",
+      "pitfall_ar": "لا يمكن لوزن الحمولة أن يؤثر في سلوك المركبة.",
+      "core_it": "Il conducente sistema passeggeri e carico senza ostacolare la visuale o la libertà di movimento necessaria alla guida. Il carico non deve cadere, disperdersi o compromettere la stabilità del veicolo; la velocità va regolata tenendone conto.\npasseggero",
+      "core_ar": "يرتّب السائق الركاب والحمولة (carico) بحيث لا تُحجب الرؤية ولا تُقيّد حرية الحركة اللازمة للقيادة. ويجب ترتيب الحمولة بما يمنع سقوطها أو تناثرها وألا يضرّ باستقرار المركبة. كما تُكيّف السرعة مع مراعاة الحمولة.\nراكب",
       "key_points": [
         {
           "title_it": "passeggero",
@@ -11820,10 +11868,10 @@
           "ar": "راكب"
         },
         {
-          "title_it": "carico fissato",
-          "title_ar": "حمولة مثبتة",
-          "it": "carico fissato",
-          "ar": "حمولة مثبتة"
+          "title_it": "carico sistemato e assicurato",
+          "title_ar": "حمولة مرتبة ومؤمّنة",
+          "it": "carico sistemato e assicurato",
+          "ar": "حمولة مرتبة ومؤمّنة"
         },
         {
           "title_it": "equilibrio del veicolo",
@@ -11832,10 +11880,10 @@
           "ar": "توازن المركبة"
         },
         {
-          "title_it": "comandi",
-          "title_ar": "أدوات التحكم",
-          "it": "comandi",
-          "ar": "أدوات التحكم"
+          "title_it": "libertà di movimento alla guida",
+          "title_ar": "حرية الحركة اللازمة للقيادة",
+          "it": "libertà di movimento alla guida",
+          "ar": "حرية الحركة اللازمة للقيادة"
         }
       ],
       "trap_words": [],
@@ -11843,7 +11891,7 @@
       "common_mistakes": [
         {
           "mistake_it": "Il peso del carico non può influire sul comportamento del veicolo.",
-          "mistake_ar": "قد يؤثر الوزن والتوازن في حركة المركبة واستجابتها.",
+          "mistake_ar": "لا يمكن لوزن الحمولة أن يؤثر في سلوك المركبة.",
           "why_it": "La spiegazione del controllo rapido chiarisce perché questa affermazione non è corretta.",
           "why_ar": "يوضح تفسير الاختبار السريع سبب عدم صحة هذه العبارة."
         },
@@ -11856,9 +11904,9 @@
       ],
       "quick_check": [
         {
-          "statement_it": "Il carico non deve ostacolare la visuale o i comandi.",
+          "statement_it": "Il carico non deve ridurre la visuale del conducente o limitarne la libertà di movimento durante la guida.",
           "answer": "VERO",
-          "explanation_ar": "نعم، يجب إبقاء الرؤية وأدوات التحكم دون عائق."
+          "explanation_ar": "نعم، يجب ألا تحجب الحمولة رؤية السائق أو تقيّد حرية حركته اللازمة للقيادة."
         },
         {
           "statement_it": "Il peso del carico non può influire sul comportamento del veicolo.",
@@ -11868,7 +11916,7 @@
         {
           "statement_it": "Passeggeri e bagagli devono essere sistemati in sicurezza.",
           "answer": "VERO",
-          "explanation_ar": "نعم، يجب ترتيب الركاب والأمتعة وتثبيتها بأمان."
+          "explanation_ar": "نعم؛ يجب أن يكون الركاب في أماكنهم المناسبة، وأن تُرتّب الحمولة وتؤمَّن بحيث لا تسقط أو تضر باستقرار المركبة."
         }
       ],
       "bank_topics": [
@@ -12042,6 +12090,14 @@
           "title_ar": "شروط وقيود السير على الطرق السريعة والطرق الرئيسية خارج المدن",
           "legal_reference": "Art. 175",
           "legal_reference_it": "Art. 175"
+        },
+        {
+          "url": "https://aci.gov.it/codice-della-strada/art-141/",
+          "title": "ACI — Velocità e controllo del veicolo",
+          "title_it": "ACI — Velocità e controllo del veicolo",
+          "title_ar": "ACI — السرعة والسيطرة على المركبة",
+          "legal_reference": "Art. 141",
+          "legal_reference_it": "Art. 141"
         }
       ],
       "syllabus_items": [
@@ -12065,8 +12121,8 @@
         "stages": [
           {
             "key": "concept",
-            "text_it": "Il conducente assicura che passeggeri e carico siano sistemati senza ostacolare i comandi o la visuale. La guida si adatta al peso e all’equilibrio del veicolo.",
-            "text_ar": "تأكد من جلوس الركاب وتثبيت الحمولة دون إعاقة الرؤية أو أدوات التحكم، وعدّل قيادتك بما يناسب وزن المركبة."
+            "text_it": "Il conducente sistema passeggeri e carico in modo che non siano ostacolate la visuale e la libertà di movimento necessaria alla guida. Il carico non deve cadere o disperdersi né compromettere la stabilità del veicolo. La velocità va regolata tenendo conto anche del carico.",
+            "text_ar": "يرتّب السائق الركاب والحمولة بحيث لا تُحجب الرؤية ولا تُقيّد حرية الحركة اللازمة للقيادة. ويجب ترتيب الحمولة بما يمنع سقوطها أو تناثرها وألا يضرّ باستقرار المركبة. كما تُكيّف السرعة مع مراعاة الحمولة."
           },
           {
             "key": "example",
@@ -12076,7 +12132,7 @@
           {
             "key": "warning",
             "text_it": "Il peso del carico non può influire sul comportamento del veicolo.",
-            "text_ar": "قد يؤثر الوزن والتوازن في حركة المركبة واستجابتها."
+            "text_ar": "لا يمكن لوزن الحمولة أن يؤثر في سلوك المركبة."
           }
         ]
       },

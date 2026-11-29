@@ -47269,13 +47269,34 @@ This typically indicates that your device does not have a healthy Internet conne
         "طريق"
       ],
       required_signal_groups: [
-        ["velocità", "limite", "limiti", "speed", "سرعة", "السرعة", "حد السرعة", "130", "150", "110", "pioggia", "precipitazioni", "أمطار", "هطول"],
-        ["autostrada", "autostrade", "الطرق السريعة", "الطريق السريع", "طريق سريع"]
+        [
+          "velocità",
+          "limite",
+          "limiti",
+          "speed",
+          "سرعة",
+          "السرعة",
+          "حد السرعة",
+          "130",
+          "150",
+          "110",
+          "pioggia",
+          "precipitazioni",
+          "أمطار",
+          "هطول"
+        ],
+        [
+          "autostrada",
+          "autostrade",
+          "الطرق السريعة",
+          "الطريق السريع",
+          "طريق سريع"
+        ]
       ],
       question_it: "Qual è il limite massimo generale di velocità in autostrada?",
       question_ar: "ما الحد الأقصى العام للسرعة على الطرق السريعة؟",
-      answer_it: "Il limite massimo ordinario in autostrada è 130 km/h (art. 142, comma 1). Il limite può essere diverso se segnalato; su specifici tratti che rispettano le condizioni di legge può arrivare a 150 km/h. In caso di precipitazioni, il massimo è 110 km/h. Si applicano inoltre gli eventuali limiti inferiori previsti per alcune categorie di veicoli.",
-      answer_ar: "الحد الأقصى العام المعتاد على الطريق السريع هو 130 كم/ساعة (المادة 142، الفقرة 1). قد يختلف الحد إذا وُضعت إشارة بذلك؛ ويمكن رفعه إلى 150 كم/ساعة في مقاطع محددة مستوفية للشروط القانونية. عند الهطول الجوي، الحد الأقصى 110 كم/ساعة. وتسري أيضًا الحدود الأقل المقررة لبعض فئات المركبات.",
+      answer_it: "Il limite massimo ordinario in autostrada è 130 km/h (art. 142, comma 1). Il limite può essere diverso se segnalato; su specifici tratti che rispettano le condizioni di legge può arrivare a 150 km/h. In caso di precipitazioni, il massimo è 110 km/h. Si applicano inoltre gli eventuali limiti inferiori previsti per alcune categorie di veicoli. Nei primi tre anni dal conseguimento della patente di categoria A2, A, B1 o B, il limite massimo è di 100 km/h in autostrada, ai sensi dell’art. 117, comma 2.",
+      answer_ar: "الحد الأقصى العام المعتاد على الطريق السريع هو 130 كم/ساعة (المادة 142، الفقرة 1). قد يختلف الحد إذا وُضعت إشارة بذلك؛ ويمكن رفعه إلى 150 كم/ساعة في مقاطع محددة مستوفية للشروط القانونية. عند الهطول الجوي، الحد الأقصى 110 كم/ساعة. وتسري أيضًا الحدود الأقل المقررة لبعض فئات المركبات. وخلال السنوات الثلاث الأولى من الحصول على رخص من الفئات A2 أو A أو B1 أو B، يكون الحد الأقصى على الطريق السريع 100 كم/ساعة، وفق المادة 117، الفقرة 2.",
       category: "Velocità",
       sources: [
         {
@@ -47287,6 +47308,11 @@ This typically indicates that your device does not have a healthy Internet conne
           name: "ACI — Art. 142, Limiti di velocità",
           url: "https://aci.gov.it/codice-della-strada/art-142/",
           reference: "Art. 142, commi 1–3"
+        },
+        {
+          name: "Normattiva — النص الرسمي الساري، المادة 117",
+          url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art117!vig=",
+          reference: "Art. 117, comma 2"
         }
       ]
     },
@@ -47315,8 +47341,25 @@ This typically indicates that your device does not have a healthy Internet conne
         "للتقاطعات"
       ],
       required_signal_groups: [
-        ["precedenza", "precedenze", "diritto di precedenza", "priorità", "أفضلية", "الأفضلية", "الأولوية", "اولوية"],
-        ["incrocio", "incroci", "intersezione", "intersezioni", "تقاطع", "التقاطع", "التقاطعات"]
+        [
+          "precedenza",
+          "precedenze",
+          "diritto di precedenza",
+          "priorità",
+          "أفضلية",
+          "الأفضلية",
+          "الأولوية",
+          "اولوية"
+        ],
+        [
+          "incrocio",
+          "incroci",
+          "intersezione",
+          "intersezioni",
+          "تقاطع",
+          "التقاطع",
+          "التقاطعات"
+        ]
       ],
       question_it: "A chi bisogna dare la precedenza agli incroci?",
       question_ar: "لمن يجب إعطاء حق الأفضلية عند التقاطعات؟",
@@ -47469,8 +47512,9 @@ This typically indicates that your device does not have a healthy Internet conne
 
   // src/local-legal-gatekeeper.mjs
   var ITALIAN_ARTICLE_REFERENCE = /\bArt\.\s*(\d+)\b/iu;
-  var ARABIC_ARTICLE_REFERENCE = /المادة\s*(\d+)(?!\d)/u;
-  var ARABIC_ARTICLE_CITATION = /(?:\(?\s*)المادة\s*\d+(?:\s+من\s+قانون\s+(?:المرور|السير))?\s*\)?/u;
+  var ITALIAN_ARTICLE_REFERENCES = /\bArt\.\s*(\d+)\b/giu;
+  var ARABIC_ARTICLE_REFERENCES = /المادة\s*(\d+)(?!\d)/gu;
+  var ARABIC_ARTICLE_CITATION = /(?:\(?\s*)المادة\s*\d+(?:\s+من\s+قانون\s+(?:المرور|السير))?\s*\)?/gu;
   var SOURCE_ARTICLE_REFERENCE = /\bArt\.\s*(\d+)\b/iu;
   var CORRUPTED_TEXT = /(?:\uFFFD|Ã[\u0080-\u00BF]|Â[\u0080-\u00BF]|â€|ï¿½)/u;
   var ARABIC_SCRIPT = new RegExp("\\p{Script=Arabic}", "u");
@@ -47512,15 +47556,23 @@ This typically indicates that your device does not have a healthy Internet conne
   function rejected(reason) {
     return { ok: false, reason };
   }
-  function expectedArticleNumber(record) {
+  function articleNumbers(text2, pattern) {
+    return typeof text2 === "string" ? [...text2.matchAll(pattern)].map((match) => match[1]) : [];
+  }
+  function sameArticleSet(left, right) {
+    const a = [...new Set(left)].sort((x2, y2) => Number(x2) - Number(y2));
+    const b2 = [...new Set(right)].sort((x2, y2) => Number(x2) - Number(y2));
+    return a.length === b2.length && a.every((number, index) => number === b2[index]);
+  }
+  function expectedArticleNumbers(record) {
     if (!Array.isArray(record.sources) || record.sources.length === 0) return null;
     const numbers = record.sources.map((source) => {
       var _a12;
       if (!source || typeof source.reference !== "string") return null;
       return ((_a12 = SOURCE_ARTICLE_REFERENCE.exec(source.reference)) == null ? void 0 : _a12[1]) ?? null;
     });
-    if (numbers.some((number) => number === null) || new Set(numbers).size !== 1) return null;
-    return numbers[0];
+    if (numbers.some((number) => number === null)) return null;
+    return [...new Set(numbers)];
   }
   function textIsValid(record, field, minimumLength) {
     const value = record[field];
@@ -47543,16 +47595,15 @@ This typically indicates that your device does not have a healthy Internet conne
   }
   var StrictLegalGatekeeper = class {
     enforceLegalIntegrity(userQuery, record) {
-      var _a12, _b;
       if (!record) return rejected("no-record");
-      const articleNumber = expectedArticleNumber(record);
-      if (!articleNumber) return rejected("missing-or-conflicting-source-reference");
-      const italianReference = typeof record.answer_it === "string" ? (_a12 = ITALIAN_ARTICLE_REFERENCE.exec(record.answer_it)) == null ? void 0 : _a12[1] : null;
-      if (!italianReference) return rejected("missing-italian-legal-reference");
-      if (italianReference !== articleNumber) return rejected("italian-legal-reference-mismatch");
-      const arabicReference = typeof record.answer_ar === "string" ? (_b = ARABIC_ARTICLE_REFERENCE.exec(record.answer_ar)) == null ? void 0 : _b[1] : null;
-      if (!arabicReference) return rejected("missing-arabic-legal-reference");
-      if (arabicReference !== articleNumber) return rejected("arabic-legal-reference-mismatch");
+      const sourceArticleNumbers = expectedArticleNumbers(record);
+      if (!sourceArticleNumbers) return rejected("missing-or-conflicting-source-reference");
+      const italianReferences = articleNumbers(record.answer_it, ITALIAN_ARTICLE_REFERENCES);
+      if (italianReferences.length === 0) return rejected("missing-italian-legal-reference");
+      if (!sameArticleSet(italianReferences, sourceArticleNumbers)) return rejected("italian-legal-reference-mismatch");
+      const arabicReferences = articleNumbers(record.answer_ar, ARABIC_ARTICLE_REFERENCES);
+      if (arabicReferences.length === 0) return rejected("missing-arabic-legal-reference");
+      if (!sameArticleSet(arabicReferences, sourceArticleNumbers)) return rejected("arabic-legal-reference-mismatch");
       if (Object.entries(MINIMUM_LENGTHS).some(
         ([field, minimum]) => !textIsValid(record, field, minimum)
       )) return rejected("linguistic-integrity-failure");
