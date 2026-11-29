@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "metadata": {
-    "generated_at_utc": "2026-11-29T20:06:05+00:00",
+    "generated_at_utc": "2026-11-29T20:53:51+00:00",
     "source_sha256": "0b092118291a1e2d08f8a6c39cc2d80bb4cd3341830b09a359e07a698f7bd45d",
     "source_question_count": 7020,
     "unique_question_bank_terms": 5277,
@@ -10,18 +10,18 @@
       "contextual_candidate_needs_review": 3,
       "contextual_override_v49": 9,
       "legacy_glossary_needs_review": 62,
-      "machine_draft_needs_review": 5179,
-      "reviewed_override": 83
+      "machine_draft_needs_review": 5174,
+      "reviewed_override": 88
     },
     "total_entries": 5336,
     "translated_entries": 5336,
-    "review_required_entries": 5253,
-    "accuracy_note": "Automatic model and legacy glossary entries remain unreviewed drafts. Three v64 question-bank context corrections are provisional contextual_candidate_needs_review entries, not human-approved translations. Only the documented v42 owner corrections and requested/video/lesson additions are marked reviewed_override. The lookup omits isolated single-letter extraction artifacts.",
+    "review_required_entries": 5248,
+    "accuracy_note": "Automatic model and legacy glossary entries remain unreviewed drafts. Three v64 context corrections remain provisional. Five v78 entries are project-reviewed for app contexts, not owner-approved; see docs/dictionary-audit-v78-2026-11-29.md. Reviewed entries include documented owner corrections and requested/video/lesson additions. Isolated single-letter extraction artifacts are omitted.",
     "app_release": 64,
     "terms_with_lookup_entry": 5336,
     "entries_with_arabic_translation": 5336,
     "entries_without_lexical_translation": 1,
-    "entries_with_safe_ui_fallback": 0,
+    "entries_with_safe_ui_fallback": 85,
     "owner_approved_corrections": 9,
     "excluded_single_letter_artifacts": [
       "b",
@@ -35,7 +35,8 @@
     "requested_lemma_additions": 4,
     "video_context_additions": 3,
     "lesson_dictionary_audit_additions": 64,
-    "question_bank_context_correction_candidates": 3
+    "question_bank_context_correction_candidates": 3,
+    "project_context_reviews_v78": 5
   },
   "entries": [
     {
@@ -15856,15 +15857,15 @@
     },
     {
       "word": "danni",
-      "translation_ar": "الضرر",
-      "source": "Helsinki-NLP/opus-mt-it-ar@11004c1520b360d6955a0b52c85db0c2e2e696f4",
-      "provider": "opus-mt-local",
+      "translation_ar": "أضرار",
+      "source": "question-bank-context-audit-2026-11; Treccani, danno: https://www.treccani.it/vocabolario/danno/; Arabita, plural danni: https://arabita.news/dizionario/1663; Reverso Italian-Arabic: https://dizionario.reverso.net/italiano-arabo/danno; Reverso Arabic-Italian, أضرار: https://dizionario.reverso.net/arabo-italiano/%D8%A3%D8%B6%D8%B1%D8%A7%D8%B1; current app context review: docs/dictionary-audit-v78-2026-11-29.md",
+      "provider": "project-contextual-audit",
       "confidence": null,
-      "status": "machine_draft_needs_review",
-      "review_required": 1,
-      "note": "",
-      "translation_kind": "machine_translation",
-      "ui_fallback_ar": ""
+      "status": "reviewed_override",
+      "review_required": 0,
+      "note": "في أسئلة التطبيق: أضرار المركبات والممتلكات والأشخاص والتعويض؛ يختلف التعبير بحسب الجملة. مراجعة سياقية للمشروع وليست موافقة من المالك.",
+      "translation_kind": "contextual_translation",
+      "ui_fallback_ar": "أضرار"
     },
     {
       "word": "danno",
@@ -25216,15 +25217,15 @@
     },
     {
       "word": "giungendo",
-      "translation_ar": "\"قادمة\"",
-      "source": "Helsinki-NLP/opus-mt-it-ar@11004c1520b360d6955a0b52c85db0c2e2e696f4",
-      "provider": "opus-mt-local",
+      "translation_ar": "عند الوصول (إلى)؛ وفي سياق الاقتراب من التقاطع: عند الاقتراب (من)",
+      "source": "question-bank-context-audit-2026-11; Treccani, giungere (arrivare): https://www.treccani.it/vocabolario/giungere/; Treccani, gerundio: https://www.treccani.it/enciclopedia/gerundio/; Reverso Context Italiano-Arabo, giungendo: https://context.reverso.net/traduzione/italiano-arabo/giungendo; current app context review: docs/dictionary-audit-v78-2026-11-29.md",
+      "provider": "project-contextual-audit",
       "confidence": null,
-      "status": "machine_draft_needs_review",
-      "review_required": 1,
-      "note": "",
-      "translation_kind": "machine_translation",
-      "ui_fallback_ar": ""
+      "status": "reviewed_override",
+      "review_required": 0,
+      "note": "في أسئلة التطبيق: عند الوصول إلى التقاطع أو الاقتراب منه بحسب الجملة. مراجعة سياقية للمشروع وليست موافقة من المالك.",
+      "translation_kind": "contextual_translation",
+      "ui_fallback_ar": "عند الوصول (إلى)؛ وفي سياق الاقتراب من التقاطع: عند الاقتراب (من)"
     },
     {
       "word": "giungono",
@@ -42905,14 +42906,14 @@
     {
       "word": "pressione",
       "translation_ar": "الضغط",
-      "source": "Helsinki-NLP/opus-mt-it-ar@11004c1520b360d6955a0b52c85db0c2e2e696f4",
-      "provider": "opus-mt-local",
+      "source": "question-bank-context-confirmation-2026-11; Treccani, pressione: https://www.treccani.it/vocabolario/pressione/; Reverso Context Italiano-Arabo, pressione: https://context.reverso.net/traduzione/italiano-arabo/pressione; current app context review: docs/dictionary-audit-v78-2026-11-29.md",
+      "provider": "project-contextual-audit",
       "confidence": null,
-      "status": "machine_draft_needs_review",
-      "review_required": 1,
-      "note": "",
-      "translation_kind": "machine_translation",
-      "ui_fallback_ar": ""
+      "status": "reviewed_override",
+      "review_required": 0,
+      "note": "في أسئلة ودروس التطبيق: ضغط الإطارات والزيت والضغط على جرح، وفق السياق. مراجعة سياقية للمشروع وليست موافقة من المالك.",
+      "translation_kind": "contextual_translation",
+      "ui_fallback_ar": "الضغط"
     },
     {
       "word": "presso",
@@ -44165,14 +44166,14 @@
     {
       "word": "provenienti",
       "translation_ar": "قادم",
-      "source": "Helsinki-NLP/opus-mt-it-ar@11004c1520b360d6955a0b52c85db0c2e2e696f4",
-      "provider": "opus-mt-local",
+      "source": "question-bank-context-confirmation-2026-11; Treccani, provenire: https://www.treccani.it/vocabolario/provenire/; Nuovo De Mauro, provenienza: https://dizionario.internazionale.it/parola/provenienza; Reverso Context Italian-Arabic, proveniente: https://context.reverso.net/traduzione/italiano-arabo/proveniente; current app context review: docs/dictionary-audit-v78-2026-11-29.md",
+      "provider": "project-contextual-audit",
       "confidence": null,
-      "status": "machine_draft_needs_review",
-      "review_required": 1,
-      "note": "",
-      "translation_kind": "machine_translation",
-      "ui_fallback_ar": ""
+      "status": "reviewed_override",
+      "review_required": 0,
+      "note": "في أسئلة التطبيق: أشخاص أو مركبات قادمة من اتجاه أو مكان؛ تتغير المطابقة بحسب الجملة. مراجعة سياقية للمشروع وليست موافقة من المالك.",
+      "translation_kind": "contextual_translation",
+      "ui_fallback_ar": "قادم"
     },
     {
       "word": "provenire",
@@ -47224,15 +47225,15 @@
     },
     {
       "word": "ridurre",
-      "translation_ar": "قلّص",
-      "source": "Helsinki-NLP/opus-mt-it-ar@11004c1520b360d6955a0b52c85db0c2e2e696f4",
-      "provider": "opus-mt-local",
+      "translation_ar": "يقلّل / يخفض",
+      "source": "question-bank-context-audit-2026-11; Treccani, ridurre: https://www.treccani.it/vocabolario/ridurre/; Nuovo De Mauro, ridurre: https://dizionario.internazionale.it/parola/ridurre; Arabdict Italian-Arabic: https://www.arabdict.com/it/italian-arabic/ridurre; current app context review: docs/dictionary-audit-v78-2026-11-29.md",
+      "provider": "project-contextual-audit",
       "confidence": null,
-      "status": "machine_draft_needs_review",
-      "review_required": 1,
-      "note": "",
-      "translation_kind": "machine_translation",
-      "ui_fallback_ar": ""
+      "status": "reviewed_override",
+      "review_required": 0,
+      "note": "في أسئلة ودروس التطبيق: خفض السرعة أو المخاطر أو الرؤية أو الاستهلاك أو الأثر؛ تتغير الصياغة بحسب الجملة. مراجعة سياقية للمشروع وليست موافقة من المالك.",
+      "translation_kind": "contextual_translation",
+      "ui_fallback_ar": "يقلّل / يخفض"
     },
     {
       "word": "riduzione",

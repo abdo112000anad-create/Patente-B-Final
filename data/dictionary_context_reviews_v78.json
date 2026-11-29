@@ -1,0 +1,27 @@
+{
+  "danni": {
+    "translation_ar": "أضرار",
+    "source": "question-bank-context-audit-2026-11; Treccani, danno: https://www.treccani.it/vocabolario/danno/; Arabita, plural danni: https://arabita.news/dizionario/1663; Reverso Italian-Arabic: https://dizionario.reverso.net/italiano-arabo/danno; Reverso Arabic-Italian, أضرار: https://dizionario.reverso.net/arabo-italiano/%D8%A3%D8%B6%D8%B1%D8%A7%D8%B1; current app context review: docs/dictionary-audit-v78-2026-11-29.md",
+    "note": "في أسئلة التطبيق: أضرار المركبات والممتلكات والأشخاص والتعويض؛ يختلف التعبير بحسب الجملة. مراجعة سياقية للمشروع وليست موافقة من المالك."
+  },
+  "ridurre": {
+    "translation_ar": "يقلّل / يخفض",
+    "source": "question-bank-context-audit-2026-11; Treccani, ridurre: https://www.treccani.it/vocabolario/ridurre/; Nuovo De Mauro, ridurre: https://dizionario.internazionale.it/parola/ridurre; Arabdict Italian-Arabic: https://www.arabdict.com/it/italian-arabic/ridurre; current app context review: docs/dictionary-audit-v78-2026-11-29.md",
+    "note": "في أسئلة ودروس التطبيق: خفض السرعة أو المخاطر أو الرؤية أو الاستهلاك أو الأثر؛ تتغير الصياغة بحسب الجملة. مراجعة سياقية للمشروع وليست موافقة من المالك."
+  },
+  "provenienti": {
+    "translation_ar": "قادم",
+    "source": "question-bank-context-confirmation-2026-11; Treccani, provenire: https://www.treccani.it/vocabolario/provenire/; Nuovo De Mauro, provenienza: https://dizionario.internazionale.it/parola/provenienza; Reverso Context Italian-Arabic, proveniente: https://context.reverso.net/traduzione/italiano-arabo/proveniente; current app context review: docs/dictionary-audit-v78-2026-11-29.md",
+    "note": "في أسئلة التطبيق: أشخاص أو مركبات قادمة من اتجاه أو مكان؛ تتغير المطابقة بحسب الجملة. مراجعة سياقية للمشروع وليست موافقة من المالك."
+  },
+  "giungendo": {
+    "translation_ar": "عند الوصول (إلى)؛ وفي سياق الاقتراب من التقاطع: عند الاقتراب (من)",
+    "source": "question-bank-context-audit-2026-11; Treccani, giungere (arrivare): https://www.treccani.it/vocabolario/giungere/; Treccani, gerundio: https://www.treccani.it/enciclopedia/gerundio/; Reverso Context Italiano-Arabo, giungendo: https://context.reverso.net/traduzione/italiano-arabo/giungendo; current app context review: docs/dictionary-audit-v78-2026-11-29.md",
+    "note": "في أسئلة التطبيق: عند الوصول إلى التقاطع أو الاقتراب منه بحسب الجملة. مراجعة سياقية للمشروع وليست موافقة من المالك."
+  },
+  "pressione": {
+    "translation_ar": "الضغط",
+    "source": "question-bank-context-confirmation-2026-11; Treccani, pressione: https://www.treccani.it/vocabolario/pressione/; Reverso Context Italiano-Arabo, pressione: https://context.reverso.net/traduzione/italiano-arabo/pressione; current app context review: docs/dictionary-audit-v78-2026-11-29.md",
+    "note": "في أسئلة ودروس التطبيق: ضغط الإطارات والزيت والضغط على جرح، وفق السياق. مراجعة سياقية للمشروع وليست موافقة من المالك."
+  }
+}

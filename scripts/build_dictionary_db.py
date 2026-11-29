@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 JSON_PATH = ROOT / "data/italian_arabic_dictionary_lookup.json"
 DB_PATH = ROOT / "android/app/src/main/assets/dictionary.db"
+PROJECT_CONTEXT_REVIEWS_PATH = ROOT / "data/dictionary_context_reviews_v78.json"
 APP_VERSION = 64
 EXPECTED_WORD_COUNT = 5336
 
@@ -242,8 +243,11 @@ def write_json_atomically(payload: dict) -> None:
 def main() -> int:
     payload = json.loads(JSON_PATH.read_text(encoding="utf-8"))
     rows = payload.get("entries")
+    context_reviews = json.loads(PROJECT_CONTEXT_REVIEWS_PATH.read_text(encoding="utf-8"))
     if payload.get("schema_version") != 1 or not isinstance(rows, list):
         raise SystemExit("Expected schema_version 1 and an entries array")
+    if set(context_reviews) != {"danni", "ridurre", "provenienti", "giungendo", "pressione"}:
+        raise SystemExit("Unexpected contextual review entries")
 
     for word, (translation, kind, note) in PROJECT_ADDITIONS.items():
         if not any(normalized_word(row.get("word")).casefold() == word.casefold() for row in rows):
@@ -300,6 +304,19 @@ def main() -> int:
                 "review_required": 0,
                 "note": note,
             })
+        elif key in context_reviews:
+            review = context_reviews[key]
+            row.update({
+                "translation_ar": review["translation_ar"],
+                "ui_fallback_ar": review["translation_ar"],
+                "translation_kind": "contextual_translation",
+                "source": review["source"],
+                "provider": "project-contextual-audit",
+                "confidence": None,
+                "status": "reviewed_override",
+                "review_required": 0,
+                "note": review["note"],
+            })
         elif key in QUESTION_BANK_CONTEXTUAL_CANDIDATES:
             translation, kind, note = QUESTION_BANK_CONTEXTUAL_CANDIDATES[key]
             row.update({
@@ -328,12 +345,15 @@ def main() -> int:
     missing_context_candidates = set(QUESTION_BANK_CONTEXTUAL_CANDIDATES) - {row["word"].casefold() for row in filtered_rows}
     if missing_context_candidates:
         raise SystemExit(f"Contextual candidate terms are missing: {sorted(missing_context_candidates)}")
+    if set(context_reviews) - {row["word"].casefold() for row in filtered_rows}:
+        raise SystemExit("A project contextual review term is missing")
 
     rows = filtered_rows
     statuses = Counter(str(row.get("status") or "needs_review") for row in rows)
     machine_rows = sum(1 for row in rows if row.get("translation_kind") == "machine_translation")
     legacy_rows = statuses.get("legacy_glossary_needs_review", 0)
-    approved_rows = statuses.get("reviewed_override", 0)
+    reviewed_rows = statuses.get("reviewed_override", 0)
+    owner_approved_rows = sum(row.get("provider") in ("Abdul", "owner-approved-override") and row.get("status") == "reviewed_override" and row.get("review_required") == 0 for row in rows)
     review_required_rows = sum(int(row.get("review_required", 1)) for row in rows)
     translated_rows = sum(bool(str(row.get("translation_ar") or "").strip()) for row in rows)
     nonlexical_rows = sum(row.get("translation_kind") == "morpheme_explanation" for row in rows)
@@ -350,11 +370,12 @@ def main() -> int:
         "terms_with_lookup_entry": len(rows),
         "entries_with_arabic_translation": translated_rows,
         "entries_without_lexical_translation": nonlexical_rows,
-        "entries_with_safe_ui_fallback": 0,
+        "entries_with_safe_ui_fallback": sum(bool(str(row.get("ui_fallback_ar") or "").strip()) for row in rows),
         "owner_approved_corrections": len(OWNER_CORRECTIONS),
         "excluded_single_letter_artifacts": sorted(EXCLUDED_SINGLE_LETTER_ARTIFACTS),
-        "accuracy_note": "Automatic model and legacy glossary entries remain unreviewed drafts. Three v64 question-bank context corrections are provisional contextual_candidate_needs_review entries, not human-approved translations. Only the documented v42 owner corrections and requested/video/lesson additions are marked reviewed_override. The lookup omits isolated single-letter extraction artifacts.",
+        "accuracy_note": "Automatic model and legacy glossary entries remain unreviewed drafts. Three v64 context corrections remain provisional. Five v78 entries are project-reviewed for app contexts, not owner-approved; see docs/dictionary-audit-v78-2026-11-29.md. Reviewed entries include documented owner corrections and requested/video/lesson additions. Isolated single-letter extraction artifacts are omitted.",
         "question_bank_context_correction_candidates": len(QUESTION_BANK_CONTEXTUAL_CANDIDATES),
+        "project_context_reviews_v78": len(context_reviews),
         "requested_lemma_additions": len(REQUESTED_LEMMA_ADDITIONS),
         "video_context_additions": len(VIDEO_CONTEXT_ADDITIONS),
         "lesson_dictionary_audit_additions": len(LESSON_DICTIONARY_ADDITIONS),
@@ -406,7 +427,9 @@ def main() -> int:
             "word_count": str(len(rows)),
             "automatic_translation_rows": str(machine_rows),
             "legacy_glossary_rows": str(legacy_rows),
-            "owner_approved_override_rows": str(approved_rows),
+            "owner_approved_override_rows": str(owner_approved_rows),
+            "reviewed_override_rows": str(reviewed_rows),
+            "project_context_reviews_v78": str(len(context_reviews)),
             "requested_lemma_addition_rows": str(len(REQUESTED_LEMMA_ADDITIONS)),
             "video_context_addition_rows": str(len(VIDEO_CONTEXT_ADDITIONS)),
             "lesson_dictionary_audit_rows": str(len(LESSON_DICTIONARY_ADDITIONS)),
@@ -440,7 +463,7 @@ def main() -> int:
 
     digest = hashlib.sha256(DB_PATH.read_bytes()).hexdigest()
     print(f"SQLite asset: {DB_PATH}")
-    print(f"Rows: {len(rows)}; automatic: {machine_rows}; legacy: {legacy_rows}; owner-approved corrections: {approved_rows}; excluded letter artifacts: {len(EXCLUDED_SINGLE_LETTER_ARTIFACTS)}")
+    print(f"Rows: {len(rows)}; automatic: {machine_rows}; legacy: {legacy_rows}; reviewed: {reviewed_rows}; owner-approved: {owner_approved_rows}; project context reviews: {len(context_reviews)}; excluded letter artifacts: {len(EXCLUDED_SINGLE_LETTER_ARTIFACTS)}")
     print(f"Integrity: ok; rows with empty Arabic_Translation: 0; bytes: {DB_PATH.stat().st_size}; SHA-256: {digest}")
     return 0
 
