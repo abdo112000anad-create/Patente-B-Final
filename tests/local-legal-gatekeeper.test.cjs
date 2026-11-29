@@ -75,6 +75,26 @@ test('strict gate rejects truncated or visibly corrupted bilingual text', async 
     'language-script-mismatch');
 });
 
+test('strict gate rejects Italian and English text in the Arabic answer even with a full Arabic citation', async () => {
+  const {gateModule: {StrictLegalGatekeeper}, searchModule: {LOCAL_LEGAL_DATABASE}} = await loadModules();
+  const gate = new StrictLegalGatekeeper();
+  const speed = LOCAL_LEGAL_DATABASE[0];
+  const foreignAnswers = [
+    'The general speed limit is 130 km/h (المادة 142 من قانون المرور).',
+    'Il limite generale è 130 km/h (المادة 142 من قانون المرور).',
+    'Road: المادة 142 من قانون المرور.'
+  ];
+
+  for (const answer_ar of foreignAnswers) {
+    const result = gate.enforceLegalIntegrity('ما الحد الأقصى العام للسرعة على الطريق السريع؟', {
+      ...speed,
+      answer_ar
+    });
+    assert.equal(result.ok, false, answer_ar);
+    assert.equal(result.reason, 'language-script-mismatch', answer_ar);
+  }
+});
+
 test('active assistant refuses fee and road-closure questions even when search finds a legal record', async () => {
   const {searchModule: {findLocalLegalAnswer}, assistantModule: {createLegalAssistantService}} = await loadModules();
   const service = createLegalAssistantService();

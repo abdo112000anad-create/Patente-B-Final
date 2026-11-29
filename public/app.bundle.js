@@ -47470,6 +47470,7 @@ This typically indicates that your device does not have a healthy Internet conne
   // src/local-legal-gatekeeper.mjs
   var ITALIAN_ARTICLE_REFERENCE = /\bArt\.\s*(\d+)\b/iu;
   var ARABIC_ARTICLE_REFERENCE = /المادة\s*(\d+)(?!\d)/u;
+  var ARABIC_ARTICLE_CITATION = /(?:\(?\s*)المادة\s*\d+(?:\s+من\s+قانون\s+(?:المرور|السير))?\s*\)?/u;
   var SOURCE_ARTICLE_REFERENCE = /\bArt\.\s*(\d+)\b/iu;
   var CORRUPTED_TEXT = /(?:\uFFFD|Ã[\u0080-\u00BF]|Â[\u0080-\u00BF]|â€|ï¿½)/u;
   var ARABIC_SCRIPT = new RegExp("\\p{Script=Arabic}", "u");
@@ -47555,7 +47556,7 @@ This typically indicates that your device does not have a healthy Internet conne
       if (Object.entries(MINIMUM_LENGTHS).some(
         ([field, minimum]) => !textIsValid(record, field, minimum)
       )) return rejected("linguistic-integrity-failure");
-      if (!hasLanguageDominance(record.question_ar, ARABIC_SCRIPT) || !hasLanguageDominance(record.answer_ar, ARABIC_SCRIPT, ARABIC_ARTICLE_REFERENCE) || !hasLanguageDominance(record.question_it, LATIN_SCRIPT) || !hasLanguageDominance(record.answer_it, LATIN_SCRIPT, ITALIAN_ARTICLE_REFERENCE)) {
+      if (!hasLanguageDominance(record.question_ar, ARABIC_SCRIPT) || !hasLanguageDominance(record.answer_ar, ARABIC_SCRIPT, ARABIC_ARTICLE_CITATION) || !hasLanguageDominance(record.question_it, LATIN_SCRIPT) || !hasLanguageDominance(record.answer_it, LATIN_SCRIPT, ITALIAN_ARTICLE_REFERENCE)) {
         return rejected("language-script-mismatch");
       }
       if (typeof record.category !== "string" || !record.category.trim()) {

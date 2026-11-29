@@ -2,6 +2,7 @@ import {normalizeLegalQuery} from './local-legal-search.mjs';
 
 const ITALIAN_ARTICLE_REFERENCE = /\bArt\.\s*(\d+)\b/iu;
 const ARABIC_ARTICLE_REFERENCE = /المادة\s*(\d+)(?!\d)/u;
+const ARABIC_ARTICLE_CITATION = /(?:\(?\s*)المادة\s*\d+(?:\s+من\s+قانون\s+(?:المرور|السير))?\s*\)?/u;
 const SOURCE_ARTICLE_REFERENCE = /\bArt\.\s*(\d+)\b/iu;
 const CORRUPTED_TEXT = /(?:\uFFFD|Ã[\u0080-\u00BF]|Â[\u0080-\u00BF]|â€|ï¿½)/u;
 const ARABIC_SCRIPT = /\p{Script=Arabic}/u;
@@ -84,7 +85,7 @@ export class StrictLegalGatekeeper {
     )) return rejected('linguistic-integrity-failure');
 
     if (!hasLanguageDominance(record.question_ar, ARABIC_SCRIPT) ||
-        !hasLanguageDominance(record.answer_ar, ARABIC_SCRIPT, ARABIC_ARTICLE_REFERENCE) ||
+        !hasLanguageDominance(record.answer_ar, ARABIC_SCRIPT, ARABIC_ARTICLE_CITATION) ||
         !hasLanguageDominance(record.question_it, LATIN_SCRIPT) ||
         !hasLanguageDominance(record.answer_it, LATIN_SCRIPT, ITALIAN_ARTICLE_REFERENCE)) {
       return rejected('language-script-mismatch');
