@@ -1,0 +1,22 @@
+{
+  // Before deployment: review the plan/cost limits, verify Firebase App Check enforcement,
+  // and confirm APP_CHECK_APP_ID for the exact production Android package/app. Do not deploy
+  // until those checks and a production security review are complete.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "patente-b-legal-assistant-proxy",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2025-01-01",
+  "workers_dev": false,
+  "observability": { "enabled": false },
+  "vars": {
+    "APP_CHECK_APP_ID": "1:268043467624:android:fbc12e96aa0f2fa3edf4dd"
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "RATE_LIMITER", "class_name": "QuotaDurableObject" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1-sqlite-quota", "new_sqlite_classes": ["QuotaDurableObject"] }
+  ]
+}
