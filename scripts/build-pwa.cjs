@@ -45,6 +45,7 @@ const cacheNamePattern = /^const CACHE_NAME = 'patente-ar-v\d+([^']*)';/m;
 if (!cacheNamePattern.test(swSource)) throw new Error('Missing versioned Service Worker cache name.');
 fs.writeFileSync(swPath, swSource.replace(cacheNamePattern, (_, suffix) => `const CACHE_NAME = 'patente-ar-v${version}${suffix}';`));
 const release = {version, entry: `/app.bundle.js?v=${version}`, bundleSha256: sha256(path.join(publicDir, 'app.bundle.js')), lessonsSha256: sha256(path.join(root, 'data/lessons.json')), lessonSupportSha256: sha256(path.join(root, 'data/lesson-support.json')), questionBankSha256: sha256(path.join(root, 'data/questions.json')), dictionarySha256: sha256(path.join(root, 'data/italian_arabic_dictionary_lookup.json'))};
+release.localLegalDatabaseSha256 = sha256(path.join(publicDir, 'assets/local_legal_database.json'));
 fs.writeFileSync(path.join(publicDir, 'release.json'), JSON.stringify(release, null, 2) + '\n');
 fs.rmSync(dist, {recursive: true, force: true});
 fs.mkdirSync(dist);

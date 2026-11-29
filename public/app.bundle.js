@@ -137,7 +137,7 @@
                 callbackId
               }, callback);
             };
-            const p2 = new Promise((resolve2) => call.then(() => resolve2({ remove })));
+            const p2 = new Promise((resolve) => call.then(() => resolve({ remove })));
             p2.remove = async () => {
               console.warn(`Using addListener() without 'await' is deprecated.`);
               await remove();
@@ -343,11 +343,11 @@
       CapacitorCookies = registerPlugin("CapacitorCookies", {
         web: () => new CapacitorCookiesPluginWeb()
       });
-      readBlobAsBase64 = async (blob) => new Promise((resolve2, reject) => {
+      readBlobAsBase64 = async (blob) => new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => {
           const base64String = reader.result;
-          resolve2(base64String.indexOf(",") >= 0 ? base64String.split(",")[1] : base64String);
+          resolve(base64String.indexOf(",") >= 0 ? base64String.split(",")[1] : base64String);
         };
         reader.onerror = (error) => reject(error);
         reader.readAsDataURL(blob);
@@ -619,8 +619,8 @@
     return typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
   }
   function isBrowserExtension() {
-    const runtime2 = typeof chrome === "object" ? chrome.runtime : typeof browser === "object" ? browser.runtime : void 0;
-    return typeof runtime2 === "object" && runtime2.id !== void 0;
+    const runtime = typeof chrome === "object" ? chrome.runtime : typeof browser === "object" ? browser.runtime : void 0;
+    return typeof runtime === "object" && runtime.id !== void 0;
   }
   function isReactNative() {
     return typeof navigator === "object" && navigator["product"] === "ReactNative";
@@ -643,7 +643,7 @@
     }
   }
   function validateIndexedDBOpenable() {
-    return new Promise((resolve2, reject) => {
+    return new Promise((resolve, reject) => {
       try {
         let preExist = true;
         const DB_CHECK_NAME = "validate-browser-context-for-indexeddb-analytics-module";
@@ -653,7 +653,7 @@
           if (!preExist) {
             self.indexedDB.deleteDatabase(DB_CHECK_NAME);
           }
-          resolve2(true);
+          resolve(true);
         };
         request.onupgradeneeded = () => {
           preExist = false;
@@ -1117,8 +1117,8 @@
           };
           this.resolve = () => {
           };
-          this.promise = new Promise((resolve2, reject) => {
-            this.resolve = resolve2;
+          this.promise = new Promise((resolve, reject) => {
+            this.resolve = resolve;
             this.reject = reject;
           });
         }
@@ -1780,13 +1780,13 @@
     ]);
   }
   function promisifyRequest(request) {
-    const promise = new Promise((resolve2, reject) => {
+    const promise = new Promise((resolve, reject) => {
       const unlisten = () => {
         request.removeEventListener("success", success);
         request.removeEventListener("error", error);
       };
       const success = () => {
-        resolve2(wrap(request.result));
+        resolve(wrap(request.result));
         unlisten();
       };
       const error = () => {
@@ -1808,14 +1808,14 @@
   function cacheDonePromiseForTransaction(tx) {
     if (transactionDoneMap.has(tx))
       return;
-    const done = new Promise((resolve2, reject) => {
+    const done = new Promise((resolve, reject) => {
       const unlisten = () => {
         tx.removeEventListener("complete", complete);
         tx.removeEventListener("error", error);
         tx.removeEventListener("abort", error);
       };
       const complete = () => {
-        resolve2();
+        resolve();
         unlisten();
       };
       const error = () => {
@@ -4899,7 +4899,7 @@
   }
   function _openDatabase() {
     const request = indexedDB.open(DB_NAME2, DB_VERSION2);
-    return new Promise((resolve2, reject) => {
+    return new Promise((resolve, reject) => {
       request.addEventListener("error", () => {
         reject(request.error);
       });
@@ -4916,9 +4916,9 @@
         if (!db.objectStoreNames.contains(DB_OBJECTSTORE_NAME)) {
           db.close();
           await _deleteDatabase();
-          resolve2(await _openDatabase());
+          resolve(await _openDatabase());
         } else {
-          resolve2(db);
+          resolve(db);
         }
       });
     });
@@ -4953,12 +4953,12 @@
   }
   function domReady() {
     let resolver = null;
-    return new Promise((resolve2) => {
+    return new Promise((resolve) => {
       if (document.readyState === "complete") {
-        resolve2();
+        resolve();
         return;
       }
-      resolver = () => resolve2();
+      resolver = () => resolve();
       window.addEventListener("load", resolver);
     }).catch((e2) => {
       if (resolver) {
@@ -5434,13 +5434,13 @@
     }
   }
   function loadGapi(auth) {
-    return new Promise((resolve2, reject) => {
+    return new Promise((resolve, reject) => {
       var _a12, _b, _c;
       function loadGapiIframe() {
         resetUnloadedGapiModules();
         gapi.load("gapi.iframes", {
           callback: () => {
-            resolve2(gapi.iframes.getContext());
+            resolve(gapi.iframes.getContext());
           },
           ontimeout: () => {
             resetUnloadedGapiModules();
@@ -5454,7 +5454,7 @@
         });
       }
       if ((_b = (_a12 = _window().gapi) == null ? void 0 : _a12.iframes) == null ? void 0 : _b.Iframe) {
-        resolve2(gapi.iframes.getContext());
+        resolve(gapi.iframes.getContext());
       } else if (!!((_c = _window().gapi) == null ? void 0 : _c.load)) {
         loadGapiIframe();
       } else {
@@ -5520,7 +5520,7 @@
       messageHandlersFilter: gapi2.iframes.CROSS_ORIGIN_IFRAMES_FILTER,
       attributes: IFRAME_ATTRIBUTES,
       dontclear: true
-    }, (iframe) => new Promise(async (resolve2, reject) => {
+    }, (iframe) => new Promise(async (resolve, reject) => {
       await iframe.restyle({
         // Prevent iframe from closing on mouse out.
         setHideOnLeave: false
@@ -5535,7 +5535,7 @@
       }, PING_TIMEOUT.get());
       function clearTimerAndResolve() {
         _window().clearTimeout(networkErrorTimer);
-        resolve2(iframe);
+        resolve(iframe);
       }
       iframe.ping(clearTimerAndResolve).then(clearTimerAndResolve, () => {
         reject(networkError);
@@ -6898,10 +6898,10 @@
           this.queue = [];
         }
         pushCallback(callback, onAbort) {
-          const wrappedCallback = (user) => new Promise((resolve2, reject) => {
+          const wrappedCallback = (user) => new Promise((resolve, reject) => {
             try {
               const result = callback(user);
-              resolve2(result);
+              resolve(result);
             } catch (e2) {
               reject(e2);
             }
@@ -7093,7 +7093,7 @@
           this.frameworks = [];
           this.name = app.name;
           this.clientVersion = config.sdkClientVersion;
-          this._persistenceManagerAvailable = new Promise((resolve2) => this._resolvePersistenceManagerAvailable = resolve2);
+          this._persistenceManagerAvailable = new Promise((resolve) => this._resolvePersistenceManagerAvailable = resolve);
         }
         _initializeWithPersistence(persistenceHierarchy, popupRedirectResolver) {
           if (popupRedirectResolver) {
@@ -7173,8 +7173,8 @@
           if (_isFirebaseServerApp(this.app)) {
             const idToken = this.app.settings.authIdToken;
             if (idToken) {
-              return new Promise((resolve2) => {
-                setTimeout(() => this.initializeCurrentUserFromIdToken(idToken).then(resolve2, resolve2));
+              return new Promise((resolve) => {
+                setTimeout(() => this.initializeCurrentUserFromIdToken(idToken).then(resolve, resolve));
               });
             } else {
               return this.directlySetCurrentUser(null);
@@ -7357,13 +7357,13 @@
           return this.registerStateListener(this.idTokenSubscription, nextOrObserver, error, completed);
         }
         authStateReady() {
-          return new Promise((resolve2, reject) => {
+          return new Promise((resolve, reject) => {
             if (this.currentUser) {
-              resolve2();
+              resolve();
             } else {
               const unsubscribe = this.onAuthStateChanged(() => {
                 unsubscribe();
-                resolve2();
+                resolve();
               }, reject);
             }
           });
@@ -7792,7 +7792,7 @@
                 return auth._tenantRecaptchaConfigs[auth.tenantId].siteKey;
               }
             }
-            return new Promise(async (resolve2, reject) => {
+            return new Promise(async (resolve, reject) => {
               getRecaptchaConfig(auth, {
                 clientType: "CLIENT_TYPE_WEB",
                 version: "RECAPTCHA_ENTERPRISE"
@@ -7807,21 +7807,21 @@
                   } else {
                     auth._tenantRecaptchaConfigs[auth.tenantId] = config;
                   }
-                  return resolve2(config.siteKey);
+                  return resolve(config.siteKey);
                 }
               }).catch((error) => {
                 reject(error);
               });
             });
           }
-          function retrieveRecaptchaToken(siteKey, resolve2, reject) {
+          function retrieveRecaptchaToken(siteKey, resolve, reject) {
             const grecaptcha = window.grecaptcha;
             if (isEnterprise(grecaptcha)) {
               grecaptcha.enterprise.ready(() => {
                 grecaptcha.enterprise.execute(siteKey, { action }).then((token) => {
-                  resolve2(token);
+                  resolve(token);
                 }).catch(() => {
-                  resolve2(FAKE_TOKEN);
+                  resolve(FAKE_TOKEN);
                 });
               });
             } else {
@@ -7832,13 +7832,13 @@
             const mockRecaptcha = new MockGreCAPTCHATopLevel();
             return mockRecaptcha.execute("siteKey", { action: "verify" });
           }
-          return new Promise((resolve2, reject) => {
+          return new Promise((resolve, reject) => {
             retrieveSiteKey(this.auth).then(async (siteKey) => {
               if (!forceRefresh && isEnterprise(window.grecaptcha) && // If download has already been initiated, do not trigger another
               // download, await the promise here.
               _RecaptchaEnterpriseVerifier.scriptInjectionDeferred) {
                 await _RecaptchaEnterpriseVerifier.scriptInjectionDeferred.promise;
-                retrieveRecaptchaToken(siteKey, resolve2, reject);
+                retrieveRecaptchaToken(siteKey, resolve, reject);
               } else {
                 if (typeof window === "undefined") {
                   reject(new Error("RecaptchaVerifier is only supported in browser"));
@@ -7857,7 +7857,7 @@
                   var _a12;
                   return (_a12 = _RecaptchaEnterpriseVerifier.scriptInjectionDeferred) == null ? void 0 : _a12.promise;
                 }).then(() => {
-                  retrieveRecaptchaToken(siteKey, resolve2, reject);
+                  retrieveRecaptchaToken(siteKey, resolve, reject);
                 }).catch((error) => {
                   reject(error);
                 });
@@ -9511,7 +9511,7 @@
           }
           let completionTimer;
           let handler;
-          return new Promise((resolve2, reject) => {
+          return new Promise((resolve, reject) => {
             const eventId = _generateEventId("", 20);
             messageChannel.port1.start();
             const ackTimer = setTimeout(() => {
@@ -9543,7 +9543,7 @@
                     break;
                   case "done":
                     clearTimeout(completionTimer);
-                    resolve2(messageEvent.data.response);
+                    resolve(messageEvent.data.response);
                     break;
                   default:
                     clearTimeout(ackTimer);
@@ -9579,9 +9579,9 @@
           this.request = request;
         }
         toPromise() {
-          return new Promise((resolve2, reject) => {
+          return new Promise((resolve, reject) => {
             this.request.addEventListener("success", () => {
-              resolve2(this.request.result);
+              resolve(this.request.result);
             });
             this.request.addEventListener("error", () => {
               reject(this.request.error);
@@ -9894,7 +9894,7 @@
           if (this.shouldResolveImmediately(hl) && isV2(_window().grecaptcha)) {
             return Promise.resolve(_window().grecaptcha);
           }
-          return new Promise((resolve2, reject) => {
+          return new Promise((resolve, reject) => {
             const networkTimeout = _window().setTimeout(() => {
               reject(_createError(
                 auth,
@@ -9921,7 +9921,7 @@
                 return widgetId;
               };
               this.hostLanguage = hl;
-              resolve2(recaptcha);
+              resolve(recaptcha);
             };
             const url = `${_recaptchaV2ScriptUrl()}?${querystring({
               onload: _JSLOAD_CALLBACK,
@@ -10021,13 +10021,13 @@
           if (response) {
             return response;
           }
-          return new Promise((resolve2) => {
+          return new Promise((resolve) => {
             const tokenChange = (token) => {
               if (!token) {
                 return;
               }
               this.tokenChangeListeners.delete(tokenChange);
-              resolve2(token);
+              resolve(token);
             };
             this.tokenChangeListeners.add(tokenChange);
             if (this.isInvisible) {
@@ -10343,8 +10343,8 @@
           this.filter = Array.isArray(filter) ? filter : [filter];
         }
         execute() {
-          return new Promise(async (resolve2, reject) => {
-            this.pendingPromise = { resolve: resolve2, reject };
+          return new Promise(async (resolve, reject) => {
+            this.pendingPromise = { resolve, reject };
             try {
               this.eventManager = await this.resolver._initialize(this.auth);
               await this.onExecution();
@@ -11059,10 +11059,10 @@
       };
       _setExternalJSProvider({
         loadJS(url) {
-          return new Promise((resolve2, reject) => {
+          return new Promise((resolve, reject) => {
             const el = document.createElement("script");
             el.setAttribute("src", url);
-            el.onload = resolve2;
+            el.onload = resolve;
             el.onerror = (e2) => {
               const error = _createError(
                 "internal-error"
@@ -15793,7 +15793,7 @@
           }
         }
       };
-      hashState = (pcs, flag, ids) => {
+      hashState = (pcs, flag, ids2) => {
         let h = -2128831035;
         for (let i2 = 0; i2 < pcs.length; i2++) {
           h ^= pcs[i2];
@@ -15801,8 +15801,8 @@
         }
         h ^= flag;
         h = Math.imul(h, 16777619);
-        for (let i2 = 0; i2 < ids.length; i2++) {
-          h ^= ids[i2];
+        for (let i2 = 0; i2 < ids2.length; i2++) {
+          h ^= ids2[i2];
           h = Math.imul(h, 16777619);
         }
         return h;
@@ -15812,7 +15812,7 @@
         for (let i2 = 0; i2 < a.length; i2++) if (a[i2] !== b2[i2]) return false;
         return true;
       };
-      isState = (state2, pcs, flag, ids) => state2.flag === flag && arraysEqual(state2.nfaStates, pcs) && arraysEqual(state2.matchIDs, ids);
+      isState = (state2, pcs, flag, ids2) => state2.flag === flag && arraysEqual(state2.nfaStates, pcs) && arraysEqual(state2.matchIDs, ids2);
       NO_IDS = [];
       END_TEXT = -1;
       DFAState = class {
@@ -15933,38 +15933,38 @@
             needflags
           };
         }
-        getState(pcs, flag, ids) {
-          const hash = hashState(pcs, flag, ids);
+        getState(pcs, flag, ids2) {
+          const hash = hashState(pcs, flag, ids2);
           const cached = this.stateCache.get(hash);
           if (cached instanceof DFAState) {
-            if (isState(cached, pcs, flag, ids)) return cached;
+            if (isState(cached, pcs, flag, ids2)) return cached;
           } else if (cached !== void 0) {
-            for (let i2 = 0; i2 < cached.length; i2++) if (isState(cached[i2], pcs, flag, ids)) return cached[i2];
+            for (let i2 = 0; i2 < cached.length; i2++) if (isState(cached[i2], pcs, flag, ids2)) return cached[i2];
           }
-          const cost = DFA2.stateCost(pcs, ids);
+          const cost = DFA2.stateCost(pcs, ids2);
           if (this.memBudget < cost) return null;
           this.memBudget -= cost;
-          const state2 = new DFAState(pcs, flag, ids);
+          const state2 = new DFAState(pcs, flag, ids2);
           if (cached === void 0) this.stateCache.set(hash, state2);
           else if (cached instanceof DFAState) this.stateCache.set(hash, [cached, state2]);
           else cached.push(state2);
           this.stateCount++;
           return state2;
         }
-        static stateCost(pcs, ids) {
-          const idsCost = ids.length === 0 ? 0 : DFA2.ARRAY_OVERHEAD + DFA2.ELEMENT_SIZE * ids.length;
+        static stateCost(pcs, ids2) {
+          const idsCost = ids2.length === 0 ? 0 : DFA2.ARRAY_OVERHEAD + DFA2.ELEMENT_SIZE * ids2.length;
           return DFA2.STATE_OVERHEAD + DFA2.ELEMENT_SIZE * pcs.length + idsCost;
         }
         *cachedStates() {
           for (const cached of this.stateCache.values()) if (cached instanceof DFAState) yield cached;
           else yield* cached;
         }
-        makeState(pcs, flag, ids) {
+        makeState(pcs, flag, ids2) {
           const closure = this.closure(pcs, flag & DFA2.FLAG_EMPTY_MASK);
           let stateFlag = flag;
           if (closure.needflags === 0) stateFlag &= DFA2.FLAG_MATCH;
           stateFlag |= closure.needflags << DFA2.FLAG_NEED_SHIFT;
-          return this.getState(closure.pcs, stateFlag, ids);
+          return this.getState(closure.pcs, stateFlag, ids2);
         }
         allocTable(state2, anchor) {
           const size = this.numClasses + 1;
@@ -16011,23 +16011,23 @@
           if ((beforeflag & ~oldbeforeflag & needflag) !== 0) pcs = this.closure(pcs, beforeflag).pcs;
           const nextPCs = [];
           let ismatch = false;
-          let ids = NO_IDS;
+          let ids2 = NO_IDS;
           for (let i2 = 0; i2 < pcs.length; i2++) {
             const inst = this.prog.getInst(pcs[i2]);
             if (inst.op === Inst.MATCH) {
               if (!ismatch) {
                 ismatch = true;
-                ids = [];
+                ids2 = [];
               }
-              ids.push(inst.arg);
+              ids2.push(inst.arg);
             } else if (rune !== END_TEXT && Inst.isRuneOp(inst.op) && inst.matchRune(rune)) nextPCs.push(inst.out);
           }
-          if (ids.length > 1) ids.sort((a, b2) => a - b2);
+          if (ids2.length > 1) ids2.sort((a, b2) => a - b2);
           if (anchor === RE2Flags.UNANCHORED && rune !== END_TEXT) nextPCs.push(this.prog.start);
           let flag = afterflag;
           if (ismatch) flag |= DFA2.FLAG_MATCH;
           if (isword) flag |= DFA2.FLAG_LAST_WORD;
-          const nextState = this.makeState(nextPCs, flag, ids);
+          const nextState = this.makeState(nextPCs, flag, ids2);
           if (nextState === null) return null;
           table[cls] = nextState;
           return nextState;
@@ -42416,7 +42416,7 @@ This typically indicates that your device does not have a healthy Internet conne
     }
     async function waitUntilResumed(task) {
       while (task.paused && task.token === sequence) {
-        await new Promise((resolve2) => task.resumeWaiters.push(resolve2));
+        await new Promise((resolve) => task.resumeWaiters.push(resolve));
       }
       return task.token === sequence;
     }
@@ -42435,7 +42435,7 @@ This typically indicates that your device does not have a healthy Internet conne
       if (!task || task.failed || !task.paused) return false;
       task.paused = false;
       setButtonState(task.button, "playing");
-      for (const resolve2 of task.resumeWaiters.splice(0)) resolve2();
+      for (const resolve of task.resumeWaiters.splice(0)) resolve();
       notify("playing", task);
       return true;
     }
@@ -47223,9 +47223,9 @@ This typically indicates that your device does not have a healthy Internet conne
         current.syncSetEdits || (current.syncSetEdits = { favorites: {}, completedLessons: {}, reviewedLessons: {} });
         for (const name4 of CONTEXTS) {
           const present = new Set(current[name4] || []);
-          const ids = /* @__PURE__ */ new Set([...baseline[name4], ...present]);
+          const ids2 = /* @__PURE__ */ new Set([...baseline[name4], ...present]);
           const edits = (_a12 = current.syncSetEdits)[name4] || (_a12[name4] = {});
-          for (const id of ids) {
+          for (const id of ids2) {
             if (baseline[name4].has(id) === present.has(id)) continue;
             const key = String(id);
             const previous = Number((_b = edits[key]) == null ? void 0 : _b.at) || 0;
@@ -47245,128 +47245,255 @@ This typically indicates that your device does not have a healthy Internet conne
     };
   }
 
-  // src/legal-proxy-client.mjs
-  var MAX_QUESTION_LENGTH = 200;
-  var FAILURE_MESSAGE = "تعذر الحصول على إجابة آمنة حاليًا. تحقق من الاتصال وإعداد الخدمة ثم أعد المحاولة.";
-  var INVALID_QUESTION_MESSAGE = "اكتب سؤالًا صالحًا لا يتجاوز 200 حرف.";
-  var AUTH_REQUIRED_MESSAGE = "يلزم تسجيل الدخول من صفحة الملف الشخصي لاستخدام المساعد الآمن.";
-  var ANDROID_ONLY_MESSAGE = "المساعد الآمن متاح عبر تطبيق Android المعتمد فقط.";
-  var PINNED_PROXY_HOST = "patente-b-legal-assistant-proxy.abdo112000anad.workers.dev";
-  function validEndpoint(value) {
-    if (typeof value !== "string" || !value.trim()) return null;
-    try {
-      const url = new URL(value);
-      if (url.protocol !== "https:" || url.hostname.toLowerCase() !== PINNED_PROXY_HOST || url.port && url.port !== "443" || url.pathname !== "/ask" || url.username || url.password || url.search || url.hash) return null;
-      return url.href;
-    } catch {
-      return null;
+  // public/assets/local_legal_database.json
+  var local_legal_database_default = [
+    {
+      id: 1,
+      keywords: [
+        "velocità",
+        "limite velocità",
+        "limiti velocità",
+        "autostrada",
+        "autostrade",
+        "130",
+        "150",
+        "precipitazioni",
+        "pioggia",
+        "حد السرعة",
+        "السرعة",
+        "سرعة",
+        "الطرق السريعة",
+        "طريق سريع",
+        "الطريق السريع",
+        "طرق",
+        "طريق"
+      ],
+      required_signal_groups: [
+        ["velocità", "limite", "limiti", "speed", "سرعة", "السرعة", "حد السرعة", "130", "150", "110", "pioggia", "precipitazioni", "أمطار", "هطول"],
+        ["autostrada", "autostrade", "الطرق السريعة", "الطريق السريع", "طريق سريع"]
+      ],
+      question_it: "Qual è il limite massimo generale di velocità in autostrada?",
+      question_ar: "ما الحد الأقصى العام للسرعة على الطرق السريعة؟",
+      answer_it: "Il limite massimo ordinario in autostrada è 130 km/h (art. 142, comma 1). Il limite può essere diverso se segnalato; su specifici tratti che rispettano le condizioni di legge può arrivare a 150 km/h. In caso di precipitazioni, il massimo è 110 km/h. Si applicano inoltre gli eventuali limiti inferiori previsti per alcune categorie di veicoli.",
+      answer_ar: "الحد الأقصى العام المعتاد على الطريق السريع هو 130 كم/ساعة (المادة 142، الفقرة 1). قد يختلف الحد إذا وُضعت إشارة بذلك؛ ويمكن رفعه إلى 150 كم/ساعة في مقاطع محددة مستوفية للشروط القانونية. عند الهطول الجوي، الحد الأقصى 110 كم/ساعة. وتسري أيضًا الحدود الأقل المقررة لبعض فئات المركبات.",
+      category: "Velocità",
+      sources: [
+        {
+          name: "Normattiva — النص الرسمي الساري، المادة 142",
+          url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art142!vig=",
+          reference: "Art. 142, commi 1–3"
+        },
+        {
+          name: "ACI — Art. 142, Limiti di velocità",
+          url: "https://aci.gov.it/codice-della-strada/art-142/",
+          reference: "Art. 142, commi 1–3"
+        }
+      ]
+    },
+    {
+      id: 2,
+      keywords: [
+        "precedenza",
+        "precedenze",
+        "destra",
+        "incrocio",
+        "incroci",
+        "intersezione",
+        "intersezioni",
+        "diritto di precedenza",
+        "priorità",
+        "أفضلية",
+        "الأفضلية",
+        "الأولوية",
+        "اولوية",
+        "حق الأفضلية",
+        "يمين",
+        "اليمين",
+        "تقاطع",
+        "التقاطع",
+        "التقاطعات",
+        "للتقاطعات"
+      ],
+      required_signal_groups: [
+        ["precedenza", "precedenze", "diritto di precedenza", "priorità", "أفضلية", "الأفضلية", "الأولوية", "اولوية"],
+        ["incrocio", "incroci", "intersezione", "intersezioni", "تقاطع", "التقاطع", "التقاطعات"]
+      ],
+      question_it: "A chi bisogna dare la precedenza agli incroci?",
+      question_ar: "لمن يجب إعطاء حق الأفضلية عند التقاطعات؟",
+      answer_it: "Quando due veicoli stanno per impegnare un'intersezione, o le loro traiettorie stanno per incrociarsi, si deve dare la precedenza a chi proviene da destra, salvo diversa segnalazione (art. 145, comma 2).",
+      answer_ar: "عندما توشك مركبتان على دخول تقاطع، أو تتقاطع مساراتهما، يجب إعطاء الأفضلية للقادم من اليمين، ما لم تدل الإشارات على خلاف ذلك (المادة 145، الفقرة 2).",
+      category: "Precedenze",
+      sources: [
+        {
+          name: "Normattiva — النص الرسمي الساري، المادة 145",
+          url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art145!vig=",
+          reference: "Art. 145, comma 2"
+        },
+        {
+          name: "ACI — Art. 145, Precedenza",
+          url: "https://aci.gov.it/codice-della-strada/art-145/",
+          reference: "Art. 145, comma 2"
+        }
+      ]
     }
+  ];
+
+  // src/local-legal-search.mjs
+  var LOCAL_LEGAL_DATABASE = local_legal_database_default;
+  var ARABIC_MARKS2 = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/gu;
+  var ARABIC_WORD = /^[\u0621-\u064a]+$/u;
+  var STOP_WORDS = /* @__PURE__ */ new Set([
+    "ما",
+    "ماذا",
+    "هل",
+    "هي",
+    "هو",
+    "من",
+    "في",
+    "على",
+    "علي",
+    "الى",
+    "عن",
+    "لمن",
+    "عند",
+    "ماهو",
+    "a",
+    "ad",
+    "al",
+    "alla",
+    "alle",
+    "allo",
+    "ai",
+    "agli",
+    "anche",
+    "che",
+    "chi",
+    "come",
+    "con",
+    "da",
+    "dal",
+    "dalla",
+    "dalle",
+    "dei",
+    "del",
+    "della",
+    "delle",
+    "di",
+    "e",
+    "gli",
+    "i",
+    "il",
+    "in",
+    "la",
+    "le",
+    "lo",
+    "ma",
+    "nei",
+    "nelle",
+    "o",
+    "per",
+    "qual",
+    "quale",
+    "quando",
+    "si",
+    "su",
+    "un",
+    "una",
+    "uno"
+  ]);
+  var REQUIRED_STRINGS = ["question_it", "question_ar", "answer_it", "answer_ar", "category"];
+  function isValidEntry(entry, ids2) {
+    if (!entry || !Number.isSafeInteger(entry.id) || entry.id < 1 || ids2.has(entry.id)) return false;
+    if (!Array.isArray(entry.keywords) || !entry.keywords.length || entry.keywords.some((value) => typeof value !== "string" || !value.trim())) return false;
+    if (REQUIRED_STRINGS.some((key) => typeof entry[key] !== "string" || !entry[key].trim())) return false;
+    if (!Array.isArray(entry.required_signal_groups) || entry.required_signal_groups.length < 2 || entry.required_signal_groups.some(
+      (group) => !Array.isArray(group) || !group.length || group.some((value) => typeof value !== "string" || !value.trim())
+    )) return false;
+    if (!Array.isArray(entry.sources) || !entry.sources.length || entry.sources.some(
+      (source) => !source || typeof source.name !== "string" || !source.name.trim() || typeof source.reference !== "string" || !source.reference.trim() || typeof source.url !== "string" || !/^https:\/\/(?:www\.normattiva\.it|aci\.gov\.it)\//u.test(source.url)
+    )) return false;
+    ids2.add(entry.id);
+    return true;
   }
-  function validToken(value) {
-    if (typeof value !== "string") return null;
-    const token = value.trim();
-    if (token.length > 8192 || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)) return null;
-    return token;
+  var ids = /* @__PURE__ */ new Set();
+  if (!Array.isArray(LOCAL_LEGAL_DATABASE) || !LOCAL_LEGAL_DATABASE.length || LOCAL_LEGAL_DATABASE.some((entry) => !isValidEntry(entry, ids))) {
+    throw new Error("The bundled local legal database failed validation.");
   }
-  function resolve(value) {
-    try {
-      return typeof value === "function" ? value() : value;
-    } catch {
-      return null;
+  function normalizeWord(value) {
+    let word = String(value ?? "").normalize("NFKC").toLowerCase().replace(/\u0640/gu, "").replace(ARABIC_MARKS2, "").normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").replace(/[أإآٱ]/gu, "ا").replace(/ى/gu, "ي").replace(/ة/gu, "ه");
+    if (ARABIC_WORD.test(word)) {
+      word = word.replace(/^(?:و|ف)?ال(?=.{2,}$)/u, "");
     }
+    return word;
   }
-  function isAndroidNativeDefault() {
-    var _a12, _b, _c, _d;
-    try {
-      return ((_b = (_a12 = globalThis.Capacitor) == null ? void 0 : _a12.isNativePlatform) == null ? void 0 : _b.call(_a12)) === true && ((_d = (_c = globalThis.Capacitor) == null ? void 0 : _c.getPlatform) == null ? void 0 : _d.call(_c)) === "android";
-    } catch {
-      return false;
-    }
+  function normalizeLegalQuery(value) {
+    if (typeof value !== "string") return [];
+    return [...new Set(value.normalize("NFKC").toLowerCase().replace(ARABIC_MARKS2, "").replace(/[’‘]/gu, "'").split(/[^\p{L}\p{N}]+/u).map(normalizeWord).filter((word) => word && !STOP_WORDS.has(word)))];
   }
-  function createLegalProxyClient({ endpoint, appCheckPlugin, getIdToken: getIdToken2, proxyPlugin, isAndroidNative = isAndroidNativeDefault } = {}) {
-    const getEndpoint = () => validEndpoint(resolve(endpoint));
-    const getAppCheckPlugin = () => resolve(appCheckPlugin);
-    const getProxyPlugin = () => resolve(proxyPlugin);
-    async function askLegalProxy(userQuestion) {
-      if (typeof userQuestion !== "string") return INVALID_QUESTION_MESSAGE;
-      const question = userQuestion.trim();
-      if (!question || [...question].length > MAX_QUESTION_LENGTH) return INVALID_QUESTION_MESSAGE;
-      const safeEndpoint = getEndpoint();
-      if (!safeEndpoint) return FAILURE_MESSAGE;
-      if (typeof isAndroidNative !== "function" || !isAndroidNative()) return ANDROID_ONLY_MESSAGE;
-      try {
-        const nativeProxy = getProxyPlugin();
-        if (!nativeProxy || typeof nativeProxy.ask !== "function" || typeof getIdToken2 !== "function") return FAILURE_MESSAGE;
-        const firebaseIdToken = validToken(await getIdToken2());
-        if (!firebaseIdToken) return AUTH_REQUIRED_MESSAGE;
-        const appCheck = getAppCheckPlugin();
-        if (!appCheck || typeof appCheck.getToken !== "function") return FAILURE_MESSAGE;
-        const appCheckResult = await appCheck.getToken();
-        const appCheckToken = validToken(appCheckResult == null ? void 0 : appCheckResult.token);
-        if (!appCheckToken) return FAILURE_MESSAGE;
-        const result = await nativeProxy.ask({
-          endpoint: safeEndpoint,
-          question,
-          firebaseIdToken,
-          appCheckToken
-        });
-        if (!result || typeof result.answer !== "string" || !result.answer.trim()) return FAILURE_MESSAGE;
-        return result.answer.trim();
-      } catch {
-        return FAILURE_MESSAGE;
+  function searchableTokens(entry) {
+    return {
+      keywords: new Set(entry.keywords.flatMap(normalizeLegalQuery)),
+      question: new Set(normalizeLegalQuery(`${entry.question_ar} ${entry.question_it}`))
+    };
+  }
+  function satisfiesRequiredSignals(entry, terms) {
+    const query2 = new Set(terms);
+    return entry.required_signal_groups.every(
+      (group) => group.flatMap(normalizeLegalQuery).some((term) => query2.has(term))
+    );
+  }
+  var INDEX = LOCAL_LEGAL_DATABASE.map((entry) => ({ entry, ...searchableTokens(entry) }));
+  function searchLocalLegal(query2) {
+    const terms = normalizeLegalQuery(query2);
+    if (!terms.length) return [];
+    return INDEX.map(({ entry, keywords, question }) => {
+      let score = 0;
+      let keywordMatches = 0;
+      for (const term of terms) {
+        if (keywords.has(term)) {
+          score += 5;
+          keywordMatches += 1;
+        } else if (question.has(term)) {
+          score += 1;
+        }
       }
-    }
-    return { askLegalProxy, isConfigured: () => !!getEndpoint() && !!getProxyPlugin() && !!getAppCheckPlugin() };
+      return { entry, score, keywordMatches };
+    }).filter((result) => result.score > 0 && satisfiesRequiredSignals(result.entry, terms)).sort((left, right) => right.score - left.score || left.entry.id - right.entry.id);
+  }
+  function findLocalLegalAnswer(query2) {
+    const matches = searchLocalLegal(query2);
+    if (!matches.length) return null;
+    if (matches.length > 1 && matches[0].score === matches[1].score) return null;
+    return matches[0].entry;
   }
 
   // src/legal-assistant.mjs
-  var NOT_READY_MESSAGE = "عذرًا، المساعد الآمن غير مهيأ بعد. لم يُرسل سؤالك إلى أي خدمة.";
-  var REQUEST_ERROR_MESSAGE = "تعذر الاتصال بالمساعد الآمن. تحقق من الاتصال وإعداد الخدمة ثم أعد المحاولة.";
-  var runtime = {
-    appCheckPlugin: null,
-    proxyPlugin: null,
-    getIdToken: null,
-    isAndroidNative: null
-  };
-  function configureLegalAssistantProxy({ appCheckPlugin, proxyPlugin, getIdToken: getIdToken2, isAndroidNative } = {}) {
-    if (appCheckPlugin !== void 0) runtime.appCheckPlugin = appCheckPlugin;
-    if (proxyPlugin !== void 0) runtime.proxyPlugin = proxyPlugin;
-    if (getIdToken2 !== void 0) runtime.getIdToken = getIdToken2;
-    if (isAndroidNative !== void 0) runtime.isAndroidNative = isAndroidNative;
+  var MAX_QUESTION_LENGTH = 200;
+  var EMPTY_MESSAGE = "اكتب سؤالك أولًا. · Scrivi prima la tua domanda.";
+  var TOO_LONG_MESSAGE = "السؤال أطول من الحد المسموح: 200 حرف. · La domanda supera il limite di 200 caratteri.";
+  var NOT_FOUND_MESSAGE = "لا توجد إجابة مطابقة في قاعدة الأسئلة المحلية الحالية؛ لن أخمّن. تغطي القاعدة الآن موضوعي السرعة والأفضلية عند التقاطعات فقط. · Non trovo una risposta corrispondente nella base locale attuale; non indovino. Al momento copre solo velocità e precedenza agli incroci.";
+  function isArabic(text2) {
+    return /[\u0600-\u06ff]/u.test(text2);
   }
-  function createLegalAssistantService({
-    endpoint = () => {
-      var _a12;
-      return ((_a12 = globalThis.PATENTEB_CONFIG) == null ? void 0 : _a12.legalAssistantProxyEndpoint) || "";
-    },
-    appCheckPlugin = () => runtime.appCheckPlugin,
-    proxyPlugin = () => runtime.proxyPlugin,
-    getIdToken: getIdToken2 = () => {
-      var _a12;
-      return (_a12 = runtime.getIdToken) == null ? void 0 : _a12.call(runtime);
-    },
-    isAndroidNative = () => {
-      var _a12;
-      return ((_a12 = runtime.isAndroidNative) == null ? void 0 : _a12.call(runtime)) === true;
-    }
-  } = {}) {
-    const client = createLegalProxyClient({ endpoint, appCheckPlugin, proxyPlugin, getIdToken: getIdToken2, isAndroidNative });
+  function createLegalAssistantService() {
     async function initLegalAssistant2() {
-      try {
-        return isAndroidNative() === true && client.isConfigured();
-      } catch {
-        return false;
-      }
+      return true;
     }
     async function askLegalAssistant2(userQuestion) {
       const question = typeof userQuestion === "string" ? userQuestion.trim() : "";
-      if (!question) return "اكتب سؤالك أولًا. · Scrivi prima la tua domanda.";
+      if (!question) return { kind: "invalid", answer: EMPTY_MESSAGE, sources: [] };
       if ([...question].length > MAX_QUESTION_LENGTH) {
-        return "السؤال أطول من الحد المسموح: 200 حرف. · La domanda supera il limite di 200 caratteri.";
+        return { kind: "invalid", answer: TOO_LONG_MESSAGE, sources: [] };
       }
-      if (!await initLegalAssistant2()) return NOT_READY_MESSAGE;
-      const answer = await client.askLegalProxy(question);
-      return answer || REQUEST_ERROR_MESSAGE;
+      const entry = findLocalLegalAnswer(question);
+      if (!entry) return { kind: "not-found", answer: NOT_FOUND_MESSAGE, sources: [] };
+      return {
+        kind: "answer",
+        recordId: entry.id,
+        category: entry.category,
+        answer: isArabic(question) ? entry.answer_ar : entry.answer_it,
+        sources: entry.sources
+      };
     }
     return { initLegalAssistant: initLegalAssistant2, askLegalAssistant: askLegalAssistant2, getLastFailure: () => null };
   }
@@ -47375,9 +47502,20 @@ This typically indicates that your device does not have a healthy Internet conne
   var askLegalAssistant = legalAssistantService.askLegalAssistant;
 
   // src/legal-assistant-ui.mjs
-  var GREETING = "أهلًا! اسأل عن قواعد المرور الإيطالية أو تعلّم Patente B. · Ciao! Chiedi delle regole stradali italiane o dello studio per la patente B.";
-  function isArabic(text2) {
+  var GREETING = "أهلًا! القاعدة المحلية الحالية تغطي السرعة والأفضلية عند التقاطعات فقط. إذا لم أجد تطابقًا، سأخبرك بدل التخمين. · Ciao! La base locale attuale copre solo velocità e precedenza agli incroci. Se non trovo una corrispondenza, te lo dirò invece di indovinare.";
+  var NOT_READY_MESSAGE = "المساعد المحلي غير متاح الآن. لم يُرسل سؤالك إلى أي خدمة. · L’assistente locale non è disponibile. La domanda non è stata inviata ad alcun servizio.";
+  var REQUEST_ERROR_MESSAGE = "حدث خطأ غير متوقع؛ لم يتم تشغيل خدمة احتياطية. · Si è verificato un errore imprevisto; non è stato avviato alcun servizio alternativo.";
+  var ALLOWED_SOURCE_HOSTS = /* @__PURE__ */ new Set(["www.normattiva.it", "normattiva.it", "aci.gov.it"]);
+  function isArabic2(text2) {
     return /[\u0600-\u06ff]/u.test(text2);
+  }
+  function safeSourceUrl(value) {
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" && ALLOWED_SOURCE_HOSTS.has(url.hostname.toLowerCase()) ? url.href : null;
+    } catch {
+      return null;
+    }
   }
   function initializeLegalAssistantUI({
     documentRef = globalThis.document,
@@ -47413,13 +47551,32 @@ This typically indicates that your device does not have a healthy Internet conne
       label2.textContent = role === "user" ? "أنت · Tu" : "المساعد القانوني · Assistente";
       const content = documentRef.createElement("p");
       content.className = "legal-assistant-message-text";
-      content.lang = isArabic(text2) ? "ar" : "it";
+      content.lang = isArabic2(text2) ? "ar" : "it";
       content.dir = "auto";
       content.textContent = text2;
       message.append(label2, content);
       history.append(message);
       scrollToLatest();
       return message;
+    }
+    function renderResult(message, result) {
+      const content = message.querySelector(".legal-assistant-message-text");
+      const answer = typeof result === "string" ? result : result == null ? void 0 : result.answer;
+      const safeAnswer = typeof answer === "string" && answer.trim() ? answer : REQUEST_ERROR_MESSAGE;
+      content.textContent = safeAnswer;
+      content.lang = isArabic2(safeAnswer) ? "ar" : "it";
+      const sources = Array.isArray(result == null ? void 0 : result.sources) ? result.sources : [];
+      for (const source of sources) {
+        const href = safeSourceUrl(source == null ? void 0 : source.url);
+        if (!href || typeof (source == null ? void 0 : source.name) !== "string" || !source.name.trim()) continue;
+        content.append(documentRef.createElement("br"));
+        const link = documentRef.createElement("a");
+        link.href = href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = `المصدر · Fonte: ${source.name}${source.reference ? ` (${source.reference})` : ""}`;
+        content.append(link);
+      }
     }
     function updateSendButton() {
       sendButton.disabled = sending || !input.value.trim() || input.value.length > MAX_QUESTION_LENGTH;
@@ -47431,11 +47588,15 @@ This typically indicates that your device does not have a healthy Internet conne
     async function prepareAssistant() {
       if (initializing) return;
       initializing = true;
-      if (status) status.textContent = "جارٍ تجهيز المساعد… · Preparazione dell’assistente…";
-      const ready = await assistant.initLegalAssistant();
+      if (status) status.textContent = "جارٍ تجهيز قاعدة الأسئلة المحلية… · Preparazione della base locale…";
+      let ready = false;
+      try {
+        ready = await assistant.initLegalAssistant();
+      } catch {
+      }
       initializing = false;
       if (status && dialog.open) {
-        status.textContent = ready ? "" : "المساعد الآمن غير متاح بعد. يلزم إعداد Android App Check وProxy الخادم. · L’assistente sicuro non è ancora configurato: servono App Check Android e il proxy server.";
+        status.textContent = ready ? "" : NOT_READY_MESSAGE;
       }
     }
     function openDialog() {
@@ -47463,20 +47624,19 @@ This typically indicates that your device does not have a healthy Internet conne
       appendMessage("user", question);
       input.value = "";
       updateCharacterCount();
-      if (status) status.textContent = "جارٍ إعداد الإجابة… · Preparazione della risposta…";
-      const pending = appendMessage("assistant", "جارٍ التحقق من السؤال… · Verifica della domanda…");
+      if (status) status.textContent = "جارٍ البحث في القاعدة المحلية… · Ricerca nella base locale…";
+      const pending = appendMessage("assistant", "جارٍ البحث… · Ricerca…");
       try {
         const ready = await assistant.initLegalAssistant();
-        const answer = ready ? await assistant.askLegalAssistant(question) : "المساعد الآمن غير مهيأ؛ لم يُرسل سؤالك إلى أي خدمة. · L’assistente sicuro non è configurato; la domanda non è stata inviata.";
-        pending.querySelector(".legal-assistant-message-text").textContent = answer;
-        pending.querySelector(".legal-assistant-message-text").lang = isArabic(answer) ? "ar" : "it";
+        const result = ready ? await assistant.askLegalAssistant(question) : NOT_READY_MESSAGE;
+        renderResult(pending, result);
         if (status) status.textContent = "";
-      } catch (error) {
-        pending.querySelector(".legal-assistant-message-text").textContent = "حدث خطأ غير متوقع. لم يتم تشغيل خدمة احتياطية. · Si è verificato un errore imprevisto. Non è stato avviato un servizio alternativo.";
+      } catch {
+        renderResult(pending, REQUEST_ERROR_MESSAGE);
         if (status) status.textContent = "";
-        console.warn("Legal assistant UI request failed:", (error == null ? void 0 : error.name) || "unknown");
+        console.warn("Local legal assistant UI request failed.");
       } finally {
-        await new Promise((resolve2) => setTimeoutImpl(resolve2, 2e3));
+        await new Promise((resolve) => setTimeoutImpl(resolve, 2e3));
         sending = false;
         updateSendButton();
       }
@@ -47518,8 +47678,6 @@ This typically indicates that your device does not have a healthy Internet conne
   var legalAssistantUI = initializeLegalAssistantUI({ isAvailable: () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android" });
   var NativeRewardedAds = registerPlugin("RewardedAds");
   var NativeTts = registerPlugin("NativeTts");
-  var NativeFirebaseAppCheck = registerPlugin("FirebaseAppCheck");
-  var NativeLegalAssistantProxy = registerPlugin("LegalAssistantProxy");
   var stateKey = "patente-ar-state-v1";
   var welcomeKey = "patente-b-welcome-dismissed-v37";
   var activeStateKey = stateKey;
@@ -48675,7 +48833,7 @@ This typically indicates that your device does not have a healthy Internet conne
     currentView = view;
     if (view !== "quiz" && view !== "result") quiz = null;
     setActiveNav(view);
-    legalAssistantUI.setHomeVisible(view === "home" || view === "lessons");
+    legalAssistantUI.setHomeVisible(view === "lessons");
     if (view === "home" || view === "lessons") main.innerHTML = homePage();
     else if (view === "lesson") {
       currentLessonId = options.moduleId || currentLessonId;
@@ -49205,8 +49363,8 @@ This typically indicates that your device does not have a healthy Internet conne
       const action = actionNode.dataset.action;
       if (action === "start-standard-exam") startQuiz("exam", questions, { returnView: "simulation" });
       else if (action === "practice-group") {
-        const ids = new Set((actionNode.dataset.practiceGroup || "").split(",").map(Number).filter(Number.isFinite));
-        const pool = questions.filter((q) => ids.has(Number(q.id)));
+        const ids2 = new Set((actionNode.dataset.practiceGroup || "").split(",").map(Number).filter(Number.isFinite));
+        const pool = questions.filter((q) => ids2.has(Number(q.id)));
         if (pool.length) startQuiz("custom", pool, { count: pool.length });
       } else if (action === "exam") startQuiz("exam", questions);
       else if (action === "sign-challenge") {
@@ -49530,10 +49688,6 @@ This typically indicates that your device does not have a healthy Internet conne
         } catch {
         }
       } });
-      configureLegalAssistantProxy({ appCheckPlugin: NativeFirebaseAppCheck, proxyPlugin: NativeLegalAssistantProxy, getIdToken: () => {
-        var _a13;
-        return ((_a13 = accountService == null ? void 0 : accountService.getIdTokenForLegalAssistant) == null ? void 0 : _a13.call(accountService)) ?? null;
-      }, isAndroidNative: () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android" });
       initializeAccountUI({ service: accountService });
       const welcomeAccount = initializeWelcomeAccount({ service: accountService, dialog: welcomeDialog, button: document.querySelector("#welcomeGoogle"), note: document.querySelector("#welcomeGoogleNote") });
       render("home");

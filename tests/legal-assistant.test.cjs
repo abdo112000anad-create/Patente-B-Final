@@ -18,9 +18,9 @@ function serviceOptions(overrides = {}) {
 }
 
 test('uses only the pinned native proxy and passes Firebase Auth plus App Check tokens', async () => {
-  const {createLegalAssistantService, LEGAL_ASSISTANT_MODEL, LEGAL_ASSISTANT_FALLBACK_MODEL, GROQ_FALLBACK_ENABLED} = await import('../src/legal-assistant.mjs');
+  const {createProxyLegalAssistantService, LEGAL_ASSISTANT_MODEL, LEGAL_ASSISTANT_FALLBACK_MODEL, GROQ_FALLBACK_ENABLED} = await import('../src/legal-proxy-assistant.mjs');
   const calls = [];
-  const service = createLegalAssistantService(serviceOptions({proxyPlugin: {ask: async data => { calls.push(data); return {answer: 'إجابة تعليمية آمنة.'}; }}}));
+  const service = createProxyLegalAssistantService(serviceOptions({proxyPlugin: {ask: async data => { calls.push(data); return {answer: 'إجابة تعليمية آمنة.'}; }}}));
 
   assert.equal(LEGAL_ASSISTANT_MODEL, 'gemini-3.8-flash');
   assert.equal(LEGAL_ASSISTANT_FALLBACK_MODEL, 'gemini-3.5-flash-lite');
@@ -32,9 +32,9 @@ test('uses only the pinned native proxy and passes Firebase Auth plus App Check 
 });
 
 test('missing endpoint fails closed before requesting tokens or sending the question', async () => {
-  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  const {createProxyLegalAssistantService} = await import('../src/legal-proxy-assistant.mjs');
   let tokenCalls = 0, appCheckCalls = 0, proxyCalls = 0;
-  const service = createLegalAssistantService(serviceOptions({
+  const service = createProxyLegalAssistantService(serviceOptions({
     endpoint: '',
     getIdToken: async () => { tokenCalls++; return jwt; },
     appCheckPlugin: {getToken: async () => { appCheckCalls++; return {token: jwt}; }},
@@ -46,10 +46,10 @@ test('missing endpoint fails closed before requesting tokens or sending the ques
 });
 
 test('sign-in is required; invalid or missing Firebase ID tokens never reach App Check or the proxy', async () => {
-  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  const {createProxyLegalAssistantService} = await import('../src/legal-proxy-assistant.mjs');
   for (const idToken of [null, '', 'not-a-jwt']) {
     let appCheckCalls = 0, proxyCalls = 0;
-    const service = createLegalAssistantService(serviceOptions({
+    const service = createProxyLegalAssistantService(serviceOptions({
       getIdToken: async () => idToken,
       appCheckPlugin: {getToken: async () => { appCheckCalls++; return {token: jwt}; }},
       proxyPlugin: {ask: async () => { proxyCalls++; return {answer: 'no'}; }}
@@ -60,23 +60,23 @@ test('sign-in is required; invalid or missing Firebase ID tokens never reach App
 });
 
 test('web, iOS, unconfigured native plugins and App Check failures do not send questions', async () => {
-  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  const {createProxyLegalAssistantService} = await import('../src/legal-proxy-assistant.mjs');
   let proxyCalls = 0;
   const blockedProxy = {ask: async () => { proxyCalls++; return {answer: 'no'}; }};
-  const web = createLegalAssistantService(serviceOptions({isAndroidNative: () => false, proxyPlugin: blockedProxy}));
+  const web = createProxyLegalAssistantService(serviceOptions({isAndroidNative: () => false, proxyPlugin: blockedProxy}));
   assert.equal(await web.initLegalAssistant(), false);
   assert.match(await web.askLegalAssistant('سؤال صالح'), /غير مهيأ|لم يُرسل/u);
 
-  const noAppCheck = createLegalAssistantService(serviceOptions({appCheckPlugin: null, proxyPlugin: blockedProxy}));
+  const noAppCheck = createProxyLegalAssistantService(serviceOptions({appCheckPlugin: null, proxyPlugin: blockedProxy}));
   assert.equal(await noAppCheck.initLegalAssistant(), false);
   assert.match(await noAppCheck.askLegalAssistant('سؤال صالح'), /غير مهيأ|لم يُرسل/u);
   assert.equal(proxyCalls, 0);
 });
 
 test('questions are limited to 200 Unicode code points and invalid input never reaches a provider', async () => {
-  const {createLegalAssistantService, MAX_QUESTION_LENGTH} = await import('../src/legal-assistant.mjs');
+  const {createProxyLegalAssistantService, MAX_QUESTION_LENGTH} = await import('../src/legal-proxy-assistant.mjs');
   const calls = [];
-  const service = createLegalAssistantService(serviceOptions({proxyPlugin: {ask: async data => { calls.push(data); return {answer: 'ok'}; }}}));
+  const service = createProxyLegalAssistantService(serviceOptions({proxyPlugin: {ask: async data => { calls.push(data); return {answer: 'ok'}; }}}));
   assert.equal(MAX_QUESTION_LENGTH, 200);
   assert.match(await service.askLegalAssistant('x'.repeat(201)), /200/u);
   assert.match(await service.askLegalAssistant('💡'.repeat(201)), /200/u);
@@ -87,9 +87,9 @@ test('questions are limited to 200 Unicode code points and invalid input never r
 });
 
 test('native transport failures return a safe message without retry or direct-model fallback', async () => {
-  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  const {createProxyLegalAssistantService} = await import('../src/legal-proxy-assistant.mjs');
   let calls = 0;
-  const service = createLegalAssistantService(serviceOptions({proxyPlugin: {ask: async () => { calls++; throw new Error(`private TLS details ${jwt}`); }}}));
+  const service = createProxyLegalAssistantService(serviceOptions({proxyPlugin: {ask: async () => { calls++; throw new Error(`private TLS details ${jwt}`); }}}));
   const answer = await service.askLegalAssistant('Domanda breve');
   assert.match(answer, /تعذر الحصول/u);
   assert.doesNotMatch(answer, /private TLS details|header\.payload\.signature/u);
@@ -114,7 +114,7 @@ test('the chat UI is dark, home-only, bilingual, bounded, and does not store cha
   assert.match(html, /id="legalAssistantHistory"[^>]*role="log"/u);
   assert.match(html, /id="legalAssistantInput"[^>]*maxlength="200"/u);
   assert.match(ui, /setTimeoutImpl\(resolve, 2000\)/u);
-  assert.match(ui, /content\.textContent = text/u);
+  assert.match(ui, /content\.textContent = safeAnswer/u);
   assert.match(ui, /setHomeVisible\(visible\)/u);
   assert.match(css, /background:\s*#1e293b/u);
   assert.match(css, /#10b981/u);

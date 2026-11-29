@@ -10,20 +10,26 @@ test('legal assistant UI initializes once, stays on study screens, and is Androi
   const app = read('src/app.js');
   const ui = read('src/legal-assistant-ui.mjs');
   assert.match(app, /initializeLegalAssistantUI\(\{isAvailable:\(\)=>Capacitor\.isNativePlatform\(\)&&Capacitor\.getPlatform\(\)==='android'\}\)/u);
-  assert.match(app, /legalAssistantUI\.setHomeVisible\(view === 'home' \|\| view === 'lessons'\)/u);
-  assert.match(app, /registerPlugin\('FirebaseAppCheck'\)/u);
-  assert.match(app, /registerPlugin\('LegalAssistantProxy'\)/u);
-  assert.match(app, /getIdTokenForLegalAssistant/u);
+  assert.match(app, /legalAssistantUI\.setHomeVisible\(view === 'lessons'\)/u);
+  assert.doesNotMatch(app, /setHomeVisible\(view === 'home'/u);
+  assert.doesNotMatch(app, /configureLegalAssistantProxy|NativeFirebaseAppCheck|NativeLegalAssistantProxy|getIdTokenForLegalAssistant|registerPlugin\('FirebaseAppCheck'\)|registerPlugin\('LegalAssistantProxy'\)/u);
   assert.match(ui, /fab\.hidden = !visible \|\| !available/u);
 });
 
-test('client uses the pinned proxy only; Gemini model fallback is server-side and Groq stays disabled', () => {
+test('active assistant is local and deterministic while the prior Proxy implementation stays separate', () => {
+  const app = read('src/app.js');
+  const bundle = read('public/app.bundle.js');
   const assistant = read('src/legal-assistant.mjs');
+  const proxy = read('src/legal-proxy-assistant.mjs');
   const client = read('src/legal-proxy-client.mjs');
   const security = read('scripts/security.cjs');
-  assert.match(assistant, /LEGAL_ASSISTANT_MODEL = 'gemini-3\.8-flash'/u);
-  assert.match(assistant, /LEGAL_ASSISTANT_FALLBACK_MODEL = 'gemini-3\.5-flash-lite'/u);
-  assert.match(assistant, /GROQ_FALLBACK_ENABLED = false/u);
+  assert.match(assistant, /findLocalLegalAnswer/u);
+  assert.match(assistant, /kind: 'not-found'/u);
+  assert.doesNotMatch(assistant, /createLegalProxyClient|proxyPlugin|fetch\(/u);
+  assert.doesNotMatch(`${app}\n${bundle}`, /configureLegalAssistantProxy|NativeFirebaseAppCheck|NativeLegalAssistantProxy|createLegalProxyClient|PINNED_PROXY_HOST/u);
+  assert.match(proxy, /LEGAL_ASSISTANT_MODEL = 'gemini-3\.8-flash'/u);
+  assert.match(proxy, /LEGAL_ASSISTANT_FALLBACK_MODEL = 'gemini-3\.5-flash-lite'/u);
+  assert.match(proxy, /GROQ_FALLBACK_ENABLED = false/u);
   assert.match(client, /PINNED_PROXY_HOST/u);
   assert.doesNotMatch(`${assistant}\n${client}\n${security}`, /GoogleAIBackend|getGenerativeModel|firebasevertexai\.googleapis\.com|GROQ_API_KEY|api\.groq\.com/u);
 });
@@ -41,14 +47,17 @@ test('Worker checks signed Firebase Auth and App Check before quota or Gemini, w
   assert.doesNotMatch(config, /GEMINI_API_KEY|AIza/u);
 });
 
-test('Android registers the pinned proxy plugin and source bundle matches the build copy', () => {
+test('legacy Proxy code stays separate and is not registered by the active Android app', () => {
+  const app = read('src/app.js');
   const main = read('android/app/src/main/java/it/patenteb/sideload/v29/MainActivity.java');
+  const nativeMain = read('native/android/src/main/java/it/patenteb/sideload/v29/MainActivity.java');
   const gradle = read('android/app/build.gradle');
   const appPlugin = read('android/app/src/main/java/it/patenteb/sideload/v29/LegalAssistantProxyPlugin.java');
   const nativePlugin = read('native/android/src/main/java/it/patenteb/sideload/v29/LegalAssistantProxyPlugin.java');
   const appPins = read('android/app/src/main/java/it/patenteb/sideload/v29/LegalAssistantPinPolicy.java');
   const nativePins = read('native/android/src/main/java/it/patenteb/sideload/v29/LegalAssistantPinPolicy.java');
-  assert.match(main, /registerPlugin\(LegalAssistantProxyPlugin\.class\)/u);
+  assert.equal(main, nativeMain);
+  assert.doesNotMatch(`${app}\n${main}`, /configureLegalAssistantProxy|LegalAssistantProxyPlugin|FirebaseAppCheckPlugin|initializeFirebaseAppCheck/u);
   assert.match(gradle, /com\.squareup\.okhttp3:okhttp:4\.12\.0/u);
   assert.match(appPlugin, /certificatePinner\(LegalAssistantPinPolicy\.createCertificatePinner\(\)\)/u);
   assert.match(appPlugin, /header\("Authorization", "Bearer " \+ firebaseIdToken\)/u);

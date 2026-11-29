@@ -139,10 +139,10 @@ test('header stays minimal and lesson-title search is removed while question-ban
   assert.match(app, /id="searchForm"/u);
 });
 
-test('the glossary and profile remain available while the secure assistant stays Android-only', () => {
+test('the glossary and profile remain available while the local assistant stays Android-only', () => {
   assert.doesNotMatch(app, /assistantPage|data-ask-lesson|data-assistant-prompt/u);
   assert.match(app, /initializeLegalAssistantUI/u);
-  assert.match(app, /configureLegalAssistantProxy/u);
+  assert.doesNotMatch(app, /configureLegalAssistantProxy|NativeLegalAssistantProxy|NativeFirebaseAppCheck/u);
   assert.match(app, /getPlatform\(\)==='android'/u);
   assert.equal(fs.existsSync(path.join(root, 'src/assistant.mjs')), false);
   assert.match(app, /glossaryPage\(/u);

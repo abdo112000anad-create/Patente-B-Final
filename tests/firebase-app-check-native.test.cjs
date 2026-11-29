@@ -6,13 +6,11 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const source = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('Android registers FirebaseAppCheck native plugin and initializes Play Integrity provider before Capacitor bridge', () => {
+test('local-only Android assistant does not initialize Firebase App Check or the legacy Proxy at startup', () => {
   const main = source('android/app/src/main/java/it/patenteb/sideload/v29/MainActivity.java');
-  assert.match(main, /registerPlugin\(FirebaseAppCheckPlugin\.class\)/);
-  assert.ok(main.indexOf('initializeFirebaseAppCheck();') < main.indexOf('super.onCreate(savedInstanceState);'));
-  assert.match(main, /PlayIntegrityAppCheckProviderFactory\.getInstance\(\)/);
-  assert.match(main, /installAppCheckProviderFactory\(/);
-  assert.doesNotMatch(main, /DebugAppCheckProviderFactory|setTokenAutoRefreshEnabled\(false\)/);
+  const app = source('src/app.js');
+  assert.doesNotMatch(main, /FirebaseAppCheckPlugin|LegalAssistantProxyPlugin|initializeFirebaseAppCheck|PlayIntegrityAppCheckProviderFactory/u);
+  assert.doesNotMatch(app, /configureLegalAssistantProxy|NativeFirebaseAppCheck|NativeLegalAssistantProxy|registerPlugin\('FirebaseAppCheck'\)|registerPlugin\('LegalAssistantProxy'\)/u);
 });
 
 test('Android dependency includes Play Integrity provider without embedding a secret', () => {

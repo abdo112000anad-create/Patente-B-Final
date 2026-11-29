@@ -1,9 +1,21 @@
 import {askLegalAssistant, initLegalAssistant, MAX_QUESTION_LENGTH} from './legal-assistant.mjs';
 
-const GREETING = 'أهلًا! اسأل عن قواعد المرور الإيطالية أو تعلّم Patente B. · Ciao! Chiedi delle regole stradali italiane o dello studio per la patente B.';
+const GREETING = 'أهلًا! القاعدة المحلية الحالية تغطي السرعة والأفضلية عند التقاطعات فقط. إذا لم أجد تطابقًا، سأخبرك بدل التخمين. · Ciao! La base locale attuale copre solo velocità e precedenza agli incroci. Se non trovo una corrispondenza, te lo dirò invece di indovinare.';
+const NOT_READY_MESSAGE = 'المساعد المحلي غير متاح الآن. لم يُرسل سؤالك إلى أي خدمة. · L’assistente locale non è disponibile. La domanda non è stata inviata ad alcun servizio.';
+const REQUEST_ERROR_MESSAGE = 'حدث خطأ غير متوقع؛ لم يتم تشغيل خدمة احتياطية. · Si è verificato un errore imprevisto; non è stato avviato alcun servizio alternativo.';
+const ALLOWED_SOURCE_HOSTS = new Set(['www.normattiva.it', 'normattiva.it', 'aci.gov.it']);
 
 function isArabic(text) {
   return /[\u0600-\u06ff]/u.test(text);
+}
+
+function safeSourceUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && ALLOWED_SOURCE_HOSTS.has(url.hostname.toLowerCase()) ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
 export function initializeLegalAssistantUI({
@@ -21,7 +33,6 @@ export function initializeLegalAssistantUI({
   const history = documentRef?.querySelector('#legalAssistantHistory');
   const status = documentRef?.querySelector('#legalAssistantStatus');
   const characterCount = documentRef?.querySelector('#legalAssistantCharacterCount');
-
   if (!fab || !dialog || !closeButton || !form || !input || !sendButton || !history) {
     return {setHomeVisible() {}};
   }
@@ -52,6 +63,26 @@ export function initializeLegalAssistantUI({
     return message;
   }
 
+  function renderResult(message, result) {
+    const content = message.querySelector('.legal-assistant-message-text');
+    const answer = typeof result === 'string' ? result : result?.answer;
+    const safeAnswer = typeof answer === 'string' && answer.trim() ? answer : REQUEST_ERROR_MESSAGE;
+    content.textContent = safeAnswer;
+    content.lang = isArabic(safeAnswer) ? 'ar' : 'it';
+    const sources = Array.isArray(result?.sources) ? result.sources : [];
+    for (const source of sources) {
+      const href = safeSourceUrl(source?.url);
+      if (!href || typeof source?.name !== 'string' || !source.name.trim()) continue;
+      content.append(documentRef.createElement('br'));
+      const link = documentRef.createElement('a');
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = `المصدر · Fonte: ${source.name}${source.reference ? ` (${source.reference})` : ''}`;
+      content.append(link);
+    }
+  }
+
   function updateSendButton() {
     sendButton.disabled = sending || !input.value.trim() || input.value.length > MAX_QUESTION_LENGTH;
   }
@@ -64,13 +95,12 @@ export function initializeLegalAssistantUI({
   async function prepareAssistant() {
     if (initializing) return;
     initializing = true;
-    if (status) status.textContent = 'جارٍ تجهيز المساعد… · Preparazione dell’assistente…';
-    const ready = await assistant.initLegalAssistant();
+    if (status) status.textContent = 'جارٍ تجهيز قاعدة الأسئلة المحلية… · Preparazione della base locale…';
+    let ready = false;
+    try { ready = await assistant.initLegalAssistant(); } catch {}
     initializing = false;
     if (status && dialog.open) {
-      status.textContent = ready
-        ? ''
-        : 'المساعد الآمن غير متاح بعد. يلزم إعداد Android App Check وProxy الخادم. · L’assistente sicuro non è ancora configurato: servono App Check Android e il proxy server.';
+      status.textContent = ready ? '' : NOT_READY_MESSAGE;
     }
   }
 
@@ -101,23 +131,19 @@ export function initializeLegalAssistantUI({
     appendMessage('user', question);
     input.value = '';
     updateCharacterCount();
-    if (status) status.textContent = 'جارٍ إعداد الإجابة… · Preparazione della risposta…';
-    const pending = appendMessage('assistant', 'جارٍ التحقق من السؤال… · Verifica della domanda…');
-
+    if (status) status.textContent = 'جارٍ البحث في القاعدة المحلية… · Ricerca nella base locale…';
+    const pending = appendMessage('assistant', 'جارٍ البحث… · Ricerca…');
     try {
       const ready = await assistant.initLegalAssistant();
-      const answer = ready
-        ? await assistant.askLegalAssistant(question)
-        : 'المساعد الآمن غير مهيأ؛ لم يُرسل سؤالك إلى أي خدمة. · L’assistente sicuro non è configurato; la domanda non è stata inviata.';
-      pending.querySelector('.legal-assistant-message-text').textContent = answer;
-      pending.querySelector('.legal-assistant-message-text').lang = isArabic(answer) ? 'ar' : 'it';
+      const result = ready ? await assistant.askLegalAssistant(question) : NOT_READY_MESSAGE;
+      renderResult(pending, result);
       if (status) status.textContent = '';
-    } catch (error) {
-      pending.querySelector('.legal-assistant-message-text').textContent = 'حدث خطأ غير متوقع. لم يتم تشغيل خدمة احتياطية. · Si è verificato un errore imprevisto. Non è stato avviato un servizio alternativo.';
+    } catch {
+      renderResult(pending, REQUEST_ERROR_MESSAGE);
       if (status) status.textContent = '';
-      console.warn('Legal assistant UI request failed:', error?.name || 'unknown');
+      console.warn('Local legal assistant UI request failed.');
     } finally {
-      // Keep Send disabled while working and for two seconds after the response is shown.
+      // Keep the existing short cooldown to prevent accidental duplicate submissions.
       await new Promise(resolve => setTimeoutImpl(resolve, 2000));
       sending = false;
       updateSendButton();
