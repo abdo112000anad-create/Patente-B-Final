@@ -5,7 +5,6 @@ const APP_CHECK_ISSUER = `https://firebaseappcheck.googleapis.com/${PROJECT_NUMB
 const APP_CHECK_AUDIENCE = `projects/${PROJECT_NUMBER}`;
 const APP_CHECK_JWKS_URL = "https://firebaseappcheck.googleapis.com/v1/jwks";
 const FIREBASE_AUTH_JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
-const MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
 const BODY_LIMIT = 4096;
 const UPSTREAM_TIMEOUT_MS = 10_000;
 const GLOBAL_PER_MINUTE = 20;
@@ -183,24 +182,39 @@ async function readQuestion(request) {
     return question;
   } catch { return null; }
 }
-async function gemini(env, question, fetcher, signal) {
-  const system = `أنت مساعد تعليمي لقواعد المرور الإيطالية. أجب بالعربية أو الإيطالية بحسب لغة السؤال، بإيجاز ودقة. استخدم الملخص أدناه بوصفه مرجعًا تعليميًا لا نصًا قانونيًا كاملاً. لا تخترع مواد أو أرقامًا أو استثناءات، ولا تقدم استشارة قانونية. عند السؤال عن تعديل حديث أو حالة شخصية لا يمكنك تأكيدها، صرّح بذلك وأحل إلى Normattiva أو جهة مختصة.\n\n${roadCodeSummary}`;
-  const payload = { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: question }] }], generationConfig: { temperature: 0.2, maxOutputTokens: 700 } };
-  for (let i = 0; i < MODELS.length; i++) {
-    let response;
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODELS[i]}:generateContent`;
-      response = await fetcher(url, { method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY }, body: JSON.stringify(payload), signal });
-    } catch { return null; }
-    if (response.status === 429 && i === 0) continue;
-    if (!response.ok) return null;
-    try {
-      const data = await response.json();
-      const answer = data?.candidates?.[0]?.content?.parts?.map(p => typeof p.text === "string" ? p.text : "").join("").trim();
-      return answer ? { answer } : null;
-    } catch { return null; }
-  }
-  return null;
+function systemPrompt() {
+  return `أنت مساعد تعليمي لقواعد المرور الإيطالية. أجب بالعربية أو الإيطالية بحسب لغة السؤال، بإيجاز ودقة. استخدم الملخص أدناه بوصفه مرجعًا تعليميًا لا نصًا قانونيًا كاملاً. لا تخترع مواد أو أرقامًا أو استثناءات، ولا تقدم استشارة قانونية. عند السؤال عن تعديل حديث أو حالة شخصية لا يمكنك تأكيدها، صرّح بذلك وأحل إلى Normattiva أو جهة مختصة.\n\n${roadCodeSummary}`;
+}
+async function groq(env, question, fetcher, signal) {
+  const apiKey = env?.GROQ_API_KEY;
+  const model = env?.GROQ_MODEL;
+  if (typeof apiKey !== "string" || !apiKey.trim() || typeof model !== "string" || !/^[A-Za-z0-9._-]{1,100}$/.test(model)) return null;
+  let response;
+  try {
+    response = await fetcher("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${apiKey}` },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: "system", content: systemPrompt() }, { role: "user", content: question }],
+        temperature: 0.2,
+        max_tokens: 700,
+      }),
+      signal,
+    });
+  } catch { return null; }
+  if (!response.ok) return null;
+  try {
+    const data = await response.json();
+    const answer = data?.choices?.[0]?.message?.content;
+    return typeof answer === "string" && answer.trim() && [...answer.trim()].length <= 4000
+      ? { answer: answer.trim() }
+      : null;
+  } catch { return null; }
+}
+function hasGroqConfiguration(env) {
+  return typeof env?.GROQ_API_KEY === "string" && !!env.GROQ_API_KEY.trim()
+    && typeof env?.GROQ_MODEL === "string" && /^[A-Za-z0-9._-]{1,100}$/.test(env.GROQ_MODEL);
 }
 
 export default {
@@ -210,7 +224,7 @@ export default {
     if (url.pathname !== "/ask" || url.search) return json(404, { error: "المسار غير موجود." }, cors);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     if (request.method !== "POST") return json(405, { error: "الطريقة غير مدعومة." }, cors);
-    if (!env || typeof env.GEMINI_API_KEY !== "string" || !env.GEMINI_API_KEY.trim()
+    if (!env || !hasGroqConfiguration(env)
       || !env.APP_CHECK_APP_ID || !env.FIREBASE_PROJECT_ID || !env.RATE_LIMITER) {
       return json(503, { error: "الخدمة غير متاحة." }, cors);
     }
@@ -230,7 +244,9 @@ export default {
     else request.signal.addEventListener("abort", abortFromClient, { once: true });
     const timer = setTimeout(() => controller.abort(new Error("upstream timeout")), UPSTREAM_TIMEOUT_MS);
     let result;
-    try { result = await gemini(env, question, fetch, controller.signal); }
+    try {
+      result = await groq(env, question, fetch, controller.signal);
+    }
     finally {
       clearTimeout(timer);
       request.signal.removeEventListener("abort", abortFromClient);

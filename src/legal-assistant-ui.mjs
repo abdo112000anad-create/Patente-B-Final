@@ -1,9 +1,10 @@
 import {askLegalAssistant, initLegalAssistant, MAX_QUESTION_LENGTH} from './legal-assistant.mjs';
 
-const GREETING = 'أهلًا! القاعدة المحلية الحالية تغطي السرعة والأفضلية عند التقاطعات فقط. إذا لم أجد تطابقًا، سأخبرك بدل التخمين. · Ciao! La base locale attuale copre solo velocità e precedenza agli incroci. Se non trovo una corrispondenza, te lo dirò invece di indovinare.';
+const GREETING = 'أهلًا! أبدأ بالإجابات المحلية ذات المصادر. إذا لم أجد جوابًا محليًا، لن أرسل السؤال إلى أي خدمة خارجية إلا بعد تفعيل موافقة الإرسال. · Ciao! Inizio dalle risposte locali con fonti. Se non trovo una risposta locale, non invierò la domanda a un servizio esterno senza il tuo consenso.';
 const NOT_READY_MESSAGE = 'المساعد المحلي غير متاح الآن. لم يُرسل سؤالك إلى أي خدمة. · L’assistente locale non è disponibile. La domanda non è stata inviata ad alcun servizio.';
-const REQUEST_ERROR_MESSAGE = 'حدث خطأ غير متوقع؛ لم يتم تشغيل خدمة احتياطية. · Si è verificato un errore imprevisto; non è stato avviato alcun servizio alternativo.';
-const ALLOWED_SOURCE_HOSTS = new Set(['www.normattiva.it', 'normattiva.it', 'aci.gov.it']);
+const REQUEST_ERROR_MESSAGE = 'تعذر الحصول على إجابة الآن. · Non è stato possibile ottenere una risposta.';
+const CLOUD_DRAFT_NOTICE = 'مسودة مولّدة من خدمة خارجية، وليست إجابة قانونية موثقة؛ تحقّق من النص الرسمي الحالي قبل الاعتماد عليها. · Bozza generata da un servizio esterno, non è una risposta legale verificata; controlla il testo ufficiale vigente prima di farvi affidamento.';
+const ALLOWED_SOURCE_HOSTS = new Set(['www.normattiva.it', 'normattiva.it', 'aci.gov.it', 'www.aci.it']);
 
 function isArabic(text) {
   return /[\u0600-\u06ff]/u.test(text);
@@ -29,6 +30,7 @@ export function initializeLegalAssistantUI({
   const closeButton = documentRef?.querySelector('#legalAssistantClose');
   const form = documentRef?.querySelector('#legalAssistantForm');
   const input = documentRef?.querySelector('#legalAssistantInput');
+  const cloudConsent = documentRef?.querySelector('#legalAssistantCloudConsent');
   const sendButton = documentRef?.querySelector('#legalAssistantSend');
   const history = documentRef?.querySelector('#legalAssistantHistory');
   const status = documentRef?.querySelector('#legalAssistantStatus');
@@ -51,7 +53,7 @@ export function initializeLegalAssistantUI({
     message.dataset.role = role;
     const label = documentRef.createElement('strong');
     label.className = 'legal-assistant-message-label';
-    label.textContent = role === 'user' ? 'أنت · Tu' : 'المساعد القانوني · Assistente';
+    label.textContent = role === 'user' ? 'أنت · Tu' : 'المساعد التعليمي · Assistente didattico';
     const content = documentRef.createElement('p');
     content.className = 'legal-assistant-message-text';
     content.lang = isArabic(text) ? 'ar' : 'it';
@@ -81,21 +83,28 @@ export function initializeLegalAssistantUI({
       link.textContent = `المصدر · Fonte: ${source.name}${source.reference ? ` (${source.reference})` : ''}`;
       content.append(link);
     }
+    if (result?.kind === 'ai') {
+      content.append(documentRef.createElement('br'));
+      const note = documentRef.createElement('small');
+      note.className = 'legal-assistant-unverified-note';
+      note.textContent = CLOUD_DRAFT_NOTICE;
+      content.append(note);
+    }
   }
 
   function updateSendButton() {
-    sendButton.disabled = sending || !input.value.trim() || input.value.length > MAX_QUESTION_LENGTH;
+    sendButton.disabled = sending || !input.value.trim() || [...input.value].length > MAX_QUESTION_LENGTH;
   }
 
   function updateCharacterCount() {
-    if (characterCount) characterCount.textContent = `${input.value.length}/${MAX_QUESTION_LENGTH}`;
+    if (characterCount) characterCount.textContent = `${[...input.value].length}/${MAX_QUESTION_LENGTH}`;
     updateSendButton();
   }
 
   async function prepareAssistant() {
     if (initializing) return;
     initializing = true;
-    if (status) status.textContent = 'جارٍ تجهيز قاعدة الأسئلة المحلية… · Preparazione della base locale…';
+    if (status) status.textContent = 'جارٍ تجهيز قاعدة الإجابات المحلية… · Preparazione delle risposte locali…';
     let ready = false;
     try { ready = await assistant.initLegalAssistant(); } catch {}
     initializing = false;
@@ -116,6 +125,7 @@ export function initializeLegalAssistantUI({
 
   fab.addEventListener('click', openDialog);
   closeButton.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => { if (cloudConsent) cloudConsent.checked = false; });
   dialog.addEventListener('click', event => {
     if (event.target === dialog) dialog.close();
   });
@@ -124,26 +134,29 @@ export function initializeLegalAssistantUI({
     event.preventDefault();
     if (sending) return;
     const question = input.value.trim();
-    if (!question || question.length > MAX_QUESTION_LENGTH) return;
+    if (!question || [...question].length > MAX_QUESTION_LENGTH) return;
 
+    const allowCloud = cloudConsent?.checked === true;
+    if (cloudConsent) cloudConsent.checked = false;
     sending = true;
     updateSendButton();
     appendMessage('user', question);
     input.value = '';
     updateCharacterCount();
-    if (status) status.textContent = 'جارٍ البحث في القاعدة المحلية… · Ricerca nella base locale…';
+    if (status) status.textContent = allowCloud
+      ? 'جارٍ البحث محليًا؛ لن تُرسل الإجابة إلى الخارج إلا إذا لم توجد إجابة محلية. · Ricerca locale; la domanda sarà inviata all’esterno solo se non esiste una risposta locale.'
+      : 'جارٍ البحث في الإجابات المحلية فقط… · Ricerca nelle sole risposte locali…';
     const pending = appendMessage('assistant', 'جارٍ البحث… · Ricerca…');
     try {
       const ready = await assistant.initLegalAssistant();
-      const result = ready ? await assistant.askLegalAssistant(question) : NOT_READY_MESSAGE;
+      const result = ready ? await assistant.askLegalAssistant(question, {allowCloud}) : NOT_READY_MESSAGE;
       renderResult(pending, result);
       if (status) status.textContent = '';
     } catch {
       renderResult(pending, REQUEST_ERROR_MESSAGE);
       if (status) status.textContent = '';
-      console.warn('Local legal assistant UI request failed.');
+      console.warn('Legal assistant UI request failed.');
     } finally {
-      // Keep the existing short cooldown to prevent accidental duplicate submissions.
       await new Promise(resolve => setTimeoutImpl(resolve, 2000));
       sending = false;
       updateSendButton();

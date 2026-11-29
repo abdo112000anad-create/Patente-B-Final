@@ -1,13 +1,10 @@
-import {createLegalProxyClient, MAX_QUESTION_LENGTH} from './legal-proxy-client.mjs';
+import {createLegalProxyClient, ANDROID_ONLY_MESSAGE, AUTH_REQUIRED_MESSAGE, FAILURE_MESSAGE, INVALID_QUESTION_MESSAGE, MAX_QUESTION_LENGTH} from './legal-proxy-client.mjs';
 
 export {MAX_QUESTION_LENGTH};
-export const LEGAL_ASSISTANT_MODEL = 'gemini-3.8-flash';
-export const LEGAL_ASSISTANT_FALLBACK_MODEL = 'gemini-3.5-flash-lite';
-// Gemini calls are made only by the server-side Worker. No API key or direct client fallback exists.
-export const GROQ_FALLBACK_ENABLED = false;
+export const LEGAL_ASSISTANT_PROVIDER = 'groq-server-only';
+// No provider API key or model choice is accepted from the APK.
+export const GROQ_PROXY_SUPPORTED = true;
 
-const NOT_READY_MESSAGE = 'عذرًا، المساعد الآمن غير مهيأ بعد. لم يُرسل سؤالك إلى أي خدمة.';
-const REQUEST_ERROR_MESSAGE = 'تعذر الاتصال بالمساعد الآمن. تحقق من الاتصال وإعداد الخدمة ثم أعد المحاولة.';
 const runtime = {
   appCheckPlugin: null,
   proxyPlugin: null,
@@ -39,20 +36,17 @@ export function createLegalAssistantService({
 
   async function askLegalAssistant(userQuestion) {
     const question = typeof userQuestion === 'string' ? userQuestion.trim() : '';
-    if (!question) return 'اكتب سؤالك أولًا. · Scrivi prima la tua domanda.';
-    if ([...question].length > MAX_QUESTION_LENGTH) {
-      return 'السؤال أطول من الحد المسموح: 200 حرف. · La domanda supera il limite di 200 caratteri.';
-    }
-    if (!(await initLegalAssistant())) return NOT_READY_MESSAGE;
+    if (!question || [...question].length > MAX_QUESTION_LENGTH) return null;
+    if (!(await initLegalAssistant())) return null;
     const answer = await client.askLegalProxy(question);
-    return answer || REQUEST_ERROR_MESSAGE;
+    if (!answer || answer === FAILURE_MESSAGE) return null;
+    if (answer === AUTH_REQUIRED_MESSAGE || answer === ANDROID_ONLY_MESSAGE || answer === INVALID_QUESTION_MESSAGE) {
+      return {kind: 'unavailable', answer, sources: []};
+    }
+    return {kind: 'ai', answer, sources: []};
   }
 
   return {initLegalAssistant, askLegalAssistant, getLastFailure: () => null};
 }
 
 export const createProxyLegalAssistantService = createLegalAssistantService;
-
-const legalAssistantService = createLegalAssistantService();
-export const initLegalAssistant = legalAssistantService.initLegalAssistant;
-export const askLegalAssistant = legalAssistantService.askLegalAssistant;

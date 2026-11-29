@@ -33,7 +33,7 @@
   width: min(100vw, 560px);
   max-width: none;
   max-height: min(82dvh, 720px);
-  height: min(76dvh, 680px);
+  height: min(82dvh, 720px);
   margin: 0 auto 0;
   padding: 0;
   overflow: hidden;
@@ -52,7 +52,7 @@
 
 .legal-assistant-panel {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
   gap: 12px;
   height: 100%;
   padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
@@ -156,6 +156,40 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   align-items: end;
+}
+
+.legal-assistant-cloud-consent {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid #64748b;
+  border-radius: 10px;
+  background: #142233;
+  color: #e2e8f0;
+  font-size: .73rem;
+  line-height: 1.5;
+}
+
+.legal-assistant-cloud-consent input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: #10b981;
+}
+
+.legal-assistant-cloud-consent label {
+  display: grid;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.legal-assistant-cloud-consent a {
+  color: #6ee7b7;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .legal-assistant-input {

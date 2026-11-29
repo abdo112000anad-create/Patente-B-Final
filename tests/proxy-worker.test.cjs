@@ -54,7 +54,7 @@ function mockLimiter({ allow = true, fail = false } = {}) {
 }
 function env(overrides = {}) {
   const limiter = mockLimiter();
-  return { value: { GEMINI_API_KEY: 'secret-test-only', APP_CHECK_APP_ID: appId, FIREBASE_PROJECT_ID: firebaseProjectId, RATE_LIMITER: limiter.binding, ...overrides }, limiter };
+  return { value: { GROQ_API_KEY: 'groq-test-only', GROQ_MODEL: 'test-model', APP_CHECK_APP_ID: appId, FIREBASE_PROJECT_ID: firebaseProjectId, RATE_LIMITER: limiter.binding, ...overrides }, limiter };
 }
 function appFetch(fetcher) {
   return async (url, init) => {
@@ -70,7 +70,7 @@ async function request({ tokenValue, idTokenValue, body = { question: 'ما حد
 }
 test('fails closed when secret, App Check config or limiter binding is missing', async () => {
   await loadWorker();
-  for (const missing of [{ GEMINI_API_KEY: '' }, { APP_CHECK_APP_ID: '' }, { FIREBASE_PROJECT_ID: '' }, { RATE_LIMITER: undefined }]) {
+  for (const missing of [{ GROQ_API_KEY: '' }, { GROQ_MODEL: '' }, { APP_CHECK_APP_ID: '' }, { FIREBASE_PROJECT_ID: '' }, { RATE_LIMITER: undefined }]) {
     const cfg = env(missing).value;
     const response = await worker.fetch(await request(), cfg);
     assert.equal(response.status, 503);
@@ -144,7 +144,7 @@ test('Firebase Auth verifies its own JWKS, project, user identity, lifetime, aut
   const parts = valid.split('.');
   assert.equal(await verifyFirebaseIdToken(`${parts[0]}.${parts[1]}.${b64u('tampered')}`, { FIREBASE_PROJECT_ID: firebaseProjectId }, jwks, now), null);
 });
-test('missing or invalid Firebase Auth is rejected before App Check, quota, and Gemini', async () => {
+test('missing or invalid Firebase Auth is rejected before App Check, quota, and Groq', async () => {
   await loadWorker();
   const signedAppCheck = await token();
   const invalidAuth = await authToken({ aud: 'another-project' });
@@ -165,7 +165,7 @@ test('quota is enforced independent of CORS; unavailable limiter fails closed', 
   const signed = await token();
   const auth = await authToken();
   const blocked = mockLimiter({ allow: false });
-  const cfg = { GEMINI_API_KEY: 'secret-test-only', APP_CHECK_APP_ID: appId, FIREBASE_PROJECT_ID: firebaseProjectId, RATE_LIMITER: blocked.binding };
+  const cfg = { GROQ_API_KEY: 'groq-test-only', GROQ_MODEL: 'test-model', APP_CHECK_APP_ID: appId, FIREBASE_PROJECT_ID: firebaseProjectId, RATE_LIMITER: blocked.binding };
   const result = await worker.fetch(await request({ tokenValue: signed, idTokenValue: auth }), cfg);
   assert.equal(result.status, 429);
   assert.equal(blocked.calls.length, 1);
@@ -174,7 +174,7 @@ test('quota is enforced independent of CORS; unavailable limiter fails closed', 
   const denied = await worker.fetch(await request({ tokenValue: signed, idTokenValue: auth }), { ...cfg, RATE_LIMITER: broken.binding });
   assert.equal(denied.status, 429);
 });
-test('forwards only validated question, 429 falls back once, and responses never expose key/upstream details', async () => {
+test('forwards only the validated question to Groq using the server secret and returns no upstream details', async () => {
   await loadWorker();
   const signed = await token();
   const auth = await authToken();
@@ -182,7 +182,7 @@ test('forwards only validated question, 429 falls back once, and responses never
   const calls = [];
   const fetcher = appFetch(async (url, init) => {
     calls.push({ url, init });
-    return calls.length === 1 ? new Response('private upstream error', { status: 429 }) : calls.length === 2 ? Response.json({ candidates: [{ content: { parts: [{ text: 'إجابة تعليمية.' }] } }] }) : new Response('secret upstream details', { status: 500 });
+    return calls.length === 1 ? Response.json({ choices: [{ message: { content: 'إجابة تعليمية.' } }] }) : new Response('secret upstream details', { status: 500 });
   });
   const original = global.fetch;
   global.fetch = fetcher;
@@ -190,14 +190,14 @@ test('forwards only validated question, 429 falls back once, and responses never
     const response = await worker.fetch(await request({ tokenValue: signed, idTokenValue: auth, extraHeaders: { origin: 'https://not-allowed.example' } }), cfg);
     assert.equal(response.status, 200);
     assert.deepEqual(await response.json(), { answer: 'إجابة تعليمية.' });
-    assert.equal(calls.length, 2);
-    assert.match(calls[0].url, /gemini-3\.8-flash:generateContent$/);
-    assert.match(calls[1].url, /gemini-3\.5-flash-lite:generateContent$/);
-    assert.equal(calls[0].init.headers['x-goog-api-key'], 'secret-test-only');
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].url, 'https://api.groq.com/openai/v1/chat/completions');
+    assert.equal(calls[0].init.headers.authorization, 'Bearer groq-test-only');
     const sent = JSON.parse(calls[0].init.body);
-    assert.equal(sent.contents[0].parts[0].text, 'ما حد السرعة في الطريق السريع؟');
-    assert.match(sent.systemInstruction.parts[0].text, /الملخص أدناه/u);
-    assert.match(sent.systemInstruction.parts[0].text, /المادة 142/u);
+    assert.equal(sent.messages[1].content, 'ما حد السرعة في الطريق السريع؟');
+    assert.match(sent.messages[0].content, /الملخص أدناه/u);
+    assert.match(sent.messages[0].content, /المادة 142/u);
+    assert.equal(sent.model, 'test-model');
     assert.equal(response.headers.get('access-control-allow-origin'), null);
     const upstreamError = await worker.fetch(await request({ tokenValue: signed, idTokenValue: auth }), { ...cfg, RATE_LIMITER: env().value.RATE_LIMITER });
     assert.equal(upstreamError.status, 502);
@@ -282,8 +282,9 @@ test('no debug token, key, token logging or error-detail response path is embedd
   const source = fs.readFileSync(path.join(root, 'worker/index.mjs'), 'utf8');
   assert.doesNotMatch(source, /console\.(log|error)|debug.?token|AIza[0-9A-Za-z_-]{20,}/iu);
   assert.doesNotMatch(source, /response\.text\(\)|upstreamError|error\.message/iu);
-  assert.match(source, /GEMINI_API_KEY/);
-  assert.doesNotMatch(fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8'), /GEMINI_API_KEY|AIza/iu);
+  assert.match(source, /GROQ_API_KEY/);
+  assert.doesNotMatch(source, /GEMINI_API_KEY|generativelanguage\.googleapis\.com/iu);
+  assert.doesNotMatch(fs.readFileSync(path.join(root, 'wrangler.jsonc'), 'utf8'), /GROQ_API_KEY|GROQ_MODEL|gsk_/iu);
 });
 
 test('UTF-8 questions survive a request stream split across multi-byte characters', async () => {
@@ -305,8 +306,8 @@ test('UTF-8 questions survive a request stream split across multi-byte character
   let forwarded;
   const original = global.fetch;
   global.fetch = appFetch(async (_url, init) => {
-    forwarded = JSON.parse(init.body).contents[0].parts[0].text;
-    return Response.json({ candidates: [{ content: { parts: [{ text: 'إجابة' }] } }] });
+    forwarded = JSON.parse(init.body).messages[1].content;
+    return Response.json({ choices: [{ message: { content: 'إجابة' } }] });
   });
   try {
     assert.equal((await worker.fetch(req, env().value)).status, 200);

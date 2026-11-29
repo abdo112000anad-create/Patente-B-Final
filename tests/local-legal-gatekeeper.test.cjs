@@ -99,7 +99,7 @@ test('strict gate rejects Italian and English text in the Arabic answer even wit
   }
 });
 
-test('active assistant refuses fee and road-closure questions even when search finds a legal record', async () => {
+test('active assistant withholds fee and road-closure questions until per-question cloud consent', async () => {
   const {searchModule: {findLocalLegalAnswer}, assistantModule: {createLegalAssistantService}} = await loadModules();
   const service = createLegalAssistantService();
   const conflictingQuestions = [
@@ -113,9 +113,9 @@ test('active assistant refuses fee and road-closure questions even when search f
     assert.equal(findLocalLegalAnswer(query)?.id, 1,
       `test setup must produce the otherwise-matching speed record for: ${query}`);
     const response = await service.askLegalAssistant(query);
-    assert.equal(response.kind, 'not-found', query);
+    assert.equal(response.kind, 'consent-required', query);
     assert.deepEqual(response.sources, []);
-    assert.match(response.answer, /لن أخمّن/u);
+    assert.match(response.answer, /لم يُرسل السؤال/u);
   }
 });
 

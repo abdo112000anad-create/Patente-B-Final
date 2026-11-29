@@ -3,19 +3,72 @@ import {StrictLegalGatekeeper} from './local-legal-gatekeeper.mjs';
 
 export const MAX_QUESTION_LENGTH = 200;
 export const LOCAL_LEGAL_RECORD_COUNT = 2;
+export const POLLINATIONS_ENDPOINT = 'https://text.pollinations.ai/';
+const MAX_RESPONSE_BYTES = 12_000;
 const EMPTY_MESSAGE = 'اكتب سؤالك أولًا. · Scrivi prima la tua domanda.';
 const TOO_LONG_MESSAGE = 'السؤال أطول من الحد المسموح: 200 حرف. · La domanda supera il limite di 200 caratteri.';
-const NOT_FOUND_MESSAGE = 'لا توجد إجابة مطابقة في قاعدة الأسئلة المحلية الحالية؛ لن أخمّن. تغطي القاعدة الآن موضوعي السرعة والأفضلية عند التقاطعات فقط. · Non trovo una risposta corrispondente nella base locale attuale; non indovino. Al momento copre solo velocità e precedenza agli incroci.';
+const NOT_FOUND_MESSAGE = 'لا توجد إجابة مطابقة في قاعدة الأسئلة المحلية الحالية؛ لن أخمّن. تغطي القاعدة الموثقة السرعة والأفضلية عند التقاطعات، مع تعريف محلي موثق للتوقف المؤقت والوقوف. · Non trovo una risposta corrispondente nella base locale attuale; non indovino. La base verificata copre velocità e precedenza agli incroci, con una definizione locale documentata di fermata e sosta.';
+const CONSENT_MESSAGE = 'لا توجد إجابة موثقة محليًا لهذا السؤال. لم يُرسل السؤال. إذا رغبت، فعّل مربع الموافقة لإرساله إلى Pollinations. · Non trovo una risposta locale verificata. La domanda non è stata inviata. Se vuoi, seleziona la casella di consenso per inviarla a Pollinations.';
+const CLOUD_UNAVAILABLE_MESSAGE = 'تعذر الوصول إلى Pollinations الآن؛ لم أتمكن من الحصول على مسودة سحابية. · Pollinations non è raggiungibile al momento; non è stato possibile ottenere una bozza cloud.';
+const CLOUD_PROMPT_PREFIX = 'Sei un assistente didattico per il Codice della Strada italiano. Non sei un consulente legale. Rispondi in modo breve e prudente. Se la domanda è in arabo, rispondi prima in arabo e poi in italiano. Non inventare norme o numeri di articolo; se non sei sicuro, dichiaralo e invita a controllare la fonte ufficiale vigente. Domanda: ';
 
 function isArabic(text) {
   return /[\u0600-\u06ff]/u.test(text);
 }
 
-export function createLegalAssistantService() {
+function isStopOrParkingQuestion(text) {
+  const terms = text.toLocaleLowerCase('it').normalize('NFKD').replace(/\p{M}/gu, '').split(/[^\p{L}\p{N}]+/u);
+  return terms.some(term => ['sosta', 'soste', 'sostare', 'fermata', 'fermate', 'parcheggio', 'parcheggiare', 'ركن', 'توقف', 'وقوف'].includes(term));
+}
+
+function stopOrParkingAnswer(question) {
+  const answerIt = 'La fermata è una sospensione temporanea per consentire la salita o discesa delle persone, o per altre esigenze di brevissima durata; il conducente deve restare presente e pronto a ripartire. La sosta è una sospensione protratta nel tempo, con possibilità che il conducente si allontani (art. 157, comma 1, lettere b–c, Codice della Strada).';
+  const answerAr = 'الوقوف المؤقت (fermata) هو توقف لفترة قصيرة لصعود الأشخاص أو نزولهم، أو لحاجة وجيزة جدًا؛ ويجب أن يبقى السائق حاضرًا ومستعدًا للانطلاق. أما الوقوف المطوّل (sosta) فهو توقف يستمر مدة أطول مع إمكانية ابتعاد السائق (المادة 157، الفقرة 1، البندان b وc من قانون السير).';
+  return {
+    kind: 'answer',
+    recordId: 'art-157-fermata-sosta',
+    category: 'fermata-sosta',
+    answer: isArabic(question) ? answerAr : answerIt,
+    sources: [{
+      name: 'ACI — Codice della Strada',
+      url: 'https://www.aci.it/fileadmin/cds/art-157.php',
+      reference: 'Art. 157, comma 1, lettere b–c'
+    }]
+  };
+}
+
+async function readBoundedText(response) {
+  const reader = response.body?.getReader?.();
+  if (!reader) {
+    const text = await response.text();
+    if (new TextEncoder().encode(text).byteLength > MAX_RESPONSE_BYTES) throw new Error('response-too-large');
+    return text;
+  }
+  const decoder = new TextDecoder();
+  const parts = [];
+  let bytes = 0;
+  try {
+    while (true) {
+      const {done, value} = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > MAX_RESPONSE_BYTES) {
+        await reader.cancel();
+        throw new Error('response-too-large');
+      }
+      parts.push(decoder.decode(value, {stream: true}));
+    }
+    parts.push(decoder.decode());
+    return parts.join('');
+  } finally {
+    reader.releaseLock?.();
+  }
+}
+
+export function createLocalLegalAssistantService() {
   const gatekeeper = new StrictLegalGatekeeper();
 
   async function initLegalAssistant() {
-    // The active assistant uses a JSON database bundled into the app package; it needs no network or credentials.
     return true;
   }
 
@@ -26,20 +79,85 @@ export function createLegalAssistantService() {
       return {kind: 'invalid', answer: TOO_LONG_MESSAGE, sources: []};
     }
     const entry = findLocalLegalAnswer(question);
-    if (!entry) return {kind: 'not-found', answer: NOT_FOUND_MESSAGE, sources: []};
-    const integrity = gatekeeper.enforceLegalIntegrity(question, entry);
-    if (!integrity.ok) return {kind: 'not-found', answer: NOT_FOUND_MESSAGE, sources: []};
-    const validatedEntry = integrity.record;
-    return {
-      kind: 'answer',
-      recordId: validatedEntry.id,
-      category: validatedEntry.category,
-      answer: isArabic(question) ? validatedEntry.answer_ar : validatedEntry.answer_it,
-      sources: validatedEntry.sources
-    };
+    if (entry) {
+      const integrity = gatekeeper.enforceLegalIntegrity(question, entry);
+      if (!integrity.ok) return {kind: 'not-found', answer: NOT_FOUND_MESSAGE, sources: []};
+      const validatedEntry = integrity.record;
+      return {
+        kind: 'answer',
+        recordId: validatedEntry.id,
+        category: validatedEntry.category,
+        answer: isArabic(question) ? validatedEntry.answer_ar : validatedEntry.answer_it,
+        sources: validatedEntry.sources
+      };
+    }
+    if (isStopOrParkingQuestion(question)) return stopOrParkingAnswer(question);
+    return {kind: 'not-found', answer: NOT_FOUND_MESSAGE, sources: []};
   }
 
   return {initLegalAssistant, askLegalAssistant, getLastFailure: () => null};
+}
+
+export function createLegalAssistantService({
+  localAssistant = createLocalLegalAssistantService(),
+  fetchImpl = (...args) => globalThis.fetch(...args),
+  timeoutMs = 15_000
+} = {}) {
+  let lastFailure = null;
+
+  async function initLegalAssistant() {
+    try { return await localAssistant.initLegalAssistant() === true; } catch { return false; }
+  }
+
+  async function askLegalAssistant(userQuestion, {allowCloud = false} = {}) {
+    const localResult = await localAssistant.askLegalAssistant(userQuestion);
+    if (localResult?.kind !== 'not-found') return localResult;
+    if (allowCloud !== true) {
+      return {kind: 'consent-required', answer: CONSENT_MESSAGE, sources: []};
+    }
+    if (typeof userQuestion !== 'string' || [...userQuestion.trim()].length > MAX_QUESTION_LENGTH || !userQuestion.trim()) {
+      return localResult;
+    }
+    if (typeof fetchImpl !== 'function') {
+      lastFailure = 'unavailable';
+      return {kind: 'unavailable', answer: CLOUD_UNAVAILABLE_MESSAGE, sources: []};
+    }
+
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    let timer;
+    try {
+      const question = userQuestion.trim();
+      const prompt = `${CLOUD_PROMPT_PREFIX}${question}`;
+      if (controller && Number.isFinite(timeoutMs) && timeoutMs > 0) timer = setTimeout(() => controller.abort(), timeoutMs);
+      const response = await fetchImpl(`${POLLINATIONS_ENDPOINT}${encodeURIComponent(prompt)}`, {
+        method: 'GET',
+        mode: 'cors',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer',
+        redirect: 'error',
+        ...(controller ? {signal: controller.signal} : {})
+      });
+      if (!response?.ok || !/^text\/plain(?:\s*;|$)/iu.test(response.headers?.get?.('content-type') || '')) {
+        lastFailure = 'http-or-content-type';
+        return {kind: 'unavailable', answer: CLOUD_UNAVAILABLE_MESSAGE, sources: []};
+      }
+      const answer = (await readBoundedText(response)).trim();
+      if (!answer || [...answer].length > MAX_RESPONSE_BYTES) {
+        lastFailure = 'empty-or-large-response';
+        return {kind: 'unavailable', answer: CLOUD_UNAVAILABLE_MESSAGE, sources: []};
+      }
+      lastFailure = null;
+      return {kind: 'ai', answer, sources: [], verified: false, provider: 'Pollinations Free API Classic'};
+    } catch {
+      lastFailure = 'network-or-timeout';
+      return {kind: 'unavailable', answer: CLOUD_UNAVAILABLE_MESSAGE, sources: []};
+    } finally {
+      if (controller) controller.abort();
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  return {initLegalAssistant, askLegalAssistant, getLastFailure: () => lastFailure};
 }
 
 const legalAssistantService = createLegalAssistantService();

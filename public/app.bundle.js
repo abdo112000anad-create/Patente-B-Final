@@ -47620,13 +47620,65 @@ This typically indicates that your device does not have a healthy Internet conne
 
   // src/legal-assistant.mjs
   var MAX_QUESTION_LENGTH = 200;
+  var POLLINATIONS_ENDPOINT = "https://text.pollinations.ai/";
+  var MAX_RESPONSE_BYTES = 12e3;
   var EMPTY_MESSAGE = "اكتب سؤالك أولًا. · Scrivi prima la tua domanda.";
   var TOO_LONG_MESSAGE = "السؤال أطول من الحد المسموح: 200 حرف. · La domanda supera il limite di 200 caratteri.";
-  var NOT_FOUND_MESSAGE = "لا توجد إجابة مطابقة في قاعدة الأسئلة المحلية الحالية؛ لن أخمّن. تغطي القاعدة الآن موضوعي السرعة والأفضلية عند التقاطعات فقط. · Non trovo una risposta corrispondente nella base locale attuale; non indovino. Al momento copre solo velocità e precedenza agli incroci.";
+  var NOT_FOUND_MESSAGE = "لا توجد إجابة مطابقة في قاعدة الأسئلة المحلية الحالية؛ لن أخمّن. تغطي القاعدة الموثقة السرعة والأفضلية عند التقاطعات، مع تعريف محلي موثق للتوقف المؤقت والوقوف. · Non trovo una risposta corrispondente nella base locale attuale; non indovino. La base verificata copre velocità e precedenza agli incroci, con una definizione locale documentata di fermata e sosta.";
+  var CONSENT_MESSAGE = "لا توجد إجابة موثقة محليًا لهذا السؤال. لم يُرسل السؤال. إذا رغبت، فعّل مربع الموافقة لإرساله إلى Pollinations. · Non trovo una risposta locale verificata. La domanda non è stata inviata. Se vuoi, seleziona la casella di consenso per inviarla a Pollinations.";
+  var CLOUD_UNAVAILABLE_MESSAGE = "تعذر الوصول إلى Pollinations الآن؛ لم أتمكن من الحصول على مسودة سحابية. · Pollinations non è raggiungibile al momento; non è stato possibile ottenere una bozza cloud.";
+  var CLOUD_PROMPT_PREFIX = "Sei un assistente didattico per il Codice della Strada italiano. Non sei un consulente legale. Rispondi in modo breve e prudente. Se la domanda è in arabo, rispondi prima in arabo e poi in italiano. Non inventare norme o numeri di articolo; se non sei sicuro, dichiaralo e invita a controllare la fonte ufficiale vigente. Domanda: ";
   function isArabic(text2) {
     return /[\u0600-\u06ff]/u.test(text2);
   }
-  function createLegalAssistantService() {
+  function isStopOrParkingQuestion(text2) {
+    const terms = text2.toLocaleLowerCase("it").normalize("NFKD").replace(new RegExp("\\p{M}", "gu"), "").split(/[^\p{L}\p{N}]+/u);
+    return terms.some((term) => ["sosta", "soste", "sostare", "fermata", "fermate", "parcheggio", "parcheggiare", "ركن", "توقف", "وقوف"].includes(term));
+  }
+  function stopOrParkingAnswer(question) {
+    const answerIt = "La fermata è una sospensione temporanea per consentire la salita o discesa delle persone, o per altre esigenze di brevissima durata; il conducente deve restare presente e pronto a ripartire. La sosta è una sospensione protratta nel tempo, con possibilità che il conducente si allontani (art. 157, comma 1, lettere b–c, Codice della Strada).";
+    const answerAr = "الوقوف المؤقت (fermata) هو توقف لفترة قصيرة لصعود الأشخاص أو نزولهم، أو لحاجة وجيزة جدًا؛ ويجب أن يبقى السائق حاضرًا ومستعدًا للانطلاق. أما الوقوف المطوّل (sosta) فهو توقف يستمر مدة أطول مع إمكانية ابتعاد السائق (المادة 157، الفقرة 1، البندان b وc من قانون السير).";
+    return {
+      kind: "answer",
+      recordId: "art-157-fermata-sosta",
+      category: "fermata-sosta",
+      answer: isArabic(question) ? answerAr : answerIt,
+      sources: [{
+        name: "ACI — Codice della Strada",
+        url: "https://www.aci.it/fileadmin/cds/art-157.php",
+        reference: "Art. 157, comma 1, lettere b–c"
+      }]
+    };
+  }
+  async function readBoundedText(response) {
+    var _a12, _b, _c;
+    const reader = (_b = (_a12 = response.body) == null ? void 0 : _a12.getReader) == null ? void 0 : _b.call(_a12);
+    if (!reader) {
+      const text2 = await response.text();
+      if (new TextEncoder().encode(text2).byteLength > MAX_RESPONSE_BYTES) throw new Error("response-too-large");
+      return text2;
+    }
+    const decoder = new TextDecoder();
+    const parts = [];
+    let bytes = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        bytes += value.byteLength;
+        if (bytes > MAX_RESPONSE_BYTES) {
+          await reader.cancel();
+          throw new Error("response-too-large");
+        }
+        parts.push(decoder.decode(value, { stream: true }));
+      }
+      parts.push(decoder.decode());
+      return parts.join("");
+    } finally {
+      (_c = reader.releaseLock) == null ? void 0 : _c.call(reader);
+    }
+  }
+  function createLocalLegalAssistantService() {
     const gatekeeper = new StrictLegalGatekeeper();
     async function initLegalAssistant2() {
       return true;
@@ -47638,29 +47690,95 @@ This typically indicates that your device does not have a healthy Internet conne
         return { kind: "invalid", answer: TOO_LONG_MESSAGE, sources: [] };
       }
       const entry = findLocalLegalAnswer(question);
-      if (!entry) return { kind: "not-found", answer: NOT_FOUND_MESSAGE, sources: [] };
-      const integrity = gatekeeper.enforceLegalIntegrity(question, entry);
-      if (!integrity.ok) return { kind: "not-found", answer: NOT_FOUND_MESSAGE, sources: [] };
-      const validatedEntry = integrity.record;
-      return {
-        kind: "answer",
-        recordId: validatedEntry.id,
-        category: validatedEntry.category,
-        answer: isArabic(question) ? validatedEntry.answer_ar : validatedEntry.answer_it,
-        sources: validatedEntry.sources
-      };
+      if (entry) {
+        const integrity = gatekeeper.enforceLegalIntegrity(question, entry);
+        if (!integrity.ok) return { kind: "not-found", answer: NOT_FOUND_MESSAGE, sources: [] };
+        const validatedEntry = integrity.record;
+        return {
+          kind: "answer",
+          recordId: validatedEntry.id,
+          category: validatedEntry.category,
+          answer: isArabic(question) ? validatedEntry.answer_ar : validatedEntry.answer_it,
+          sources: validatedEntry.sources
+        };
+      }
+      if (isStopOrParkingQuestion(question)) return stopOrParkingAnswer(question);
+      return { kind: "not-found", answer: NOT_FOUND_MESSAGE, sources: [] };
     }
     return { initLegalAssistant: initLegalAssistant2, askLegalAssistant: askLegalAssistant2, getLastFailure: () => null };
+  }
+  function createLegalAssistantService({
+    localAssistant = createLocalLegalAssistantService(),
+    fetchImpl = (...args) => globalThis.fetch(...args),
+    timeoutMs = 15e3
+  } = {}) {
+    let lastFailure = null;
+    async function initLegalAssistant2() {
+      try {
+        return await localAssistant.initLegalAssistant() === true;
+      } catch {
+        return false;
+      }
+    }
+    async function askLegalAssistant2(userQuestion, { allowCloud = false } = {}) {
+      var _a12, _b;
+      const localResult = await localAssistant.askLegalAssistant(userQuestion);
+      if ((localResult == null ? void 0 : localResult.kind) !== "not-found") return localResult;
+      if (allowCloud !== true) {
+        return { kind: "consent-required", answer: CONSENT_MESSAGE, sources: [] };
+      }
+      if (typeof userQuestion !== "string" || [...userQuestion.trim()].length > MAX_QUESTION_LENGTH || !userQuestion.trim()) {
+        return localResult;
+      }
+      if (typeof fetchImpl !== "function") {
+        lastFailure = "unavailable";
+        return { kind: "unavailable", answer: CLOUD_UNAVAILABLE_MESSAGE, sources: [] };
+      }
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      let timer;
+      try {
+        const question = userQuestion.trim();
+        const prompt = `${CLOUD_PROMPT_PREFIX}${question}`;
+        if (controller && Number.isFinite(timeoutMs) && timeoutMs > 0) timer = setTimeout(() => controller.abort(), timeoutMs);
+        const response = await fetchImpl(`${POLLINATIONS_ENDPOINT}${encodeURIComponent(prompt)}`, {
+          method: "GET",
+          mode: "cors",
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          redirect: "error",
+          ...controller ? { signal: controller.signal } : {}
+        });
+        if (!(response == null ? void 0 : response.ok) || !/^text\/plain(?:\s*;|$)/iu.test(((_b = (_a12 = response.headers) == null ? void 0 : _a12.get) == null ? void 0 : _b.call(_a12, "content-type")) || "")) {
+          lastFailure = "http-or-content-type";
+          return { kind: "unavailable", answer: CLOUD_UNAVAILABLE_MESSAGE, sources: [] };
+        }
+        const answer = (await readBoundedText(response)).trim();
+        if (!answer || [...answer].length > MAX_RESPONSE_BYTES) {
+          lastFailure = "empty-or-large-response";
+          return { kind: "unavailable", answer: CLOUD_UNAVAILABLE_MESSAGE, sources: [] };
+        }
+        lastFailure = null;
+        return { kind: "ai", answer, sources: [], verified: false, provider: "Pollinations Free API Classic" };
+      } catch {
+        lastFailure = "network-or-timeout";
+        return { kind: "unavailable", answer: CLOUD_UNAVAILABLE_MESSAGE, sources: [] };
+      } finally {
+        if (controller) controller.abort();
+        if (timer) clearTimeout(timer);
+      }
+    }
+    return { initLegalAssistant: initLegalAssistant2, askLegalAssistant: askLegalAssistant2, getLastFailure: () => lastFailure };
   }
   var legalAssistantService = createLegalAssistantService();
   var initLegalAssistant = legalAssistantService.initLegalAssistant;
   var askLegalAssistant = legalAssistantService.askLegalAssistant;
 
   // src/legal-assistant-ui.mjs
-  var GREETING = "أهلًا! القاعدة المحلية الحالية تغطي السرعة والأفضلية عند التقاطعات فقط. إذا لم أجد تطابقًا، سأخبرك بدل التخمين. · Ciao! La base locale attuale copre solo velocità e precedenza agli incroci. Se non trovo una corrispondenza, te lo dirò invece di indovinare.";
+  var GREETING = "أهلًا! أبدأ بالإجابات المحلية ذات المصادر. إذا لم أجد جوابًا محليًا، لن أرسل السؤال إلى أي خدمة خارجية إلا بعد تفعيل موافقة الإرسال. · Ciao! Inizio dalle risposte locali con fonti. Se non trovo una risposta locale, non invierò la domanda a un servizio esterno senza il tuo consenso.";
   var NOT_READY_MESSAGE = "المساعد المحلي غير متاح الآن. لم يُرسل سؤالك إلى أي خدمة. · L’assistente locale non è disponibile. La domanda non è stata inviata ad alcun servizio.";
-  var REQUEST_ERROR_MESSAGE = "حدث خطأ غير متوقع؛ لم يتم تشغيل خدمة احتياطية. · Si è verificato un errore imprevisto; non è stato avviato alcun servizio alternativo.";
-  var ALLOWED_SOURCE_HOSTS = /* @__PURE__ */ new Set(["www.normattiva.it", "normattiva.it", "aci.gov.it"]);
+  var REQUEST_ERROR_MESSAGE = "تعذر الحصول على إجابة الآن. · Non è stato possibile ottenere una risposta.";
+  var CLOUD_DRAFT_NOTICE = "مسودة مولّدة من خدمة خارجية، وليست إجابة قانونية موثقة؛ تحقّق من النص الرسمي الحالي قبل الاعتماد عليها. · Bozza generata da un servizio esterno, non è una risposta legale verificata; controlla il testo ufficiale vigente prima di farvi affidamento.";
+  var ALLOWED_SOURCE_HOSTS = /* @__PURE__ */ new Set(["www.normattiva.it", "normattiva.it", "aci.gov.it", "www.aci.it"]);
   function isArabic2(text2) {
     return /[\u0600-\u06ff]/u.test(text2);
   }
@@ -47683,6 +47801,7 @@ This typically indicates that your device does not have a healthy Internet conne
     const closeButton = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantClose");
     const form = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantForm");
     const input = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantInput");
+    const cloudConsent = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantCloudConsent");
     const sendButton = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantSend");
     const history = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantHistory");
     const status = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantStatus");
@@ -47703,7 +47822,7 @@ This typically indicates that your device does not have a healthy Internet conne
       message.dataset.role = role;
       const label2 = documentRef.createElement("strong");
       label2.className = "legal-assistant-message-label";
-      label2.textContent = role === "user" ? "أنت · Tu" : "المساعد القانوني · Assistente";
+      label2.textContent = role === "user" ? "أنت · Tu" : "المساعد التعليمي · Assistente didattico";
       const content = documentRef.createElement("p");
       content.className = "legal-assistant-message-text";
       content.lang = isArabic2(text2) ? "ar" : "it";
@@ -47732,18 +47851,25 @@ This typically indicates that your device does not have a healthy Internet conne
         link.textContent = `المصدر · Fonte: ${source.name}${source.reference ? ` (${source.reference})` : ""}`;
         content.append(link);
       }
+      if ((result == null ? void 0 : result.kind) === "ai") {
+        content.append(documentRef.createElement("br"));
+        const note = documentRef.createElement("small");
+        note.className = "legal-assistant-unverified-note";
+        note.textContent = CLOUD_DRAFT_NOTICE;
+        content.append(note);
+      }
     }
     function updateSendButton() {
-      sendButton.disabled = sending || !input.value.trim() || input.value.length > MAX_QUESTION_LENGTH;
+      sendButton.disabled = sending || !input.value.trim() || [...input.value].length > MAX_QUESTION_LENGTH;
     }
     function updateCharacterCount() {
-      if (characterCount) characterCount.textContent = `${input.value.length}/${MAX_QUESTION_LENGTH}`;
+      if (characterCount) characterCount.textContent = `${[...input.value].length}/${MAX_QUESTION_LENGTH}`;
       updateSendButton();
     }
     async function prepareAssistant() {
       if (initializing) return;
       initializing = true;
-      if (status) status.textContent = "جارٍ تجهيز قاعدة الأسئلة المحلية… · Preparazione della base locale…";
+      if (status) status.textContent = "جارٍ تجهيز قاعدة الإجابات المحلية… · Preparazione delle risposte locali…";
       let ready = false;
       try {
         ready = await assistant.initLegalAssistant();
@@ -47765,6 +47891,9 @@ This typically indicates that your device does not have a healthy Internet conne
     }
     fab.addEventListener("click", openDialog);
     closeButton.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("close", () => {
+      if (cloudConsent) cloudConsent.checked = false;
+    });
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) dialog.close();
     });
@@ -47773,23 +47902,25 @@ This typically indicates that your device does not have a healthy Internet conne
       event.preventDefault();
       if (sending) return;
       const question = input.value.trim();
-      if (!question || question.length > MAX_QUESTION_LENGTH) return;
+      if (!question || [...question].length > MAX_QUESTION_LENGTH) return;
+      const allowCloud = (cloudConsent == null ? void 0 : cloudConsent.checked) === true;
+      if (cloudConsent) cloudConsent.checked = false;
       sending = true;
       updateSendButton();
       appendMessage("user", question);
       input.value = "";
       updateCharacterCount();
-      if (status) status.textContent = "جارٍ البحث في القاعدة المحلية… · Ricerca nella base locale…";
+      if (status) status.textContent = allowCloud ? "جارٍ البحث محليًا؛ لن تُرسل الإجابة إلى الخارج إلا إذا لم توجد إجابة محلية. · Ricerca locale; la domanda sarà inviata all’esterno solo se non esiste una risposta locale." : "جارٍ البحث في الإجابات المحلية فقط… · Ricerca nelle sole risposte locali…";
       const pending = appendMessage("assistant", "جارٍ البحث… · Ricerca…");
       try {
         const ready = await assistant.initLegalAssistant();
-        const result = ready ? await assistant.askLegalAssistant(question) : NOT_READY_MESSAGE;
+        const result = ready ? await assistant.askLegalAssistant(question, { allowCloud }) : NOT_READY_MESSAGE;
         renderResult(pending, result);
         if (status) status.textContent = "";
       } catch {
         renderResult(pending, REQUEST_ERROR_MESSAGE);
         if (status) status.textContent = "";
-        console.warn("Local legal assistant UI request failed.");
+        console.warn("Legal assistant UI request failed.");
       } finally {
         await new Promise((resolve) => setTimeoutImpl(resolve, 2e3));
         sending = false;

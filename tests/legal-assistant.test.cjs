@@ -1,122 +1,93 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-const endpoint = 'https://patente-b-legal-assistant-proxy.abdo112000anad.workers.dev/ask';
-const jwt = 'header.payload.signature';
-const appCheckPlugin = {getToken: async () => ({token: jwt})};
-
-function serviceOptions(overrides = {}) {
-  return {
-    endpoint,
-    appCheckPlugin,
-    proxyPlugin: {ask: async () => ({answer: 'إجابة تعليمية آمنة.'})},
-    getIdToken: async () => jwt,
-    isAndroidNative: () => true,
-    ...overrides
-  };
+function mockTextResponse(text = 'Risposta didattica non verificata.') {
+  return new Response(text, {status: 200, headers: {'content-type': 'text/plain; charset=utf-8'}});
 }
 
-test('uses only the pinned native proxy and passes Firebase Auth plus App Check tokens', async () => {
-  const {createProxyLegalAssistantService, LEGAL_ASSISTANT_MODEL, LEGAL_ASSISTANT_FALLBACK_MODEL, GROQ_FALLBACK_ENABLED} = await import('../src/legal-proxy-assistant.mjs');
-  const calls = [];
-  const service = createProxyLegalAssistantService(serviceOptions({proxyPlugin: {ask: async data => { calls.push(data); return {answer: 'إجابة تعليمية آمنة.'}; }}}));
-
-  assert.equal(LEGAL_ASSISTANT_MODEL, 'gemini-3.8-flash');
-  assert.equal(LEGAL_ASSISTANT_FALLBACK_MODEL, 'gemini-3.5-flash-lite');
-  assert.equal(GROQ_FALLBACK_ENABLED, false);
+test('uses cited local answers first and makes no network request for covered questions', async () => {
+  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  let fetchCalls = 0;
+  const service = createLegalAssistantService({fetchImpl: async () => { fetchCalls++; return mockTextResponse(); }});
   assert.equal(await service.initLegalAssistant(), true);
-  assert.equal(await service.askLegalAssistant('  Qual è il limite generale?  '), 'إجابة تعليمية آمنة.');
-  assert.deepEqual(calls, [{endpoint, question: 'Qual è il limite generale?', firebaseIdToken: jwt, appCheckToken: jwt}]);
-  assert.equal(service.getLastFailure(), null);
+  const result = await service.askLegalAssistant('A chi bisogna dare la precedenza agli incroci?');
+  assert.equal(result.kind, 'answer');
+  assert.equal(result.recordId, 2);
+  assert.equal(result.sources[0].reference, 'Art. 145, comma 2');
+  assert.equal(fetchCalls, 0);
 });
 
-test('missing endpoint fails closed before requesting tokens or sending the question', async () => {
-  const {createProxyLegalAssistantService} = await import('../src/legal-proxy-assistant.mjs');
-  let tokenCalls = 0, appCheckCalls = 0, proxyCalls = 0;
-  const service = createProxyLegalAssistantService(serviceOptions({
-    endpoint: '',
-    getIdToken: async () => { tokenCalls++; return jwt; },
-    appCheckPlugin: {getToken: async () => { appCheckCalls++; return {token: jwt}; }},
-    proxyPlugin: {ask: async () => { proxyCalls++; return {answer: 'no'}; }}
-  }));
-  assert.equal(await service.initLegalAssistant(), false);
-  assert.match(await service.askLegalAssistant('سؤال صالح'), /غير مهيأ|لم يُرسل/u);
-  assert.deepEqual([tokenCalls, appCheckCalls, proxyCalls], [0, 0, 0]);
-});
-
-test('sign-in is required; invalid or missing Firebase ID tokens never reach App Check or the proxy', async () => {
-  const {createProxyLegalAssistantService} = await import('../src/legal-proxy-assistant.mjs');
-  for (const idToken of [null, '', 'not-a-jwt']) {
-    let appCheckCalls = 0, proxyCalls = 0;
-    const service = createProxyLegalAssistantService(serviceOptions({
-      getIdToken: async () => idToken,
-      appCheckPlugin: {getToken: async () => { appCheckCalls++; return {token: jwt}; }},
-      proxyPlugin: {ask: async () => { proxyCalls++; return {answer: 'no'}; }}
-    }));
-    assert.match(await service.askLegalAssistant('سؤال صالح'), /تسجيل الدخول/u);
-    assert.deepEqual([appCheckCalls, proxyCalls], [0, 0]);
-  }
-});
-
-test('web, iOS, unconfigured native plugins and App Check failures do not send questions', async () => {
-  const {createProxyLegalAssistantService} = await import('../src/legal-proxy-assistant.mjs');
-  let proxyCalls = 0;
-  const blockedProxy = {ask: async () => { proxyCalls++; return {answer: 'no'}; }};
-  const web = createProxyLegalAssistantService(serviceOptions({isAndroidNative: () => false, proxyPlugin: blockedProxy}));
-  assert.equal(await web.initLegalAssistant(), false);
-  assert.match(await web.askLegalAssistant('سؤال صالح'), /غير مهيأ|لم يُرسل/u);
-
-  const noAppCheck = createProxyLegalAssistantService(serviceOptions({appCheckPlugin: null, proxyPlugin: blockedProxy}));
-  assert.equal(await noAppCheck.initLegalAssistant(), false);
-  assert.match(await noAppCheck.askLegalAssistant('سؤال صالح'), /غير مهيأ|لم يُرسل/u);
-  assert.equal(proxyCalls, 0);
-});
-
-test('questions are limited to 200 Unicode code points and invalid input never reaches a provider', async () => {
-  const {createProxyLegalAssistantService, MAX_QUESTION_LENGTH} = await import('../src/legal-proxy-assistant.mjs');
+test('requires per-question consent before sending an unmatched question to Pollinations', async () => {
+  const {createLegalAssistantService, POLLINATIONS_ENDPOINT} = await import('../src/legal-assistant.mjs');
   const calls = [];
-  const service = createProxyLegalAssistantService(serviceOptions({proxyPlugin: {ask: async data => { calls.push(data); return {answer: 'ok'}; }}}));
-  assert.equal(MAX_QUESTION_LENGTH, 200);
-  assert.match(await service.askLegalAssistant('x'.repeat(201)), /200/u);
-  assert.match(await service.askLegalAssistant('💡'.repeat(201)), /200/u);
-  assert.match(await service.askLegalAssistant('   '), /اكتب|Scrivi/u);
+  const service = createLegalAssistantService({fetchImpl: async (url, init) => { calls.push({url, init}); return mockTextResponse(); }});
+  const question = 'Domanda didattica non coperta?';
+  const denied = await service.askLegalAssistant(question);
+  assert.equal(denied.kind, 'consent-required');
+  assert.match(denied.answer, /non è stata inviata|لم يُرسل السؤال/u);
   assert.equal(calls.length, 0);
-  assert.equal(await service.askLegalAssistant('💡'.repeat(200)), 'ok');
+  const allowed = await service.askLegalAssistant(question, {allowCloud: true});
+  assert.equal(allowed.kind, 'ai');
+  assert.equal(allowed.verified, false);
+  assert.equal(allowed.provider, 'Pollinations Free API Classic');
+  assert.equal(allowed.answer, 'Risposta didattica non verificata.');
   assert.equal(calls.length, 1);
+  assert.ok(calls[0].url.startsWith(POLLINATIONS_ENDPOINT));
+  assert.match(decodeURIComponent(calls[0].url.slice(POLLINATIONS_ENDPOINT.length)), /Domanda didattica non coperta\?/u);
+  assert.equal(calls[0].init.method, 'GET');
+  assert.equal(calls[0].init.credentials, 'omit');
+  assert.equal(calls[0].init.referrerPolicy, 'no-referrer');
+  assert.equal(calls[0].init.headers, undefined);
 });
 
-test('native transport failures return a safe message without retry or direct-model fallback', async () => {
-  const {createProxyLegalAssistantService} = await import('../src/legal-proxy-assistant.mjs');
+test('rejects empty and overlong questions before any cloud request, including Unicode code points', async () => {
+  const {createLegalAssistantService, MAX_QUESTION_LENGTH} = await import('../src/legal-assistant.mjs');
   let calls = 0;
-  const service = createProxyLegalAssistantService(serviceOptions({proxyPlugin: {ask: async () => { calls++; throw new Error(`private TLS details ${jwt}`); }}}));
-  const answer = await service.askLegalAssistant('Domanda breve');
-  assert.match(answer, /تعذر الحصول/u);
-  assert.doesNotMatch(answer, /private TLS details|header\.payload\.signature/u);
-  assert.equal(calls, 1);
+  const service = createLegalAssistantService({fetchImpl: async () => { calls++; return mockTextResponse(); }});
+  assert.equal(MAX_QUESTION_LENGTH, 200);
+  assert.equal((await service.askLegalAssistant('x'.repeat(201), {allowCloud: true})).kind, 'invalid');
+  assert.equal((await service.askLegalAssistant('💡'.repeat(201), {allowCloud: true})).kind, 'invalid');
+  assert.equal((await service.askLegalAssistant('   ', {allowCloud: true})).kind, 'invalid');
+  assert.equal(calls, 0);
 });
 
-test('client source contains no Firebase AI Logic or Gemini HTTP request path', async () => {
-  const fs = require('node:fs');
-  const assistant = fs.readFileSync(require.resolve('../src/legal-assistant.mjs'), 'utf8');
-  const client = fs.readFileSync(require.resolve('../src/legal-proxy-client.mjs'), 'utf8');
-  assert.doesNotMatch(`${assistant}\n${client}`, /GoogleAIBackend|getGenerativeModel|generativelanguage\.googleapis\.com|firebasevertexai\.googleapis\.com|fetchImpl/u);
+test('cloud failures return a safe message and never disclose transport errors', async () => {
+  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  const service = createLegalAssistantService({fetchImpl: async () => { throw new Error('secret internal network detail'); }});
+  const result = await service.askLegalAssistant('Domanda non coperta?', {allowCloud: true});
+  assert.equal(result.kind, 'unavailable');
+  assert.doesNotMatch(result.answer, /secret internal network detail/u);
+  assert.equal(service.getLastFailure(), 'network-or-timeout');
 });
 
-test('the chat UI is dark, home-only, bilingual, bounded, and does not store chat history', () => {
-  const fs = require('node:fs');
-  const html = fs.readFileSync(require.resolve('../index.html'), 'utf8');
-  const css = fs.readFileSync(require.resolve('../src/legal-assistant.css'), 'utf8');
-  const ui = fs.readFileSync(require.resolve('../src/legal-assistant-ui.mjs'), 'utf8');
+test('active assistant source contains no Groq, Gemini, provider key, auth token, or legacy proxy path', () => {
+  const assistant = read('src/legal-assistant.mjs');
+  const app = read('src/app.js');
+  assert.match(assistant, /https:\/\/text\.pollinations\.ai\//u);
+  assert.doesNotMatch(`${assistant}\n${app}`, /GROQ_API_KEY|GEMINI_API_KEY|api\.groq\.com|generativelanguage\.googleapis\.com|firebasevertexai\.googleapis\.com|NativeLegalAssistantProxy|configureLegalAssistantProxy|LegalAssistantProxy/u);
+});
+
+test('the chat UI is dark, Android-only, consent-based, bounded, and does not store chat history', () => {
+  const html = read('index.html');
+  const css = read('src/legal-assistant.css');
+  const ui = read('src/legal-assistant-ui.mjs');
   assert.match(html, /id="legalAssistantFab"[^>]*hidden/u);
   assert.match(html, /id="legalAssistantDialog"[^>]*aria-labelledby="legalAssistantTitle"/u);
   assert.match(html, /id="legalAssistantTitle"[^>]*>[\s\S]*?المساعد القانوني/u);
   assert.match(html, /id="legalAssistantHistory"[^>]*role="log"/u);
+  assert.match(html, /id="legalAssistantCloudConsent" type="checkbox"/u);
   assert.match(html, /id="legalAssistantInput"[^>]*maxlength="200"/u);
   assert.match(ui, /setTimeoutImpl\(resolve, 2000\)/u);
   assert.match(ui, /content\.textContent = safeAnswer/u);
+  assert.match(ui, /result\?\.kind === 'ai'/u);
   assert.match(ui, /setHomeVisible\(visible\)/u);
   assert.match(css, /background:\s*#1e293b/u);
+  assert.match(css, /legal-assistant-cloud-consent/u);
   assert.match(css, /#10b981/u);
   assert.doesNotMatch(ui, /localStorage|sessionStorage/u);
 });

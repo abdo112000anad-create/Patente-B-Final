@@ -61,9 +61,9 @@ test('empty, punctuation-only, unsupported, and ambiguous questions do not produ
   assert.equal(findLocalLegalAnswer('limite precedenza'), null);
   const service = createLegalAssistantService();
   const unsupported = await service.askLegalAssistant('كم سعر سيارة مستعملة؟');
-  assert.equal(unsupported.kind, 'not-found');
+  assert.equal(unsupported.kind, 'consent-required');
   assert.deepEqual(unsupported.sources, []);
-  assert.match(unsupported.answer, /لن أخمّن/u);
+  assert.match(unsupported.answer, /لم يُرسل السؤال/u);
 });
 
 test('local assistant returns the stored answer and citations without calling fetch or the old proxy', async () => {
@@ -84,10 +84,25 @@ test('local assistant returns the stored answer and citations without calling fe
     assert.equal(italian.recordId, 2);
     assert.match(italian.answer, /da destra/u);
     assert.equal(italian.sources[0].reference, 'Art. 145, comma 2');
-    assert.equal(fetchCalls, 0);
+  assert.equal(fetchCalls, 0);
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test('local fermata/sosta definition is source-backed to ACI article 157 and does not need cloud consent', async () => {
+  const {service: {createLegalAssistantService}} = await loadLocalModules();
+  let calls = 0;
+  const service = createLegalAssistantService({fetchImpl: async () => { calls++; throw new Error('unexpected network request'); }});
+  const answer = await service.askLegalAssistant('Qual è la differenza tra fermata e sosta?');
+  assert.equal(answer.kind, 'answer');
+  assert.equal(answer.recordId, 'art-157-fermata-sosta');
+  assert.match(answer.answer, /brevissima durata/u);
+  assert.match(answer.answer, /il conducente deve restare presente/u);
+  assert.match(answer.answer, /possibilità che il conducente si allontani/u);
+  assert.equal(answer.sources[0].url, 'https://www.aci.it/fileadmin/cds/art-157.php');
+  assert.equal(answer.sources[0].reference, 'Art. 157, comma 1, lettere b–c');
+  assert.equal(calls, 0);
 });
 
 test('offline package contains the database, and the service worker validates and caches it', () => {
@@ -111,9 +126,11 @@ test('assistant UI exposes source links only from the trusted legal source hosts
   const app = fs.readFileSync(path.join(root, 'src/app.js'), 'utf8');
   const ui = fs.readFileSync(path.join(root, 'src/legal-assistant-ui.mjs'), 'utf8');
   assert.match(app, /legalAssistantUI\.setHomeVisible\(view === 'lessons'\)/u);
-  assert.match(ui, /new Set\(\['www\.normattiva\.it', 'normattiva\.it', 'aci\.gov\.it'\]\)/u);
+  assert.match(ui, /new Set\(\['www\.normattiva\.it', 'normattiva\.it', 'aci\.gov\.it', 'www\.aci\.it'\]\)/u);
   assert.match(ui, /link\.rel = 'noopener noreferrer'/u);
   assert.match(ui, /content\.append\(link\)/u);
-  assert.match(ui, /إذا لم أجد تطابقًا، سأخبرك بدل التخمين/u);
+  assert.match(ui, /لن أرسل السؤال إلى أي خدمة خارجية إلا بعد تفعيل موافقة الإرسال/u);
+  assert.match(ui, /legalAssistantCloudConsent/u);
+  assert.match(ui, /CLOUD_DRAFT_NOTICE/u);
   assert.doesNotMatch(ui, /localStorage|sessionStorage/u);
 });

@@ -6,11 +6,17 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const source = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('local-only Android assistant does not initialize Firebase App Check or the legacy Proxy at startup', () => {
+test('active assistant does not wire the retired Firebase-authenticated Worker bridge', () => {
   const main = source('android/app/src/main/java/it/patenteb/sideload/v29/MainActivity.java');
+  const nativeMain = source('native/android/src/main/java/it/patenteb/sideload/v29/MainActivity.java');
   const app = source('src/app.js');
-  assert.doesNotMatch(main, /FirebaseAppCheckPlugin|LegalAssistantProxyPlugin|initializeFirebaseAppCheck|PlayIntegrityAppCheckProviderFactory/u);
-  assert.doesNotMatch(app, /configureLegalAssistantProxy|NativeFirebaseAppCheck|NativeLegalAssistantProxy|registerPlugin\('FirebaseAppCheck'\)|registerPlugin\('LegalAssistantProxy'\)/u);
+  assert.equal(main, nativeMain);
+  assert.match(main, /registerPlugin\(FirebaseAppCheckPlugin\.class\)/u);
+  assert.match(main, /registerPlugin\(LegalAssistantProxyPlugin\.class\)/u);
+  assert.match(main, /installAppCheckProviderFactory\(PlayIntegrityAppCheckProviderFactory\.getInstance\(\)\)/u);
+  assert.match(app, /initializeLegalAssistantUI/u);
+  assert.doesNotMatch(app, /registerPlugin\('FirebaseAppCheck'\)|registerPlugin\('LegalAssistantProxy'\)|configureLegalAssistantProxy|legal-proxy-assistant/u);
+  assert.doesNotMatch(`${main}\n${app}`, /DebugAppCheckProviderFactory|debug.?token|AIza[0-9A-Za-z_-]{20,}/iu);
 });
 
 test('Android dependency includes Play Integrity provider without embedding a secret', () => {
