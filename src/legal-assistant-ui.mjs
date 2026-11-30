@@ -1,12 +1,30 @@
 import {askLegalAssistant, initLegalAssistant, MAX_QUESTION_LENGTH} from './legal-assistant.mjs';
+import {MAX_MULTIMODAL_FILE_BYTES, validateMultimodalFiles} from './legal-assistant-firebase-ai.mjs';
 
 const REQUEST_ERROR_MESSAGE = 'تعذر الحصول على إجابة الآن. · Non è stato possibile ottenere una risposta.';
 const REQUEST_CANCELLED_MESSAGE = 'أُلغي الطلب. · Richiesta annullata.';
 const DICTATION_FAILED_MESSAGE = 'تعذر تحويل الصوت إلى نص. · Riconoscimento vocale non disponibile.';
 const MIC_DENIED_MESSAGE = 'يلزم السماح باستخدام الميكروفون للإملاء. · Consenti l’uso del microfono per dettare.';
 const DICTATION_CANCELLED_MESSAGE = 'أُلغي الإملاء. · Dettatura annullata.';
+const ATTACHMENT_ONLY_PROMPT = 'حلّل المرفق واشرحه بالعربية ببساطة.';
+const SPEECH_UNAVAILABLE_MESSAGE = 'تشغيل الصوت غير متاح في هذا الجهاز.';
+const RECORDING_UNAVAILABLE_MESSAGE = 'تسجيل الصوت غير متاح؛ يمكنك إرفاق مقطع صوتي من ملفات الجهاز.';
 const ALLOWED_ACI_HOST = 'aci.gov.it';
 const ACI_ARTICLE_PATH = /^\/codice-della-strada\/art-\d{1,3}(?:-bis)?\/$/iu;
+
+export function speakText(text, windowRef = globalThis.window, {onStart = () => {}, onEnd = () => {}} = {}) {
+  const SpeechUtterance = windowRef?.SpeechSynthesisUtterance || globalThis.SpeechSynthesisUtterance;
+  if (!windowRef?.speechSynthesis || typeof SpeechUtterance !== 'function') return false;
+  windowRef.speechSynthesis.cancel();
+  const message = new SpeechUtterance(String(text || ''));
+  message.lang = 'ar-EG';
+  message.rate = 0.9;
+  message.onstart = () => { try { onStart(); } catch {} };
+  message.onend = () => { try { onEnd(); } catch {} };
+  message.onerror = () => { try { onEnd(); } catch {} };
+  windowRef.speechSynthesis.speak(message);
+  return true;
+}
 
 function isArabic(text) {
   return /[\u0600-\u06ff]/u.test(text);
@@ -25,6 +43,7 @@ function safeSourceUrl(value) {
 
 export function initializeLegalAssistantUI({
   documentRef = globalThis.document,
+  windowRef = globalThis.window,
   assistant = {initLegalAssistant, askLegalAssistant},
   getLessonContext = () => ({}),
   isAvailable = () => true
@@ -34,6 +53,11 @@ export function initializeLegalAssistantUI({
   const closeButton = documentRef?.querySelector('#legalAssistantClose');
   const form = documentRef?.querySelector('#legalAssistantForm');
   const input = documentRef?.querySelector('#legalAssistantInput');
+  const attachButton = documentRef?.querySelector('#legalAssistantAttach');
+  const fileInput = documentRef?.querySelector('#legalAssistantFileInput');
+  const recordButton = documentRef?.querySelector('#legalAssistantRecord');
+  const attachmentPreview = documentRef?.querySelector('#legalAssistantAttachmentPreview');
+  const clearAttachmentsButton = documentRef?.querySelector('#legalAssistantClearAttachments');
   const dictateButton = documentRef?.querySelector('#legalAssistantDictate');
   const sendButton = documentRef?.querySelector('#legalAssistantSend');
   const history = documentRef?.querySelector('#legalAssistantHistory');
@@ -42,9 +66,20 @@ export function initializeLegalAssistantUI({
 
   let sending = false;
   let dictating = false;
+  let selectedAttachments = [];
   let requestGeneration = 0;
   let dialogGeneration = 0;
   let activeRequestController = null;
+  let recordingPending = false;
+  let mediaRecorder = null;
+  let recordingStream = null;
+  let recordingChunks = [];
+  let recordingBytes = 0;
+  let recordingDiscarded = false;
+  let recordingFailed = false;
+  let activeRecognition = null;
+  let activeSpeechButton = null;
+  let speechGeneration = 0;
 
   function scrollToLatest() {
     history.scrollTop = history.scrollHeight;
@@ -65,7 +100,7 @@ export function initializeLegalAssistantUI({
     }
   }
 
-  function appendMessage(role, text, sources = []) {
+  function appendMessage(role, text, sources = [], attachments = []) {
     const message = documentRef.createElement('article');
     message.className = `legal-assistant-message is-${role}`;
     message.dataset.role = role;
@@ -77,6 +112,64 @@ export function initializeLegalAssistantUI({
     content.textContent = text;
     message.append(content);
     appendSourceLinks(content, sources);
+    if (attachments.length) {
+      const attachmentList = documentRef.createElement('div');
+      attachmentList.className = 'legal-assistant-message-attachments';
+      for (const attachment of attachments) {
+        const item = documentRef.createElement('span');
+        item.className = 'legal-assistant-attachment-chip';
+        item.textContent = String(attachment.name || 'مرفق');
+        attachmentList.append(item);
+      }
+      message.append(attachmentList);
+    }
+    if (role === 'assistant') {
+      const speakButton = documentRef.createElement('button');
+      speakButton.type = 'button';
+      speakButton.className = 'legal-assistant-speak';
+      speakButton.setAttribute('aria-label', 'استمع إلى الرد بالعربية');
+      speakButton.title = 'استمع إلى الرد · Ascolta la risposta';
+      speakButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3V7l-4 3H4Z"></path><path d="M15 9a4 4 0 0 1 0 6m2.5-8.5a7.5 7.5 0 0 1 0 11"></path></svg>';
+      speakButton.setAttribute('aria-pressed', 'false');
+      speakButton.addEventListener('click', async () => {
+        if (activeSpeechButton === speakButton) {
+          stopAssistantSpeech();
+          return;
+        }
+        stopAssistantSpeech();
+        const speechId = ++speechGeneration;
+        activeSpeechButton = speakButton;
+        speakButton.setAttribute('aria-pressed', 'true');
+        if (status) status.textContent = 'جارٍ تشغيل الرد بالعربية…';
+        let nativeSpoken = false;
+        if (typeof assistant.speakArabic === 'function') {
+          try { nativeSpoken = await assistant.speakArabic(text) === true; } catch {}
+        }
+        if (speechId !== speechGeneration) return;
+        if (nativeSpoken) {
+          activeSpeechButton = null;
+          speakButton.setAttribute('aria-pressed', 'false');
+          if (status) status.textContent = '';
+          return;
+        }
+        const finishBrowserSpeech = () => {
+          if (speechId !== speechGeneration) return;
+          activeSpeechButton = null;
+          speakButton.setAttribute('aria-pressed', 'false');
+          if (status) status.textContent = '';
+        };
+        const started = speakText(text, windowRef, {
+          onStart: () => { if (speechId === speechGeneration && status) status.textContent = ''; },
+          onEnd: finishBrowserSpeech
+        });
+        if (!started) {
+          activeSpeechButton = null;
+          speakButton.setAttribute('aria-pressed', 'false');
+          if (status) status.textContent = SPEECH_UNAVAILABLE_MESSAGE;
+        }
+      });
+      message.append(speakButton);
+    }
     history.append(message);
     scrollToLatest();
     return message;
@@ -84,14 +177,207 @@ export function initializeLegalAssistantUI({
 
   function updateControls() {
     const length = [...input.value].length;
-    sendButton.disabled = sending || dictating || !input.value.trim() || length > MAX_QUESTION_LENGTH;
-    if (dictateButton) dictateButton.disabled = sending || dictating;
+    const recording = mediaRecorder?.state === 'recording';
+    const captureBusy = recording || recordingPending;
+    sendButton.disabled = sending || dictating || captureBusy || (!input.value.trim() && !selectedAttachments.length) || length > MAX_QUESTION_LENGTH;
+    if (attachButton) attachButton.disabled = sending || dictating || captureBusy;
+    if (fileInput) fileInput.disabled = sending || dictating || captureBusy;
+    if (dictateButton) dictateButton.disabled = sending || dictating || captureBusy;
+    if (recordButton) {
+      recordButton.disabled = sending || dictating || recordingPending;
+      recordButton.classList?.toggle('is-recording', recording);
+      recordButton.setAttribute('aria-pressed', String(recording));
+      recordButton.setAttribute('aria-label', recording ? 'إيقاف تسجيل الملاحظة الصوتية' : 'تسجيل ملاحظة صوتية');
+      recordButton.title = recording ? 'إيقاف التسجيل · Stop recording' : 'تسجيل ملاحظة صوتية · Registra una nota vocale';
+    }
     input.disabled = sending;
+  }
+
+  function updateAttachmentPreview() {
+    if (!attachmentPreview) return;
+    attachmentPreview.textContent = selectedAttachments.map(file => String(file.name || 'مرفق')).join(' · ');
+    attachmentPreview.hidden = selectedAttachments.length === 0;
+    if (clearAttachmentsButton) clearAttachmentsButton.hidden = selectedAttachments.length === 0;
+  }
+
+  function clearAttachments() {
+    selectedAttachments = [];
+    if (fileInput) fileInput.value = '';
+    updateAttachmentPreview();
+    updateControls();
+  }
+
+  function stopRecordingTracks() {
+    const stream = recordingStream;
+    recordingStream = null;
+    for (const track of stream?.getTracks?.() || []) {
+      try { track.stop(); } catch {}
+    }
+  }
+
+  function finishRecording(recorder) {
+    const chunks = recordingChunks;
+    const mimeType = String(recorder?.mimeType || chunks.find(chunk => chunk?.type)?.type || 'audio/webm').split(';', 1)[0].toLowerCase();
+    const keepRecording = !recordingDiscarded && !recordingFailed && recordingBytes > 0 && dialog.open;
+    stopRecordingTracks();
+    if (mediaRecorder === recorder) mediaRecorder = null;
+    recordingChunks = [];
+    const recordedBytes = recordingBytes;
+    recordingBytes = 0;
+    recordingDiscarded = false;
+    recordingFailed = false;
+    if (keepRecording) {
+      const FileCtor = windowRef?.File || globalThis.File;
+      if (typeof FileCtor !== 'function') {
+        if (status) status.textContent = RECORDING_UNAVAILABLE_MESSAGE;
+      } else {
+        const extension = mimeType.includes('mp4') || mimeType.includes('m4a') ? 'm4a' : 'webm';
+        const file = new FileCtor(chunks, `voice-note-${Date.now()}.${extension}`, {type: mimeType});
+        const validation = validateMultimodalFiles([...selectedAttachments, file]);
+        if (!validation.ok) {
+          if (status) status.textContent = validation.error;
+        } else if (recordedBytes > MAX_MULTIMODAL_FILE_BYTES) {
+          if (status) status.textContent = 'تجاوز التسجيل حد 8 ميغابايت؛ لم يُرفق.';
+        } else {
+          selectedAttachments.push(file);
+          updateAttachmentPreview();
+          if (status) status.textContent = 'أُضيفت الملاحظة الصوتية إلى الرسالة.';
+        }
+      }
+    }
+    updateControls();
+  }
+
+  function discardRecording() {
+    recordingDiscarded = true;
+    const recorder = mediaRecorder;
+    if (recorder && recorder.state !== 'inactive') {
+      try { recorder.stop(); } catch { stopRecordingTracks(); mediaRecorder = null; }
+    } else {
+      stopRecordingTracks();
+      mediaRecorder = null;
+      recordingChunks = [];
+      recordingBytes = 0;
+      recordingDiscarded = false;
+      recordingFailed = false;
+    }
+  }
+
+  async function toggleRecording() {
+    if (mediaRecorder?.state === 'recording') {
+      try { mediaRecorder.stop(); } catch { discardRecording(); }
+      return;
+    }
+    if (recordingPending || sending || dictating) return;
+    const MediaRecorderCtor = windowRef?.MediaRecorder || globalThis.MediaRecorder;
+    const mediaDevices = windowRef?.navigator?.mediaDevices;
+    if (typeof MediaRecorderCtor !== 'function' || typeof mediaDevices?.getUserMedia !== 'function') {
+      if (status) status.textContent = RECORDING_UNAVAILABLE_MESSAGE;
+      return;
+    }
+    recordingPending = true;
+    updateControls();
+    if (status) status.textContent = 'جارٍ طلب إذن الميكروفون…';
+    try {
+      const stream = await mediaDevices.getUserMedia({audio: true});
+      if (!dialog.open) {
+        for (const track of stream?.getTracks?.() || []) { try { track.stop(); } catch {} }
+        return;
+      }
+      recordingStream = stream;
+      recordingChunks = [];
+      recordingBytes = 0;
+      recordingDiscarded = false;
+      recordingFailed = false;
+      let mimeType = '';
+      if (typeof MediaRecorderCtor.isTypeSupported === 'function') {
+        mimeType = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(type => MediaRecorderCtor.isTypeSupported(type)) || '';
+        if (!mimeType) throw new Error('recording-format-unavailable');
+      }
+      const recorder = mimeType ? new MediaRecorderCtor(stream, {mimeType}) : new MediaRecorderCtor(stream);
+      mediaRecorder = recorder;
+      recorder.ondataavailable = event => {
+        const chunk = event?.data;
+        if (!chunk || !Number(chunk.size)) return;
+        recordingChunks.push(chunk);
+        recordingBytes += Number(chunk.size) || 0;
+        if (recordingBytes > MAX_MULTIMODAL_FILE_BYTES) {
+          recordingFailed = true;
+          if (status) status.textContent = 'تجاوز التسجيل حد 8 ميغابايت؛ أوقفته.';
+          try { recorder.stop(); } catch {}
+        }
+      };
+      recorder.onerror = () => {
+        recordingFailed = true;
+        if (status) status.textContent = RECORDING_UNAVAILABLE_MESSAGE;
+        try { recorder.stop(); } catch { stopRecordingTracks(); mediaRecorder = null; updateControls(); }
+      };
+      recorder.onstop = () => finishRecording(recorder);
+      recorder.start(750);
+      if (status) status.textContent = 'جارٍ تسجيل الملاحظة الصوتية… اضغط الميكروفون لإيقافها.';
+    } catch (error) {
+      stopRecordingTracks();
+      mediaRecorder = null;
+      recordingChunks = [];
+      recordingBytes = 0;
+      recordingFailed = false;
+      if (status) status.textContent = error?.name === 'NotAllowedError' || error?.name === 'SecurityError' ? MIC_DENIED_MESSAGE : RECORDING_UNAVAILABLE_MESSAGE;
+    } finally {
+      recordingPending = false;
+      updateControls();
+    }
+  }
+
+  function stopAssistantSpeech() {
+    speechGeneration += 1;
+    const wasActive = Boolean(activeSpeechButton);
+    if (activeSpeechButton) activeSpeechButton.setAttribute('aria-pressed', 'false');
+    activeSpeechButton = null;
+    if (wasActive) {
+      try { windowRef?.speechSynthesis?.cancel(); } catch {}
+      if (typeof assistant.stopSpeech === 'function') {
+        try { Promise.resolve(assistant.stopSpeech()).catch(() => {}); } catch {}
+      }
+    }
+  }
+
+  function browserDictate() {
+    const Recognition = windowRef?.SpeechRecognition || windowRef?.webkitSpeechRecognition;
+    if (typeof Recognition !== 'function') return Promise.resolve({status: 'unavailable', text: ''});
+    return new Promise(resolve => {
+      let settled = false;
+      const recognition = new Recognition();
+      activeRecognition = recognition;
+      recognition.lang = 'ar-EG';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 1;
+      const finish = result => {
+        if (settled) return;
+        settled = true;
+        if (activeRecognition === recognition) activeRecognition = null;
+        resolve(result);
+      };
+      recognition.onresult = event => {
+        const text = String(event?.results?.[0]?.[0]?.transcript || '').trim();
+        finish(text ? {status: 'recognized', text} : {status: 'empty', text: ''});
+      };
+      recognition.onerror = event => {
+        const denied = ['not-allowed', 'service-not-allowed'].includes(String(event?.error || ''));
+        finish({status: denied ? 'permission-denied' : 'error', text: ''});
+      };
+      recognition.onend = () => finish({status: 'empty', text: ''});
+      try { recognition.start(); } catch { finish({status: 'unavailable', text: ''}); }
+    });
   }
 
   function cancelCurrentRequest() {
     requestGeneration += 1;
     dialogGeneration += 1;
+    try { activeRecognition?.abort?.(); } catch {}
+    activeRecognition = null;
+    discardRecording();
+    clearAttachments();
+    stopAssistantSpeech();
     if (activeRequestController) activeRequestController.abort();
     activeRequestController = null;
     sending = false;
@@ -114,21 +400,49 @@ export function initializeLegalAssistantUI({
     if (event.target === dialog) dialog.close();
   });
   input.addEventListener('input', updateControls);
+  attachButton?.addEventListener('click', () => fileInput?.click());
+  recordButton?.addEventListener('click', () => toggleRecording());
+  clearAttachmentsButton?.addEventListener('click', clearAttachments);
+  fileInput?.addEventListener('change', () => {
+    const chosen = Array.from(fileInput.files || []);
+    const validation = validateMultimodalFiles(chosen);
+    if (!validation.ok) {
+      selectedAttachments = [];
+      fileInput.value = '';
+      if (status) status.textContent = validation.error;
+    } else {
+      selectedAttachments = validation.files.map(item => item.file);
+      if (status) status.textContent = '';
+    }
+    updateAttachmentPreview();
+    updateControls();
+  });
 
   dictateButton?.addEventListener('click', async () => {
-    if (sending || dictating || typeof assistant.dictate !== 'function') {
-      if (typeof assistant.dictate !== 'function' && status) status.textContent = DICTATION_FAILED_MESSAGE;
-      return;
-    }
+    if (sending || dictating) return;
     dictating = true;
     const dictationId = dialogGeneration;
     if (status) status.textContent = 'جارٍ تحويل الكلام إلى نص… · Riconoscimento vocale…';
     updateControls();
     try {
-      const result = await assistant.dictate();
+      let result;
+      try {
+        result = typeof assistant.dictate === 'function' ? await assistant.dictate() : {status: 'unavailable', text: ''};
+      } catch {
+        result = {status: 'unavailable', text: ''};
+      }
       if (dictationId !== dialogGeneration || !dialog.open) return;
-      const recognized = typeof result === 'string' ? result : String(result?.text || '');
-      const resultStatus = typeof result === 'string' ? (recognized.trim() ? 'recognized' : 'empty') : result?.status;
+      let recognized = typeof result === 'string' ? result : String(result?.text || '');
+      let resultStatus = typeof result === 'string' ? (recognized.trim() ? 'recognized' : 'empty') : result?.status;
+      if (resultStatus === 'unavailable' || resultStatus === 'error') {
+        const fallback = await browserDictate();
+        if (dictationId !== dialogGeneration || !dialog.open) return;
+        if (fallback.status !== 'unavailable') {
+          result = fallback;
+          recognized = String(fallback.text || '');
+          resultStatus = fallback.status;
+        }
+      }
       if (resultStatus === 'recognized' && recognized.trim()) {
         input.value = recognized.trim().slice(0, MAX_QUESTION_LENGTH);
         if (status) status.textContent = '';
@@ -153,16 +467,18 @@ export function initializeLegalAssistantUI({
 
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (sending || dictating) return;
+    if (sending || dictating || recordingPending || mediaRecorder?.state === 'recording') return;
     const question = input.value.trim();
-    if (!question || [...question].length > MAX_QUESTION_LENGTH) return;
+    if ((!question && !selectedAttachments.length) || [...question].length > MAX_QUESTION_LENGTH) return;
+    const attachments = selectedAttachments.map(file => ({name: String(file.name || 'مرفق')}));
+    const prompt = question || ATTACHMENT_ONLY_PROMPT;
 
     const requestId = ++requestGeneration;
     const requestController = typeof AbortController === 'function' ? new AbortController() : null;
     activeRequestController = requestController;
     const requestDialogGeneration = dialogGeneration;
     sending = true;
-    appendMessage('user', question);
+    appendMessage('user', question || ATTACHMENT_ONLY_PROMPT, [], attachments);
     input.value = '';
     if (status) status.textContent = 'جارٍ إنشاء الإجابة… · Preparazione della risposta…';
     history.setAttribute('aria-busy', 'true');
@@ -173,8 +489,9 @@ export function initializeLegalAssistantUI({
       if (requestId !== requestGeneration || requestDialogGeneration !== dialogGeneration || !dialog.open) return;
       const options = {lessonContext: getLessonContext() || {}};
       if (requestController) options.signal = requestController.signal;
+      if (selectedAttachments.length) options.attachments = [...selectedAttachments];
       const result = ready && typeof assistant.askLegalAssistant === 'function'
-        ? await assistant.askLegalAssistant(question, options)
+        ? await assistant.askLegalAssistant(prompt, options)
         : {kind: 'error', answer: REQUEST_ERROR_MESSAGE, sources: []};
       if (requestId !== requestGeneration || requestDialogGeneration !== dialogGeneration || !dialog.open) return;
       if (result?.kind === 'cancelled') return;
@@ -184,11 +501,13 @@ export function initializeLegalAssistantUI({
       if (lastMessage && (result?.kind === 'unavailable' || result?.kind === 'error')) lastMessage.dataset.state = 'error';
       else if (lastMessage) lastMessage.dataset.state = 'complete';
       if (status) status.textContent = '';
+      clearAttachments();
     } catch {
       if (requestId !== requestGeneration || requestDialogGeneration !== dialogGeneration || !dialog.open) return;
       const message = appendMessage('assistant', REQUEST_ERROR_MESSAGE);
       message.dataset.state = 'error';
       if (status) status.textContent = '';
+      clearAttachments();
       console.warn('Legal assistant UI request failed.');
     } finally {
       if (requestId === requestGeneration) {

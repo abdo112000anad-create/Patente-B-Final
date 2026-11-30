@@ -10,14 +10,18 @@ test('assistant is a single cloud path shown on lessons, with typing and Android
   const app = read('src/app.js');
   const ui = read('src/legal-assistant-ui.mjs');
   const assistant = read('src/legal-assistant.mjs');
+  const systemPrompt = read('src/legal-assistant-system-prompt.mjs');
   const context = read('src/legal-assistant-context.mjs');
   const html = read('index.html');
   assert.match(app, /legalAssistantUI\.setVisible\(view === 'lessons' \|\| view === 'lesson'\)/u);
-  assert.match(app, /assistant:\{initLegalAssistant:legalAssistantService\.initLegalAssistant,askLegalAssistant:legalAssistantService\.askLegalAssistant,dictate:\(\)=>LegalAssistantIO\.dictate\(\)\}/u);
+  assert.match(app, /assistant:\{initLegalAssistant:legalAssistantService\.initLegalAssistant,askLegalAssistant:legalAssistantService\.askLegalAssistant,dictate:\(\)=>LegalAssistantIO\.dictate\(\),speakArabic:/u);
+  assert.match(app, /firebaseAIModelProvider|firebaseAppCheck:FirebaseAppCheck/u);
+  assert.match(assistant, /analyzeMultimodalFiles/u);
+  assert.match(assistant, /createFirebaseAIModelProvider/u);
   assert.match(app, /officialSourceProvider:/u);
   assert.match(app, /getLessonContext:\(\)=>buildLegalAssistantLessonContext\(lessonModules,currentLessonId,currentLessonIndex\)/u);
   assert.match(context, /exampleAr: lesson\.example_ar/u);
-  assert.match(ui, /assistant\.askLegalAssistant\(question, options\)/u);
+  assert.match(ui, /assistant\.askLegalAssistant\(prompt, options\)/u);
   assert.match(ui, /assistant\.dictate\(\)/u);
   assert.match(ui, /input\.value = recognized\.trim\(\)/u);
   assert.doesNotMatch(ui, /mode|allowCloud|consent/u);
@@ -35,6 +39,7 @@ test('assistant is a single cloud path shown on lessons, with typing and Android
 test('assistant shows only successfully retrieved official ACI article links and keeps limits outside chat', () => {
   const ui = read('src/legal-assistant-ui.mjs');
   const assistant = read('src/legal-assistant.mjs');
+  const systemPrompt = read('src/legal-assistant-system-prompt.mjs');
   const html = read('index.html');
   assert.match(ui, /source\?\.retrieved !== true/u);
   assert.match(ui, /aci\.gov\.it/u);
@@ -42,7 +47,7 @@ test('assistant shows only successfully retrieved official ACI article links and
   assert.match(assistant, /function validRetrievedArticles/u);
   assert.match(assistant, /sourceRetrievalComplete:/u);
   assert.match(assistant, /sanitizeGeneratedAnswer/u);
-  assert.match(assistant, /لا تقل إنك أجريت بحثًا عامًا حيًا أو بحثًا شاملًا/u);
+  assert.match(systemPrompt, /لا تدّعِ إجراء بحث حي شامل على الويب/u);
   assert.match(html, /Pollinations Free API Classic/u);
   assert.match(html, /ليس بحثًا قانونيًا شاملًا/u);
   assert.match(html, /Normattiva/u);

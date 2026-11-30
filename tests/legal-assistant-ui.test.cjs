@@ -8,7 +8,8 @@ const root = path.resolve(__dirname, '..');
 function fakeElement() {
   return {
     open: false, hidden: false, value: '', checked: false, disabled: false,
-    scrollTop: 0, _scrollHeight: 0, _textContent: '', attributes: {}, dataset: {},
+    scrollTop: 0, _scrollHeight: 0, _textContent: '', attributes: {}, dataset: {}, files: [],
+    classList: {values: new Set(), toggle(name, force) { const enabled = force ?? !this.values.has(name); if (enabled) this.values.add(name); else this.values.delete(name); return enabled; }, contains(name) { return this.values.has(name); }},
     className: '', children: [], listeners: new Map(),
     get scrollHeight() { return this._scrollHeight + this.children.reduce((n, child) => n + 20 + String(child.textContent || '').length, 0); },
     set scrollHeight(value) { this._scrollHeight = Number(value) || 0; },
@@ -26,18 +27,20 @@ function fakeElement() {
   };
 }
 
-async function createHarness(assistant, lessonContext = {titleAr: 'درس تجريبي'}) {
+async function createHarness(assistant, lessonContext = {titleAr: 'درس تجريبي'}, windowRef = globalThis.window) {
   const {initializeLegalAssistantUI} = await import('../src/legal-assistant-ui.mjs');
   const selectors = [
     '#legalAssistantFab', '#legalAssistantDialog', '#legalAssistantClose', '#legalAssistantForm',
-    '#legalAssistantInput', '#legalAssistantDictate', '#legalAssistantSend', '#legalAssistantHistory', '#legalAssistantStatus'
+    '#legalAssistantInput', '#legalAssistantAttach', '#legalAssistantFileInput', '#legalAssistantRecord',
+    '#legalAssistantAttachmentPreview', '#legalAssistantClearAttachments', '#legalAssistantDictate',
+    '#legalAssistantSend', '#legalAssistantHistory', '#legalAssistantStatus'
   ];
   const elements = new Map(selectors.map(selector => [selector, fakeElement()]));
   const documentRef = {
     querySelector: selector => elements.get(selector) || null,
     createElement: tagName => Object.assign(fakeElement(), {tagName: String(tagName).toUpperCase()})
   };
-  initializeLegalAssistantUI({documentRef, assistant, getLessonContext: () => lessonContext, isAvailable: () => true});
+  initializeLegalAssistantUI({documentRef, windowRef, assistant, getLessonContext: () => lessonContext, isAvailable: () => true});
   return {elements, documentRef};
 }
 
@@ -63,8 +66,11 @@ test('opening the single assistant button shows an empty conversation with no gr
   assert.equal(get(harness, '#legalAssistantStatus').textContent, '');
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   assert.match(html, /id="legalAssistantFab"/u);
+  assert.match(html, /id="legalAssistantAttach"/u);
+  assert.match(html, /id="legalAssistantRecord"/u);
   assert.match(html, /id="legalAssistantDictate"/u);
   assert.match(html, /id="legalAssistantInput"/u);
+  assert.doesNotMatch(html, /id="legalAssistantInput"[^>]*required/u);
   assert.doesNotMatch(html, /legalAssistantLocalMode|legalAssistantCloudConsent|mode-switch/u);
   assert.doesNotMatch(html, /مرحبا بك في المساعد|Benvenuto nell’assistente/u);
 });
@@ -187,22 +193,44 @@ test('dictation cancellation, denied microphone permission, empty result, and re
 test('closing the dialog aborts the active question and suppresses any late response', async () => {
   let resolveAnswer;
   let capturedSignal;
+  let firstAttachments;
+  let secondOptions;
+  let callCount = 0;
   const assistant = {
     initLegalAssistant: async () => true,
-    askLegalAssistant(_question, options) { capturedSignal = options.signal; return new Promise(resolve => { resolveAnswer = resolve; }); }
+    askLegalAssistant(_question, options) {
+      callCount++;
+      if (callCount === 1) {
+        capturedSignal = options.signal;
+        firstAttachments = options.attachments;
+        return new Promise(resolve => { resolveAnswer = resolve; });
+      }
+      secondOptions = options;
+      return Promise.resolve({kind: 'ai', answer: 'إجابة نظيفة'});
+    }
   };
   const harness = await createHarness(assistant);
   open(harness);
+  const fileInput = get(harness, '#legalAssistantFileInput');
+  fileInput.files = [{name: 'private.pdf', type: 'application/pdf', size: 10}];
+  fileInput.dispatch('change');
+  assert.match(get(harness, '#legalAssistantAttachmentPreview').textContent, /private\.pdf/u);
   const pending = submit(harness, 'سؤال قابل للإلغاء');
   await new Promise(resolve => setImmediate(resolve));
+  assert.equal(firstAttachments.length, 1);
   get(harness, '#legalAssistantClose').dispatch('click');
   assert.equal(get(harness, '#legalAssistantDialog').open, false);
   assert.equal(capturedSignal.aborted, true);
+  assert.equal(get(harness, '#legalAssistantAttachmentPreview').hidden, true);
+  assert.equal(fileInput.value, '');
   resolveAnswer({kind: 'ai', answer: 'إجابة متأخرة غير مسموحة'});
   await pending;
   assert.deepEqual(get(harness, '#legalAssistantHistory').children.map(message => message.dataset.role), ['user']);
   assert.doesNotMatch(get(harness, '#legalAssistantHistory').textContent, /إجابة متأخرة/u);
   assert.equal(get(harness, '#legalAssistantHistory').attributes['aria-busy'], 'false');
+  open(harness);
+  await submit(harness, 'سؤال جديد بلا مرفق');
+  assert.equal(Object.hasOwn(secondOptions, 'attachments'), false);
 });
 
 test('assistant button is visible only where the app enables it and dialog stays keyboard-accessible', async () => {
@@ -211,4 +239,89 @@ test('assistant button is visible only where the app enables it and dialog stays
   const ui = initializeLegalAssistantUI({documentRef: {querySelector: key => elements.get(key), createElement: tagName => Object.assign(fakeElement(), {tagName})}, assistant: {}, isAvailable: () => false});
   ui.setVisible(true);
   assert.equal(elements.get('#legalAssistantFab').hidden, true);
+});
+
+
+test('voice recording becomes an audio attachment and can be submitted without typed text', async () => {
+  class TestFile extends Blob {
+    constructor(parts, name, options) { super(parts, options); Object.defineProperty(this, 'name', {value: name}); }
+  }
+  class FakeMediaRecorder {
+    static isTypeSupported(type) { return type.startsWith('audio/webm'); }
+    constructor(stream, options) { this.stream = stream; this.mimeType = options.mimeType; this.state = 'inactive'; }
+    start() { this.state = 'recording'; }
+    stop() {
+      if (this.state === 'inactive') return;
+      this.state = 'inactive';
+      this.ondataavailable?.({data: new Blob(['voice note'], {type: 'audio/webm'})});
+      this.onstop?.();
+    }
+  }
+  let stoppedTracks = 0;
+  const stream = {getTracks: () => [{stop() { stoppedTracks++; }}]};
+  const windowRef = {MediaRecorder: FakeMediaRecorder, File: TestFile, navigator: {mediaDevices: {getUserMedia: async () => stream}}};
+  let sentAttachments = [];
+  const assistant = {
+    initLegalAssistant: async () => true,
+    askLegalAssistant: async (_question, options) => {
+      sentAttachments = options.attachments;
+      return {kind: 'ai', answer: 'تم تحليل المقطع الصوتي.', sources: []};
+    }
+  };
+  const harness = await createHarness(assistant, {}, windowRef);
+  open(harness);
+  const record = get(harness, '#legalAssistantRecord');
+  await record.dispatch('click');
+  assert.equal(record.attributes['aria-pressed'], 'true');
+  assert.equal(get(harness, '#legalAssistantSend').disabled, true);
+  await record.dispatch('click');
+  assert.equal(record.attributes['aria-pressed'], 'false');
+  assert.equal(stoppedTracks, 1);
+  assert.match(get(harness, '#legalAssistantAttachmentPreview').textContent, /voice-note-.*\.webm/u);
+  assert.equal(get(harness, '#legalAssistantSend').disabled, false);
+  await get(harness, '#legalAssistantForm').dispatch('submit', {preventDefault() {}});
+  assert.equal(sentAttachments.length, 1);
+  assert.equal(sentAttachments[0].type, 'audio/webm');
+  assert.match(textOf(get(harness, '#legalAssistantHistory').children.at(-1)), /تم تحليل المقطع الصوتي/u);
+});
+
+test('SpeechRecognition is used only as a fallback when Android dictation is unavailable', async () => {
+  class FakeRecognition {
+    start() { this.onresult({results: [[{transcript: 'اشرح الإشارة في الصورة'}]]}); }
+    abort() {}
+  }
+  const windowRef = {SpeechRecognition: FakeRecognition};
+  const assistant = {dictate: async () => ({status: 'unavailable', text: ''}), askLegalAssistant: async () => ({kind: 'ai', answer: 'إجابة', sources: []})};
+  const harness = await createHarness(assistant, {}, windowRef);
+  open(harness);
+  await get(harness, '#legalAssistantDictate').dispatch('click');
+  assert.equal(get(harness, '#legalAssistantInput').value, 'اشرح الإشارة في الصورة');
+  assert.equal(get(harness, '#legalAssistantSend').disabled, false);
+  assert.equal(get(harness, '#legalAssistantHistory').children.length, 0);
+});
+
+test('assistant reply speaker prefers native Arabic TTS and falls back to browser speechSynthesis', async () => {
+  const nativeCalls = [];
+  const assistant = {
+    initLegalAssistant: async () => true,
+    askLegalAssistant: async () => ({kind: 'ai', answer: 'اشرح القاعدة بالعربية.', sources: []}),
+    speakArabic: async text => { nativeCalls.push(text); return true; }
+  };
+  const harness = await createHarness(assistant);
+  open(harness);
+  await submit(harness, 'ما القاعدة؟');
+  const speakButton = get(harness, '#legalAssistantHistory').children.at(-1).children.at(-1);
+  await speakButton.dispatch('click');
+  assert.deepEqual(nativeCalls, ['اشرح القاعدة بالعربية.']);
+  assert.equal(speakButton.attributes['aria-pressed'], 'false');
+
+  const {speakText} = await import('../src/legal-assistant-ui.mjs');
+  let utterance;
+  const speechWindow = {
+    SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },
+    speechSynthesis: {cancel() {}, speak(value) { utterance = value; }}
+  };
+  assert.equal(speakText('إجابة عربية', speechWindow), true);
+  assert.equal(utterance.lang, 'ar-EG');
+  assert.equal(utterance.rate, 0.9);
 });

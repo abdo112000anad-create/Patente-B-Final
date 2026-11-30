@@ -1,6 +1,9 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.resolve(__dirname, '..');
 
 function apiResponse(content = 'Risposta didattica dettagliata.', {status = 200, contentType = 'application/json; charset=utf-8'} = {}) {
   return new Response(JSON.stringify({choices: [{message: {content}}]}), {status, headers: {'content-type': contentType}});
@@ -186,4 +189,126 @@ test('caller cancellation aborts the cloud request and does not return a late an
   assert.equal(result.kind, 'cancelled');
   assert.equal(requestSignal.aborted, true);
   assert.equal(service.getLastFailure(), null);
+});
+
+
+
+test('Firebase AI multimodal path reads an image with FileReader and sends inlineData without calling Pollinations', async () => {
+  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  const calls = [];
+  let pollinationsCalls = 0;
+  let readFile = null;
+  const image = {name: 'segnale.png', type: 'image/png', size: 4};
+  class FakeFileReader {
+    readAsDataURL(file) {
+      readFile = file;
+      this.result = 'data:image/png;base64,c2lnbmFsZQ==';
+      this.onload();
+    }
+  }
+  const model = {generateContent: async parts => {
+    calls.push(parts);
+    return {response: {text: () => 'شرح عربي للمعلومة الظاهرة في الصورة.'}};
+  }};
+  const service = createLegalAssistantService({
+    fetchImpl: async () => { pollinationsCalls++; throw new Error('text provider must not receive attachments'); },
+    firebaseAIModelProvider: async () => model,
+    isNativeApp: () => true,
+    fileReaderImpl: FakeFileReader
+  });
+  const result = await service.askLegalAssistant('اشرح هذه الإشارة', {lessonContext, attachments: [image]});
+  assert.equal(result.kind, 'ai');
+  assert.equal(result.provider, 'Firebase AI Logic — gemini-3.8-flash');
+  assert.equal(readFile, image);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0][0].text, /اشرح هذه الإشارة/u);
+  assert.equal(calls[0][1].inlineData.data, 'c2lnbmFsZQ==');
+  assert.equal(calls[0][1].inlineData.mimeType, 'image/png');
+  assert.match(result.answer, /شرح عربي/u);
+  assert.equal(pollinationsCalls, 0);
+});
+
+test('caller cancellation forwards AbortSignal to Firebase AI and aborts the pending model request', async () => {
+  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  const caller = new AbortController();
+  let modelSignal;
+  let markStarted;
+  const started = new Promise(resolve => { markStarted = resolve; });
+  class FakeFileReader {
+    readAsDataURL() { this.result = 'data:image/png;base64,cGljdHVyZQ=='; this.onload(); }
+  }
+  const model = {generateContent: (_parts, options) => new Promise((_resolve, reject) => {
+    modelSignal = options.signal;
+    modelSignal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), {name: 'AbortError'})), {once: true});
+    markStarted(modelSignal);
+  })};
+  const service = createLegalAssistantService({
+    fetchImpl: async () => { throw new Error('text transport must not be used for attachments'); },
+    firebaseAIModelProvider: async () => model,
+    fileReaderImpl: FakeFileReader
+  });
+  const pending = service.askLegalAssistant('اشرح الصورة', {
+    signal: caller.signal,
+    attachments: [{name: 'sign.png', type: 'image/png', size: 4}]
+  });
+  const forwardedSignal = await started;
+  assert.equal(forwardedSignal, modelSignal);
+  caller.abort();
+  const result = await pending;
+  assert.equal(result.kind, 'cancelled');
+  assert.equal(modelSignal.aborted, true);
+  assert.equal(service.getLastFailure(), null);
+});
+
+test('multimodal file validation accepts supported documents/audio and rejects unsupported, oversized, or excess audio inputs', async () => {
+  const {validateMultimodalFiles, readFileAsBase64, analyzeImage, MAX_MULTIMODAL_FILE_BYTES} = await import('../src/legal-assistant-firebase-ai.mjs');
+  const valid = validateMultimodalFiles([
+    {name: 'registration.pdf', type: 'application/pdf', size: 512},
+    {name: 'note.webm', type: 'audio/webm;codecs=opus', size: 1_024},
+    {name: 'message.txt', type: 'text/plain', size: 20}
+  ]);
+  assert.equal(valid.ok, true);
+  assert.deepEqual(valid.files.map(item => item.mimeType), ['application/pdf', 'audio/webm', 'text/plain']);
+  assert.equal(validateMultimodalFiles([{name: 'script.exe', type: 'application/octet-stream', size: 5}]).ok, false);
+  assert.equal(validateMultimodalFiles([{name: 'large.png', type: 'image/png', size: MAX_MULTIMODAL_FILE_BYTES + 1}]).ok, false);
+  assert.equal(validateMultimodalFiles([
+    {name: 'one.wav', type: 'audio/wav', size: 1},
+    {name: 'two.mp3', type: 'audio/mpeg', size: 1}
+  ]).ok, false);
+  class FakeFileReader {
+    readAsDataURL() { this.result = 'data:application/pdf;base64,UEZERGF0YQ=='; this.onload(); }
+  }
+  assert.equal(await readFileAsBase64({name: 'read.pdf'}, {FileReaderImpl: FakeFileReader}), 'UEZERGF0YQ==');
+  const response = await analyzeImage('cGljdHVyZQ==', 'ما في الصورة؟', {
+    model: {generateContent: async parts => {
+      assert.deepEqual(parts[1], {inlineData: {data: 'cGljdHVyZQ==', mimeType: 'image/jpeg'}});
+      return {response: {text: () => 'إجابة عربية'}};
+    }}
+  });
+  assert.equal(response, 'إجابة عربية');
+});
+
+test('cancelling a FileReader aborts the pending attachment read', async () => {
+  const {readFileAsBase64} = await import('../src/legal-assistant-firebase-ai.mjs');
+  const controller = new AbortController();
+  let abortCalls = 0;
+  class PendingFileReader {
+    readAsDataURL() {}
+    abort() { abortCalls++; this.onabort?.(); }
+  }
+  const pending = readFileAsBase64({name: 'pending.pdf'}, {FileReaderImpl: PendingFileReader, signal: controller.signal});
+  controller.abort();
+  await assert.rejects(pending, /file-read-aborted/u);
+  assert.equal(abortCalls, 1);
+});
+
+test('Firebase AI App Check and model wiring uses the new supported model and no Gemini API key', async () => {
+  const source = fs.readFileSync(path.join(root, 'src/legal-assistant-firebase-ai.mjs'), 'utf8');
+  const app = fs.readFileSync(path.join(root, 'src/app.js'), 'utf8');
+  assert.match(source, /FIREBASE_AI_MODEL = 'gemini-3\.8-flash'/u);
+  assert.match(source, /new checkSdk\.CustomProvider\(\{getToken/u);
+  assert.match(source, /firebaseAppCheck\.initialize\(\)/u);
+  assert.match(app, /import \{FirebaseAppCheck\} from '@capacitor-firebase\/app-check'/u);
+  assert.match(app, /firebaseAppCheck:FirebaseAppCheck/u);
+  assert.doesNotMatch(source, /AIza[0-9A-Za-z_-]{30,}|GEMINI_API_KEY|apiKey\s*:/u);
 });

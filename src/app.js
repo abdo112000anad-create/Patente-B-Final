@@ -19,6 +19,7 @@ import {initializeProgressBackup} from './progress-backup.mjs';
 import {restoreActiveQuiz} from './session-recovery.mjs';
 import {loadCourseData} from './startup.mjs';
 import {Capacitor, registerPlugin} from '@capacitor/core';
+import {FirebaseAppCheck} from '@capacitor-firebase/app-check';
 import {createSpeechController,buildLessonSpeechTexts,ITALIAN_TTS_LOCALE} from './speech.mjs';
 import {normalizeSearchText as norm, matchesSearchText, findRelevantQuestions} from './search.mjs';
 import {questionFigureMarkup} from './question-figures.mjs';
@@ -41,7 +42,8 @@ import {initializeLegalAssistantUI} from './legal-assistant-ui.mjs';
 import {createLegalAssistantService} from './legal-assistant.mjs';
 import {buildLegalAssistantLessonContext} from './legal-assistant-context.mjs';
 const LegalAssistantIO=registerPlugin('LegalAssistantIO');
-const legalAssistantService=createLegalAssistantService({officialSourceProvider:(articleNumbers,{signal}={})=>{
+const NativeTts=registerPlugin('NativeTts');
+const legalAssistantService=createLegalAssistantService({firebaseConfig,firebaseAppCheck:FirebaseAppCheck,isNativeApp:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android',officialSourceProvider:(articleNumbers,{signal}={})=>{
   if(signal?.aborted)throw new Error('cancelled');
   const requestId=`la-${Date.now()}-${Math.random().toString(36).slice(2,12)}`;
   const nativeRequest=LegalAssistantIO.getOfficialArticles({requestId,articleNumbers});
@@ -55,12 +57,11 @@ const legalAssistantService=createLegalAssistantService({officialSourceProvider:
   return Promise.race([nativeRequest,cancelled]).finally(()=>signal.removeEventListener('abort',abortHandler));
 }});
 const legalAssistantUI=initializeLegalAssistantUI({
-  assistant:{initLegalAssistant:legalAssistantService.initLegalAssistant,askLegalAssistant:legalAssistantService.askLegalAssistant,dictate:()=>LegalAssistantIO.dictate()},
+  assistant:{initLegalAssistant:legalAssistantService.initLegalAssistant,askLegalAssistant:legalAssistantService.askLegalAssistant,dictate:()=>LegalAssistantIO.dictate(),speakArabic:async text=>{if(!Capacitor.isNativePlatform()||Capacitor.getPlatform()!=='android')return null;return speechController.speakAssistantArabic(text);},stopSpeech:async()=>{if(Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android')return speechController.stop();return null;}},
   getLessonContext:()=>buildLegalAssistantLessonContext(lessonModules,currentLessonId,currentLessonIndex),
   isAvailable:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android'
 });
 const NativeRewardedAds=registerPlugin('RewardedAds');
-const NativeTts=registerPlugin('NativeTts');
 const examSourcePage='https://www.ilportaledellautomobilista.it/web/portale-automobilista/-/quiz-per-le-patenti-am-b-superiori-e-cqc';
 const stateKey='patente-ar-state-v1';
 const welcomeKey='patente-b-welcome-dismissed-v37';
@@ -125,7 +126,8 @@ function lessonVideoCTA(lesson,moduleId,index){
 }
 function shuffle(array){const out=[...array];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()* (i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
 function showToast(it,ar){toastNode.innerHTML=pair(it,ar,'toast-pair');toastNode.classList.add('show');clearTimeout(toastHandle);toastHandle=setTimeout(()=>toastNode.classList.remove('show'),3200);}
-function syncSpeechControls({status='idle',button=null,locale='',progress=0,voiceName='',error=''}={}){
+function syncSpeechControls({status='idle',button=null,locale='',progress=0,voiceName='',error='',kind='speech'}={}){
+  if(kind==='legal-assistant')return;
   if(status==='idle'||status==='error')clearLessonWordHighlight(button);
   const bar=document.querySelector('#speechPlaybackBar');if(!bar)return;
   const active=status!=='idle',playing=status==='playing',paused=status==='paused',preparing=status==='preparing',failed=status==='error';

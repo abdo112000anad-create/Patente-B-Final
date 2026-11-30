@@ -302,3 +302,107 @@
     height: 42px;
   }
 }
+
+
+.legal-assistant-controls {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.legal-assistant-attachment-preview:not([hidden]) {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  color: #dbeafe;
+  font-size: .82rem;
+  overflow-wrap: anywhere;
+}
+
+.legal-assistant-clear-attachments {
+  justify-self: start;
+  border: 0;
+  padding: 2px 4px;
+  background: transparent;
+  color: #fca5a5;
+  font: inherit;
+  font-size: .82rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.legal-assistant-attachment-chip {
+  display: inline-flex;
+  max-width: 100%;
+  margin-block-start: 7px;
+  padding: 4px 8px;
+  border: 1px solid #36566a;
+  border-radius: 999px;
+  background: #102338;
+  color: #dbeafe;
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+}
+
+.legal-assistant-message-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.legal-assistant-message-attachments .legal-assistant-attachment-chip {
+  margin-block-start: 7px;
+}
+
+.legal-assistant-speak {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  margin-block-start: 8px;
+  border: 1px solid #456076;
+  border-radius: 50%;
+  background: #102338;
+  color: #a7f3d0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.legal-assistant-speak svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.legal-assistant-speak:hover,
+.legal-assistant-speak:focus-visible,
+.legal-assistant-speak[aria-pressed="true"] {
+  border-color: #10b981;
+  background: #173e40;
+  outline: 2px solid rgb(16 185 129 / 42%);
+  outline-offset: 2px;
+}
+
+.legal-assistant-record.is-recording {
+  border-color: #fb7185;
+  background: #7f1d2d;
+  color: #fff1f2;
+  animation: legal-assistant-record-pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes legal-assistant-record-pulse {
+  from { box-shadow: 0 0 0 0 rgb(251 113 133 / 12%); }
+  to { box-shadow: 0 0 0 6px rgb(251 113 133 / 22%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legal-assistant-record.is-recording {
+    animation: none;
+  }
+}
