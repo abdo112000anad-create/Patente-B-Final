@@ -47,7 +47,7 @@
   max-width: none;
   max-height: min(90dvh, 780px);
   height: min(90dvh, 780px);
-  margin: 0 auto 0;
+  margin: 0 auto;
   padding: 0;
   overflow: hidden;
   border: 1px solid #42546a;
@@ -65,11 +65,11 @@
 
 .legal-assistant-panel {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 10px;
   height: 100%;
   min-height: 0;
-  padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+  padding: 14px 14px calc(14px + env(safe-area-inset-bottom, 0px));
 }
 
 .legal-assistant-header {
@@ -77,7 +77,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 12px;
+  padding-bottom: 10px;
   border-bottom: 1px solid #42546a;
 }
 
@@ -96,18 +96,45 @@
   font-weight: 600;
 }
 
-.legal-assistant-close {
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
+.legal-assistant-close,
+.legal-assistant-icon-button {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
   border: 1px solid #64748b;
   border-radius: 50%;
   background: #26364a;
   color: #f8fafc;
   font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.legal-assistant-close {
   font-size: 1.5rem;
   line-height: 1;
-  cursor: pointer;
+}
+
+.legal-assistant-icon-button svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.legal-assistant-close:hover,
+.legal-assistant-icon-button:hover,
+.legal-assistant-close:focus-visible,
+.legal-assistant-icon-button:focus-visible {
+  border-color: #10b981;
+  background: #334155;
+  outline: 3px solid rgb(16 185 129 / 38%);
+  outline-offset: 2px;
 }
 
 .legal-assistant-history {
@@ -117,16 +144,18 @@
   min-width: 0;
   min-height: 0;
   overflow-y: auto;
-  padding: 2px 2px 10px;
+  padding: 3px 2px 10px;
   overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  scrollbar-color: #64748b #1e293b;
 }
 
 .legal-assistant-message {
   flex: 0 0 auto;
-  max-width: 92%;
-  padding: 10px 12px;
+  max-width: min(94%, 500px);
+  padding: 11px 13px;
   border: 1px solid #42546a;
-  border-radius: 14px;
+  border-radius: 15px;
   overflow-wrap: anywhere;
   background: #142233;
   color: #f1f5f9;
@@ -140,32 +169,28 @@
 
 .legal-assistant-message.is-assistant {
   align-self: flex-end;
-}
-
-.legal-assistant-message-label {
-  display: block;
-  margin-bottom: 4px;
-  color: #6ee7b7;
-  font-size: .72rem;
+  background: #17283b;
 }
 
 .legal-assistant-message-text {
   margin: 0;
-  line-height: 1.65;
+  line-height: 1.72;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
 }
 
 .legal-assistant-message-text a {
+  display: inline-block;
+  margin-block-start: 5px;
   color: #6ee7b7;
+  font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
-.legal-assistant-unverified-note {
-  display: block;
-  margin-top: 6px;
-  color: #e7a86d;
+.legal-assistant-message[data-state="error"] {
+  border-color: #b45309;
 }
 
 .legal-assistant-form {
@@ -173,70 +198,15 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
   align-items: end;
-}
-
-.legal-assistant-mode-switch {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-  min-inline-size: 0;
-  margin: 0;
-  padding: 4px;
-  border: 1px solid #42546a;
-  border-radius: 12px;
-  background: #142233;
-}
-
-.legal-assistant-mode-option {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-width: 0;
-  min-height: 42px;
-  padding: 5px 6px;
-  border: 1px solid #42546a;
-  border-radius: 9px;
-  background: #1e293b;
-  color: #e2e8f0;
-  cursor: pointer;
-}
-
-.legal-assistant-mode-option:focus-within {
-  outline: 2px solid #10b981;
-  outline-offset: 2px;
-}
-
-.legal-assistant-mode-option input {
-  flex: 0 0 auto;
-  width: 17px;
-  height: 17px;
-  margin: 0;
-  accent-color: #10b981;
-}
-
-.legal-assistant-mode-option span {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  min-width: 0;
-  white-space: nowrap;
-  font-size: .73rem;
-  font-weight: 700;
-}
-
-.legal-assistant-mode-option small {
-  color: #cbd5e1;
-  font-size: .66rem;
-  font-weight: 600;
+  padding-top: 10px;
+  border-top: 1px solid #42546a;
 }
 
 .legal-assistant-input {
   grid-column: 1 / -1;
   width: 100%;
-  min-height: 76px;
-  max-height: 140px;
+  min-height: 54px;
+  max-height: 28dvh;
   resize: vertical;
   padding: 11px 12px;
   border: 1px solid #64748b;
@@ -257,28 +227,24 @@
   border-color: #10b981;
 }
 
-.legal-assistant-character-count {
-  justify-self: start;
-  align-self: center;
-  color: #cbd5e1;
-  font-size: .75rem;
-  direction: ltr;
+.legal-assistant-input:disabled {
+  opacity: .72;
 }
 
-.legal-assistant-send {
-  min-width: 94px;
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1px solid #10b981;
-  border-radius: 12px;
+.legal-assistant-controls {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: flex-start;
+  gap: 9px;
+}
+
+.legal-assistant-icon-button.legal-assistant-send {
+  border-color: #10b981;
   background: #10b981;
   color: #05251e;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
 }
 
-.legal-assistant-send:disabled {
+.legal-assistant-icon-button:disabled {
   border-color: #64748b;
   background: #334155;
   color: #cbd5e1;
@@ -288,9 +254,11 @@
 .legal-assistant-status {
   min-height: 0;
   margin: 0;
-  color: #a7f3d0;
-  font-size: .76rem;
-  line-height: 1.45;
+}
+
+.legal-assistant-privacy-links a {
+  color: #6ee7b7;
+  text-decoration: underline;
 }
 
 @media (min-width: 760px) {
@@ -308,26 +276,29 @@
   }
 
   .legal-assistant-panel {
-    padding-bottom: 18px;
+    padding-bottom: 14px;
   }
 }
 
 @media (max-height: 560px) {
   .legal-assistant-sheet {
-    height: calc(100dvh - 16px);
-    max-height: calc(100dvh - 16px);
+    height: calc(100dvh - 12px);
+    max-height: calc(100dvh - 12px);
   }
 
   .legal-assistant-panel {
-    gap: 8px;
-    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    gap: 7px;
+    padding: 9px 10px calc(9px + env(safe-area-inset-bottom, 0px));
   }
 
   .legal-assistant-input {
-    min-height: 54px;
+    min-height: 46px;
   }
 
-  .legal-assistant-mode-option {
-    min-height: 38px;
+  .legal-assistant-close,
+  .legal-assistant-icon-button {
+    flex-basis: 42px;
+    width: 42px;
+    height: 42px;
   }
 }

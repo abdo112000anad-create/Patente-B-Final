@@ -38,7 +38,27 @@ import {renderReferencePage} from './reference-pages.mjs';
 import {renderLessonSections,renderLessonVisualSection} from './lesson-template.mjs';
 import {createSetEditTracker} from './progress-set-edits.mjs';
 import {initializeLegalAssistantUI} from './legal-assistant-ui.mjs';
-const legalAssistantUI=initializeLegalAssistantUI({isAvailable:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android'});
+import {createLegalAssistantService} from './legal-assistant.mjs';
+import {buildLegalAssistantLessonContext} from './legal-assistant-context.mjs';
+const LegalAssistantIO=registerPlugin('LegalAssistantIO');
+const legalAssistantService=createLegalAssistantService({officialSourceProvider:(articleNumbers,{signal}={})=>{
+  if(signal?.aborted)throw new Error('cancelled');
+  const requestId=`la-${Date.now()}-${Math.random().toString(36).slice(2,12)}`;
+  const nativeRequest=LegalAssistantIO.getOfficialArticles({requestId,articleNumbers});
+  if(!signal||typeof signal.addEventListener!=='function')return nativeRequest;
+  let abortHandler;
+  const cancelled=new Promise((_,reject)=>{
+    abortHandler=()=>{void LegalAssistantIO.cancelOfficialArticles({requestId}).catch(()=>{});reject(new Error('cancelled'));};
+    signal.addEventListener('abort',abortHandler,{once:true});
+    if(signal.aborted)abortHandler();
+  });
+  return Promise.race([nativeRequest,cancelled]).finally(()=>signal.removeEventListener('abort',abortHandler));
+}});
+const legalAssistantUI=initializeLegalAssistantUI({
+  assistant:{initLegalAssistant:legalAssistantService.initLegalAssistant,askLegalAssistant:legalAssistantService.askLegalAssistant,dictate:()=>LegalAssistantIO.dictate()},
+  getLessonContext:()=>buildLegalAssistantLessonContext(lessonModules,currentLessonId,currentLessonIndex),
+  isAvailable:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android'
+});
 const NativeRewardedAds=registerPlugin('RewardedAds');
 const NativeTts=registerPlugin('NativeTts');
 const examSourcePage='https://www.ilportaledellautomobilista.it/web/portale-automobilista/-/quiz-per-le-patenti-am-b-superiori-e-cqc';

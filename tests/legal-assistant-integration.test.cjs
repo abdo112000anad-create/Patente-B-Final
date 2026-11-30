@@ -6,50 +6,74 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('legal assistant stays on Android study screens and offers explicit per-question local/cloud modes', () => {
+test('assistant is a single cloud path shown on lessons, with typing and Android dictation but no mode selector', () => {
   const app = read('src/app.js');
   const ui = read('src/legal-assistant-ui.mjs');
   const assistant = read('src/legal-assistant.mjs');
+  const context = read('src/legal-assistant-context.mjs');
   const html = read('index.html');
-  assert.match(app, /initializeLegalAssistantUI\(\{isAvailable:\(\)=>Capacitor\.isNativePlatform\(\)&&Capacitor\.getPlatform\(\)==='android'\}\)/u);
   assert.match(app, /legalAssistantUI\.setVisible\(view === 'lessons' \|\| view === 'lesson'\)/u);
-  assert.doesNotMatch(app, /legalAssistantUI\.setVisible\(view === 'home'/u);
-  assert.match(ui, /legalAssistantCloudConsent/u);
+  assert.match(app, /assistant:\{initLegalAssistant:legalAssistantService\.initLegalAssistant,askLegalAssistant:legalAssistantService\.askLegalAssistant,dictate:\(\)=>LegalAssistantIO\.dictate\(\)\}/u);
+  assert.match(app, /officialSourceProvider:/u);
+  assert.match(app, /getLessonContext:\(\)=>buildLegalAssistantLessonContext\(lessonModules,currentLessonId,currentLessonIndex\)/u);
+  assert.match(context, /exampleAr: lesson\.example_ar/u);
   assert.match(ui, /assistant\.askLegalAssistant\(question, options\)/u);
-  assert.match(ui, /options\.signal = requestController\.signal/u);
-  assert.match(ui, /result\?\.kind === 'ai'/u);
-  assert.match(html, /id="legalAssistantLocalMode" type="radio"[^>]*checked/u);
-  assert.match(html, /id="legalAssistantCloudConsent" type="radio"/u);
-  assert.match(ui, /const mode = cloudConsent\?\.checked === true \? 'cloud' : 'local'/u);
-  assert.match(ui, /resetModeToLocal\(\)/u);
-  assert.match(ui, /mode === 'cloud'/u);
-  assert.match(ui, /https:\/\/pollinations\.ai\/privacy/u);
-  assert.match(ui, /https:\/\/pollinations\.ai\/terms/u);
-  assert.match(assistant, /text\.pollinations\.ai/u);
-  assert.match(ui, /fab\.hidden = !visible \|\| !available/u);
-});
-
-test('local mode stays offline; explicit cloud mode uses the public endpoint only after per-question consent', () => {
-  const assistant = read('src/legal-assistant.mjs');
-  const ui = read('src/legal-assistant-ui.mjs');
-  assert.match(assistant, /findLocalLegalAnswer/u);
-  assert.match(assistant, /kind: 'not-found'/u);
-  assert.match(assistant, /localResult\?\.kind !== 'not-found'/u);
-  assert.match(assistant, /mode === 'local'/u);
-  assert.match(assistant, /mode === 'cloud'/u);
-  assert.match(assistant, /allowCloud !== true/u);
-  assert.match(assistant, /https:\/\/text\.pollinations\.ai\//u);
+  assert.match(ui, /assistant\.dictate\(\)/u);
+  assert.match(ui, /input\.value = recognized\.trim\(\)/u);
+  assert.doesNotMatch(ui, /mode|allowCloud|consent/u);
+  assert.match(html, /id="legalAssistantFab"/u);
+  assert.match(html, /id="legalAssistantInput"/u);
+  assert.match(html, /id="legalAssistantDictate"/u);
+  assert.doesNotMatch(html, /legalAssistantLocalMode|legalAssistantCloudConsent|legal-assistant-mode-switch/u);
+  assert.doesNotMatch(html, /id="legalAssistantHistory"[^>]*>[\s\S]*?المساعد: مرحبًا/u);
+  assert.match(assistant, /https:\/\/text\.pollinations\.ai\/openai/u);
+  assert.match(assistant, /method: 'POST'/u);
   assert.match(assistant, /credentials: 'omit'/u);
-  assert.match(assistant, /referrerPolicy: 'no-referrer'/u);
-  assert.match(ui, /CLOUD_DRAFT_NOTICE/u);
+  assert.doesNotMatch(`${assistant}\n${app}`, /Authorization:\s*Bearer|GROQ_API_KEY|GEMINI_API_KEY/u);
 });
 
-test('unused backend implementation and Android bridge files are absent; historical notes remain', () => {
+test('assistant shows only successfully retrieved official ACI article links and keeps limits outside chat', () => {
+  const ui = read('src/legal-assistant-ui.mjs');
+  const assistant = read('src/legal-assistant.mjs');
+  const html = read('index.html');
+  assert.match(ui, /source\?\.retrieved !== true/u);
+  assert.match(ui, /aci\.gov\.it/u);
+  assert.match(ui, /link\.rel = 'noopener noreferrer'/u);
+  assert.match(assistant, /function validRetrievedArticles/u);
+  assert.match(assistant, /sourceRetrievalComplete:/u);
+  assert.match(assistant, /sanitizeGeneratedAnswer/u);
+  assert.match(assistant, /لا تقل إنك أجريت بحثًا عامًا حيًا أو بحثًا شاملًا/u);
+  assert.match(html, /Pollinations Free API Classic/u);
+  assert.match(html, /ليس بحثًا قانونيًا شاملًا/u);
+  assert.match(html, /Normattiva/u);
+  assert.ok(html.indexOf('legal-assistant-privacy') < html.indexOf('<dialog id="legalAssistantDialog"'));
+});
+
+test('Android speech permission and cancellation produce text only; ACI network retrieval uses a fixed official host', () => {
+  const plugin = read('android/app/src/main/java/it/patenteb/sideload/v29/LegalAssistantIOPlugin.java');
+  const main = read('android/app/src/main/java/it/patenteb/sideload/v29/MainActivity.java');
+  const manifest = read('android/app/src/main/AndroidManifest.xml');
+  assert.match(main, /registerPlugin\(LegalAssistantIOPlugin\.class\)/u);
+  assert.match(plugin, /requestPermissionForAlias\("microphone"/u);
+  assert.match(plugin, /Intent\(RecognizerIntent\.ACTION_RECOGNIZE_SPEECH\)/u);
+  assert.match(plugin, /Activity\.RESULT_CANCELED/u);
+  assert.match(plugin, /dictationResult\("permission-denied"/u);
+  assert.match(plugin, /dictationResult\("recognized", text\)/u);
+  assert.match(plugin, /put\("text", text\)/u);
+  assert.doesNotMatch(plugin, /put\("audio|upload.*audio|https?:\/\/[^" ]+\?url=/iu);
+  assert.match(manifest, /android\.permission\.RECORD_AUDIO/u);
+  assert.match(manifest, /android\.speech\.action\.RECOGNIZE_SPEECH/u);
+  assert.match(plugin, /MAX_ARTICLES = 3/u);
+  assert.match(plugin, /new URL\("https:\/\/aci\.gov\.it" \+ path\)/u);
+  assert.match(plugin, /https:\/\/aci\.gov\.it" \+ path/u);
+  assert.match(plugin, /hasClassToken\(classMatcher\.group\(1\), "comma"\)/u);
+  assert.match(plugin, /idMatcher\.group\(1\)\.startsWith\("comma-"\)/u);
+  assert.match(plugin, /article:modified_time/u);
+});
+
+test('unused legacy proxy implementations are absent and historical backend notes are retained', () => {
   const removed = [
-    'worker/index.mjs',
-    'wrangler.jsonc',
-    'src/legal-proxy-assistant.mjs',
-    'src/legal-proxy-client.mjs',
+    'worker/index.mjs', 'wrangler.jsonc', 'src/legal-proxy-assistant.mjs', 'src/legal-proxy-client.mjs',
     'android/app/src/main/java/it/patenteb/sideload/v29/FirebaseAppCheckPlugin.java',
     'android/app/src/main/java/it/patenteb/sideload/v29/LegalAssistantProxyPlugin.java',
     'android/app/src/main/java/it/patenteb/sideload/v29/LegalAssistantPinPolicy.java',
