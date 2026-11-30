@@ -47338,7 +47338,11 @@ This typically indicates that your device does not have a healthy Internet conne
         "تقاطع",
         "التقاطع",
         "التقاطعات",
-        "للتقاطعات"
+        "للتقاطعات",
+        "مرور",
+        "المرور",
+        "مرورية",
+        "المرورية"
       ],
       required_signal_groups: [
         [
@@ -47358,7 +47362,11 @@ This typically indicates that your device does not have a healthy Internet conne
           "intersezioni",
           "تقاطع",
           "التقاطع",
-          "التقاطعات"
+          "التقاطعات",
+          "مرور",
+          "المرور",
+          "مرورية",
+          "المرورية"
         ]
       ],
       question_it: "A chi bisogna dare la precedenza agli incroci?",
@@ -47824,6 +47832,7 @@ This typically indicates that your device does not have a healthy Internet conne
   var GREETING = "أهلًا! أبدأ بالإجابات المحلية ذات المصادر. إذا لم أجد جوابًا محليًا، لن أرسل السؤال إلى أي خدمة خارجية إلا بعد تفعيل موافقة الإرسال. · Ciao! Inizio dalle risposte locali con fonti. Se non trovo una risposta locale, non invierò la domanda a un servizio esterno senza il tuo consenso.";
   var NOT_READY_MESSAGE = "المساعد المحلي غير متاح الآن. لم يُرسل سؤالك إلى أي خدمة. · L’assistente locale non è disponibile. La domanda non è stata inviata ad alcun servizio.";
   var REQUEST_ERROR_MESSAGE = "تعذر الحصول على إجابة الآن. · Non è stato possibile ottenere una risposta.";
+  var REQUEST_CANCELLED_MESSAGE = "أُلغي الطلب عند إغلاق المحادثة. · Richiesta annullata alla chiusura della chat.";
   var CLOUD_DRAFT_NOTICE = "مسودة مولّدة من خدمة خارجية، وليست إجابة قانونية موثقة؛ تحقّق من النص الرسمي الحالي قبل الاعتماد عليها. · Bozza generata da un servizio esterno, non è una risposta legale verificata; controlla il testo ufficiale vigente prima di farvi affidamento.";
   var ALLOWED_SOURCE_HOSTS = /* @__PURE__ */ new Set(["www.normattiva.it", "normattiva.it", "aci.gov.it", "www.aci.it"]);
   function isArabic2(text2) {
@@ -47840,8 +47849,7 @@ This typically indicates that your device does not have a healthy Internet conne
   function initializeLegalAssistantUI({
     documentRef = globalThis.document,
     assistant = { initLegalAssistant, askLegalAssistant },
-    isAvailable = () => true,
-    setTimeoutImpl = (callback, delay) => globalThis.setTimeout(callback, delay)
+    isAvailable = () => true
   } = {}) {
     const fab = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantFab");
     const dialog = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantDialog");
@@ -47860,8 +47868,10 @@ This typically indicates that your device does not have a healthy Internet conne
     let sending = false;
     let welcomed = false;
     let initializing = false;
+    let readinessWarningShown = false;
     let requestGeneration = 0;
     let activeRequestController = null;
+    let activePendingMessage = null;
     function scrollToLatest() {
       history.scrollTop = history.scrollHeight;
     }
@@ -47888,6 +47898,8 @@ This typically indicates that your device does not have a healthy Internet conne
       const safeAnswer = typeof answer === "string" && answer.trim() ? answer : REQUEST_ERROR_MESSAGE;
       content.textContent = safeAnswer;
       content.lang = isArabic2(safeAnswer) ? "ar" : "it";
+      message.dataset.state = (result == null ? void 0 : result.kind) === "unavailable" || (result == null ? void 0 : result.kind) === "error" ? "error" : "complete";
+      message.setAttribute("aria-busy", "false");
       const sources = Array.isArray(result == null ? void 0 : result.sources) ? result.sources : [];
       for (const source of sources) {
         const href = safeSourceUrl(source == null ? void 0 : source.url);
@@ -47907,6 +47919,7 @@ This typically indicates that your device does not have a healthy Internet conne
         note.textContent = CLOUD_DRAFT_NOTICE;
         content.append(note);
       }
+      scrollToLatest();
     }
     function updateSendButton() {
       sendButton.disabled = sending || !input.value.trim() || [...input.value].length > MAX_QUESTION_LENGTH;
@@ -47915,7 +47928,17 @@ This typically indicates that your device does not have a healthy Internet conne
       requestGeneration += 1;
       if (activeRequestController) activeRequestController.abort();
       activeRequestController = null;
+      if ((activePendingMessage == null ? void 0 : activePendingMessage.dataset.state) === "pending") {
+        const content = activePendingMessage.querySelector(".legal-assistant-message-text");
+        if (content) content.textContent = REQUEST_CANCELLED_MESSAGE;
+        activePendingMessage.dataset.state = "cancelled";
+        activePendingMessage.setAttribute("aria-busy", "false");
+        scrollToLatest();
+      }
+      activePendingMessage = null;
       sending = false;
+      history.setAttribute("aria-busy", "false");
+      if (status) status.textContent = "";
       updateSendButton();
     }
     function updateCharacterCount() {
@@ -47932,8 +47955,12 @@ This typically indicates that your device does not have a healthy Internet conne
       } catch {
       }
       initializing = false;
-      if (status && dialog.open) {
+      if (status && dialog.open && !sending) {
         status.textContent = ready ? "" : NOT_READY_MESSAGE;
+        if (!ready && !readinessWarningShown) {
+          appendMessage("assistant", NOT_READY_MESSAGE);
+          readinessWarningShown = true;
+        }
       }
     }
     function openDialog() {
@@ -47970,8 +47997,12 @@ This typically indicates that your device does not have a healthy Internet conne
       appendMessage("user", question);
       input.value = "";
       updateCharacterCount();
-      if (status) status.textContent = allowCloud ? "جارٍ البحث محليًا؛ لن تُرسل الإجابة إلى الخارج إلا إذا لم توجد إجابة محلية. · Ricerca locale; la domanda sarà inviata all’esterno solo se non esiste una risposta locale." : "جارٍ البحث في الإجابات المحلية فقط… · Ricerca nelle sole risposte locali…";
+      if (status) status.textContent = allowCloud ? "جارٍ البحث محليًا ثم السحابي بموافقتك… · Ricerca locale e poi cloud con consenso…" : "جارٍ البحث في الإجابات المحلية فقط… · Ricerca locale…";
       const pending = appendMessage("assistant", "جارٍ البحث… · Ricerca…");
+      pending.dataset.state = "pending";
+      pending.setAttribute("aria-busy", "true");
+      activePendingMessage = pending;
+      history.setAttribute("aria-busy", "true");
       try {
         const ready = await assistant.initLegalAssistant();
         if (requestId !== requestGeneration || !dialog.open) return;
@@ -47983,17 +48014,16 @@ This typically indicates that your device does not have a healthy Internet conne
         if (status) status.textContent = "";
       } catch {
         if (requestId !== requestGeneration || !dialog.open) return;
-        renderResult(pending, REQUEST_ERROR_MESSAGE);
+        renderResult(pending, { kind: "error", answer: REQUEST_ERROR_MESSAGE });
         if (status) status.textContent = "";
         console.warn("Legal assistant UI request failed.");
       } finally {
         if (requestId === requestGeneration) {
-          await new Promise((resolve) => setTimeoutImpl(resolve, 2e3));
-          if (requestId === requestGeneration) {
-            if (activeRequestController === requestController) activeRequestController = null;
-            sending = false;
-            updateSendButton();
-          }
+          if (activeRequestController === requestController) activeRequestController = null;
+          if (activePendingMessage === pending) activePendingMessage = null;
+          sending = false;
+          history.setAttribute("aria-busy", "false");
+          updateSendButton();
         }
       }
     });

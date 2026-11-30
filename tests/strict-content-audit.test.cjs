@@ -35,6 +35,20 @@ test('strict content audit passes the actual legal database, all 50 lessons, and
   });
 });
 
+test('strict content audit rejects missing legal citations and required question/answer punctuation', () => {
+  const data = cloneData();
+  data.database[0].answer_it = 'Risposta didattica senza citazione.';
+  data.database[0].answer_ar = 'إجابة تعليمية بلا إحالة';
+  data.database[0].question_ar = 'سؤال بلا علامة ترقيم';
+  const result = auditProjectData(data);
+  assert.ok(result.errors.some(error => error.includes('database record 1.answer_it: missing official Art. citation')));
+  assert.ok(result.errors.some(error => error.includes('database record 1.answer_ar: missing المادة citation')));
+  assert.ok(result.errors.some(error => error.includes('database record 1.question_ar: must end with an Arabic or standard question mark')));
+  assert.ok(result.errors.some(error => error.includes('database record 1.answer_ar: must end with a period')));
+  const packageScripts = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).scripts;
+  assert.match(packageScripts.test, /npm run audit/u);
+});
+
 test('strict content audit rejects a topic ending at an incomplete Italian preposition', () => {
   const data = cloneData();
   data.questionBank.questions[0].topic = 'Categoria di';

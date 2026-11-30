@@ -44,6 +44,7 @@ test('Arabic search normalizes diacritics, alef forms, definite articles, and pu
   const {search: {findLocalLegalAnswer, normalizeLegalQuery}} = await loadLocalModules();
   assert.equal(findLocalLegalAnswer('ما السَّرعة القُصوى على الطريق السريع؟')?.id, 1);
   assert.equal(findLocalLegalAnswer('لِمَن الأَفْضَلِيَّة عند التَّقاطُع؟')?.id, 2);
+  assert.equal(findLocalLegalAnswer('اشرح درس الأولوية المرورية')?.id, 2);
   assert.deepEqual(normalizeLegalQuery('السَّرعة، عَلى اليمين!'), ['سرعه', 'يمين']);
 });
 
@@ -55,6 +56,7 @@ test('empty, punctuation-only, unsupported, and ambiguous questions do not produ
   assert.deepEqual(searchLocalLegal('كم سعر الطريق السريع؟'), []);
   assert.deepEqual(searchLocalLegal('Quando chiude l’autostrada?'), []);
   assert.deepEqual(searchLocalLegal('intersezione?'), []);
+  assert.equal(findLocalLegalAnswer('من له الأولوية؟'), null);
   assert.equal(findLocalLegalAnswer('150 km/h'), null);
   assert.equal(findLocalLegalAnswer('per chi ha la precedenza?'), null);
   assert.equal(findLocalLegalAnswer('velocità autostrada precedenza incrocio'), null);
@@ -88,6 +90,35 @@ test('local assistant returns the stored answer and citations without calling fe
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test('consented cloud fallback returns an unverified draft through the mocked public endpoint', async () => {
+  const {service: {createLegalAssistantService}} = await loadLocalModules();
+  let request;
+  const service = createLegalAssistantService({
+    timeoutMs: 1000,
+    fetchImpl: async (url, options) => {
+      request = {url, options};
+      return {
+        ok: true,
+        headers: {get: name => name.toLowerCase() === 'content-type' ? 'text/plain; charset=utf-8' : null},
+        text: async () => 'مسودة اختبارية غير موثقة.'
+      };
+    }
+  });
+  const question = 'ما المطلوب قبل التسجيل للامتحان؟';
+  const result = await service.askLegalAssistant(question, {allowCloud: true});
+  const url = new URL(request.url);
+  const decodedPrompt = decodeURIComponent(url.pathname.slice(1));
+  assert.equal(url.hostname, 'text.pollinations.ai');
+  assert.ok(decodedPrompt.includes(question));
+  assert.equal(request.options.method, 'GET');
+  assert.equal(request.options.credentials, 'omit');
+  assert.equal(request.options.mode, 'cors');
+  assert.equal(result.kind, 'ai');
+  assert.equal(result.answer, 'مسودة اختبارية غير موثقة.');
+  assert.equal(result.verified, false);
+  assert.equal(result.provider, 'Pollinations Free API Classic');
 });
 
 test('local fermata/sosta definition is source-backed to ACI article 157 and does not need cloud consent', async () => {

@@ -2,6 +2,19 @@
   display: none !important;
 }
 
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 .legal-assistant-fab {
   position: fixed;
   z-index: 70;
@@ -52,9 +65,10 @@
 
 .legal-assistant-panel {
   display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
   gap: 12px;
   height: 100%;
+  min-height: 0;
   padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px));
 }
 
@@ -97,14 +111,52 @@
 }
 
 .legal-assistant-disclaimer {
+  max-height: min(34dvh, 260px);
   margin: 0;
-  padding: 9px 11px;
+  padding: 0;
+  overflow-y: auto;
   border-inline-start: 3px solid #10b981;
   border-radius: 8px;
   background: #142233;
   color: #cbd5e1;
   font-size: .77rem;
   line-height: 1.55;
+}
+
+.legal-assistant-disclaimer summary {
+  padding: 9px 11px;
+  color: #e2e8f0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.legal-assistant-disclaimer summary span {
+  display: block;
+}
+
+.legal-assistant-disclaimer[open] summary {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #142233;
+}
+
+.legal-assistant-disclaimer-details {
+  padding: 0 11px 10px;
+}
+
+.legal-assistant-disclaimer-details p {
+  margin: 0;
+}
+
+.legal-assistant-disclaimer-details p + p {
+  margin-top: 10px;
+}
+
+.legal-assistant-disclaimer a {
+  color: #6ee7b7;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .legal-assistant-history {
@@ -118,6 +170,7 @@
 }
 
 .legal-assistant-message {
+  flex: 0 0 auto;
   max-width: 92%;
   padding: 10px 12px;
   border: 1px solid #42546a;
@@ -246,7 +299,7 @@
 }
 
 .legal-assistant-status {
-  min-height: 1.25em;
+  min-height: 0;
   margin: 0;
   color: #a7f3d0;
   font-size: .76rem;
@@ -276,5 +329,14 @@
   .legal-assistant-sheet {
     height: calc(100dvh - 16px);
     max-height: calc(100dvh - 16px);
+  }
+
+  .legal-assistant-panel {
+    gap: 8px;
+    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .legal-assistant-input {
+    min-height: 54px;
   }
 }

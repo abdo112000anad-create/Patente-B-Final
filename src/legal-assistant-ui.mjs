@@ -3,6 +3,7 @@ import {askLegalAssistant, initLegalAssistant, MAX_QUESTION_LENGTH} from './lega
 const GREETING = 'أهلًا! أبدأ بالإجابات المحلية ذات المصادر. إذا لم أجد جوابًا محليًا، لن أرسل السؤال إلى أي خدمة خارجية إلا بعد تفعيل موافقة الإرسال. · Ciao! Inizio dalle risposte locali con fonti. Se non trovo una risposta locale, non invierò la domanda a un servizio esterno senza il tuo consenso.';
 const NOT_READY_MESSAGE = 'المساعد المحلي غير متاح الآن. لم يُرسل سؤالك إلى أي خدمة. · L’assistente locale non è disponibile. La domanda non è stata inviata ad alcun servizio.';
 const REQUEST_ERROR_MESSAGE = 'تعذر الحصول على إجابة الآن. · Non è stato possibile ottenere una risposta.';
+const REQUEST_CANCELLED_MESSAGE = 'أُلغي الطلب عند إغلاق المحادثة. · Richiesta annullata alla chiusura della chat.';
 const CLOUD_DRAFT_NOTICE = 'مسودة مولّدة من خدمة خارجية، وليست إجابة قانونية موثقة؛ تحقّق من النص الرسمي الحالي قبل الاعتماد عليها. · Bozza generata da un servizio esterno, non è una risposta legale verificata; controlla il testo ufficiale vigente prima di farvi affidamento.';
 const ALLOWED_SOURCE_HOSTS = new Set(['www.normattiva.it', 'normattiva.it', 'aci.gov.it', 'www.aci.it']);
 
@@ -22,8 +23,7 @@ function safeSourceUrl(value) {
 export function initializeLegalAssistantUI({
   documentRef = globalThis.document,
   assistant = {initLegalAssistant, askLegalAssistant},
-  isAvailable = () => true,
-  setTimeoutImpl = (callback, delay) => globalThis.setTimeout(callback, delay)
+  isAvailable = () => true
 } = {}) {
   const fab = documentRef?.querySelector('#legalAssistantFab');
   const dialog = documentRef?.querySelector('#legalAssistantDialog');
@@ -42,8 +42,10 @@ export function initializeLegalAssistantUI({
   let sending = false;
   let welcomed = false;
   let initializing = false;
+  let readinessWarningShown = false;
   let requestGeneration = 0;
   let activeRequestController = null;
+  let activePendingMessage = null;
 
   function scrollToLatest() {
     history.scrollTop = history.scrollHeight;
@@ -73,6 +75,8 @@ export function initializeLegalAssistantUI({
     const safeAnswer = typeof answer === 'string' && answer.trim() ? answer : REQUEST_ERROR_MESSAGE;
     content.textContent = safeAnswer;
     content.lang = isArabic(safeAnswer) ? 'ar' : 'it';
+    message.dataset.state = result?.kind === 'unavailable' || result?.kind === 'error' ? 'error' : 'complete';
+    message.setAttribute('aria-busy', 'false');
     const sources = Array.isArray(result?.sources) ? result.sources : [];
     for (const source of sources) {
       const href = safeSourceUrl(source?.url);
@@ -92,6 +96,7 @@ export function initializeLegalAssistantUI({
       note.textContent = CLOUD_DRAFT_NOTICE;
       content.append(note);
     }
+    scrollToLatest();
   }
 
   function updateSendButton() {
@@ -102,7 +107,17 @@ export function initializeLegalAssistantUI({
     requestGeneration += 1;
     if (activeRequestController) activeRequestController.abort();
     activeRequestController = null;
+    if (activePendingMessage?.dataset.state === 'pending') {
+      const content = activePendingMessage.querySelector('.legal-assistant-message-text');
+      if (content) content.textContent = REQUEST_CANCELLED_MESSAGE;
+      activePendingMessage.dataset.state = 'cancelled';
+      activePendingMessage.setAttribute('aria-busy', 'false');
+      scrollToLatest();
+    }
+    activePendingMessage = null;
     sending = false;
+    history.setAttribute('aria-busy', 'false');
+    if (status) status.textContent = '';
     updateSendButton();
   }
 
@@ -118,8 +133,12 @@ export function initializeLegalAssistantUI({
     let ready = false;
     try { ready = await assistant.initLegalAssistant(); } catch {}
     initializing = false;
-    if (status && dialog.open) {
+    if (status && dialog.open && !sending) {
       status.textContent = ready ? '' : NOT_READY_MESSAGE;
+      if (!ready && !readinessWarningShown) {
+        appendMessage('assistant', NOT_READY_MESSAGE);
+        readinessWarningShown = true;
+      }
     }
   }
 
@@ -160,9 +179,13 @@ export function initializeLegalAssistantUI({
     input.value = '';
     updateCharacterCount();
     if (status) status.textContent = allowCloud
-      ? 'جارٍ البحث محليًا؛ لن تُرسل الإجابة إلى الخارج إلا إذا لم توجد إجابة محلية. · Ricerca locale; la domanda sarà inviata all’esterno solo se non esiste una risposta locale.'
-      : 'جارٍ البحث في الإجابات المحلية فقط… · Ricerca nelle sole risposte locali…';
+      ? 'جارٍ البحث محليًا ثم السحابي بموافقتك… · Ricerca locale e poi cloud con consenso…'
+      : 'جارٍ البحث في الإجابات المحلية فقط… · Ricerca locale…';
     const pending = appendMessage('assistant', 'جارٍ البحث… · Ricerca…');
+    pending.dataset.state = 'pending';
+    pending.setAttribute('aria-busy', 'true');
+    activePendingMessage = pending;
+    history.setAttribute('aria-busy', 'true');
     try {
       const ready = await assistant.initLegalAssistant();
       if (requestId !== requestGeneration || !dialog.open) return;
@@ -174,17 +197,16 @@ export function initializeLegalAssistantUI({
       if (status) status.textContent = '';
     } catch {
       if (requestId !== requestGeneration || !dialog.open) return;
-      renderResult(pending, REQUEST_ERROR_MESSAGE);
+      renderResult(pending, {kind: 'error', answer: REQUEST_ERROR_MESSAGE});
       if (status) status.textContent = '';
       console.warn('Legal assistant UI request failed.');
     } finally {
       if (requestId === requestGeneration) {
-        await new Promise(resolve => setTimeoutImpl(resolve, 2000));
-        if (requestId === requestGeneration) {
-          if (activeRequestController === requestController) activeRequestController = null;
-          sending = false;
-          updateSendButton();
-        }
+        if (activeRequestController === requestController) activeRequestController = null;
+        if (activePendingMessage === pending) activePendingMessage = null;
+        sending = false;
+        history.setAttribute('aria-busy', 'false');
+        updateSendButton();
       }
     }
   });

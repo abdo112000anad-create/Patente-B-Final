@@ -141,7 +141,9 @@ test('the chat UI is dark, Android-only, consent-based, bounded, and does not st
   assert.match(html, /id="legalAssistantHistory"[^>]*role="log"/u);
   assert.match(html, /id="legalAssistantCloudConsent" type="checkbox"/u);
   assert.match(html, /id="legalAssistantInput"[^>]*maxlength="200"/u);
-  assert.match(ui, /setTimeoutImpl\(resolve, 2000\)/u);
+  assert.match(ui, /history\.setAttribute\('aria-busy', 'false'\)/u);
+  assert.match(ui, /scrollToLatest\(\)/u);
+  assert.doesNotMatch(ui, /setTimeoutImpl\(resolve,\s*2000\)/u);
   assert.match(ui, /content\.textContent = safeAnswer/u);
   assert.match(ui, /result\?\.kind === 'ai'/u);
   assert.match(ui, /setVisible\(visible\)/u);
