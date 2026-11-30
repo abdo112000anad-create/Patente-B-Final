@@ -157,11 +157,14 @@ test('assistant UI appears on course and lesson screens, stays off home, and lim
   const app = fs.readFileSync(path.join(root, 'src/app.js'), 'utf8');
   const ui = fs.readFileSync(path.join(root, 'src/legal-assistant-ui.mjs'), 'utf8');
   assert.match(app, /legalAssistantUI\.setVisible\(view === 'lessons' \|\| view === 'lesson'\)/u);
-  assert.match(ui, /new Set\(\['www\.normattiva\.it', 'normattiva\.it', 'aci\.gov\.it', 'www\.aci\.it'\]\)/u);
+  assert.match(ui, /new Set\(\['www\.normattiva\.it', 'normattiva\.it', 'aci\.gov\.it', 'www\.aci\.it', 'www\.gazzettaufficiale\.it'\]\)/u);
   assert.match(ui, /link\.rel = 'noopener noreferrer'/u);
   assert.match(ui, /content\.append\(link\)/u);
-  assert.match(ui, /لن أرسل السؤال إلى أي خدمة خارجية إلا بعد تفعيل موافقة الإرسال/u);
+  assert.match(ui, /لن أرسل السؤال إلى أي خدمة خارجية إلا بعد تفعيل موافقة الإرسال باختيار «سحابي» لهذا السؤال/u);
   assert.match(ui, /legalAssistantCloudConsent/u);
   assert.match(ui, /CLOUD_DRAFT_NOTICE/u);
+  assert.match(ui, /mode === 'cloud'/u);
+  assert.match(ui, /const mode = cloudConsent\?\.checked === true \? 'cloud' : 'local'/u);
+  assert.match(ui, /لا يوجد بحث ويب حي/u);
   assert.doesNotMatch(ui, /localStorage|sessionStorage/u);
 });

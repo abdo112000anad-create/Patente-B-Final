@@ -47633,7 +47633,7 @@ This typically indicates that your device does not have a healthy Internet conne
   var EMPTY_MESSAGE = "اكتب سؤالك أولًا. · Scrivi prima la tua domanda.";
   var TOO_LONG_MESSAGE = "السؤال أطول من الحد المسموح: 200 حرف. · La domanda supera il limite di 200 caratteri.";
   var NOT_FOUND_MESSAGE = "لا توجد إجابة مطابقة في قاعدة الأسئلة المحلية الحالية؛ لن أخمّن. تغطي القاعدة الموثقة السرعة والأفضلية عند التقاطعات، مع تعريف محلي موثق للتوقف المؤقت والوقوف. · Non trovo una risposta corrispondente nella base locale attuale; non indovino. La base verificata copre velocità e precedenza agli incroci, con una definizione locale documentata di fermata e sosta.";
-  var CONSENT_MESSAGE = "لا توجد إجابة موثقة محليًا لهذا السؤال. لم يُرسل السؤال. إذا رغبت، فعّل مربع الموافقة لإرساله إلى Pollinations. · Non trovo una risposta locale verificata. La domanda non è stata inviata. Se vuoi, seleziona la casella di consenso per inviarla a Pollinations.";
+  var CONSENT_MESSAGE = "لم يُرسل السؤال إلى Pollinations. اختر الوضع السحابي لهذا السؤال فقط إذا رغبت في إرسال نصه إلى الخدمة. · La domanda non è stata inviata a Pollinations. Se vuoi inviarla, scegli la modalità Cloud per questa domanda.";
   var CLOUD_UNAVAILABLE_MESSAGE = "تعذر الوصول إلى Pollinations الآن؛ لم أتمكن من الحصول على مسودة سحابية. · Pollinations non è raggiungibile al momento; non è stato possibile ottenere una bozza cloud.";
   var CLOUD_PROMPT_PREFIX = "Sei un assistente didattico per il Codice della Strada italiano. Non sei un consulente legale. Rispondi in modo breve e prudente. Se la domanda è in arabo, rispondi prima in arabo e poi in italiano. Non inventare norme o numeri di articolo; se non sei sicuro, dichiaralo e invita a controllare la fonte ufficiale vigente. Domanda: ";
   function isArabic(text2) {
@@ -47734,9 +47734,20 @@ This typically indicates that your device does not have a healthy Internet conne
         return false;
       }
     }
-    async function askLegalAssistant2(userQuestion, { allowCloud = false, signal } = {}) {
-      const localResult = await localAssistant.askLegalAssistant(userQuestion);
-      if ((localResult == null ? void 0 : localResult.kind) !== "not-found") return localResult;
+    async function askLegalAssistant2(userQuestion, { allowCloud = false, signal, mode } = {}) {
+      if (mode === "cloud") {
+        const question = typeof userQuestion === "string" ? userQuestion.trim() : "";
+        if (!question) return { kind: "invalid", answer: EMPTY_MESSAGE, sources: [] };
+        if ([...question].length > MAX_QUESTION_LENGTH) {
+          return { kind: "invalid", answer: TOO_LONG_MESSAGE, sources: [] };
+        }
+        if (allowCloud !== true) {
+          return { kind: "consent-required", answer: CONSENT_MESSAGE, sources: [] };
+        }
+      } else {
+        const localResult2 = await localAssistant.askLegalAssistant(userQuestion);
+        if (mode === "local" || (localResult2 == null ? void 0 : localResult2.kind) !== "not-found") return localResult2;
+      }
       if (allowCloud !== true) {
         return { kind: "consent-required", answer: CONSENT_MESSAGE, sources: [] };
       }
@@ -47829,12 +47840,17 @@ This typically indicates that your device does not have a healthy Internet conne
   var askLegalAssistant = legalAssistantService.askLegalAssistant;
 
   // src/legal-assistant-ui.mjs
-  var GREETING = "أهلًا! أبدأ بالإجابات المحلية ذات المصادر. إذا لم أجد جوابًا محليًا، لن أرسل السؤال إلى أي خدمة خارجية إلا بعد تفعيل موافقة الإرسال. · Ciao! Inizio dalle risposte locali con fonti. Se non trovo una risposta locale, non invierò la domanda a un servizio esterno senza il tuo consenso.";
+  var GREETING = "أهلًا. أبحث أولًا في قاعدة محلية ثنائية اللغة محدودة (السرعة، والأولوية، وتعريف fermata/sosta)، وأعرض المصدر الرسمي عند توفره. لا يوجد بحث ويب حي أو تحقق آلي شامل من كل تعديل. لن أرسل السؤال إلى أي خدمة خارجية إلا بعد تفعيل موافقة الإرسال باختيار «سحابي» لهذا السؤال. ينتج Pollinations مسودة غير موثقة وقد تخطئ. قد تسجل الخدمة الطلب أو تمرره إلى مزودين آخرين، ولا تضمن مكان المعالجة أو استمرار الخدمة؛ لا تكتب بيانات شخصية وراجع روابط الخصوصية أدناه.\n\nCiao. Controllo prima una base locale bilingue limitata (velocità, precedenza e definizioni di fermata/sosta) e mostro la fonte ufficiale quando disponibile. Non faccio ricerche web in tempo reale né verifico automaticamente ogni modifica. Non invierò la domanda a un servizio esterno senza il consenso attivato scegliendo «Cloud» per questa domanda. Pollinations genera una bozza non verificata che può contenere errori. Il servizio può registrare o inoltrare la richiesta e non garantisce la sede del trattamento o la continuità. Non inserire dati personali e controlla il testo ufficiale vigente prima di farvi affidamento.";
   var NOT_READY_MESSAGE = "المساعد المحلي غير متاح الآن. لم يُرسل سؤالك إلى أي خدمة. · L’assistente locale non è disponibile. La domanda non è stata inviata ad alcun servizio.";
   var REQUEST_ERROR_MESSAGE = "تعذر الحصول على إجابة الآن. · Non è stato possibile ottenere una risposta.";
   var REQUEST_CANCELLED_MESSAGE = "أُلغي الطلب عند إغلاق المحادثة. · Richiesta annullata alla chiusura della chat.";
   var CLOUD_DRAFT_NOTICE = "مسودة مولّدة من خدمة خارجية، وليست إجابة قانونية موثقة؛ تحقّق من النص الرسمي الحالي قبل الاعتماد عليها. · Bozza generata da un servizio esterno, non è una risposta legale verificata; controlla il testo ufficiale vigente prima di farvi affidamento.";
-  var ALLOWED_SOURCE_HOSTS = /* @__PURE__ */ new Set(["www.normattiva.it", "normattiva.it", "aci.gov.it", "www.aci.it"]);
+  var GUIDANCE_SOURCES = Object.freeze([
+    { name: "Normattiva — النص الساري · testo vigente", url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285!vig=", reference: "الصفحة تعرض النص ساريًا حتى 22/11/2026؛ آخر تحديث منشور 24/04/2026" },
+    { name: "Gazzetta Ufficiale — Codice della Strada", url: "https://www.gazzettaufficiale.it/sommario/codici/strada", reference: "النص المنشور الرسمي" },
+    { name: "ACI — Art. 145", url: "https://aci.gov.it/codice-della-strada/art-145/", reference: "تحديث الصفحة: 21/10/2026" }
+  ]);
+  var ALLOWED_SOURCE_HOSTS = /* @__PURE__ */ new Set(["www.normattiva.it", "normattiva.it", "aci.gov.it", "www.aci.it", "www.gazzettaufficiale.it"]);
   function isArabic2(text2) {
     return /[\u0600-\u06ff]/u.test(text2);
   }
@@ -47856,6 +47872,7 @@ This typically indicates that your device does not have a healthy Internet conne
     const closeButton = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantClose");
     const form = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantForm");
     const input = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantInput");
+    const localMode = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantLocalMode");
     const cloudConsent = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantCloudConsent");
     const sendButton = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantSend");
     const history = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantHistory");
@@ -47875,7 +47892,38 @@ This typically indicates that your device does not have a healthy Internet conne
     function scrollToLatest() {
       history.scrollTop = history.scrollHeight;
     }
-    function appendMessage(role, text2) {
+    function appendSourceLinks(content, sources) {
+      for (const source of Array.isArray(sources) ? sources : []) {
+        const href = safeSourceUrl(source == null ? void 0 : source.url);
+        if (!href || typeof (source == null ? void 0 : source.name) !== "string" || !source.name.trim()) continue;
+        content.append(documentRef.createElement("br"));
+        const link = documentRef.createElement("a");
+        link.href = href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = `المصدر · Fonte: ${source.name}${source.reference ? ` (${source.reference})` : ""}`;
+        content.append(link);
+      }
+    }
+    function appendCloudPolicyLinks(content) {
+      content.append(documentRef.createElement("br"));
+      const note = documentRef.createElement("small");
+      note.textContent = "سياسة Pollinations وشروطها · Informativa e termini Pollinations: ";
+      content.append(note);
+      for (const policy of [
+        { label: "الخصوصية · Privacy", href: "https://pollinations.ai/privacy" },
+        { label: "الشروط · Termini", href: "https://pollinations.ai/terms" }
+      ]) {
+        content.append(documentRef.createElement("br"));
+        const link = documentRef.createElement("a");
+        link.href = policy.href;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = policy.label;
+        content.append(link);
+      }
+    }
+    function appendMessage(role, text2, { sources = [], includeCloudPolicy = false } = {}) {
       const message = documentRef.createElement("article");
       message.className = `legal-assistant-message is-${role}`;
       message.dataset.role = role;
@@ -47888,6 +47936,8 @@ This typically indicates that your device does not have a healthy Internet conne
       content.dir = "auto";
       content.textContent = text2;
       message.append(label2, content);
+      appendSourceLinks(content, sources);
+      if (includeCloudPolicy) appendCloudPolicyLinks(content);
       history.append(message);
       scrollToLatest();
       return message;
@@ -47900,18 +47950,7 @@ This typically indicates that your device does not have a healthy Internet conne
       content.lang = isArabic2(safeAnswer) ? "ar" : "it";
       message.dataset.state = (result == null ? void 0 : result.kind) === "unavailable" || (result == null ? void 0 : result.kind) === "error" ? "error" : "complete";
       message.setAttribute("aria-busy", "false");
-      const sources = Array.isArray(result == null ? void 0 : result.sources) ? result.sources : [];
-      for (const source of sources) {
-        const href = safeSourceUrl(source == null ? void 0 : source.url);
-        if (!href || typeof (source == null ? void 0 : source.name) !== "string" || !source.name.trim()) continue;
-        content.append(documentRef.createElement("br"));
-        const link = documentRef.createElement("a");
-        link.href = href;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-        link.textContent = `المصدر · Fonte: ${source.name}${source.reference ? ` (${source.reference})` : ""}`;
-        content.append(link);
-      }
+      appendSourceLinks(content, result == null ? void 0 : result.sources);
       if ((result == null ? void 0 : result.kind) === "ai") {
         content.append(documentRef.createElement("br"));
         const note = documentRef.createElement("small");
@@ -47923,6 +47962,12 @@ This typically indicates that your device does not have a healthy Internet conne
     }
     function updateSendButton() {
       sendButton.disabled = sending || !input.value.trim() || [...input.value].length > MAX_QUESTION_LENGTH;
+      if (localMode) localMode.disabled = sending;
+      if (cloudConsent) cloudConsent.disabled = sending;
+    }
+    function resetModeToLocal() {
+      if (localMode) localMode.checked = true;
+      if (cloudConsent) cloudConsent.checked = false;
     }
     function cancelCurrentRequest() {
       requestGeneration += 1;
@@ -47966,7 +48011,7 @@ This typically indicates that your device does not have a healthy Internet conne
     function openDialog() {
       if (!dialog.open) dialog.showModal();
       if (!welcomed) {
-        appendMessage("assistant", GREETING);
+        appendMessage("assistant", GREETING, { sources: GUIDANCE_SOURCES, includeCloudPolicy: true });
         welcomed = true;
       }
       void prepareAssistant();
@@ -47975,7 +48020,7 @@ This typically indicates that your device does not have a healthy Internet conne
     fab.addEventListener("click", openDialog);
     closeButton.addEventListener("click", () => dialog.close());
     dialog.addEventListener("close", () => {
-      if (cloudConsent) cloudConsent.checked = false;
+      resetModeToLocal();
       cancelCurrentRequest();
     });
     dialog.addEventListener("click", (event) => {
@@ -47987,8 +48032,9 @@ This typically indicates that your device does not have a healthy Internet conne
       if (sending) return;
       const question = input.value.trim();
       if (!question || [...question].length > MAX_QUESTION_LENGTH) return;
-      const allowCloud = (cloudConsent == null ? void 0 : cloudConsent.checked) === true;
-      if (cloudConsent) cloudConsent.checked = false;
+      const mode = (cloudConsent == null ? void 0 : cloudConsent.checked) === true ? "cloud" : "local";
+      const allowCloud = mode === "cloud";
+      resetModeToLocal();
       const requestId = ++requestGeneration;
       const requestController = typeof AbortController === "function" ? new AbortController() : null;
       activeRequestController = requestController;
@@ -47997,7 +48043,7 @@ This typically indicates that your device does not have a healthy Internet conne
       appendMessage("user", question);
       input.value = "";
       updateCharacterCount();
-      if (status) status.textContent = allowCloud ? "جارٍ البحث محليًا ثم السحابي بموافقتك… · Ricerca locale e poi cloud con consenso…" : "جارٍ البحث في الإجابات المحلية فقط… · Ricerca locale…";
+      if (status) status.textContent = allowCloud ? "جارٍ إرسال هذا السؤال إلى Pollinations لإنشاء مسودة… · Invio di questa domanda a Pollinations per generare una bozza…" : "جارٍ البحث في الإجابات المحلية فقط… · Ricerca locale…";
       const pending = appendMessage("assistant", "جارٍ البحث… · Ricerca…");
       pending.dataset.state = "pending";
       pending.setAttribute("aria-busy", "true");
@@ -48006,7 +48052,7 @@ This typically indicates that your device does not have a healthy Internet conne
       try {
         const ready = await assistant.initLegalAssistant();
         if (requestId !== requestGeneration || !dialog.open) return;
-        const options = { allowCloud };
+        const options = { mode, allowCloud };
         if (requestController) options.signal = requestController.signal;
         const result = ready ? await assistant.askLegalAssistant(question, options) : NOT_READY_MESSAGE;
         if (requestId !== requestGeneration || !dialog.open) return;

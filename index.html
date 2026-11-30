@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="ltr" data-app-version="81">
+<html lang="ar" dir="ltr" data-app-version="82">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,7 +9,7 @@
   <title>Patente B بالعربي | Italiano · العربية</title>
   <link rel="icon" href="/app-icon-192.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="/app-icon-192.png" sizes="192x192">
-  <link rel="manifest" href="/manifest.webmanifest?v=81" crossorigin="use-credentials">
+  <link rel="manifest" href="/manifest.webmanifest?v=82" crossorigin="use-credentials">
   <link rel="preload" href="/fonts/Cairo-Variable.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="/src/styles.css?v=20261025.6">
   <link rel="stylesheet" href="/src/rebuild.css?v=20261122.1">
@@ -25,7 +25,7 @@
   <link rel="stylesheet" href="/src/v57-learning-path.css?v=62">
   <link rel="stylesheet" href="/src/v64-ui-fixes.css?v=64">
   <link rel="stylesheet" href="/src/account-ui.css?v=34">
-  <link rel="stylesheet" href="/src/legal-assistant.css?v=81">
+  <link rel="stylesheet" href="/src/legal-assistant.css?v=82">
 </head>
 <body data-audio-backend="android-native">
   <div class="app-shell">
@@ -159,21 +159,16 @@
         <h2 id="legalAssistantTitle" class="legal-assistant-heading"><span lang="it" dir="ltr">Assistente legale</span><small lang="ar" dir="rtl">المساعد القانوني</small></h2>
         <button id="legalAssistantClose" class="legal-assistant-close" type="button" aria-label="Chiudi · إغلاق">×</button>
       </header>
-      <details class="legal-assistant-disclaimer">
-        <summary><span lang="ar" dir="rtl">معلومات مهمة: مساعد تعليمي؛ الإجابات السحابية مسودات. تفاصيل الخصوصية</span><span lang="it" dir="ltr">Info: assistente didattico; risposte cloud in bozza. Dettagli privacy</span></summary>
-        <div class="legal-assistant-disclaimer-details">
-          <p><span lang="ar" dir="rtl">مساعد تعليمي غير رسمي. الإجابات المحلية الموثقة تغطي السرعة والأفضلية، ويُضاف تعريف الوقوف المؤقت والمطوّل من المادة 157 ومصدره. الإجابات السحابية مسودات غير موثقة قانونيًا.</span><span lang="it" dir="ltr">Assistente didattico non ufficiale. Le risposte locali documentate coprono velocità e precedenza; è aggiunta la definizione di fermata e sosta dell’art. 157 con fonte. Le risposte cloud sono bozze non verificate sul piano legale.</span></p>
-          <p><span lang="ar" dir="rtl">إذا لم توجد إجابة محلية، لن يُرسل السؤال إلى Pollinations إلا بموافقتك لهذا السؤال. يستخدم التطبيق الواجهة الكلاسيكية العامة التي لا تتطلب حسابًا أو مفتاحًا؛ الواجهة الحالية تتطلب مفتاحًا. قد تتغير الخدمة أو تفرض حدودًا، ولا يوجد ضمان لاستمرارها أو لمعالجة البيانات داخل المنطقة الاقتصادية الأوروبية. عند الإرسال، ينتقل نص السؤال إلى خدمة خارجية وقد تُسجّل بيانات الطلب أو يُمرر إلى مزودي نماذج؛ لا تكتب أسماءً أو معلومات شخصية أو حساسة. الإجابة السحابية مسودة غير موثقة قانونيًا. راجع <a href="https://pollinations.ai/privacy" target="_blank" rel="noopener noreferrer">سياسة الخصوصية</a> و<a href="https://pollinations.ai/terms" target="_blank" rel="noopener noreferrer">الشروط</a>.</span><span lang="it" dir="ltr">Se manca una risposta locale, la domanda sarà inviata a Pollinations solo con il tuo consenso per quella domanda. L’app usa la vecchia interfaccia Free API Classic, senza account o chiave; l’API attuale richiede una chiave. Il servizio può cambiare, imporre limiti o diventare indisponibile e non garantisce il trattamento esclusivamente nello SEE. Se invii, il testo raggiunge un servizio esterno; i metadati della richiesta possono essere registrati e le domande possono passare a provider di modelli. Non inserire nomi o dati personali/sensibili. La risposta cloud è una bozza non verificata sul piano legale. Consulta <a href="https://pollinations.ai/privacy" target="_blank" rel="noopener noreferrer">Privacy</a> e <a href="https://pollinations.ai/terms" target="_blank" rel="noopener noreferrer">Termini</a>.</span></p>
-        </div>
-      </details>
       <div id="legalAssistantHistory" class="legal-assistant-history" role="log" aria-live="polite" aria-relevant="additions text" aria-busy="false" aria-label="Chat history · سجل المحادثة"></div>
       <p id="legalAssistantStatus" class="legal-assistant-status sr-only" role="status" aria-live="polite"></p>
       <form id="legalAssistantForm" class="legal-assistant-form">
         <label class="sr-only" for="legalAssistantInput">اكتب سؤالًا عن قواعد المرور الإيطالية</label>
-        <div class="legal-assistant-cloud-consent">
-          <input id="legalAssistantCloudConsent" type="checkbox" autocomplete="off">
-          <label for="legalAssistantCloudConsent"><span lang="ar" dir="rtl">أوافق على إرسال هذا السؤال إلى Pollinations إذا لم توجد إجابة محلية؛ لن يُرسل دون تحديد هذا الخيار.</span><span lang="it" dir="ltr">Acconsento all’invio di questa domanda a Pollinations se non esiste una risposta locale; senza selezionare questa casella non verrà inviata.</span></label>
-        </div>
+        <fieldset class="legal-assistant-mode-switch" aria-describedby="legalAssistantModeDescription">
+          <legend class="sr-only"><span lang="ar" dir="rtl">اختر الوضع لهذا السؤال فقط</span><span lang="it" dir="ltr">Scegli la modalità per questa domanda</span></legend>
+          <label class="legal-assistant-mode-option" for="legalAssistantLocalMode"><input id="legalAssistantLocalMode" type="radio" name="legalAssistantMode" value="local" checked autocomplete="off"><span><b lang="ar" dir="rtl">محلي</b><small lang="it" dir="ltr">Locale</small></span></label>
+          <label class="legal-assistant-mode-option" for="legalAssistantCloudConsent"><input id="legalAssistantCloudConsent" type="radio" name="legalAssistantMode" value="cloud" autocomplete="off"><span><b lang="ar" dir="rtl">سحابي · إرسال</b><small lang="it" dir="ltr">Cloud</small></span></label>
+        </fieldset>
+        <p id="legalAssistantModeDescription" class="sr-only"><span lang="ar" dir="rtl">اختيار السحابي يرسل نص هذا السؤال إلى Pollinations بموافقتك لهذا السؤال فقط، ثم يعود الاختيار إلى المحلي.</span><span lang="it" dir="ltr">Scegliendo Cloud, questa domanda viene inviata a Pollinations solo con il tuo consenso; poi si torna alla modalità locale.</span></p>
         <textarea id="legalAssistantInput" class="legal-assistant-input" maxlength="200" rows="3" placeholder="اكتب سؤالك · Scrivi la tua domanda" aria-describedby="legalAssistantCharacterCount" required></textarea>
         <small id="legalAssistantCharacterCount" class="legal-assistant-character-count" aria-live="polite">0/200</small>
         <button id="legalAssistantSend" class="legal-assistant-send" type="submit" disabled><span lang="it">Invia</span><small lang="ar">إرسال</small></button>
@@ -181,7 +176,7 @@
     </section>
   </dialog>
   <script id="bootGuard"></script>
-<script defer src="/runtime-config.js?v=81"></script>
-<script id="appBundle" defer src="/app.bundle.js?v=81"></script>
+<script defer src="/runtime-config.js?v=82"></script>
+<script id="appBundle" defer src="/app.bundle.js?v=82"></script>
 </body>
 </html>

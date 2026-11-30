@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patente-ar-v81-native-tts-1-local-legal-1';
+const CACHE_NAME = 'patente-ar-v82-native-tts-1-local-legal-1';
 const FETCH_TIMEOUT_MS = 10000;
 const SHELL = [
   '/',

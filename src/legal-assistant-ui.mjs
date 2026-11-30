@@ -1,11 +1,16 @@
 import {askLegalAssistant, initLegalAssistant, MAX_QUESTION_LENGTH} from './legal-assistant.mjs';
 
-const GREETING = 'أهلًا! أبدأ بالإجابات المحلية ذات المصادر. إذا لم أجد جوابًا محليًا، لن أرسل السؤال إلى أي خدمة خارجية إلا بعد تفعيل موافقة الإرسال. · Ciao! Inizio dalle risposte locali con fonti. Se non trovo una risposta locale, non invierò la domanda a un servizio esterno senza il tuo consenso.';
+const GREETING = 'أهلًا. أبحث أولًا في قاعدة محلية ثنائية اللغة محدودة (السرعة، والأولوية، وتعريف fermata/sosta)، وأعرض المصدر الرسمي عند توفره. لا يوجد بحث ويب حي أو تحقق آلي شامل من كل تعديل. لن أرسل السؤال إلى أي خدمة خارجية إلا بعد تفعيل موافقة الإرسال باختيار «سحابي» لهذا السؤال. ينتج Pollinations مسودة غير موثقة وقد تخطئ. قد تسجل الخدمة الطلب أو تمرره إلى مزودين آخرين، ولا تضمن مكان المعالجة أو استمرار الخدمة؛ لا تكتب بيانات شخصية وراجع روابط الخصوصية أدناه.\n\nCiao. Controllo prima una base locale bilingue limitata (velocità, precedenza e definizioni di fermata/sosta) e mostro la fonte ufficiale quando disponibile. Non faccio ricerche web in tempo reale né verifico automaticamente ogni modifica. Non invierò la domanda a un servizio esterno senza il consenso attivato scegliendo «Cloud» per questa domanda. Pollinations genera una bozza non verificata che può contenere errori. Il servizio può registrare o inoltrare la richiesta e non garantisce la sede del trattamento o la continuità. Non inserire dati personali e controlla il testo ufficiale vigente prima di farvi affidamento.';
 const NOT_READY_MESSAGE = 'المساعد المحلي غير متاح الآن. لم يُرسل سؤالك إلى أي خدمة. · L’assistente locale non è disponibile. La domanda non è stata inviata ad alcun servizio.';
 const REQUEST_ERROR_MESSAGE = 'تعذر الحصول على إجابة الآن. · Non è stato possibile ottenere una risposta.';
 const REQUEST_CANCELLED_MESSAGE = 'أُلغي الطلب عند إغلاق المحادثة. · Richiesta annullata alla chiusura della chat.';
 const CLOUD_DRAFT_NOTICE = 'مسودة مولّدة من خدمة خارجية، وليست إجابة قانونية موثقة؛ تحقّق من النص الرسمي الحالي قبل الاعتماد عليها. · Bozza generata da un servizio esterno, non è una risposta legale verificata; controlla il testo ufficiale vigente prima di farvi affidamento.';
-const ALLOWED_SOURCE_HOSTS = new Set(['www.normattiva.it', 'normattiva.it', 'aci.gov.it', 'www.aci.it']);
+const GUIDANCE_SOURCES = Object.freeze([
+  {name: 'Normattiva — النص الساري · testo vigente', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285!vig=', reference: 'الصفحة تعرض النص ساريًا حتى 22/11/2026؛ آخر تحديث منشور 24/04/2026'},
+  {name: 'Gazzetta Ufficiale — Codice della Strada', url: 'https://www.gazzettaufficiale.it/sommario/codici/strada', reference: 'النص المنشور الرسمي'},
+  {name: 'ACI — Art. 145', url: 'https://aci.gov.it/codice-della-strada/art-145/', reference: 'تحديث الصفحة: 21/10/2026'}
+]);
+const ALLOWED_SOURCE_HOSTS = new Set(['www.normattiva.it', 'normattiva.it', 'aci.gov.it', 'www.aci.it', 'www.gazzettaufficiale.it']);
 
 function isArabic(text) {
   return /[\u0600-\u06ff]/u.test(text);
@@ -30,6 +35,7 @@ export function initializeLegalAssistantUI({
   const closeButton = documentRef?.querySelector('#legalAssistantClose');
   const form = documentRef?.querySelector('#legalAssistantForm');
   const input = documentRef?.querySelector('#legalAssistantInput');
+  const localMode = documentRef?.querySelector('#legalAssistantLocalMode');
   const cloudConsent = documentRef?.querySelector('#legalAssistantCloudConsent');
   const sendButton = documentRef?.querySelector('#legalAssistantSend');
   const history = documentRef?.querySelector('#legalAssistantHistory');
@@ -51,7 +57,40 @@ export function initializeLegalAssistantUI({
     history.scrollTop = history.scrollHeight;
   }
 
-  function appendMessage(role, text) {
+  function appendSourceLinks(content, sources) {
+    for (const source of Array.isArray(sources) ? sources : []) {
+      const href = safeSourceUrl(source?.url);
+      if (!href || typeof source?.name !== 'string' || !source.name.trim()) continue;
+      content.append(documentRef.createElement('br'));
+      const link = documentRef.createElement('a');
+      link.href = href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = `المصدر · Fonte: ${source.name}${source.reference ? ` (${source.reference})` : ''}`;
+      content.append(link);
+    }
+  }
+
+  function appendCloudPolicyLinks(content) {
+    content.append(documentRef.createElement('br'));
+    const note = documentRef.createElement('small');
+    note.textContent = 'سياسة Pollinations وشروطها · Informativa e termini Pollinations: ';
+    content.append(note);
+    for (const policy of [
+      {label: 'الخصوصية · Privacy', href: 'https://pollinations.ai/privacy'},
+      {label: 'الشروط · Termini', href: 'https://pollinations.ai/terms'}
+    ]) {
+      content.append(documentRef.createElement('br'));
+      const link = documentRef.createElement('a');
+      link.href = policy.href;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.textContent = policy.label;
+      content.append(link);
+    }
+  }
+
+  function appendMessage(role, text, {sources = [], includeCloudPolicy = false} = {}) {
     const message = documentRef.createElement('article');
     message.className = `legal-assistant-message is-${role}`;
     message.dataset.role = role;
@@ -64,6 +103,8 @@ export function initializeLegalAssistantUI({
     content.dir = 'auto';
     content.textContent = text;
     message.append(label, content);
+    appendSourceLinks(content, sources);
+    if (includeCloudPolicy) appendCloudPolicyLinks(content);
     history.append(message);
     scrollToLatest();
     return message;
@@ -77,18 +118,7 @@ export function initializeLegalAssistantUI({
     content.lang = isArabic(safeAnswer) ? 'ar' : 'it';
     message.dataset.state = result?.kind === 'unavailable' || result?.kind === 'error' ? 'error' : 'complete';
     message.setAttribute('aria-busy', 'false');
-    const sources = Array.isArray(result?.sources) ? result.sources : [];
-    for (const source of sources) {
-      const href = safeSourceUrl(source?.url);
-      if (!href || typeof source?.name !== 'string' || !source.name.trim()) continue;
-      content.append(documentRef.createElement('br'));
-      const link = documentRef.createElement('a');
-      link.href = href;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      link.textContent = `المصدر · Fonte: ${source.name}${source.reference ? ` (${source.reference})` : ''}`;
-      content.append(link);
-    }
+    appendSourceLinks(content, result?.sources);
     if (result?.kind === 'ai') {
       content.append(documentRef.createElement('br'));
       const note = documentRef.createElement('small');
@@ -101,6 +131,13 @@ export function initializeLegalAssistantUI({
 
   function updateSendButton() {
     sendButton.disabled = sending || !input.value.trim() || [...input.value].length > MAX_QUESTION_LENGTH;
+    if (localMode) localMode.disabled = sending;
+    if (cloudConsent) cloudConsent.disabled = sending;
+  }
+
+  function resetModeToLocal() {
+    if (localMode) localMode.checked = true;
+    if (cloudConsent) cloudConsent.checked = false;
   }
 
   function cancelCurrentRequest() {
@@ -145,7 +182,7 @@ export function initializeLegalAssistantUI({
   function openDialog() {
     if (!dialog.open) dialog.showModal();
     if (!welcomed) {
-      appendMessage('assistant', GREETING);
+      appendMessage('assistant', GREETING, {sources: GUIDANCE_SOURCES, includeCloudPolicy: true});
       welcomed = true;
     }
     void prepareAssistant();
@@ -155,7 +192,7 @@ export function initializeLegalAssistantUI({
   fab.addEventListener('click', openDialog);
   closeButton.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
-    if (cloudConsent) cloudConsent.checked = false;
+    resetModeToLocal();
     cancelCurrentRequest();
   });
   dialog.addEventListener('click', event => {
@@ -168,8 +205,9 @@ export function initializeLegalAssistantUI({
     const question = input.value.trim();
     if (!question || [...question].length > MAX_QUESTION_LENGTH) return;
 
-    const allowCloud = cloudConsent?.checked === true;
-    if (cloudConsent) cloudConsent.checked = false;
+    const mode = cloudConsent?.checked === true ? 'cloud' : 'local';
+    const allowCloud = mode === 'cloud';
+    resetModeToLocal();
     const requestId = ++requestGeneration;
     const requestController = typeof AbortController === 'function' ? new AbortController() : null;
     activeRequestController = requestController;
@@ -179,7 +217,7 @@ export function initializeLegalAssistantUI({
     input.value = '';
     updateCharacterCount();
     if (status) status.textContent = allowCloud
-      ? 'جارٍ البحث محليًا ثم السحابي بموافقتك… · Ricerca locale e poi cloud con consenso…'
+      ? 'جارٍ إرسال هذا السؤال إلى Pollinations لإنشاء مسودة… · Invio di questa domanda a Pollinations per generare una bozza…'
       : 'جارٍ البحث في الإجابات المحلية فقط… · Ricerca locale…';
     const pending = appendMessage('assistant', 'جارٍ البحث… · Ricerca…');
     pending.dataset.state = 'pending';
@@ -189,7 +227,7 @@ export function initializeLegalAssistantUI({
     try {
       const ready = await assistant.initLegalAssistant();
       if (requestId !== requestGeneration || !dialog.open) return;
-      const options = {allowCloud};
+      const options = {mode, allowCloud};
       if (requestController) options.signal = requestController.signal;
       const result = ready ? await assistant.askLegalAssistant(question, options) : NOT_READY_MESSAGE;
       if (requestId !== requestGeneration || !dialog.open) return;

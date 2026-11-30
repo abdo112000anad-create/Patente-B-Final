@@ -8,7 +8,7 @@ const MAX_RESPONSE_BYTES = 12_000;
 const EMPTY_MESSAGE = 'اكتب سؤالك أولًا. · Scrivi prima la tua domanda.';
 const TOO_LONG_MESSAGE = 'السؤال أطول من الحد المسموح: 200 حرف. · La domanda supera il limite di 200 caratteri.';
 const NOT_FOUND_MESSAGE = 'لا توجد إجابة مطابقة في قاعدة الأسئلة المحلية الحالية؛ لن أخمّن. تغطي القاعدة الموثقة السرعة والأفضلية عند التقاطعات، مع تعريف محلي موثق للتوقف المؤقت والوقوف. · Non trovo una risposta corrispondente nella base locale attuale; non indovino. La base verificata copre velocità e precedenza agli incroci, con una definizione locale documentata di fermata e sosta.';
-const CONSENT_MESSAGE = 'لا توجد إجابة موثقة محليًا لهذا السؤال. لم يُرسل السؤال. إذا رغبت، فعّل مربع الموافقة لإرساله إلى Pollinations. · Non trovo una risposta locale verificata. La domanda non è stata inviata. Se vuoi, seleziona la casella di consenso per inviarla a Pollinations.';
+const CONSENT_MESSAGE = 'لم يُرسل السؤال إلى Pollinations. اختر الوضع السحابي لهذا السؤال فقط إذا رغبت في إرسال نصه إلى الخدمة. · La domanda non è stata inviata a Pollinations. Se vuoi inviarla, scegli la modalità Cloud per questa domanda.';
 const CLOUD_UNAVAILABLE_MESSAGE = 'تعذر الوصول إلى Pollinations الآن؛ لم أتمكن من الحصول على مسودة سحابية. · Pollinations non è raggiungibile al momento; non è stato possibile ottenere una bozza cloud.';
 const CLOUD_PROMPT_PREFIX = 'Sei un assistente didattico per il Codice della Strada italiano. Non sei un consulente legale. Rispondi in modo breve e prudente. Se la domanda è in arabo, rispondi prima in arabo e poi in italiano. Non inventare norme o numeri di articolo; se non sei sicuro, dichiaralo e invita a controllare la fonte ufficiale vigente. Domanda: ';
 
@@ -112,9 +112,20 @@ export function createLegalAssistantService({
     try { return await localAssistant.initLegalAssistant() === true; } catch { return false; }
   }
 
-  async function askLegalAssistant(userQuestion, {allowCloud = false, signal} = {}) {
-    const localResult = await localAssistant.askLegalAssistant(userQuestion);
-    if (localResult?.kind !== 'not-found') return localResult;
+  async function askLegalAssistant(userQuestion, {allowCloud = false, signal, mode} = {}) {
+    if (mode === 'cloud') {
+      const question = typeof userQuestion === 'string' ? userQuestion.trim() : '';
+      if (!question) return {kind: 'invalid', answer: EMPTY_MESSAGE, sources: []};
+      if ([...question].length > MAX_QUESTION_LENGTH) {
+        return {kind: 'invalid', answer: TOO_LONG_MESSAGE, sources: []};
+      }
+      if (allowCloud !== true) {
+        return {kind: 'consent-required', answer: CONSENT_MESSAGE, sources: []};
+      }
+    } else {
+      const localResult = await localAssistant.askLegalAssistant(userQuestion);
+      if (mode === 'local' || localResult?.kind !== 'not-found') return localResult;
+    }
     if (allowCloud !== true) {
       return {kind: 'consent-required', answer: CONSENT_MESSAGE, sources: []};
     }

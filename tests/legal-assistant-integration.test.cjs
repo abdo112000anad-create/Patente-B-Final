@@ -6,7 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('legal assistant stays on Android study screens and requires per-question cloud consent', () => {
+test('legal assistant stays on Android study screens and offers explicit per-question local/cloud modes', () => {
   const app = read('src/app.js');
   const ui = read('src/legal-assistant-ui.mjs');
   const assistant = read('src/legal-assistant.mjs');
@@ -18,18 +18,25 @@ test('legal assistant stays on Android study screens and requires per-question c
   assert.match(ui, /assistant\.askLegalAssistant\(question, options\)/u);
   assert.match(ui, /options\.signal = requestController\.signal/u);
   assert.match(ui, /result\?\.kind === 'ai'/u);
-  assert.match(html, /id="legalAssistantCloudConsent" type="checkbox"/u);
-  assert.match(html, /pollinations\.ai\/privacy/u);
+  assert.match(html, /id="legalAssistantLocalMode" type="radio"[^>]*checked/u);
+  assert.match(html, /id="legalAssistantCloudConsent" type="radio"/u);
+  assert.match(ui, /const mode = cloudConsent\?\.checked === true \? 'cloud' : 'local'/u);
+  assert.match(ui, /resetModeToLocal\(\)/u);
+  assert.match(ui, /mode === 'cloud'/u);
+  assert.match(ui, /https:\/\/pollinations\.ai\/privacy/u);
+  assert.match(ui, /https:\/\/pollinations\.ai\/terms/u);
   assert.match(assistant, /text\.pollinations\.ai/u);
   assert.match(ui, /fab\.hidden = !visible \|\| !available/u);
 });
 
-test('active assistant answers locally first and only uses the public endpoint after consent', () => {
+test('local mode stays offline; explicit cloud mode uses the public endpoint only after per-question consent', () => {
   const assistant = read('src/legal-assistant.mjs');
   const ui = read('src/legal-assistant-ui.mjs');
   assert.match(assistant, /findLocalLegalAnswer/u);
   assert.match(assistant, /kind: 'not-found'/u);
   assert.match(assistant, /localResult\?\.kind !== 'not-found'/u);
+  assert.match(assistant, /mode === 'local'/u);
+  assert.match(assistant, /mode === 'cloud'/u);
   assert.match(assistant, /allowCloud !== true/u);
   assert.match(assistant, /https:\/\/text\.pollinations\.ai\//u);
   assert.match(assistant, /credentials: 'omit'/u);

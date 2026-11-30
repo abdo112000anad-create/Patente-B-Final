@@ -1,7 +1,7 @@
 {
-  "version": 81,
-  "entry": "/app.bundle.js?v=81",
-  "bundleSha256": "d2c166690a054a13b9727d0bc185304df7536328cc73371849b8bf5b074d1795",
+  "version": 82,
+  "entry": "/app.bundle.js?v=82",
+  "bundleSha256": "4db47b6d739c915643149565138b1969d1b1d5520c05ea4a1716a38f61be46ca",
   "lessonsSha256": "9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8",
   "lessonSupportSha256": "8d4246875ece7151bfb1ae712f837e130ec2cfa80fb014864be210ef58941748",
   "questionBankSha256": "1c2a5bc1891eb7d57754c77416f54aa7d93610dd725d31059ddad525e2154386",

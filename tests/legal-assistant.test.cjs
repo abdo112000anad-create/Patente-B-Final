@@ -22,6 +22,38 @@ test('uses cited local answers first and makes no network request for covered qu
   assert.equal(fetchCalls, 0);
 });
 
+test('explicit local mode never sends an unmatched question even if a caller passes cloud consent', async () => {
+  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  let fetchCalls = 0;
+  const service = createLegalAssistantService({fetchImpl: async () => { fetchCalls++; return mockTextResponse(); }});
+  const result = await service.askLegalAssistant('Domanda didattica non coperta?', {mode: 'local', allowCloud: true});
+  assert.equal(result.kind, 'not-found');
+  assert.match(result.answer, /لن أخمّن|non indovino/u);
+  assert.equal(fetchCalls, 0);
+});
+
+test('explicit cloud mode requires consent and calls Pollinations even when a local answer exists', async () => {
+  const {createLegalAssistantService, POLLINATIONS_ENDPOINT} = await import('../src/legal-assistant.mjs');
+  const calls = [];
+  const service = createLegalAssistantService({fetchImpl: async (url, init) => {
+    calls.push({url, init});
+    return mockTextResponse();
+  }});
+  const coveredQuestion = 'A chi bisogna dare la precedenza agli incroci?';
+  const denied = await service.askLegalAssistant(coveredQuestion, {mode: 'cloud'});
+  assert.equal(denied.kind, 'consent-required');
+  assert.equal(calls.length, 0);
+
+  const allowed = await service.askLegalAssistant(coveredQuestion, {mode: 'cloud', allowCloud: true});
+  assert.equal(allowed.kind, 'ai');
+  assert.equal(allowed.verified, false);
+  assert.equal(allowed.sources.length, 0);
+  assert.equal(calls.length, 1);
+  assert.ok(calls[0].url.startsWith(POLLINATIONS_ENDPOINT));
+  assert.match(decodeURIComponent(calls[0].url.slice(POLLINATIONS_ENDPOINT.length)), /precedenza agli incroci/u);
+  assert.equal(calls[0].init.credentials, 'omit');
+});
+
 test('requires per-question consent before sending an unmatched question to Pollinations', async () => {
   const {createLegalAssistantService, POLLINATIONS_ENDPOINT} = await import('../src/legal-assistant.mjs');
   const calls = [];
@@ -131,7 +163,7 @@ test('active assistant source contains no legacy proxy path or server credential
   assert.doesNotMatch(`${assistant}\n${app}`, /createLegalProxyClient|NativeLegalAssistantProxy|configureLegalAssistantProxy|Authorization:\s*Bearer/u);
 });
 
-test('the chat UI is dark, Android-only, consent-based, bounded, and does not store chat history', () => {
+test('the chat UI is dark, Android-only, mode-based, bounded, and does not store chat history', () => {
   const html = read('index.html');
   const css = read('src/legal-assistant.css');
   const ui = read('src/legal-assistant-ui.mjs');
@@ -139,7 +171,8 @@ test('the chat UI is dark, Android-only, consent-based, bounded, and does not st
   assert.match(html, /id="legalAssistantDialog"[^>]*aria-labelledby="legalAssistantTitle"/u);
   assert.match(html, /id="legalAssistantTitle"[^>]*>[\s\S]*?المساعد القانوني/u);
   assert.match(html, /id="legalAssistantHistory"[^>]*role="log"/u);
-  assert.match(html, /id="legalAssistantCloudConsent" type="checkbox"/u);
+  assert.match(html, /id="legalAssistantLocalMode" type="radio"[^>]*checked/u);
+  assert.match(html, /id="legalAssistantCloudConsent" type="radio"/u);
   assert.match(html, /id="legalAssistantInput"[^>]*maxlength="200"/u);
   assert.match(ui, /history\.setAttribute\('aria-busy', 'false'\)/u);
   assert.match(ui, /scrollToLatest\(\)/u);
@@ -148,7 +181,7 @@ test('the chat UI is dark, Android-only, consent-based, bounded, and does not st
   assert.match(ui, /result\?\.kind === 'ai'/u);
   assert.match(ui, /setVisible\(visible\)/u);
   assert.match(css, /background:\s*#1e293b/u);
-  assert.match(css, /legal-assistant-cloud-consent/u);
+  assert.match(css, /legal-assistant-mode-switch/u);
   assert.match(css, /#10b981/u);
   assert.doesNotMatch(ui, /localStorage|sessionStorage/u);
 });
