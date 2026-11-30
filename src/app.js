@@ -637,7 +637,7 @@ function render(view,options={}){
   stopTimer();stopSpeech();currentView=view;
   if(view!=='quiz'&&view!=='result')quiz=null;
   setActiveNav(view);
-  legalAssistantUI.setHomeVisible(view === 'lessons');
+  legalAssistantUI.setVisible(view === 'lessons' || view === 'lesson');
   if(view==='home'||view==='lessons')main.innerHTML=homePage();
   else if(view==='lesson'){
     currentLessonId=options.moduleId||currentLessonId;

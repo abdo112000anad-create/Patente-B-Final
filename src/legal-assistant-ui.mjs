@@ -36,7 +36,7 @@ export function initializeLegalAssistantUI({
   const status = documentRef?.querySelector('#legalAssistantStatus');
   const characterCount = documentRef?.querySelector('#legalAssistantCharacterCount');
   if (!fab || !dialog || !closeButton || !form || !input || !sendButton || !history) {
-    return {setHomeVisible() {}};
+    return {setVisible() {}};
   }
 
   let sending = false;
@@ -191,7 +191,7 @@ export function initializeLegalAssistantUI({
 
   updateCharacterCount();
   return {
-    setHomeVisible(visible) {
+    setVisible(visible) {
       let available = false;
       try { available = isAvailable() === true; } catch {}
       fab.hidden = !visible || !available;

@@ -47854,7 +47854,7 @@ This typically indicates that your device does not have a healthy Internet conne
     const status = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantStatus");
     const characterCount = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantCharacterCount");
     if (!fab || !dialog || !closeButton || !form || !input || !sendButton || !history) {
-      return { setHomeVisible() {
+      return { setVisible() {
       } };
     }
     let sending = false;
@@ -47999,7 +47999,7 @@ This typically indicates that your device does not have a healthy Internet conne
     });
     updateCharacterCount();
     return {
-      setHomeVisible(visible) {
+      setVisible(visible) {
         let available = false;
         try {
           available = isAvailable() === true;
@@ -49189,7 +49189,7 @@ This typically indicates that your device does not have a healthy Internet conne
     currentView = view;
     if (view !== "quiz" && view !== "result") quiz = null;
     setActiveNav(view);
-    legalAssistantUI.setHomeVisible(view === "lessons");
+    legalAssistantUI.setVisible(view === "lessons" || view === "lesson");
     if (view === "home" || view === "lessons") main.innerHTML = homePage();
     else if (view === "lesson") {
       currentLessonId = options.moduleId || currentLessonId;

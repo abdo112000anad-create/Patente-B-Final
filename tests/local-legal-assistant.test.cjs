@@ -122,10 +122,10 @@ test('offline package contains the database, and the service worker validates an
   assert.equal(release.localLegalDatabaseSha256, require('node:crypto').createHash('sha256').update(database).digest('hex'));
 });
 
-test('assistant UI exposes source links only from the trusted legal source hosts and stays off home', () => {
+test('assistant UI appears on course and lesson screens, stays off home, and limits source links to trusted hosts', () => {
   const app = fs.readFileSync(path.join(root, 'src/app.js'), 'utf8');
   const ui = fs.readFileSync(path.join(root, 'src/legal-assistant-ui.mjs'), 'utf8');
-  assert.match(app, /legalAssistantUI\.setHomeVisible\(view === 'lessons'\)/u);
+  assert.match(app, /legalAssistantUI\.setVisible\(view === 'lessons' \|\| view === 'lesson'\)/u);
   assert.match(ui, /new Set\(\['www\.normattiva\.it', 'normattiva\.it', 'aci\.gov\.it', 'www\.aci\.it'\]\)/u);
   assert.match(ui, /link\.rel = 'noopener noreferrer'/u);
   assert.match(ui, /content\.append\(link\)/u);

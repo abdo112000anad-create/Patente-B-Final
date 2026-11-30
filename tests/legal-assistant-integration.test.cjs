@@ -12,8 +12,8 @@ test('legal assistant stays on Android study screens and requires per-question c
   const assistant = read('src/legal-assistant.mjs');
   const html = read('index.html');
   assert.match(app, /initializeLegalAssistantUI\(\{isAvailable:\(\)=>Capacitor\.isNativePlatform\(\)&&Capacitor\.getPlatform\(\)==='android'\}\)/u);
-  assert.match(app, /legalAssistantUI\.setHomeVisible\(view === 'lessons'\)/u);
-  assert.doesNotMatch(app, /setHomeVisible\(view === 'home'/u);
+  assert.match(app, /legalAssistantUI\.setVisible\(view === 'lessons' \|\| view === 'lesson'\)/u);
+  assert.doesNotMatch(app, /legalAssistantUI\.setVisible\(view === 'home'/u);
   assert.match(ui, /legalAssistantCloudConsent/u);
   assert.match(ui, /assistant\.askLegalAssistant\(question, options\)/u);
   assert.match(ui, /options\.signal = requestController\.signal/u);
