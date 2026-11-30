@@ -42,7 +42,7 @@ test('v64 context corrections are traceable candidates and remain flagged for hu
   assert.equal(questions.questions.filter(row => /\babbagliamento\b/iu.test(row.it)).length, 2);
   assert.equal(dictionary.metadata.question_bank_context_correction_candidates, 3);
   assert.equal(dictionary.metadata.counts_by_status.contextual_candidate_needs_review, 3);
-  assert.equal(dictionary.metadata.review_required_entries, 5248);
+  assert.equal(dictionary.metadata.review_required_entries, 5243);
   const expected = {
     frenare: { arabic: 'يفرمل / يكبح', source: /Cambridge/u },
     abbagliante: { arabic: 'الضوء العالي / مُبهِر', source: /Reverso/u },

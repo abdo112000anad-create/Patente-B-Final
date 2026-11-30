@@ -1,0 +1,52 @@
+{
+  "danni": {
+    "translation_ar": "أضرار",
+    "source": "question-bank-context-audit-2026-11; Treccani, danno: https://www.treccani.it/vocabolario/danno/; Arabita, plural danni: https://arabita.news/dizionario/1663; Reverso Italian-Arabic: https://dizionario.reverso.net/italiano-arabo/danno; Reverso Arabic-Italian, أضرار: https://dizionario.reverso.net/arabo-italiano/%D8%A3%D8%B6%D8%B1%D8%A7%D8%B1; current app context review: docs/dictionary-audit-v79-2026-11-30.md",
+    "note": "في أسئلة التطبيق: أضرار المركبات والممتلكات والأشخاص والتعويض؛ يختلف التعبير بحسب الجملة. مراجعة سياقية للمشروع وليست موافقة من المالك."
+  },
+  "ridurre": {
+    "translation_ar": "يقلّل / يخفض",
+    "source": "question-bank-context-audit-2026-11; Treccani, ridurre: https://www.treccani.it/vocabolario/ridurre/; Nuovo De Mauro, ridurre: https://dizionario.internazionale.it/parola/ridurre; Arabdict Italian-Arabic: https://www.arabdict.com/it/italian-arabic/ridurre; current app context review: docs/dictionary-audit-v79-2026-11-30.md",
+    "note": "في أسئلة ودروس التطبيق: خفض السرعة أو المخاطر أو الرؤية أو الاستهلاك أو الأثر؛ تتغير الصياغة بحسب الجملة. مراجعة سياقية للمشروع وليست موافقة من المالك."
+  },
+  "provenienti": {
+    "translation_ar": "قادم",
+    "source": "question-bank-context-confirmation-2026-11; Treccani, provenire: https://www.treccani.it/vocabolario/provenire/; Nuovo De Mauro, provenienza: https://dizionario.internazionale.it/parola/provenienza; Reverso Context Italian-Arabic, proveniente: https://context.reverso.net/traduzione/italiano-arabo/proveniente; current app context review: docs/dictionary-audit-v79-2026-11-30.md",
+    "note": "في أسئلة التطبيق: أشخاص أو مركبات قادمة من اتجاه أو مكان؛ تتغير المطابقة بحسب الجملة. مراجعة سياقية للمشروع وليست موافقة من المالك."
+  },
+  "giungendo": {
+    "translation_ar": "عند الوصول (إلى)؛ وفي سياق الاقتراب من التقاطع: عند الاقتراب (من)",
+    "source": "question-bank-context-audit-2026-11; Treccani, giungere (arrivare): https://www.treccani.it/vocabolario/giungere/; Treccani, gerundio: https://www.treccani.it/enciclopedia/gerundio/; Reverso Context Italiano-Arabo, giungendo: https://context.reverso.net/traduzione/italiano-arabo/giungendo; current app context review: docs/dictionary-audit-v79-2026-11-30.md",
+    "note": "في أسئلة التطبيق: عند الوصول إلى التقاطع أو الاقتراب منه بحسب الجملة. مراجعة سياقية للمشروع وليست موافقة من المالك."
+  },
+  "pressione": {
+    "translation_ar": "الضغط",
+    "source": "question-bank-context-confirmation-2026-11; Treccani, pressione: https://www.treccani.it/vocabolario/pressione/; Reverso Context Italiano-Arabo, pressione: https://context.reverso.net/traduzione/italiano-arabo/pressione; current app context review: docs/dictionary-audit-v79-2026-11-30.md",
+    "note": "في أسئلة ودروس التطبيق: ضغط الإطارات والزيت والضغط على جرح، وفق السياق. مراجعة سياقية للمشروع وليست موافقة من المالك."
+  },
+  "aumenta": {
+    "translation_ar": "يزيد / تزداد (بحسب الفاعل والسياق)",
+    "source": "question-bank-context-audit-2026-11; Treccani, aumentare: https://www.treccani.it/vocabolario/aumentare/; Reverso Italian-Arabic: https://dizionario.reverso.net/arabo-italiano/%D9%8A%D8%B2%D9%8A%D8%AF; Reverso Context Italian-Arabic: https://context.reverso.net/traduzione/italiano-arabo/aumentare; Cambridge English-Arabic, increase: https://dictionary.cambridge.org/dictionary/english-arabic/increase; current app context review: docs/dictionary-audit-v79-2026-11-30.md",
+    "note": "في 43 سؤالًا وسياقين دراسيين حاليًا، aumenta صيغة فعل مضارع بمعنى الزيادة؛ يُختار يزيد أو تزداد وفق الفاعل والجملة، وقد تتطلب الصيغة المتعدية تركيبًا مختلفًا. ليست «زيادة» اسمًا ولا مقابلاً آليًا ثابتًا. مراجعة سياقية للمشروع وليست موافقة من المالك."
+  },
+  "principali": {
+    "translation_ar": "رئيسية",
+    "source": "question-bank-context-audit-2026-11; ACI Codice della Strada, art. 2: https://aci.gov.it/codice-della-strada/art-2/; Treccani, principale: https://www.treccani.it/vocabolario/principale/; current app context review: docs/dictionary-audit-v79-2026-11-30.md",
+    "note": "مطابقة وصفية شائعة في سياقات التطبيق الحالية (80 سؤالًا و14 سياقًا دراسيًا)، ومنها strade extraurbane principali. لا يوجد في المصادر ما يثبت أن «رئيسية» اسم عربي رسمي للتصنيف القانوني B؛ يمكن شرح العبارة التعليمية «الطرق خارج المدن من الفئة الرئيسية (B)». مراجعة سياقية للمشروع وليست موافقة من المالك."
+  },
+  "lavori": {
+    "translation_ar": "أعمال / أشغال",
+    "source": "question-bank-context-audit-2026-11; ACI Codice della Strada, art. 21: https://www.aci.it/fileadmin/cds/art-21.php; ACI, regole alla guida: https://aci.gov.it/attivita-e-progetti/educazione-e-sicurezza-stradale/guida-sicura-su-strada/regole-alla-guida/; Treccani, lavoro: https://www.treccani.it/vocabolario/lavoro/; current app context review: docs/dictionary-audit-v79-2026-11-30.md",
+    "note": "تظهر lavori في 37 سؤالًا و3 سياقات دراسية حاليًا. في lavori stradali وlavori in corso الأنسب «أعمال طرق/أشغال جارية»؛ وفي استعمالات أخرى تتغير الصياغة. «الوظائف» ليست مناسبة لهذه السياقات. مراجعة سياقية للمشروع وليست موافقة من المالك."
+  },
+  "titolare": {
+    "translation_ar": "حامل رخصة القيادة",
+    "source": "question-bank-context-audit-2026-11; Treccani, titolare: https://www.treccani.it/vocabolario/titolare1/; Reverso Italian-Arabic: https://dizionario.reverso.net/italiano-arabo/titolare; ACI Codice della Strada, art. 116: https://aci.gov.it/codice-della-strada/art-116/; current app context review: docs/dictionary-audit-v79-2026-11-30.md",
+    "note": "كل السياقات الـ37 الحالية في بنك الأسئلة تتناول حامل رخصة أو فئتها؛ المقابل المقيد «حامل رخصة القيادة» أصلح من «الميّال». خارج هذا النطاق، titolare متعدد المعاني ويحتاج مراجعة بحسب المضاف إليه. مراجعة سياقية للمشروع وليست موافقة من المالك."
+  },
+  "simbolo": {
+    "translation_ar": "رمز",
+    "source": "question-bank-context-audit-2026-11; Treccani, simbolo: https://www.treccani.it/vocabolario/simbolo/; Reverso Context Italian-Arabic: https://context.reverso.net/traduzione/italiano-arabo/simbolo/; current app context review: docs/dictionary-audit-v79-2026-11-30.md",
+    "note": "تظهر simbolo في 70 سؤالًا وسياقين دراسيين حاليًا، وتشير الأمثلة المرفقة إلى رمز مرسوم على مفتاح أو لمبة بيان؛ لذلك أُبقي «رمز» وأثبتت المراجعة لهذا النطاق فقط. قد يلائم «علامة» أو «مؤشر» سياق آخر. مراجعة سياقية للمشروع وليست موافقة من المالك."
+  }
+}

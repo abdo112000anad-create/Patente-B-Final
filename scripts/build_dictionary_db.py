@@ -14,7 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 JSON_PATH = ROOT / "data/italian_arabic_dictionary_lookup.json"
 DB_PATH = ROOT / "android/app/src/main/assets/dictionary.db"
-PROJECT_CONTEXT_REVIEWS_PATH = ROOT / "data/dictionary_context_reviews_v78.json"
+PROJECT_CONTEXT_REVIEWS_PATH = ROOT / "data/dictionary_context_reviews_v79.json"
 APP_VERSION = 64
 EXPECTED_WORD_COUNT = 5336
 
@@ -246,7 +246,7 @@ def main() -> int:
     context_reviews = json.loads(PROJECT_CONTEXT_REVIEWS_PATH.read_text(encoding="utf-8"))
     if payload.get("schema_version") != 1 or not isinstance(rows, list):
         raise SystemExit("Expected schema_version 1 and an entries array")
-    if set(context_reviews) != {"danni", "ridurre", "provenienti", "giungendo", "pressione"}:
+    if set(context_reviews) != {"danni", "ridurre", "provenienti", "giungendo", "pressione", "aumenta", "principali", "lavori", "titolare", "simbolo"}:
         raise SystemExit("Unexpected contextual review entries")
 
     for word, (translation, kind, note) in PROJECT_ADDITIONS.items():
@@ -373,9 +373,9 @@ def main() -> int:
         "entries_with_safe_ui_fallback": sum(bool(str(row.get("ui_fallback_ar") or "").strip()) for row in rows),
         "owner_approved_corrections": len(OWNER_CORRECTIONS),
         "excluded_single_letter_artifacts": sorted(EXCLUDED_SINGLE_LETTER_ARTIFACTS),
-        "accuracy_note": "Automatic model and legacy glossary entries remain unreviewed drafts. Three v64 context corrections remain provisional. Five v78 entries are project-reviewed for app contexts, not owner-approved; see docs/dictionary-audit-v78-2026-11-29.md. Reviewed entries include documented owner corrections and requested/video/lesson additions. Isolated single-letter extraction artifacts are omitted.",
+        "accuracy_note": "Automatic model and legacy glossary entries remain unreviewed drafts. Three v64 context corrections remain provisional. Ten entries are project-reviewed for specific app contexts, not owner-approved; see docs/dictionary-audit-v79-2026-11-30.md. Reviewed entries include documented owner corrections and requested/video/lesson additions. Isolated single-letter extraction artifacts are omitted.",
         "question_bank_context_correction_candidates": len(QUESTION_BANK_CONTEXTUAL_CANDIDATES),
-        "project_context_reviews_v78": len(context_reviews),
+        "project_context_reviews_v79": len(context_reviews),
         "requested_lemma_additions": len(REQUESTED_LEMMA_ADDITIONS),
         "video_context_additions": len(VIDEO_CONTEXT_ADDITIONS),
         "lesson_dictionary_audit_additions": len(LESSON_DICTIONARY_ADDITIONS),
@@ -429,14 +429,14 @@ def main() -> int:
             "legacy_glossary_rows": str(legacy_rows),
             "owner_approved_override_rows": str(owner_approved_rows),
             "reviewed_override_rows": str(reviewed_rows),
-            "project_context_reviews_v78": str(len(context_reviews)),
+            "project_context_reviews_v79": str(len(context_reviews)),
             "requested_lemma_addition_rows": str(len(REQUESTED_LEMMA_ADDITIONS)),
             "video_context_addition_rows": str(len(VIDEO_CONTEXT_ADDITIONS)),
             "lesson_dictionary_audit_rows": str(len(LESSON_DICTIONARY_ADDITIONS)),
             "contextual_candidate_rows_needing_review": str(len(QUESTION_BANK_CONTEXTUAL_CANDIDATES)),
             "unresolved_rows_given_transparent_fallback": "0",
             "excluded_single_letter_artifacts": ",".join(sorted(EXCLUDED_SINGLE_LETTER_ARTIFACTS)),
-            "translation_notice": "Automatic translations remain drafts unless status is reviewed_override. The v64 context-audit corrections are provisional contextual_candidate_needs_review entries and still require human review.",
+            "translation_notice": "Automatic translations remain drafts unless status is reviewed_override. The v64 context-audit corrections are provisional contextual_candidate_needs_review entries and still require human review. Ten v79 project context reviews are not owner-approved.",
             "fallback_notice": "The v42 lookup excludes isolated single-letter extraction artifacts and includes owner-approved corrections.",
         }
         db.executemany("INSERT INTO Metadata(Key, Value) VALUES (?, ?)", sorted(sqlite_metadata.items()))
