@@ -52070,18 +52070,30 @@ REGOLE DI RISPOSTA:
   }
   function createFirebaseAIModelProvider({ firebaseConfig: firebaseConfig2, firebaseAppCheck, isNative = () => true } = {}) {
     let modelPromise = null;
-    return async function getFirebaseAIModel() {
-      if (modelPromise) return modelPromise;
-      modelPromise = (async () => {
-        var _a12;
+    let appPromise = null;
+    let appCheckPromise = null;
+    const getFirebaseApp = async () => {
+      if (appPromise) return appPromise;
+      appPromise = (async () => {
         if (!(firebaseConfig2 == null ? void 0 : firebaseConfig2.apiKey) || !(firebaseConfig2 == null ? void 0 : firebaseConfig2.projectId) || !(firebaseConfig2 == null ? void 0 : firebaseConfig2.appId)) throw new Error("firebase-config-unavailable");
-        const [appSdk, aiSdk] = await Promise.all([Promise.resolve().then(() => (init_index_esm5(), index_esm_exports)), Promise.resolve().then(() => (init_index_esm12(), index_esm_exports5))]);
+        const appSdk = await Promise.resolve().then(() => (init_index_esm5(), index_esm_exports));
         const appName = "patenteb-arabic-v28";
-        const app = appSdk.getApps().find((candidate) => candidate.name === appName) || appSdk.initializeApp(firebaseConfig2, appName);
-        if (isNative()) {
-          if (!firebaseAppCheck || typeof firebaseAppCheck.initialize !== "function" || typeof firebaseAppCheck.getToken !== "function") throw new Error("native-app-check-unavailable");
+        return appSdk.getApps().find((candidate) => candidate.name === appName) || appSdk.initializeApp(firebaseConfig2, appName);
+      })().catch((error) => {
+        appPromise = null;
+        throw error;
+      });
+      return appPromise;
+    };
+    const initializeAppCheck2 = async () => {
+      if (!isNative()) return;
+      if (!firebaseAppCheck || typeof firebaseAppCheck.initialize !== "function" || typeof firebaseAppCheck.getToken !== "function") throw new Error("native-app-check-unavailable");
+      if (!appCheckPromise) {
+        appCheckPromise = (async () => {
+          var _a12;
           await firebaseAppCheck.initialize();
           await ((_a12 = firebaseAppCheck.setTokenAutoRefreshEnabled) == null ? void 0 : _a12.call(firebaseAppCheck, { enabled: true }));
+          const app = await getFirebaseApp();
           const checkSdk = await Promise.resolve().then(() => (init_index_esm7(), index_esm_exports2));
           try {
             checkSdk.getAppCheck(app);
@@ -52091,7 +52103,18 @@ REGOLE DI RISPOSTA:
               isTokenAutoRefreshEnabled: true
             });
           }
-        }
+        })().catch((error) => {
+          appCheckPromise = null;
+          throw error;
+        });
+      }
+      await appCheckPromise;
+    };
+    const getFirebaseAIModel = async () => {
+      if (modelPromise) return modelPromise;
+      modelPromise = (async () => {
+        const [app, aiSdk] = await Promise.all([getFirebaseApp(), Promise.resolve().then(() => (init_index_esm12(), index_esm_exports5))]);
+        await initializeAppCheck2();
         const ai = aiSdk.getAI(app, { backend: new aiSdk.GoogleAIBackend() });
         return aiSdk.getGenerativeModel(ai, { model: FIREBASE_AI_MODEL, systemInstruction: SYSTEM_PROMPT });
       })().catch((error) => {
@@ -52100,6 +52123,8 @@ REGOLE DI RISPOSTA:
       });
       return modelPromise;
     };
+    getFirebaseAIModel.initializeAppCheck = initializeAppCheck2;
+    return getFirebaseAIModel;
   }
   async function analyzeMultimodalFiles(question, files, { model, fileReaderImpl = globalThis.FileReader, signal } = {}) {
     var _a12, _b;
@@ -52314,6 +52339,13 @@ ${String(question).trim()}`;
     let lastFailure = null;
     const getFirebaseAIModel = firebaseAIModelProvider || createFirebaseAIModelProvider({ firebaseConfig: firebaseConfig2, firebaseAppCheck, isNative: isNativeApp });
     async function initLegalAssistant2() {
+      try {
+        if (isNativeApp() && typeof getFirebaseAIModel.initializeAppCheck === "function") {
+          await getFirebaseAIModel.initializeAppCheck();
+        }
+      } catch {
+        lastFailure = "app-check-unavailable";
+      }
       return true;
     }
     async function askLegalAssistant2(userQuestion, { signal, lessonContext = {}, attachments = [] } = {}) {
@@ -53120,6 +53152,7 @@ ${String(question).trim()}`;
     });
     return Promise.race([nativeRequest, cancelled]).finally(() => signal.removeEventListener("abort", abortHandler));
   } });
+  void legalAssistantService2.initLegalAssistant();
   var legalAssistantUI = initializeLegalAssistantUI({
     assistant: { initLegalAssistant: legalAssistantService2.initLegalAssistant, askLegalAssistant: legalAssistantService2.askLegalAssistant, dictate: () => LegalAssistantIO.dictate(), speakArabic: async (text2) => {
       if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== "android") return null;

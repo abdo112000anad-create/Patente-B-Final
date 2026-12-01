@@ -56,6 +56,8 @@ const legalAssistantService=createLegalAssistantService({firebaseConfig,firebase
   });
   return Promise.race([nativeRequest,cancelled]).finally(()=>signal.removeEventListener('abort',abortHandler));
 }});
+// Start native App Check during app boot, before the first Firebase AI request.
+void legalAssistantService.initLegalAssistant();
 const legalAssistantUI=initializeLegalAssistantUI({
   assistant:{initLegalAssistant:legalAssistantService.initLegalAssistant,askLegalAssistant:legalAssistantService.askLegalAssistant,dictate:()=>LegalAssistantIO.dictate(),speakArabic:async text=>{if(!Capacitor.isNativePlatform()||Capacitor.getPlatform()!=='android')return null;return speechController.speakAssistantArabic(text);},stopSpeech:async()=>{if(Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android')return speechController.stop();return null;}},
   getLessonContext:()=>buildLegalAssistantLessonContext(lessonModules,currentLessonId,currentLessonIndex),

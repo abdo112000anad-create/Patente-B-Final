@@ -308,7 +308,27 @@ test('Firebase AI App Check and model wiring uses the new supported model and no
   assert.match(source, /FIREBASE_AI_MODEL = 'gemini-3\.8-flash'/u);
   assert.match(source, /new checkSdk\.CustomProvider\(\{getToken/u);
   assert.match(source, /firebaseAppCheck\.initialize\(\)/u);
+  assert.match(source, /getFirebaseAIModel\.initializeAppCheck = initializeAppCheck/u);
   assert.match(app, /import \{FirebaseAppCheck\} from '@capacitor-firebase\/app-check'/u);
   assert.match(app, /firebaseAppCheck:FirebaseAppCheck/u);
+  assert.match(app, /void legalAssistantService\.initLegalAssistant\(\);/u);
   assert.doesNotMatch(source, /AIza[0-9A-Za-z_-]{30,}|GEMINI_API_KEY|apiKey\s*:/u);
+});
+
+test('app startup initializes native App Check before any model request without blocking text chat', async () => {
+  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  let appCheckInitializations = 0;
+  const modelProvider = async () => { throw new Error('text-only questions must not initialize a model'); };
+  modelProvider.initializeAppCheck = async () => { appCheckInitializations++; };
+  const service = createLegalAssistantService({
+    firebaseAIModelProvider: modelProvider,
+    isNativeApp: () => true,
+    fetchImpl: async () => apiResponse('إجابة نصية تعمل كالمعتاد.')
+  });
+  assert.equal(await service.initLegalAssistant(), true);
+  assert.equal(appCheckInitializations, 1);
+  const result = await service.askLegalAssistant('سؤال نصي');
+  assert.equal(result.kind, 'ai');
+  assert.match(result.answer, /إجابة نصية/u);
+  assert.equal(appCheckInitializations, 1);
 });

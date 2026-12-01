@@ -96,17 +96,29 @@ export async function analyzeImage(base64Image, userText, {model, mimeType = 'im
 
 export function createFirebaseAIModelProvider({firebaseConfig, firebaseAppCheck, isNative = () => true} = {}) {
   let modelPromise = null;
-  return async function getFirebaseAIModel() {
-    if (modelPromise) return modelPromise;
-    modelPromise = (async () => {
+  let appPromise = null;
+  let appCheckPromise = null;
+  const getFirebaseApp = async () => {
+    if (appPromise) return appPromise;
+    appPromise = (async () => {
       if (!firebaseConfig?.apiKey || !firebaseConfig?.projectId || !firebaseConfig?.appId) throw new Error('firebase-config-unavailable');
-      const [appSdk, aiSdk] = await Promise.all([import('firebase/app'), import('firebase/ai')]);
+      const appSdk = await import('firebase/app');
       const appName = 'patenteb-arabic-v28';
-      const app = appSdk.getApps().find(candidate => candidate.name === appName) || appSdk.initializeApp(firebaseConfig, appName);
-      if (isNative()) {
-        if (!firebaseAppCheck || typeof firebaseAppCheck.initialize !== 'function' || typeof firebaseAppCheck.getToken !== 'function') throw new Error('native-app-check-unavailable');
+      return appSdk.getApps().find(candidate => candidate.name === appName) || appSdk.initializeApp(firebaseConfig, appName);
+    })().catch(error => {
+      appPromise = null;
+      throw error;
+    });
+    return appPromise;
+  };
+  const initializeAppCheck = async () => {
+    if (!isNative()) return;
+    if (!firebaseAppCheck || typeof firebaseAppCheck.initialize !== 'function' || typeof firebaseAppCheck.getToken !== 'function') throw new Error('native-app-check-unavailable');
+    if (!appCheckPromise) {
+      appCheckPromise = (async () => {
         await firebaseAppCheck.initialize();
         await firebaseAppCheck.setTokenAutoRefreshEnabled?.({enabled: true});
+        const app = await getFirebaseApp();
         const checkSdk = await import('firebase/app-check');
         try {
           checkSdk.getAppCheck(app);
@@ -116,7 +128,18 @@ export function createFirebaseAIModelProvider({firebaseConfig, firebaseAppCheck,
             isTokenAutoRefreshEnabled: true
           });
         }
-      }
+      })().catch(error => {
+        appCheckPromise = null;
+        throw error;
+      });
+    }
+    await appCheckPromise;
+  };
+  const getFirebaseAIModel = async () => {
+    if (modelPromise) return modelPromise;
+    modelPromise = (async () => {
+      const [app, aiSdk] = await Promise.all([getFirebaseApp(), import('firebase/ai')]);
+      await initializeAppCheck();
       const ai = aiSdk.getAI(app, {backend: new aiSdk.GoogleAIBackend()});
       return aiSdk.getGenerativeModel(ai, {model: FIREBASE_AI_MODEL, systemInstruction: SYSTEM_PROMPT});
     })().catch(error => {
@@ -125,6 +148,8 @@ export function createFirebaseAIModelProvider({firebaseConfig, firebaseAppCheck,
     });
     return modelPromise;
   };
+  getFirebaseAIModel.initializeAppCheck = initializeAppCheck;
+  return getFirebaseAIModel;
 }
 
 export async function analyzeMultimodalFiles(question, files, {model, fileReaderImpl = globalThis.FileReader, signal} = {}) {

@@ -207,6 +207,13 @@ export function createLegalAssistantService({
   const getFirebaseAIModel = firebaseAIModelProvider || createFirebaseAIModelProvider({firebaseConfig, firebaseAppCheck, isNative: isNativeApp});
 
   async function initLegalAssistant() {
+    try {
+      if (isNativeApp() && typeof getFirebaseAIModel.initializeAppCheck === 'function') {
+        await getFirebaseAIModel.initializeAppCheck();
+      }
+    } catch {
+      lastFailure = 'app-check-unavailable';
+    }
     return true;
   }
 

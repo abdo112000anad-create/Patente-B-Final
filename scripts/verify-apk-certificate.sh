@@ -16,7 +16,7 @@ fi
 verification="$("$SIGNER" verify --print-certs "$APK")"
 mapfile -t digests < <(printf '%s\n' "$verification" | sed -nE 's/^Signer #[0-9]+ certificate SHA-256 digest: ([0-9a-fA-F]+)$/\1/p')
 if [[ ${#digests[@]} -ne 1 || "${digests[0],,}" != "$EXPECTED" ]]; then
-  echo 'APK signature does not match the v64/v65 certificate; refusing to publish it as an update.' >&2
+  echo 'APK signature does not match the approved signing certificate; refusing to publish it as an update.' >&2
   exit 1
 fi
-echo 'APK certificate matches v64/v65. This check does not verify runtime functionality.'
+echo 'APK certificate matches the approved signing certificate. This check does not verify runtime functionality.'
