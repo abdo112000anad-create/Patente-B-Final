@@ -1624,6 +1624,21 @@ def main() -> int:
                 "note": note,
             })
 
+    for word, (translation, kind, note) in REQUESTED_LEMMA_ADDITIONS.items():
+        if not any(normalized_word(row.get("word")).casefold() == word.casefold() for row in rows):
+            rows.append({
+                "word": word,
+                "translation_ar": translation,
+                "ui_fallback_ar": translation,
+                "translation_kind": kind,
+                "source": "user-requested-lemma-v47",
+                "provider": "project-maintained",
+                "confidence": None,
+                "status": "reviewed_override",
+                "review_required": 0,
+                "note": note,
+            })
+
     filtered_rows = []
     seen: set[str] = set()
     for row in rows:

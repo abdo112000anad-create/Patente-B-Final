@@ -14,10 +14,10 @@
       __defProp(target, name6, { get: all[name6], enumerable: true });
   };
 
-  // node_modules/@capacitor/core/dist/index.js
+  // ../PatenteB-v40-working/app/node_modules/@capacitor/core/dist/index.js
   var ExceptionCode, CapacitorException, getPlatformId, createCapacitor, initCapacitorGlobal, Capacitor, registerPlugin, WebPlugin, encode, decode, CapacitorCookiesPluginWeb, CapacitorCookies, readBlobAsBase64, normalizeHttpHeaders, buildUrlParams, buildRequestInit, CapacitorHttpPluginWeb, CapacitorHttp, SystemBarsStyle, SystemBarType, SystemBarsPluginWeb, SystemBars;
   var init_dist = __esm({
-    "node_modules/@capacitor/core/dist/index.js"() {
+    "../PatenteB-v40-working/app/node_modules/@capacitor/core/dist/index.js"() {
       (function(ExceptionCode2) {
         ExceptionCode2["Unimplemented"] = "UNIMPLEMENTED";
         ExceptionCode2["Unavailable"] = "UNAVAILABLE";
@@ -525,15 +525,15 @@
     }
   });
 
-  // node_modules/@firebase/util/dist/postinstall.mjs
+  // ../PatenteB-v40-working/app/node_modules/@firebase/util/dist/postinstall.mjs
   var getDefaultsFromPostinstall;
   var init_postinstall = __esm({
-    "node_modules/@firebase/util/dist/postinstall.mjs"() {
+    "../PatenteB-v40-working/app/node_modules/@firebase/util/dist/postinstall.mjs"() {
       getDefaultsFromPostinstall = () => void 0;
     }
   });
 
-  // node_modules/@firebase/util/dist/index.esm.js
+  // ../PatenteB-v40-working/app/node_modules/@firebase/util/dist/index.esm.js
   function getGlobal() {
     if (typeof self !== "undefined") {
       return self;
@@ -816,7 +816,7 @@
   }
   var stringToByteArray$1, byteArrayToString, base64, DecodeBase64StringError, base64Encode, base64urlEncodeWithoutPadding, base64Decode, getDefaultsFromGlobal, getDefaultsFromEnvVariable, getDefaultsFromCookie, getDefaults, getDefaultEmulatorHost, getDefaultEmulatorHostnameAndPort, getDefaultAppConfig, getExperimentalSetting, Deferred, ERROR_NAME, FirebaseError, ErrorFactory, decode2, issuedAtTime, ObserverProxy, DEFAULT_INTERVAL_MILLIS, DEFAULT_BACKOFF_FACTOR, MAX_VALUE_MILLIS, RANDOM_FACTOR;
   var init_index_esm = __esm({
-    "node_modules/@firebase/util/dist/index.esm.js"() {
+    "../PatenteB-v40-working/app/node_modules/@firebase/util/dist/index.esm.js"() {
       init_postinstall();
       stringToByteArray$1 = function(str) {
         const out = [];
@@ -1357,7 +1357,7 @@
     }
   });
 
-  // node_modules/@firebase/component/dist/esm/index.esm.js
+  // ../PatenteB-v40-working/app/node_modules/@firebase/component/dist/esm/index.esm.js
   function normalizeIdentifierForFactory(identifier) {
     return identifier === DEFAULT_ENTRY_NAME ? void 0 : identifier;
   }
@@ -1366,7 +1366,7 @@
   }
   var Component, DEFAULT_ENTRY_NAME, Provider, ComponentContainer;
   var init_index_esm2 = __esm({
-    "node_modules/@firebase/component/dist/esm/index.esm.js"() {
+    "../PatenteB-v40-working/app/node_modules/@firebase/component/dist/esm/index.esm.js"() {
       init_index_esm();
       Component = class {
         /**
@@ -1650,7 +1650,7 @@
     }
   });
 
-  // node_modules/@firebase/logger/dist/esm/index.esm.js
+  // ../PatenteB-v40-working/app/node_modules/@firebase/logger/dist/esm/index.esm.js
   function setLogLevel(level) {
     instances.forEach((inst) => {
       inst.setLogLevel(level);
@@ -1697,7 +1697,7 @@
   }
   var instances, LogLevel, levelStringToEnum, defaultLogLevel, ConsoleMethod, defaultLogHandler, Logger;
   var init_index_esm3 = __esm({
-    "node_modules/@firebase/logger/dist/esm/index.esm.js"() {
+    "../PatenteB-v40-working/app/node_modules/@firebase/logger/dist/esm/index.esm.js"() {
       instances = [];
       (function(LogLevel2) {
         LogLevel2[LogLevel2["DEBUG"] = 0] = "DEBUG";
@@ -1804,7 +1804,7 @@
     }
   });
 
-  // node_modules/idb/build/wrap-idb-value.js
+  // ../PatenteB-v40-working/app/node_modules/idb/build/wrap-idb-value.js
   function getIdbProxyableTypes() {
     return idbProxyableTypes || (idbProxyableTypes = [
       IDBDatabase,
@@ -1914,7 +1914,7 @@
   }
   var instanceOfAny, idbProxyableTypes, cursorAdvanceMethods, cursorRequestMap, transactionDoneMap, transactionStoreNamesMap, transformCache, reverseTransformCache, idbProxyTraps, unwrap;
   var init_wrap_idb_value = __esm({
-    "node_modules/idb/build/wrap-idb-value.js"() {
+    "../PatenteB-v40-working/app/node_modules/idb/build/wrap-idb-value.js"() {
       instanceOfAny = (object, constructors) => constructors.some((c2) => object instanceof c2);
       cursorRequestMap = /* @__PURE__ */ new WeakMap();
       transactionDoneMap = /* @__PURE__ */ new WeakMap();
@@ -2007,7 +2007,7 @@
   }
   var readMethods, writeMethods, cachedMethods;
   var init_build = __esm({
-    "node_modules/idb/build/index.js"() {
+    "../PatenteB-v40-working/app/node_modules/idb/build/index.js"() {
       init_wrap_idb_value();
       init_wrap_idb_value();
       readMethods = ["get", "getKey", "getAll", "getAllKeys", "count"];
@@ -2021,7 +2021,7 @@
     }
   });
 
-  // node_modules/@firebase/app/dist/esm/index.esm.js
+  // ../PatenteB-v40-working/app/node_modules/@firebase/app/dist/esm/index.esm.js
   function isVersionServiceProvider(provider) {
     const component = provider.getComponent();
     return (component == null ? void 0 : component.type) === "VERSION";
@@ -2410,7 +2410,7 @@
   }
   var PlatformLoggerServiceImpl, name$q, version$1, logger, name$p, name$o, name$n, name$m, name$l, name$k, name$j, name$i, name$h, name$g, name$f, name$e, name$d, name$c, name$b, name$a, name$9, name$8, name$7, name$6, name$5, name$4, name$3, name$2, name$1, name, version, DEFAULT_ENTRY_NAME2, PLATFORM_LOG_STRING, _apps, _serverApps, _components, ERRORS, ERROR_FACTORY, FirebaseAppImpl, FirebaseServerAppImpl, SDK_VERSION, DB_NAME, DB_VERSION, STORE_NAME, dbPromise, MAX_HEADER_BYTES, MAX_NUM_STORED_HEARTBEATS, HeartbeatServiceImpl, HeartbeatStorageImpl;
   var init_index_esm4 = __esm({
-    "node_modules/@firebase/app/dist/esm/index.esm.js"() {
+    "../PatenteB-v40-working/app/node_modules/@firebase/app/dist/esm/index.esm.js"() {
       init_index_esm2();
       init_index_esm3();
       init_index_esm();
@@ -2841,7 +2841,7 @@
     }
   });
 
-  // node_modules/firebase/app/dist/esm/index.esm.js
+  // ../PatenteB-v40-working/app/node_modules/firebase/app/dist/esm/index.esm.js
   var index_esm_exports = {};
   __export(index_esm_exports, {
     FirebaseError: () => FirebaseError,
@@ -2870,7 +2870,7 @@
   });
   var name2, version2;
   var init_index_esm5 = __esm({
-    "node_modules/firebase/app/dist/esm/index.esm.js"() {
+    "../PatenteB-v40-working/app/node_modules/firebase/app/dist/esm/index.esm.js"() {
       init_index_esm4();
       init_index_esm4();
       name2 = "firebase";
@@ -7021,7 +7021,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
   }
   var FactorId, ProviderId, SignInMethod, OperationType, ActionCodeOperation, debugErrorMap, prodErrorMap, _DEFAULT_AUTH_ERROR_FACTORY, AUTH_ERROR_CODES_MAP_DO_NOT_USE_INTERNALLY, logClient, Delay, FetchProvider, SERVER_ERROR_MAP, CookieAuthProxiedEndpoints, DEFAULT_API_TIMEOUT_MS, NetworkTimeout, RecaptchaConfig, ProactiveRefresh, UserMetadata, StsTokenManager, UserImpl, instanceCache, InMemoryPersistence, inMemoryPersistence, PersistenceUserManager, AuthMiddlewareQueue, MINIMUM_MIN_PASSWORD_LENGTH, PasswordPolicyImpl, AuthImpl, Subscription, externalJSProvider, _SOLVE_TIME_MS, _EXPIRATION_TIME_MS, _WIDGET_ID_START, MockReCaptcha, MockGreCAPTCHATopLevel, MockGreCAPTCHA, MockWidget, RECAPTCHA_ENTERPRISE_VERIFIER_TYPE, FAKE_TOKEN, RECAPTCHA_ENTERPRISE_ONLOAD_CALLBACK_NAME, RecaptchaEnterpriseVerifier, AuthCredential, EmailAuthCredential, IDP_REQUEST_URI$1, OAuthCredential, VERIFY_PHONE_NUMBER_FOR_EXISTING_ERROR_MAP_, PhoneAuthCredential, ActionCodeURL, EmailAuthProvider, FederatedAuthProvider, BaseOAuthProvider, OAuthProvider, FacebookAuthProvider, GoogleAuthProvider, GithubAuthProvider, IDP_REQUEST_URI, SAMLAuthCredential, SAML_PROVIDER_PREFIX, SAMLAuthProvider, TwitterAuthProvider, UserCredentialImpl, MultiFactorError, MultiFactorInfoImpl, PhoneMultiFactorInfoImpl, TotpMultiFactorInfoImpl, GenericAdditionalUserInfo, FederatedAdditionalUserInfoWithUsername, FacebookAdditionalUserInfo, GithubAdditionalUserInfo, GoogleAdditionalUserInfo, TwitterAdditionalUserInfo, MultiFactorSessionImpl, MultiFactorResolverImpl, MultiFactorUserImpl, multiFactorUserCache, STORAGE_AVAILABLE_KEY, BrowserPersistenceClass, _POLLING_INTERVAL_MS$1, IE10_LOCAL_STORAGE_SYNC_DELAY, BrowserLocalPersistence, browserLocalPersistence, POLLING_INTERVAL_MS, CookiePersistence, browserCookiePersistence, BrowserSessionPersistence, browserSessionPersistence, Receiver, Sender, DB_NAME3, DB_VERSION3, DB_OBJECTSTORE_NAME, DB_DATA_KEYPATH, DBPromise, _POLLING_INTERVAL_MS, _TRANSACTION_RETRY_COUNT, IndexedDBLocalPersistence, indexedDBLocalPersistence, _JSLOAD_CALLBACK, NETWORK_TIMEOUT_DELAY, ReCaptchaLoaderImpl, MockReCaptchaLoaderImpl, RECAPTCHA_VERIFIER_TYPE, DEFAULT_PARAMS, RecaptchaVerifier, ConfirmationResultImpl, PhoneAuthProvider, IdpCredential, AbstractPopupRedirectOperation, _POLL_WINDOW_CLOSE_TIMEOUT, PopupOperation, PENDING_REDIRECT_KEY, redirectOutcomeMap, RedirectAction, EVENT_DUPLICATION_CACHE_DURATION_MS, AuthEventManager, IP_ADDRESS_REGEX, HTTP_REGEX, NETWORK_TIMEOUT, cachedGApiLoader, PING_TIMEOUT, IFRAME_PATH, EMULATED_IFRAME_PATH, IFRAME_ATTRIBUTES, EID_FROM_APIHOST, BASE_POPUP_OPTIONS, DEFAULT_WIDTH, DEFAULT_HEIGHT, TARGET_BLANK, FIREFOX_EMPTY_URL, AuthPopup, WIDGET_PATH, EMULATOR_WIDGET_PATH, FIREBASE_APP_CHECK_FRAGMENT_ID, WEB_STORAGE_SUPPORT_KEY, BrowserPopupRedirectResolver, browserPopupRedirectResolver, MultiFactorAssertionImpl, PhoneMultiFactorAssertionImpl, PhoneMultiFactorGenerator, TotpMultiFactorGenerator, TotpMultiFactorAssertionImpl, TotpSecret, name4, version4, AuthInterop, DEFAULT_ID_TOKEN_MAX_AGE, authIdTokenMaxAge, lastPostedIdToken, mintCookieFactory;
   var init_index_4NFEPWkC = __esm({
-    "node_modules/@firebase/auth/dist/esm/index-4NFEPWkC.js"() {
+    "../PatenteB-v40-working/app/node_modules/@firebase/auth/dist/esm/index-4NFEPWkC.js"() {
       init_index_esm4();
       init_index_esm();
       init_index_esm3();
@@ -12360,9 +12360,9 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     }
   });
 
-  // node_modules/@firebase/auth/dist/esm/index.js
+  // ../PatenteB-v40-working/app/node_modules/@firebase/auth/dist/esm/index.js
   var init_esm = __esm({
-    "node_modules/@firebase/auth/dist/esm/index.js"() {
+    "../PatenteB-v40-working/app/node_modules/@firebase/auth/dist/esm/index.js"() {
       init_index_4NFEPWkC();
       init_index_esm4();
       init_index_esm();
@@ -12466,10 +12466,10 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     }
   });
 
-  // node_modules/@firebase/webchannel-wrapper/dist/bloom-blob/esm/bloom_blob_es2018.js
+  // ../PatenteB-v40-working/app/node_modules/@firebase/webchannel-wrapper/dist/bloom-blob/esm/bloom_blob_es2018.js
   var commonjsGlobal, bloom_blob_es2018, Integer, Md5;
   var init_bloom_blob_es2018 = __esm({
-    "node_modules/@firebase/webchannel-wrapper/dist/bloom-blob/esm/bloom_blob_es2018.js"() {
+    "../PatenteB-v40-working/app/node_modules/@firebase/webchannel-wrapper/dist/bloom-blob/esm/bloom_blob_es2018.js"() {
       commonjsGlobal = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : {};
       bloom_blob_es2018 = {};
       (function() {
@@ -12899,10 +12899,10 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     }
   });
 
-  // node_modules/@firebase/webchannel-wrapper/dist/webchannel-blob/esm/webchannel_blob_es2018.js
+  // ../PatenteB-v40-working/app/node_modules/@firebase/webchannel-wrapper/dist/webchannel-blob/esm/webchannel_blob_es2018.js
   var commonjsGlobal2, webchannel_blob_es2018, XhrIo, FetchXmlHttpFactory, WebChannel, EventType, ErrorCode, Stat, Event2, getStatEventTarget, createWebChannelTransport;
   var init_webchannel_blob_es2018 = __esm({
-    "node_modules/@firebase/webchannel-wrapper/dist/webchannel-blob/esm/webchannel_blob_es2018.js"() {
+    "../PatenteB-v40-working/app/node_modules/@firebase/webchannel-wrapper/dist/webchannel-blob/esm/webchannel_blob_es2018.js"() {
       commonjsGlobal2 = typeof globalThis !== "undefined" ? globalThis : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : typeof self !== "undefined" ? self : {};
       webchannel_blob_es2018 = {};
       (function() {
@@ -14950,10 +14950,10 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     }
   });
 
-  // node_modules/re2js/build/index.js
+  // ../PatenteB-v40-working/app/node_modules/re2js/build/index.js
   var RE2Flags, PublicFlags, ASCII_SIZE, ASCII_TO_UPPER, ASCII_TO_LOWER, MAX_BMP, Codepoint, UnicodeRangeTable, B64, B64_MAP, decodeVLQ, decodeRanges, decodeOrbit, LazyMap, UnicodeTables, Unicode, RE2JSException, RE2JSSyntaxException, RE2JSCompileException, RE2JSGroupException, RE2JSFlagsException, RE2JSInternalException, FAST_PATH_TABLE_SIZE, WORD_RUNE_TABLE, cachedNativeEncoder, cachedNativeDecoder, Utils, createEnum, MatcherInputBase, Utf8MatcherInput, Utf16MatcherInput, MatcherInput, MachineInputBase, MachineUTF8Input, MachineUTF16Input, MachineInput, Matcher, Inst, Queue, LookbehindState, Machine, hashState, arraysEqual, isState, NO_IDS, END_TEXT, DFAState, DFA, VISITED_BITS, MAX_BACKTRACK_PROG, INITIAL_JOB_CAPACITY, MAX_BACKTRACK_VECTOR, BitState, bitStatePool, Backtracker, QueueOnePass, mergeRuneSets, OnePassProg, onePassCopy, makeOnePass, cleanupOnePass, OnePass, Regexp, RegexpWalker, AhoCorasick, Prefilter, PrefilterTree, PatchList, Prog, ANY_RUNE_NOT_NL, ANY_RUNE, Frag, Compiler, Simplify, CharGroup, code1, code2, code3, PERL_GROUPS, code4, code5, code6, code7, code8, code9, code10, code11, code12, code13, code14, code15, code16, code17, POSIX_GROUPS, CharClass, StringIterator, Parser, RE2, RE2Set, TranslateRegExpString, execResult, RE2JS;
   var init_build2 = __esm({
-    "node_modules/re2js/build/index.js"() {
+    "../PatenteB-v40-working/app/node_modules/re2js/build/index.js"() {
       RE2Flags = class RE2Flags2 {
         static FOLD_CASE = 1;
         static LITERAL = 2;
@@ -21618,7 +21618,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     }
   });
 
-  // node_modules/@firebase/firestore/dist/common-CLMydGSF.esm.js
+  // ../PatenteB-v40-working/app/node_modules/@firebase/firestore/dist/common-CLMydGSF.esm.js
   function __PRIVATE_setSDKVersion(e2) {
     Se = e2;
   }
@@ -26703,7 +26703,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
   }
   var __PRIVATE_AggregateImpl, Se, ve, __PRIVATE_AutoId, De, xe, SortedMap, SortedMapIterator, LLRBNode, SortedSet, SortedSetIterator, ta, e, Ce, BasePath, ResourcePath, Fe, Oe, FieldMask, DocumentKey, Me, Ne, Timestamp, __PRIVATE_Base64DecodeError, ByteString, Le, Be, Ue, ke, qe, DatabaseInfo, $e, DatabaseId, Ke, Qe, We, Ge, ze, je, He, Je, Ye, Ze, ObjectValue, TransformOperation, __PRIVATE_ServerTimestampTransform, __PRIVATE_ArrayUnionTransformOperation, __PRIVATE_ArrayRemoveTransformOperation, __PRIVATE_NumericTransformOperation, __PRIVATE_NumericIncrementTransformOperation, __PRIVATE_NumericMinimumTransformOperation, __PRIVATE_NumericMaximumTransformOperation, FieldTransform, MutationResult, Precondition, Mutation, __PRIVATE_SetMutation, __PRIVATE_PatchMutation, __PRIVATE_DeleteMutation, __PRIVATE_VerifyMutation, Bound, Filter, FieldFilter, CompositeFilter, __PRIVATE_KeyFieldFilter, __PRIVATE_KeyFieldInFilter, __PRIVATE_KeyFieldNotInFilter, __PRIVATE_ArrayContainsFilter, __PRIVATE_InFilter, __PRIVATE_NotInFilter, __PRIVATE_ArrayContainsAnyFilter, OrderBy, SnapshotVersion, MutableDocument, Xe, FieldIndex, IndexSegment, IndexState, IndexOffset, __PRIVATE_TargetImpl, __PRIVATE_QueryImpl, ExistenceFilter, et, tt, ObjectMap, nt, rt, it, st, _t, ot, at, BloomFilter, __PRIVATE_BloomFilterError, RemoteEvent, TargetChange, __PRIVATE_DocumentWatchChange, __PRIVATE_ExistenceFilterChange, __PRIVATE_WatchTargetChange, __PRIVATE_TargetState, ut, __PRIVATE_WatchChangeAggregator, ct, lt, Et, JsonProtoSerializer, Bytes, FieldPath2, FieldValue, GeoPoint, User, __PRIVATE_Deferred, __PRIVATE_OAuthToken, __PRIVATE_EmptyAuthCredentialsProvider, __PRIVATE_EmulatorAuthCredentialsProvider, __PRIVATE_FirebaseAuthCredentialsProvider, __PRIVATE_FirstPartyToken, __PRIVATE_FirstPartyAuthCredentialsProvider, AppCheckToken, __PRIVATE_FirebaseAppCheckTokenProvider, __PRIVATE_EmptyAppCheckTokenProvider, __PRIVATE_NoopConnectivityMonitor, ht, __PRIVATE_BrowserConnectivityMonitor, Tt, Pt, It, __PRIVATE_RestConnection, __PRIVATE_StreamBridge, Rt, __PRIVATE_unguardedEventListen, __PRIVATE_WebChannelConnection, __PRIVATE_ExponentialBackoff, At, __PRIVATE_PersistentStream, __PRIVATE_PersistentListenStream, __PRIVATE_PersistentWriteStream, Datastore, __PRIVATE_DatastoreImpl, Vt, dt, ft, mt, LruParams, __PRIVATE_ListenSequence, pt, PersistenceTransaction, PersistencePromise, gt, __PRIVATE_SimpleDbTransaction, __PRIVATE_SimpleDb, __PRIVATE_IterationController, __PRIVATE_IndexedDbTransactionError, __PRIVATE_SimpleDbStore, yt, wt, bt, __PRIVATE_RollingSequenceNumberBuffer, __PRIVATE_LruScheduler, __PRIVATE_LruGarbageCollectorImpl, St, vt, FirestoreSettingsImpl, Dt, Query, aa, na, n, xt, ParsedSetData, ParsedUpdateData, ParseContextImpl, UserDataReader, __PRIVATE_DeleteFieldValueImpl, __PRIVATE_ServerTimestampFieldValueImpl, __PRIVATE_ArrayUnionFieldValueImpl, __PRIVATE_ArrayRemoveFieldValueImpl, __PRIVATE_NumericIncrementFieldValueImpl, __PRIVATE_NumericMinimumFieldValueImpl, __PRIVATE_NumericMaximumFieldValueImpl, Ct, OptionsUtil, t, k, AliasedAggregate, c, __PRIVATE_ListOfExprs, o, Constant, y, BooleanExpression, __PRIVATE_BooleanFunctionExpression, __PRIVATE_BooleanConstant, __PRIVATE_BooleanField, Ordering, Stage, w, O, M, X, Y, Z, sa, A, v, I, x, L, $, __PRIVATE_RealtimePipeline, CorePipeline, __PRIVATE_EvaluateResult, __PRIVATE_CoreField, __PRIVATE_CoreConstant, __PRIVATE_CoreListOfExprs, Ft, Ot, __PRIVATE_BigIntOrDoubleArithmetics, __PRIVATE_CoreAdd, __PRIVATE_CoreSubtract, __PRIVATE_CoreMultiply, __PRIVATE_CoreDivide, __PRIVATE_CoreMod, __PRIVATE_CoreAnd, __PRIVATE_CoreNot, __PRIVATE_CoreOr, __PRIVATE_CoreXor, __PRIVATE_CoreEqAny, __PRIVATE_CoreNotEqAny, __PRIVATE_CoreIsNan, __PRIVATE_CoreIsNotNan, __PRIVATE_CoreIsNull, __PRIVATE_CoreIsNotNull, __PRIVATE_CoreIsError, __PRIVATE_CoreExists, __PRIVATE_CoreCond, __PRIVATE_CoreLogicalMaximum, __PRIVATE_CoreLogicalMinimum, __PRIVATE_ComparisonBase, __PRIVATE_CoreEq, __PRIVATE_CoreNeq, __PRIVATE_CoreLt, __PRIVATE_CoreLte, __PRIVATE_CoreGt, __PRIVATE_CoreGte, __PRIVATE_CoreArrayConcat, __PRIVATE_CoreArrayReverse, __PRIVATE_CoreArrayContains, __PRIVATE_CoreArrayContainsAll, __PRIVATE_CoreArrayContainsAny, __PRIVATE_CoreArrayLength, __PRIVATE_CoreArrayElement, __PRIVATE_CoreReverse, __PRIVATE_CoreReplaceFirst, __PRIVATE_CoreReplaceAll, __PRIVATE_CoreCharLength, __PRIVATE_CoreByteLength, __PRIVATE_StringSearchFunctionBase, __PRIVATE_CoreLike, __PRIVATE_CoreRegexContains, __PRIVATE_CoreRegexMatch, __PRIVATE_CoreStrContains, __PRIVATE_CoreStartsWith, __PRIVATE_CoreEndsWith, __PRIVATE_CoreToLower, __PRIVATE_CoreToUpper, __PRIVATE_CoreTrim, __PRIVATE_CoreStrConcat, __PRIVATE_CoreMapGet, __PRIVATE_DistanceBase, __PRIVATE_CoreCosineDistance, __PRIVATE_CoreDotProduct, __PRIVATE_CoreEuclideanDistance, __PRIVATE_CoreVectorLength, Mt, Nt, Lt, Bt, Ut, kt, qt, $t, __PRIVATE_UnixToTimestamp, __PRIVATE_CoreUnixMicrosToTimestamp, __PRIVATE_CoreUnixMillisToTimestamp, __PRIVATE_CoreUnixSecondsToTimestamp, __PRIVATE_TimestampToUnix, __PRIVATE_CoreTimestampToUnixMicros, __PRIVATE_CoreTimestampToUnixMillis, __PRIVATE_CoreTimestampToUnixSeconds, __PRIVATE_TimestampArithmetic, __PRIVATE_CoreTimestampAdd, __PRIVATE_CoreTimestampSub, MutationBatch, MutationBatchResult, Kt, Qt, Wt, Gt, zt, jt, Ht, Jt, Yt, Zt, Xt, en, tn, nn, rn, sn, _n, on, an, un, cn, En, hn, Tn, Pn, In, Rn, An, Vn, dn, fn, mn, pn, gn, yn, wn, bn, Sn, vn, Dn, xn, Cn, Fn, On, Mn, Nn, Ln, Bn, Un, kn, qn, $n, Kn, Qn, Wn, Gn, zn, jn, Hn, Jn, Yn, Zn, Xn, er, tr, __PRIVATE_IndexedDbTransaction, Overlay, TargetData, __PRIVATE_LocalSerializer, __PRIVATE_IndexedDbMutationQueue, __PRIVATE_IndexedDbBundleCache, __PRIVATE_IndexedDbDocumentOverlayCache, __PRIVATE_IndexedDbGlobalsCache, __PRIVATE_FirestoreIndexValueWriter, nr, __PRIVATE_OrderedCodeWriter, __PRIVATE_AscendingIndexByteEncoder, __PRIVATE_DescendingIndexByteEncoder, __PRIVATE_IndexByteEncoder, __PRIVATE_IndexEntry, __PRIVATE_TargetIndexMatcher, __PRIVATE_MemoryIndexManager, __PRIVATE_MemoryCollectionParentIndex, rr, ir, __PRIVATE_IndexedDbIndexManager, __PRIVATE_TargetIdGenerator, __PRIVATE_IndexedDbTargetCache, __PRIVATE_IndexedDbLruDelegateImpl, RemoteDocumentChangeBuffer, __PRIVATE_IndexedDbRemoteDocumentCacheImpl, __PRIVATE_IndexedDbRemoteDocumentChangeBuffer, OverlayedDocument, LocalDocumentsView, __PRIVATE_MemoryBundleCache, __PRIVATE_MemoryDocumentOverlayCache, __PRIVATE_MemoryGlobalsCache, __PRIVATE_ReferenceSet, __PRIVATE_DocReference, __PRIVATE_MemoryMutationQueue, __PRIVATE_MemoryRemoteDocumentCacheImpl, __PRIVATE_MemoryRemoteDocumentChangeBuffer, __PRIVATE_MemoryTargetCache, __PRIVATE_MemoryPersistence, __PRIVATE_MemoryTransaction, __PRIVATE_MemoryEagerDelegate, __PRIVATE_MemoryLruDelegate, __PRIVATE_SchemaConverter, sr, _r, ar, ur, cr, __PRIVATE_IndexedDbPersistence, __PRIVATE_LocalViewChanges, QueryContext, __PRIVATE_QueryEngine, lr, Er, __PRIVATE_LocalStoreImpl, __PRIVATE_SizedBundleElement, __PRIVATE_OnlineStateTracker, hr, __PRIVATE_RemoteStoreImpl, __PRIVATE_AsyncObserver, DelayedOperation, __PRIVATE_BundleReaderImpl, __PRIVATE_BundleReaderSyncImpl, Tr, __PRIVATE_IndexBackfillerScheduler, __PRIVATE_IndexBackfiller, Pr, Ir, Rr, Ar, __PRIVATE_MutationMetadata, __PRIVATE_QueryTargetMetadata, __PRIVATE_RemoteClientState, __PRIVATE_SharedOnlineState, __PRIVATE_LocalClientState, __PRIVATE_WebStorageSharedClientState, __PRIVATE_MemorySharedClientState, DocumentSet, __PRIVATE_DocumentChangeSet, ViewSnapshot, __PRIVATE_QueryListenersInfo, __PRIVATE_EventManagerImpl, Vr, __PRIVATE_QueryListener, __PRIVATE_BundleConverterImpl, __PRIVATE_BundleLoader, __PRIVATE_AddedLimboDocument, __PRIVATE_RemovedLimboDocument, __PRIVATE_View, dr, __PRIVATE_QueryView, LimboResolution, __PRIVATE_SyncEngineImpl, __PRIVATE_MemoryOfflineComponentProvider, __PRIVATE_LruGcMemoryOfflineComponentProvider, __PRIVATE_IndexedDbOfflineComponentProvider, __PRIVATE_MultiTabOfflineComponentProvider, OnlineComponentProvider, Transaction, __PRIVATE_TransactionRunner, fr, FirestoreClient, mr, pr, AbstractUserDataWriter, __PRIVATE_LiteUserDataWriter, gr, __PRIVATE_AsyncQueueImpl, LoadBundleTask, yr, da, ua, wr, SnapshotMetadata, DocumentSnapshot2, QueryDocumentSnapshot2, QuerySnapshot;
   var init_common_CLMydGSF_esm = __esm({
-    "node_modules/@firebase/firestore/dist/common-CLMydGSF.esm.js"() {
+    "../PatenteB-v40-working/app/node_modules/@firebase/firestore/dist/common-CLMydGSF.esm.js"() {
       init_index_esm4();
       init_index_esm();
       init_bloom_blob_es2018();
@@ -41193,7 +41193,7 @@ This typically indicates that your device does not have a healthy Internet conne
     }
   });
 
-  // node_modules/@firebase/firestore/dist/index.esm.js
+  // ../PatenteB-v40-working/app/node_modules/@firebase/firestore/dist/index.esm.js
   function __PRIVATE_validateHasExplicitOrderByForLimitToLast(e$1) {
     if ("L" === e$1.limitType && 0 === e$1.explicitOrderBy.length) throw new e(ta.UNIMPLEMENTED, "limitToLast() queries require specifying at least one orderBy() clause");
   }
@@ -42320,10 +42320,10 @@ This typically indicates that your device does not have a healthy Internet conne
     }
   });
 
-  // node_modules/@capacitor-firebase/authentication/dist/esm/definitions.js
+  // ../PatenteB-v40-working/app/node_modules/@capacitor-firebase/authentication/dist/esm/definitions.js
   var Persistence, ProviderId2;
   var init_definitions = __esm({
-    "node_modules/@capacitor-firebase/authentication/dist/esm/definitions.js"() {
+    "../PatenteB-v40-working/app/node_modules/@capacitor-firebase/authentication/dist/esm/definitions.js"() {
       (function(Persistence2) {
         Persistence2["IndexedDbLocal"] = "INDEXED_DB_LOCAL";
         Persistence2["InMemory"] = "IN_MEMORY";
@@ -42950,7 +42950,7 @@ This typically indicates that your device does not have a healthy Internet conne
     }
   });
 
-  // node_modules/@capacitor-firebase/authentication/dist/esm/index.js
+  // ../PatenteB-v40-working/app/node_modules/@capacitor-firebase/authentication/dist/esm/index.js
   var esm_exports = {};
   __export(esm_exports, {
     FirebaseAuthentication: () => FirebaseAuthentication,
@@ -42959,7 +42959,7 @@ This typically indicates that your device does not have a healthy Internet conne
   });
   var FirebaseAuthentication;
   var init_esm2 = __esm({
-    "node_modules/@capacitor-firebase/authentication/dist/esm/index.js"() {
+    "../PatenteB-v40-working/app/node_modules/@capacitor-firebase/authentication/dist/esm/index.js"() {
       init_dist();
       init_definitions();
       FirebaseAuthentication = registerPlugin("FirebaseAuthentication", {
