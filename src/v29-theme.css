@@ -397,6 +397,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .profile-control-set .text-size-control{padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
 .profile-connectivity{margin-top:14px}
 .profile-language-setting{display:grid;gap:10px;color:var(--ink);font-weight:650}
+.lesson-reminder-form{display:grid;gap:12px;margin:14px 0}
+.lesson-reminder-enable{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:700}
+.lesson-reminder-enable input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.lesson-reminder-time{display:grid;gap:8px;color:var(--ink);font-weight:650}
+.lesson-reminder-time input{width:min(100%,220px);min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
+.lesson-reminder-form button{min-height:46px;justify-self:start}
+.lesson-reminder-help,.lesson-reminder-status{font-size:.82rem;line-height:1.7;color:var(--muted)}
 .profile-language-setting select{width:100%;min-height:46px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
 html[data-language-order="ar"] .language-pair>.pair-ar{order:-1}
 .simulation-hero{padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--paper);box-shadow:var(--shadow)}

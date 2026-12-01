@@ -525,6 +525,235 @@
     }
   });
 
+  // node_modules/@capacitor/local-notifications/dist/esm/web.js
+  var web_exports = {};
+  __export(web_exports, {
+    LocalNotificationsWeb: () => LocalNotificationsWeb
+  });
+  var LocalNotificationsWeb;
+  var init_web = __esm({
+    "node_modules/@capacitor/local-notifications/dist/esm/web.js"() {
+      init_dist();
+      LocalNotificationsWeb = class extends WebPlugin {
+        constructor() {
+          super(...arguments);
+          this.pending = [];
+          this.deliveredNotifications = [];
+          this.hasNotificationSupport = () => {
+            if (!("Notification" in window) || !Notification.requestPermission) {
+              return false;
+            }
+            if (Notification.permission !== "granted") {
+              try {
+                new Notification("");
+              } catch (e2) {
+                if (e2 instanceof Error && e2.name === "TypeError") {
+                  return false;
+                }
+              }
+            }
+            return true;
+          };
+        }
+        async getDeliveredNotifications() {
+          const deliveredSchemas = [];
+          for (const notification of this.deliveredNotifications) {
+            const deliveredSchema = {
+              title: notification.title,
+              id: parseInt(notification.tag),
+              body: notification.body
+            };
+            deliveredSchemas.push(deliveredSchema);
+          }
+          return {
+            notifications: deliveredSchemas
+          };
+        }
+        async removeDeliveredNotifications(delivered) {
+          for (const toRemove of delivered.notifications) {
+            const found = this.deliveredNotifications.find((n2) => n2.tag === String(toRemove.id));
+            found === null || found === void 0 ? void 0 : found.close();
+            this.deliveredNotifications = this.deliveredNotifications.filter(() => !found);
+          }
+        }
+        async removeDeliveredNotificationsById(options) {
+          for (const id of options.ids) {
+            const found = this.deliveredNotifications.find((n2) => n2.tag === String(id));
+            found === null || found === void 0 ? void 0 : found.close();
+            this.deliveredNotifications = this.deliveredNotifications.filter((n2) => n2 !== found);
+          }
+        }
+        async removeAllDeliveredNotifications() {
+          for (const notification of this.deliveredNotifications) {
+            notification.close();
+          }
+          this.deliveredNotifications = [];
+        }
+        async getByIds(options) {
+          const ids2 = options.ids.map((id) => String(id));
+          const scheduled = this.pending.filter((n2) => ids2.includes(String(n2.id)));
+          const delivered = this.deliveredNotifications.filter((n2) => ids2.includes(n2.tag)).map((n2) => this.deliveredToSchema(n2));
+          return { notifications: [...scheduled, ...delivered] };
+        }
+        async getAll(options) {
+          const scheduled = [...this.pending];
+          const delivered = this.deliveredNotifications.map((n2) => this.deliveredToSchema(n2));
+          if ((options === null || options === void 0 ? void 0 : options.state) === "SCHEDULED") {
+            return { notifications: scheduled };
+          }
+          if ((options === null || options === void 0 ? void 0 : options.state) === "TRIGGERED") {
+            return { notifications: delivered };
+          }
+          return { notifications: [...scheduled, ...delivered] };
+        }
+        deliveredToSchema(notification) {
+          return {
+            title: notification.title,
+            id: parseInt(notification.tag),
+            body: notification.body
+          };
+        }
+        async createChannel() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async deleteChannel() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async listChannels() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async schedule(options) {
+          if (!this.hasNotificationSupport()) {
+            throw this.unavailable("Notifications not supported in this browser.");
+          }
+          for (const notification of options.notifications) {
+            this.sendNotification(notification);
+          }
+          return {
+            notifications: options.notifications.map((notification) => ({
+              id: notification.id
+            }))
+          };
+        }
+        async update(options) {
+          if (!this.hasNotificationSupport()) {
+            throw this.unavailable("Notifications not supported in this browser.");
+          }
+          const updated = [];
+          for (const notification of options.notifications) {
+            const index = this.pending.findIndex((n2) => n2.id === notification.id);
+            if (index === -1) {
+              continue;
+            }
+            this.pending.splice(index, 1);
+            this.sendNotification(notification);
+            updated.push(notification);
+          }
+          return {
+            notifications: updated.map((notification) => ({ id: notification.id }))
+          };
+        }
+        async getPending() {
+          return {
+            notifications: this.pending
+          };
+        }
+        async cancelAll() {
+          this.pending = [];
+        }
+        async registerActionTypes() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async cancel(pending) {
+          this.pending = this.pending.filter((notification) => !pending.notifications.find((n2) => n2.id === notification.id));
+        }
+        async areEnabled() {
+          const { display } = await this.checkPermissions();
+          return {
+            value: display === "granted"
+          };
+        }
+        async changeExactNotificationSetting() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async checkExactNotificationSetting() {
+          throw this.unimplemented("Not implemented on web.");
+        }
+        async requestPermissions() {
+          if (!this.hasNotificationSupport()) {
+            throw this.unavailable("Notifications not supported in this browser.");
+          }
+          const display = this.transformNotificationPermission(await Notification.requestPermission());
+          return { display };
+        }
+        async checkPermissions() {
+          if (!this.hasNotificationSupport()) {
+            throw this.unavailable("Notifications not supported in this browser.");
+          }
+          const display = this.transformNotificationPermission(Notification.permission);
+          return { display };
+        }
+        transformNotificationPermission(permission) {
+          switch (permission) {
+            case "granted":
+              return "granted";
+            case "denied":
+              return "denied";
+            default:
+              return "prompt";
+          }
+        }
+        sendPending() {
+          var _a12;
+          const toRemove = [];
+          const now = (/* @__PURE__ */ new Date()).getTime();
+          for (const notification of this.pending) {
+            if (((_a12 = notification.schedule) === null || _a12 === void 0 ? void 0 : _a12.at) && notification.schedule.at.getTime() <= now) {
+              this.buildNotification(notification);
+              toRemove.push(notification);
+            }
+          }
+          this.pending = this.pending.filter((notification) => !toRemove.find((n2) => n2 === notification));
+        }
+        sendNotification(notification) {
+          var _a12;
+          if ((_a12 = notification.schedule) === null || _a12 === void 0 ? void 0 : _a12.at) {
+            const diff = notification.schedule.at.getTime() - (/* @__PURE__ */ new Date()).getTime();
+            this.pending.push(notification);
+            setTimeout(() => {
+              this.sendPending();
+            }, diff);
+            return;
+          }
+          this.buildNotification(notification);
+        }
+        buildNotification(notification) {
+          const localNotification = new Notification(notification.title, {
+            body: notification.body,
+            tag: String(notification.id)
+          });
+          localNotification.addEventListener("click", this.onClick.bind(this, notification), false);
+          localNotification.addEventListener("show", this.onShow.bind(this, notification), false);
+          localNotification.addEventListener("close", () => {
+            this.deliveredNotifications = this.deliveredNotifications.filter(() => !this);
+          }, false);
+          this.deliveredNotifications.push(localNotification);
+          return localNotification;
+        }
+        onClick(notification) {
+          const data = {
+            actionId: "tap",
+            notification
+          };
+          this.notifyListeners("localNotificationActionPerformed", data);
+        }
+        onShow(notification) {
+          this.notifyListeners("localNotificationReceived", notification);
+        }
+      };
+    }
+  });
+
   // node_modules/@firebase/util/dist/postinstall.mjs
   var getDefaultsFromPostinstall;
   var init_postinstall = __esm({
@@ -4029,12 +4258,12 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
   });
 
   // node_modules/@capacitor-firebase/app-check/dist/esm/web.js
-  var web_exports = {};
-  __export(web_exports, {
+  var web_exports2 = {};
+  __export(web_exports2, {
     FirebaseAppCheckWeb: () => FirebaseAppCheckWeb
   });
   var FirebaseAppCheckWeb;
-  var init_web = __esm({
+  var init_web2 = __esm({
     "node_modules/@capacitor-firebase/app-check/dist/esm/web.js"() {
       init_dist();
       init_index_esm5();
@@ -42347,12 +42576,12 @@ This typically indicates that your device does not have a healthy Internet conne
   });
 
   // node_modules/@capacitor-firebase/authentication/dist/esm/web.js
-  var web_exports2 = {};
-  __export(web_exports2, {
+  var web_exports3 = {};
+  __export(web_exports3, {
     FirebaseAuthenticationWeb: () => FirebaseAuthenticationWeb
   });
   var FirebaseAuthenticationWeb;
-  var init_web2 = __esm({
+  var init_web3 = __esm({
     "node_modules/@capacitor-firebase/authentication/dist/esm/web.js"() {
       init_dist();
       init_index_esm8();
@@ -42963,7 +43192,7 @@ This typically indicates that your device does not have a healthy Internet conne
       init_dist();
       init_definitions();
       FirebaseAuthentication = registerPlugin("FirebaseAuthentication", {
-        web: () => Promise.resolve().then(() => (init_web2(), web_exports2)).then((m2) => new m2.FirebaseAuthenticationWeb())
+        web: () => Promise.resolve().then(() => (init_web3(), web_exports3)).then((m2) => new m2.FirebaseAuthenticationWeb())
       });
     }
   });
@@ -46930,10 +47159,30 @@ This typically indicates that your device does not have a healthy Internet conne
   // src/app.js
   init_dist();
 
+  // node_modules/@capacitor/local-notifications/dist/esm/index.js
+  init_dist();
+
+  // node_modules/@capacitor/local-notifications/dist/esm/definitions.js
+  var Weekday;
+  (function(Weekday2) {
+    Weekday2[Weekday2["Sunday"] = 1] = "Sunday";
+    Weekday2[Weekday2["Monday"] = 2] = "Monday";
+    Weekday2[Weekday2["Tuesday"] = 3] = "Tuesday";
+    Weekday2[Weekday2["Wednesday"] = 4] = "Wednesday";
+    Weekday2[Weekday2["Thursday"] = 5] = "Thursday";
+    Weekday2[Weekday2["Friday"] = 6] = "Friday";
+    Weekday2[Weekday2["Saturday"] = 7] = "Saturday";
+  })(Weekday || (Weekday = {}));
+
+  // node_modules/@capacitor/local-notifications/dist/esm/index.js
+  var LocalNotifications = registerPlugin("LocalNotifications", {
+    web: () => Promise.resolve().then(() => (init_web(), web_exports)).then((m2) => new m2.LocalNotificationsWeb())
+  });
+
   // node_modules/@capacitor-firebase/app-check/dist/esm/index.js
   init_dist();
   var FirebaseAppCheck = registerPlugin("FirebaseAppCheck", {
-    web: () => Promise.resolve().then(() => (init_web(), web_exports)).then((m2) => new m2.FirebaseAppCheckWeb())
+    web: () => Promise.resolve().then(() => (init_web2(), web_exports2)).then((m2) => new m2.FirebaseAppCheckWeb())
   });
 
   // src/speech.mjs
@@ -50617,9 +50866,10 @@ This typically indicates that your device does not have a healthy Internet conne
   }, deps = null }) {
     if (typeof getState !== "function" || typeof replaceState !== "function" || typeof getContext !== "function") throw new TypeError("getState, replaceState and getContext are required");
     const configured = !!(deps || firebaseConfig2 && typeof firebaseConfig2 === "object" && firebaseConfig2.apiKey && firebaseConfig2.projectId && firebaseConfig2.appId);
-    let auth, db, sdk, nativeAuth, user = null, phase = "guest", message = "", lastSyncedAt = null, epoch = 0, timer = null, lastAuto = 0, syncing = null;
+    let auth, db, sdk, nativeAuth, user = null, phase = "guest", message = "", lastSyncedAt = null, epoch = 0, timer = null, lastAuto = 0, syncing = null, deletingUid = null, deletionPromise = null;
     const listeners = /* @__PURE__ */ new Set();
     let onlineHandler, visibilityHandler;
+    let initialized = Promise.resolve();
     const snapshot = () => ({ user: userView(user), phase, message, lastSyncedAt });
     const emit = () => {
       const s2 = snapshot();
@@ -50640,6 +50890,7 @@ This typically indicates that your device does not have a healthy Internet conne
       return !!((_b = (_a12 = globalThis.Capacitor) == null ? void 0 : _a12.isNativePlatform) == null ? void 0 : _b.call(_a12));
     };
     const live = (u2, n2 = epoch) => n2 === epoch && ((user == null ? void 0 : user.uid) || null) === ((u2 == null ? void 0 : u2.uid) || null);
+    const canSync = (u2, n2 = epoch) => live(u2, n2) && deletingUid !== (u2 == null ? void 0 : u2.uid);
     async function init() {
       var _a12, _b, _c;
       if (!configured) return;
@@ -50706,7 +50957,7 @@ This typically indicates that your device does not have a healthy Internet conne
         set("error", safeError(e2));
       }
     }
-    const initialized = init();
+    initialized = Promise.resolve().then(init);
     function docRef(uid) {
       return sdk.doc(db, "users", uid, "progress", "state");
     }
@@ -50718,24 +50969,24 @@ This typically indicates that your device does not have a healthy Internet conne
       var _a12;
       await initialized;
       const who = user, token = epoch;
-      if (!who) return;
+      if (!who || deletingUid === who.uid) return;
       if (((_a12 = globalThis.navigator) == null ? void 0 : _a12.onLine) === false) {
         set("offline", safeMessages.offline);
         return;
       }
       if (syncing) return syncing;
-      syncing = (async () => {
+      const activeSync = (async () => {
         var _a13;
         try {
           const refreshed = await sdk.reload(who);
-          if (!live(who, token)) return;
+          if (!canSync(who, token)) return;
           user = auth.currentUser || who;
           if (!user.emailVerified) {
             set("ready", safeMessages.unverified);
             return;
           }
           await sdk.getIdToken(user, true);
-          if (!live(who, token)) return;
+          if (!canSync(who, token)) return;
           const current = getState();
           const context = getContext();
           const validated = validateCloudProgress(createCloudProgress(current), context);
@@ -50745,12 +50996,13 @@ This typically indicates that your device does not have a healthy Internet conne
           const result = await sdk.runTransaction(db, async (tx) => {
             const snap = await tx.get(ref);
             const remote = parseRemote(snap);
+            if (!canSync(who, token)) return { cancelled: true };
             const merged = remote ? mergeCloudProgress(captured, remote, context) : validateCloudProgress(createCloudProgress(captured), context);
             const payload = createCloudProgress(merged);
             if (!remote || digest(remote) !== digest(payload)) tx.set(ref, { payload, updatedAt: sdk.serverTimestamp() });
             return { state: merged, changed: !remote || digest(remote) !== digest(payload) };
           });
-          if (!live(who, token)) return;
+          if ((result == null ? void 0 : result.cancelled) || !canSync(who, token)) return;
           const latest = getState();
           const finalState = { ...mergeCloudProgress(latest, createCloudProgress(result.state), context), activeQuiz: latest.activeQuiz ?? result.state.activeQuiz ?? null, fontSize: latest.fontSize ?? result.state.fontSize };
           for (const key of Object.keys(latest)) if (/sync.*set|set.*sync/i.test(key)) finalState[key] = structuredClone(latest[key]);
@@ -50759,12 +51011,13 @@ This typically indicates that your device does not have a healthy Internet conne
           set("ready", "");
           if (digest(createCloudProgress(finalState)) !== digest(createCloudProgress(result.state))) notifyLocalChange();
         } catch (e2) {
-          if (live(who, token)) set(((_a13 = globalThis.navigator) == null ? void 0 : _a13.onLine) === false ? "offline" : "error", safeError(e2));
+          if (canSync(who, token)) set(((_a13 = globalThis.navigator) == null ? void 0 : _a13.onLine) === false ? "offline" : "error", safeError(e2));
         } finally {
-          if (live(who, token)) syncing = null;
+          if (syncing === activeSync) syncing = null;
         }
       })();
-      return syncing;
+      syncing = activeSync;
+      return activeSync;
     }
     function digest(payload) {
       try {
@@ -50872,14 +51125,14 @@ This typically indicates that your device does not have a healthy Internet conne
       await syncNow();
     }
     function notifyLocalChange() {
-      if (!user || !user.emailVerified) return;
+      if (!user || !user.emailVerified || deletingUid === user.uid) return;
       clearTimeout(timer);
       const expected = epoch;
       const schedule = () => {
-        if (expected !== epoch || !user) return;
+        if (expected !== epoch || !user || deletingUid === user.uid) return;
         const wait = Math.max(0, 6e4 - (Date.now() - lastAuto));
         timer = setTimeout(() => {
-          if (expected !== epoch) return;
+          if (expected !== epoch || !user || deletingUid === user.uid) return;
           lastAuto = Date.now();
           void syncNow();
         }, Math.max(15e3, wait));
@@ -50888,30 +51141,50 @@ This typically indicates that your device does not have a healthy Internet conne
     }
     async function deleteAccount2() {
       await initialized;
-      const who = user, token = epoch;
+      const who = user;
       if (!who) return;
-      try {
-        const tokenResult = await sdk.getIdTokenResult(who, true);
-        const authTime = Date.parse(tokenResult.authTime || "");
-        if (!Number.isFinite(authTime) || authTime > Date.now() + 6e4 || Date.now() - authTime > 5 * 6e4) {
-          const e2 = new Error();
-          e2.code = "auth/requires-recent-login";
-          throw e2;
-        }
-        await sdk.deleteDoc(docRef(who.uid));
-        if (!live(who, token)) return;
+      if (deletingUid === who.uid && deletionPromise) return deletionPromise;
+      if (deletingUid) return;
+      const token = epoch;
+      deletingUid = who.uid;
+      clearTimeout(timer);
+      timer = null;
+      const task = (async () => {
         try {
-          await sdk.deleteUser(who);
+          const pendingSync = syncing;
+          if (pendingSync) await pendingSync;
+          if (!live(who, token) || deletingUid !== who.uid) return;
+          const tokenResult = await sdk.getIdTokenResult(who, true);
+          const authTime = Date.parse(tokenResult.authTime || "");
+          if (!Number.isFinite(authTime) || authTime > Date.now() + 6e4 || Date.now() - authTime > 5 * 6e4) {
+            const e2 = new Error();
+            e2.code = "auth/requires-recent-login";
+            throw e2;
+          }
+          if (!live(who, token) || deletingUid !== who.uid) return;
+          const batch = sdk.writeBatch(db);
+          batch.delete(docRef(who.uid));
+          batch.delete(sdk.doc(db, "usage", who.uid));
+          await batch.commit();
+          try {
+            await sdk.deleteUser(who);
+          } catch (e2) {
+            const error = new Error(safeMessages.partialDelete);
+            error.code = "account/partial-delete";
+            throw error;
+          }
+          onAccountDeleted(who.uid);
         } catch (e2) {
-          const msg = safeMessages.partialDelete;
-          set("error", msg);
-          throw new Error(msg);
+          const message2 = (e2 == null ? void 0 : e2.code) === "account/partial-delete" ? safeMessages.partialDelete : safeError(e2, "delete");
+          if (live(who, token)) set("error", message2);
+          throw new Error(message2);
+        } finally {
+          if (deletingUid === who.uid) deletingUid = null;
+          if (deletionPromise === task) deletionPromise = null;
         }
-        onAccountDeleted(who.uid);
-      } catch (e2) {
-        if (live(who, token)) set("error", safeError(e2, "delete"));
-        throw new Error(safeError(e2, "delete"));
-      }
+      })();
+      deletionPromise = task;
+      return task;
     }
     return { get isConfigured() {
       return configured;
@@ -52561,10 +52834,13 @@ REGOLE DI RISPOSTA:
 
   // src/legal-assistant.mjs
   var MAX_QUESTION_LENGTH = 2e3;
-  var POLLINATIONS_ENDPOINT = "https://text.pollinations.ai/openai";
+  var LEGAL_ASSISTANT_WORKER_PATH = "/v1/legal-assistant";
+  var POLLINATIONS_TEXT_ENDPOINT = "https://text.pollinations.ai/";
   var MAX_RESPONSE_BYTES = 48e3;
   var MAX_SOURCE_TEXT_CHARS = 4500;
   var MAX_SOURCE_COUNT = 3;
+  var DEFAULT_PROVIDER_TIMEOUT_MS = 8e3;
+  var DEFAULT_QUOTA_CHECK_TIMEOUT_MS = 8e3;
   var INVALID_MESSAGE = "اكتب سؤالًا واضحًا لا يتجاوز 2000 حرف. · Scrivi una domanda chiara di massimo 2000 caratteri.";
   var LOCAL_UNAVAILABLE_MESSAGE = "تعذر الحصول على إجابة سحابية الآن، ولا توجد إجابة محلية موثقة مناسبة لهذا السؤال؛ لن أخمّن. · Risposta cloud non disponibile e nessuna risposta locale verificata è adatta; non farò supposizioni.";
   var ALLOWED_ACI_HOST = "aci.gov.it";
@@ -52740,6 +53016,50 @@ ${String(question).trim()}`;
       (_e = reader.releaseLock) == null ? void 0 : _e.call(reader);
     }
   }
+  function normalizeWorkerEndpoint(value) {
+    if (typeof value !== "string" || !value.trim()) return "";
+    try {
+      const url = new URL(value.trim());
+      if (url.protocol !== "https:" || !url.hostname.toLowerCase().endsWith(".workers.dev") || url.username || url.password || url.search || url.hash) return "";
+      return `${url.origin}${url.pathname.replace(/\/+$/u, "")}`;
+    } catch {
+      return "";
+    }
+  }
+  async function runProviderAttempt(operation, { signal, timeoutMs, AbortControllerImpl }) {
+    const controller = typeof AbortControllerImpl === "function" ? new AbortControllerImpl() : null;
+    const providerSignal = (controller == null ? void 0 : controller.signal) || signal;
+    let timer;
+    let abortFromParent = null;
+    if (controller && signal && typeof signal.addEventListener === "function") {
+      abortFromParent = () => controller.abort();
+      signal.addEventListener("abort", abortFromParent, { once: true });
+      if (signal.aborted) controller.abort();
+    }
+    const timedOut = new Promise((resolve) => {
+      timer = setTimeout(() => {
+        try {
+          controller == null ? void 0 : controller.abort();
+        } catch {
+        }
+        resolve({ ok: false, failure: "provider-timeout" });
+      }, timeoutMs);
+    });
+    const attempt = Promise.resolve().then(() => operation(providerSignal)).then((value) => ({ ok: true, value }), () => ({ ok: false, failure: "provider-error" }));
+    try {
+      return await Promise.race([attempt, timedOut]);
+    } finally {
+      if (timer) clearTimeout(timer);
+      if (abortFromParent && typeof (signal == null ? void 0 : signal.removeEventListener) === "function") signal.removeEventListener("abort", abortFromParent);
+      try {
+        controller == null ? void 0 : controller.abort();
+      } catch {
+      }
+    }
+  }
+  function workerProviderName(value) {
+    return value === "Groq API" || value === "Cloudflare Workers AI" ? value : "Cloudflare Worker";
+  }
   function validRetrievedArticles(result, candidates) {
     const requested = new Set(candidates.map((item) => item.number));
     const returned = Array.isArray(result == null ? void 0 : result.articles) ? result.articles : Array.isArray(result) ? result : [];
@@ -52760,7 +53080,18 @@ ${String(question).trim()}`;
   }
   var DAILY_USAGE_LIMITS = Object.freeze({ text: 100, media: 1500 });
   var QUOTA_EXCEEDED_MESSAGE = "لقد استهلكت حصتك اليومية. يرجى المحاولة غداً.";
-  var QUOTA_UNAVAILABLE_MESSAGE = "تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا.";
+  var QUOTA_UNAVAILABLE_MESSAGE = "تعذر التحقق من الحصة اليومية. لن يُرسل سؤالك أو مرفقك إلى الخدمة السحابية؛ أعد المحاولة لاحقًا أو استخدم إجابة محلية موثقة إن توفرت. · Impossibile verificare la quota giornaliera. La domanda e gli allegati non saranno inviati al servizio cloud.";
+  function safeQuotaErrorCode(error) {
+    const candidate = String((error == null ? void 0 : error.code) || (error == null ? void 0 : error.name) || "unknown").toLowerCase();
+    return /^[a-z][a-z0-9/_-]{0,79}$/u.test(candidate) ? candidate : "unknown";
+  }
+  function withQuotaTimeout(operation, timeoutMs) {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(Object.assign(new Error("quota-check-timeout"), { code: "quota-check-timeout" })), timeoutMs);
+    });
+    return Promise.race([Promise.resolve().then(operation), timeout]).finally(() => clearTimeout(timer));
+  }
   function localDateKey(date = /* @__PURE__ */ new Date()) {
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
@@ -52863,6 +53194,14 @@ ${String(question).trim()}`;
     }
     return {
       resolveUserId: async () => (await services()).uid,
+      getProxyAuthorizationHeaders: async () => {
+        const { auth } = await services();
+        const user = auth.currentUser;
+        if (!user || typeof user.getIdToken !== "function") throw new Error("quota-auth-token-unavailable");
+        const token = await user.getIdToken();
+        if (typeof token !== "string" || !token) throw new Error("quota-auth-token-unavailable");
+        return { Authorization: `Bearer ${token}` };
+      },
       getQuotaStatus: async (userId) => readOrUpdate(userId, void 0, false),
       checkAndUpdateQuota: async (userId, type) => readOrUpdate(userId, type, true)
     };
@@ -52875,37 +53214,60 @@ ${String(question).trim()}`;
     firebaseConfig: firebaseConfig2 = null,
     firebaseAppCheck = null,
     isNativeApp = () => {
-      var _a12, _b;
-      return ((_b = (_a12 = globalThis.Capacitor) == null ? void 0 : _a12.isNativePlatform) == null ? void 0 : _b.call(_a12)) === true;
+      var _a13, _b;
+      return ((_b = (_a13 = globalThis.Capacitor) == null ? void 0 : _a13.isNativePlatform) == null ? void 0 : _b.call(_a13)) === true;
     },
     firebaseAIModelProvider = null,
     fileReaderImpl = globalThis.FileReader,
-    quotaProvider = null
+    quotaProvider = null,
+    workerEndpoint = ((_a12) => (_a12 = globalThis.PATENTEB_CONFIG) == null ? void 0 : _a12.legalAssistantWorkerEndpoint)() || "",
+    workerAuthProvider = null,
+    providerTimeoutMs = DEFAULT_PROVIDER_TIMEOUT_MS,
+    quotaTimeoutMs = DEFAULT_QUOTA_CHECK_TIMEOUT_MS
   } = {}) {
     let lastFailure = null;
+    let lastQuotaErrorCode = null;
+    let appCheckInitialization = null;
     const getFirebaseAIModel = firebaseAIModelProvider || createFirebaseAIModelProvider({ firebaseConfig: firebaseConfig2, firebaseAppCheck, isNative: isNativeApp });
     const usageQuotaProvider = quotaProvider || ((firebaseConfig2 == null ? void 0 : firebaseConfig2.apiKey) && (firebaseConfig2 == null ? void 0 : firebaseConfig2.projectId) && (firebaseConfig2 == null ? void 0 : firebaseConfig2.appId) ? createFirestoreQuotaProvider({ firebaseConfig: firebaseConfig2 }) : null);
+    const getWorkerAuthHeaders = workerAuthProvider || (usageQuotaProvider == null ? void 0 : usageQuotaProvider.getProxyAuthorizationHeaders);
+    const configuredWorkerEndpoint = normalizeWorkerEndpoint(workerEndpoint);
     let lastQuotaStatus = null;
     async function checkAndUpdateQuota(userId, type) {
+      await initLegalAssistant2();
       if (!usageQuotaProvider || typeof usageQuotaProvider.checkAndUpdateQuota !== "function") return { allowed: true, tracked: false };
-      const result = await usageQuotaProvider.checkAndUpdateQuota(userId, type);
-      lastQuotaStatus = result;
-      return result;
+      try {
+        const result = await usageQuotaProvider.checkAndUpdateQuota(userId, type);
+        lastQuotaStatus = result;
+        lastQuotaErrorCode = null;
+        return result;
+      } catch (error) {
+        lastQuotaErrorCode = safeQuotaErrorCode(error);
+        throw error;
+      }
     }
     async function getQuotaStatus(userId) {
+      await initLegalAssistant2();
       if (!usageQuotaProvider || typeof usageQuotaProvider.getQuotaStatus !== "function") return null;
-      const result = await usageQuotaProvider.getQuotaStatus(userId);
-      lastQuotaStatus = result;
-      return result;
+      try {
+        const result = await usageQuotaProvider.getQuotaStatus(userId);
+        lastQuotaStatus = result;
+        lastQuotaErrorCode = null;
+        return result;
+      } catch (error) {
+        lastQuotaErrorCode = safeQuotaErrorCode(error);
+        throw error;
+      }
     }
     async function initLegalAssistant2() {
-      try {
-        if (isNativeApp() && typeof getFirebaseAIModel.initializeAppCheck === "function") {
-          await getFirebaseAIModel.initializeAppCheck();
-        }
-      } catch {
-        lastFailure = "app-check-unavailable";
+      if (!isNativeApp() || typeof getFirebaseAIModel.initializeAppCheck !== "function") return true;
+      if (!appCheckInitialization) {
+        appCheckInitialization = Promise.resolve().then(() => getFirebaseAIModel.initializeAppCheck()).catch(() => {
+          lastFailure = "app-check-unavailable";
+          appCheckInitialization = null;
+        });
       }
+      await appCheckInitialization;
       return true;
     }
     async function askLegalAssistant2(userQuestion, { signal, lessonContext = {}, attachments = [] } = {}) {
@@ -52918,10 +53280,22 @@ ${String(question).trim()}`;
       const quotaType = attachmentValidation.files.length ? "media" : "text";
       let quota;
       try {
-        quota = await checkAndUpdateQuota(null, quotaType);
-      } catch {
+        const quotaDeadline = Number.isFinite(quotaTimeoutMs) && quotaTimeoutMs > 0 ? quotaTimeoutMs : DEFAULT_QUOTA_CHECK_TIMEOUT_MS;
+        quota = await withQuotaTimeout(() => checkAndUpdateQuota(null, quotaType), quotaDeadline);
+      } catch (error) {
+        if ((error == null ? void 0 : error.code) === "quota-check-timeout") lastQuotaErrorCode = "quota-check-timeout";
         lastFailure = "quota-unavailable";
-        return { kind: "unavailable", answer: QUOTA_UNAVAILABLE_MESSAGE, sources: [], verified: false, quotaUnavailable: true };
+        const local = attachmentValidation.files.length ? null : localFallbackResult(question);
+        const fallback = (local == null ? void 0 : local.kind) === "local" ? local : {
+          kind: "unavailable",
+          answer: `${QUOTA_UNAVAILABLE_MESSAGE}
+
+${LOCAL_UNAVAILABLE_MESSAGE}`,
+          sources: [],
+          sourceRetrievalComplete: false,
+          verified: false
+        };
+        return { ...fallback, quotaUnavailable: true, quotaTrackingUnavailable: true, quotaFailureCode: lastQuotaErrorCode };
       }
       if ((quota == null ? void 0 : quota.allowed) === false) {
         lastFailure = "quota-exceeded";
@@ -52937,7 +53311,7 @@ ${String(question).trim()}`;
         resolveCancellation = resolve;
       }) : null;
       const work = async () => {
-        var _a12, _b, _c, _d, _e, _f;
+        var _a13, _b, _c, _d;
         let officialArticles = [];
         if (typeof officialSourceProvider === "function" && candidates.length) {
           try {
@@ -52947,51 +53321,88 @@ ${String(question).trim()}`;
             officialArticles = [];
           }
         }
-        if ((signal == null ? void 0 : signal.aborted) || ((_a12 = controller == null ? void 0 : controller.signal) == null ? void 0 : _a12.aborted)) return { kind: "cancelled" };
+        if ((signal == null ? void 0 : signal.aborted) || ((_a13 = controller == null ? void 0 : controller.signal) == null ? void 0 : _a13.aborted)) return { kind: "cancelled" };
         const prompt = buildDetailedPrompt(question, lessonContext, officialArticles);
         if (attachmentValidation.files.length) {
           const model = await getFirebaseAIModel();
-          const answer2 = await analyzeMultimodalFiles(prompt, attachmentValidation.files.map((item) => item.file), {
+          const answer = await analyzeMultimodalFiles(prompt, attachmentValidation.files.map((item) => item.file), {
             model,
             fileReaderImpl,
             signal: (controller == null ? void 0 : controller.signal) || signal
           });
-          if (!answer2 || answer2 === MULTIMODAL_ERROR_MESSAGE) return { failure: "multimodal-error", officialArticles };
-          return { answer: answer2, officialArticles, multimodal: true };
+          if (!answer || answer === MULTIMODAL_ERROR_MESSAGE) return { failure: "multimodal-error", officialArticles };
+          return { answer, officialArticles, multimodal: true };
         }
-        const payload = {
-          model: "openai",
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            { role: "user", content: prompt }
-          ],
-          stream: false,
-          max_tokens: 2400,
-          temperature: 0.2
-        };
-        const response = await fetchImpl(POLLINATIONS_ENDPOINT, {
-          method: "POST",
-          mode: "cors",
-          credentials: "omit",
-          referrerPolicy: "no-referrer",
-          redirect: "error",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify(payload),
-          ...controller ? { signal: controller.signal } : {}
-        });
-        if (!(response == null ? void 0 : response.ok) || !/^application\/json(?:\s*;|$)/iu.test(((_c = (_b = response.headers) == null ? void 0 : _b.get) == null ? void 0 : _c.call(_b, "content-type")) || "")) {
-          return { failure: (response == null ? void 0 : response.status) === 402 ? "payment-required" : "http-or-content-type", officialArticles };
+        const requestSignal = (controller == null ? void 0 : controller.signal) || signal;
+        const providerTimeout = Math.max(1, Number(providerTimeoutMs) || DEFAULT_PROVIDER_TIMEOUT_MS);
+        const gemini = await runProviderAttempt(async (providerSignal) => {
+          var _a14, _b2;
+          const model = await getFirebaseAIModel();
+          const result = await model.generateContent(prompt, providerSignal ? { signal: providerSignal } : void 0);
+          const answer = sanitizeGeneratedAnswer((_b2 = (_a14 = result == null ? void 0 : result.response) == null ? void 0 : _a14.text) == null ? void 0 : _b2.call(_a14));
+          if (!answer || [...answer].length > 12e3) throw new Error("empty-or-large-response");
+          return { answer, provider: "Firebase AI Logic — gemini-3.8-flash" };
+        }, { signal: requestSignal, timeoutMs: providerTimeout, AbortControllerImpl });
+        if ((signal == null ? void 0 : signal.aborted) || ((_b = controller == null ? void 0 : controller.signal) == null ? void 0 : _b.aborted)) return { kind: "cancelled" };
+        if (gemini.ok) return { ...gemini.value, officialArticles };
+        if (configuredWorkerEndpoint && typeof getWorkerAuthHeaders === "function") {
+          const worker = await runProviderAttempt(async (providerSignal) => {
+            var _a14, _b2;
+            const authHeaders = await getWorkerAuthHeaders();
+            const authorization = String((authHeaders == null ? void 0 : authHeaders.Authorization) || (authHeaders == null ? void 0 : authHeaders.authorization) || "");
+            if (!/^Bearer\s+[A-Za-z0-9._~-]+$/u.test(authorization)) throw new Error("worker-auth-unavailable");
+            const response = await fetchImpl(`${configuredWorkerEndpoint}${LEGAL_ASSISTANT_WORKER_PATH}`, {
+              method: "POST",
+              mode: "cors",
+              credentials: "omit",
+              referrerPolicy: "no-referrer",
+              redirect: "error",
+              headers: { "Content-Type": "application/json", "Accept": "application/json", Authorization: authorization },
+              body: JSON.stringify({ messages: [
+                { role: "system", content: SYSTEM_PROMPT },
+                { role: "user", content: prompt }
+              ] }),
+              ...providerSignal ? { signal: providerSignal } : {}
+            });
+            if (!(response == null ? void 0 : response.ok) || !/^application\/json(?:\s*;|$)/iu.test(((_b2 = (_a14 = response.headers) == null ? void 0 : _a14.get) == null ? void 0 : _b2.call(_a14, "content-type")) || "")) {
+              throw new Error("worker-unavailable");
+            }
+            let data;
+            try {
+              data = JSON.parse(await readBoundedText(response));
+            } catch {
+              throw new Error("worker-response-invalid");
+            }
+            const answer = sanitizeGeneratedAnswer(data == null ? void 0 : data.answer);
+            if (!answer || [...answer].length > 12e3) throw new Error("worker-response-invalid");
+            return { answer, provider: workerProviderName(data == null ? void 0 : data.provider) };
+          }, { signal: requestSignal, timeoutMs: providerTimeout, AbortControllerImpl });
+          if ((signal == null ? void 0 : signal.aborted) || ((_c = controller == null ? void 0 : controller.signal) == null ? void 0 : _c.aborted)) return { kind: "cancelled" };
+          if (worker.ok) return { ...worker.value, officialArticles };
         }
-        const responseText = await readBoundedText(response);
-        let data;
-        try {
-          data = JSON.parse(responseText);
-        } catch {
-          return { failure: "invalid-json", officialArticles };
-        }
-        const answer = sanitizeGeneratedAnswer((_f = (_e = (_d = data == null ? void 0 : data.choices) == null ? void 0 : _d[0]) == null ? void 0 : _e.message) == null ? void 0 : _f.content);
-        if (!answer || [...answer].length > 12e3) return { failure: "empty-or-large-response", officialArticles };
-        return { answer, officialArticles };
+        const pollinations = await runProviderAttempt(async (providerSignal) => {
+          var _a14, _b2;
+          const pollinationsPrompt = "Sei un esperto di diritto della circolazione stradale italiana. Rispondi in modo chiaro e conciso. Se la domanda è in arabo, rispondi in arabo e italiano: " + question;
+          const url = `${POLLINATIONS_TEXT_ENDPOINT}${encodeURIComponent(pollinationsPrompt)}`;
+          const response = await fetchImpl(url, {
+            method: "GET",
+            mode: "cors",
+            credentials: "omit",
+            referrerPolicy: "no-referrer",
+            redirect: "error",
+            headers: { Accept: "text/plain" },
+            ...providerSignal ? { signal: providerSignal } : {}
+          });
+          if (!(response == null ? void 0 : response.ok) || !/^text\/plain(?:\s*;|$)/iu.test(((_b2 = (_a14 = response.headers) == null ? void 0 : _a14.get) == null ? void 0 : _b2.call(_a14, "content-type")) || "")) {
+            throw new Error("pollinations-unavailable");
+          }
+          const answer = sanitizeGeneratedAnswer(await readBoundedText(response));
+          if (!answer || [...answer].length > 12e3) throw new Error("pollinations-response-invalid");
+          return { answer, provider: "Pollinations.ai Free API" };
+        }, { signal: requestSignal, timeoutMs: providerTimeout, AbortControllerImpl });
+        if ((signal == null ? void 0 : signal.aborted) || ((_d = controller == null ? void 0 : controller.signal) == null ? void 0 : _d.aborted)) return { kind: "cancelled" };
+        if (pollinations.ok) return { ...pollinations.value, officialArticles };
+        return { failure: "provider-chain-failed", officialArticles };
       };
       try {
         const cancellationHandler = () => {
@@ -53040,7 +53451,7 @@ ${String(question).trim()}`;
           sources,
           sourceRetrievalComplete: candidates.length > 0 && retrievedByNumber.size === candidates.length,
           verified: false,
-          provider: outcome.multimodal ? "Firebase AI Logic — gemini-3.8-flash" : "Pollinations Free API Classic",
+          provider: outcome.multimodal ? "Firebase AI Logic — gemini-3.8-flash" : outcome.provider,
           quota
         };
       } catch (error) {
@@ -53054,7 +53465,7 @@ ${String(question).trim()}`;
         if (onExternalAbort && typeof (signal == null ? void 0 : signal.removeEventListener) === "function") signal.removeEventListener("abort", onExternalAbort);
       }
     }
-    return { initLegalAssistant: initLegalAssistant2, askLegalAssistant: askLegalAssistant2, checkAndUpdateQuota, getQuotaStatus, getLastQuotaStatus: () => lastQuotaStatus, getLastFailure: () => lastFailure };
+    return { initLegalAssistant: initLegalAssistant2, askLegalAssistant: askLegalAssistant2, checkAndUpdateQuota, getQuotaStatus, getLastQuotaStatus: () => lastQuotaStatus, getLastFailure: () => lastFailure, getLastQuotaErrorCode: () => lastQuotaErrorCode };
   }
   var legalAssistantService = createLegalAssistantService();
   var initLegalAssistant = legalAssistantService.initLegalAssistant;
@@ -53261,7 +53672,7 @@ ${String(question).trim()}`;
       const length = [...input.value].length;
       const recording = (mediaRecorder == null ? void 0 : mediaRecorder.state) === "recording";
       const captureBusy = recording || recordingPending;
-      const textExhausted = quotaUnavailable || Number.isFinite(Number(quotaStatus == null ? void 0 : quotaStatus.textRemaining)) && Number(quotaStatus.textRemaining) <= 0;
+      const textExhausted = Number.isFinite(Number(quotaStatus == null ? void 0 : quotaStatus.textRemaining)) && Number(quotaStatus.textRemaining) <= 0;
       const mediaExhausted = quotaUnavailable || Number.isFinite(Number(quotaStatus == null ? void 0 : quotaStatus.mediaRemaining)) && Number(quotaStatus.mediaRemaining) <= 0;
       const selectedQuotaExhausted = selectedAttachments.length ? mediaExhausted : textExhausted;
       sendButton.disabled = sending || dictating || captureBusy || selectedQuotaExhausted || !input.value.trim() && !selectedAttachments.length || length > MAX_QUESTION_LENGTH;
@@ -53301,11 +53712,12 @@ ${String(question).trim()}`;
         const current = await assistant.getQuotaStatus();
         if (current) applyQuotaStatus(current);
       } catch {
+        quotaStatus = null;
         quotaUnavailable = true;
-        if (quotaDisplay) quotaDisplay.textContent = "تعذر التحقق من الحصة اليومية.";
+        if (quotaDisplay) quotaDisplay.textContent = "تعذر التحقق من الحصة؛ النص المحلي فقط عند توفر إجابة موثقة.";
         if (quotaNotice) {
           quotaNotice.hidden = false;
-          quotaNotice.textContent = "تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا.";
+          quotaNotice.textContent = "تعذر التحقق من الحصة. سيبقى السؤال النصي داخل التطبيق، ولن تُرسل المرفقات أو الأسئلة إلى السحابة؛ ستظهر إجابة محلية موثقة فقط إن توفرت.";
         }
         updateControls();
       }
@@ -53622,10 +54034,10 @@ ${String(question).trim()}`;
       const question = input.value.trim();
       if (!question && !selectedAttachments.length || [...question].length > MAX_QUESTION_LENGTH) return;
       const usesMediaQuota = selectedAttachments.length > 0;
-      if (quotaUnavailable || usesMediaQuota && Number(quotaStatus == null ? void 0 : quotaStatus.mediaRemaining) <= 0 || !usesMediaQuota && Number(quotaStatus == null ? void 0 : quotaStatus.textRemaining) <= 0) {
+      if (usesMediaQuota && (quotaUnavailable || Number(quotaStatus == null ? void 0 : quotaStatus.mediaRemaining) <= 0) || !usesMediaQuota && Number.isFinite(Number(quotaStatus == null ? void 0 : quotaStatus.textRemaining)) && Number(quotaStatus.textRemaining) <= 0) {
         if (quotaNotice) {
           quotaNotice.hidden = false;
-          quotaNotice.textContent = quotaUnavailable ? "تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا." : "لقد استهلكت حصتك اليومية. يرجى المحاولة غداً.";
+          quotaNotice.textContent = quotaUnavailable ? "تعذر التحقق من الحصة. لن تُرسل المرفقات أو الأسئلة إلى السحابة؛ استخدم إجابة محلية موثقة إن توفرت." : "لقد استهلكت حصتك اليومية. يرجى المحاولة غداً.";
         }
         updateControls();
         return;
@@ -53643,20 +54055,20 @@ ${String(question).trim()}`;
       history.setAttribute("aria-busy", "true");
       updateControls();
       try {
-        const ready = typeof assistant.initLegalAssistant !== "function" || await assistant.initLegalAssistant();
-        if (requestId !== requestGeneration || requestDialogGeneration !== dialogGeneration || !dialog.open) return;
         const options = { lessonContext: getLessonContext() || {} };
         if (requestController) options.signal = requestController.signal;
         if (selectedAttachments.length) options.attachments = [...selectedAttachments];
-        const result = ready && typeof assistant.askLegalAssistant === "function" ? await assistant.askLegalAssistant(prompt, options) : { kind: "error", answer: REQUEST_ERROR_MESSAGE, sources: [] };
+        const result = typeof assistant.askLegalAssistant === "function" ? await assistant.askLegalAssistant(prompt, options) : { kind: "error", answer: REQUEST_ERROR_MESSAGE, sources: [] };
         if (requestId !== requestGeneration || requestDialogGeneration !== dialogGeneration || !dialog.open) return;
         if ((result == null ? void 0 : result.kind) === "cancelled") return;
         if (result == null ? void 0 : result.quota) applyQuotaStatus(result.quota);
         if (result == null ? void 0 : result.quotaUnavailable) {
+          quotaStatus = null;
           quotaUnavailable = true;
+          if (quotaDisplay) quotaDisplay.textContent = "تعذر التحقق من الحصة؛ النص المحلي فقط عند توفر إجابة موثقة.";
           if (quotaNotice) {
             quotaNotice.hidden = false;
-            quotaNotice.textContent = "تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا.";
+            quotaNotice.textContent = "تعذر التحقق من الحصة. سيبقى السؤال النصي داخل التطبيق، ولن تُرسل المرفقات أو الأسئلة إلى السحابة؛ ستظهر إجابة محلية موثقة فقط إن توفرت.";
           }
         }
         const answer = typeof result === "string" ? result : String((result == null ? void 0 : result.answer) || REQUEST_ERROR_MESSAGE);
@@ -53743,6 +54155,170 @@ ${String(question).trim()}`;
     };
   }
 
+  // src/lesson-reminders.mjs
+  var LESSON_REMINDER_STORAGE_KEY = "patente-b-lesson-reminder-v1";
+  var LESSON_REMINDER_CHANNEL_ID = "patente-b-lesson-reminders";
+  var LESSON_REMINDER_NOTIFICATION_IDS = Object.freeze([86001, 86002]);
+  var ACTION_TYPE = "patente-b-lesson-reminder";
+  var DEFAULT_TIME = "19:00";
+  function createDeferredAction({ isReady = () => false, onAction = () => {
+  } } = {}) {
+    let pending = false;
+    function run() {
+      let ready = false;
+      try {
+        ready = isReady() === true;
+      } catch {
+      }
+      if (!ready) {
+        pending = true;
+        return false;
+      }
+      try {
+        const result = onAction();
+        pending = false;
+        return result ?? true;
+      } catch (error) {
+        pending = true;
+        throw error;
+      }
+    }
+    return { request: run, flush: () => pending ? run() : false, get hasPending() {
+      return pending;
+    } };
+  }
+  function validTime(value) {
+    const match = /^(\d{2}):(\d{2})$/u.exec(String(value || ""));
+    if (!match) return null;
+    const hour = Number(match[1]);
+    const minute = Number(match[2]);
+    return hour <= 23 && minute <= 59 ? { time: `${match[1]}:${match[2]}`, hour, minute } : null;
+  }
+  function readPreferences(storage) {
+    var _a12;
+    try {
+      const parsed = JSON.parse((storage == null ? void 0 : storage.getItem(LESSON_REMINDER_STORAGE_KEY)) || "null");
+      const time = ((_a12 = validTime(parsed == null ? void 0 : parsed.time)) == null ? void 0 : _a12.time) || DEFAULT_TIME;
+      const notificationId = LESSON_REMINDER_NOTIFICATION_IDS.includes(Number(parsed == null ? void 0 : parsed.notificationId)) ? Number(parsed.notificationId) : LESSON_REMINDER_NOTIFICATION_IDS[0];
+      return { enabled: (parsed == null ? void 0 : parsed.enabled) === true, time, notificationId };
+    } catch {
+      return { enabled: false, time: DEFAULT_TIME, notificationId: LESSON_REMINDER_NOTIFICATION_IDS[0] };
+    }
+  }
+  function createLessonReminderService({
+    localNotifications,
+    storage = globalThis.localStorage,
+    isNativeAndroid = () => {
+      var _a12, _b, _c, _d;
+      return ((_b = (_a12 = globalThis.Capacitor) == null ? void 0 : _a12.isNativePlatform) == null ? void 0 : _b.call(_a12)) === true && ((_d = (_c = globalThis.Capacitor) == null ? void 0 : _c.getPlatform) == null ? void 0 : _d.call(_c)) === "android";
+    },
+    onOpenNextLesson = () => {
+    }
+  } = {}) {
+    let preferences = readPreferences(storage);
+    let listenerPromise = null;
+    function publicPreferences() {
+      return { enabled: preferences.enabled, time: preferences.time };
+    }
+    function save(next) {
+      try {
+        if (!storage || typeof storage.setItem !== "function") return false;
+        storage.setItem(LESSON_REMINDER_STORAGE_KEY, JSON.stringify(next));
+        preferences = next;
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    async function cancelPending(ids2) {
+      if (typeof (localNotifications == null ? void 0 : localNotifications.getPending) !== "function" || typeof (localNotifications == null ? void 0 : localNotifications.cancel) !== "function") {
+        throw new Error("notification-cancel-unavailable");
+      }
+      const pending = await localNotifications.getPending();
+      const idSet2 = new Set(ids2);
+      const notifications = ((pending == null ? void 0 : pending.notifications) || []).filter((item) => idSet2.has(Number(item.id))).map((item) => ({ id: Number(item.id) }));
+      if (notifications.length) await localNotifications.cancel({ notifications });
+    }
+    async function initialize() {
+      if (!isNativeAndroid() || typeof (localNotifications == null ? void 0 : localNotifications.addListener) !== "function") {
+        return { ok: false, reason: "unsupported", preferences: publicPreferences() };
+      }
+      if (!listenerPromise) {
+        listenerPromise = Promise.resolve(localNotifications.addListener("localNotificationActionPerformed", (action) => {
+          var _a12, _b, _c;
+          if ((action == null ? void 0 : action.actionId) !== "tap" || ((_b = (_a12 = action == null ? void 0 : action.notification) == null ? void 0 : _a12.extra) == null ? void 0 : _b.type) !== ACTION_TYPE) return;
+          try {
+            const result = onOpenNextLesson();
+            (_c = result == null ? void 0 : result.catch) == null ? void 0 : _c.call(result, () => {
+            });
+          } catch {
+          }
+        })).catch(() => {
+          listenerPromise = null;
+        });
+      }
+      await listenerPromise;
+      return { ok: true, preferences: publicPreferences() };
+    }
+    async function setEnabled(enabled, time = preferences.time) {
+      const parsedTime = validTime(time);
+      if (!parsedTime) return { ok: false, reason: "invalid-time", preferences: publicPreferences() };
+      if (!isNativeAndroid() || !localNotifications) return { ok: false, reason: "unsupported", preferences: publicPreferences() };
+      if (!enabled) {
+        try {
+          await cancelPending(LESSON_REMINDER_NOTIFICATION_IDS);
+        } catch {
+          return { ok: false, reason: "cancel-failed", preferences: publicPreferences() };
+        }
+        const next = { ...preferences, enabled: false, time: parsedTime.time };
+        if (!save(next)) return { ok: false, reason: "storage-unavailable", preferences: publicPreferences() };
+        return { ok: true, preferences: publicPreferences() };
+      }
+      try {
+        const status = await localNotifications.checkPermissions();
+        const permission = (status == null ? void 0 : status.display) === "granted" ? status : await localNotifications.requestPermissions();
+        if ((permission == null ? void 0 : permission.display) !== "granted") return { ok: false, reason: "permission-denied", preferences: publicPreferences() };
+        await localNotifications.createChannel({
+          id: LESSON_REMINDER_CHANNEL_ID,
+          name: "تذكيرات الدروس",
+          description: "تذكير محلي اختياري لمتابعة دروس Patente B بالعربي"
+        });
+        const oldId = preferences.enabled ? preferences.notificationId : null;
+        const newId = oldId === LESSON_REMINDER_NOTIFICATION_IDS[0] ? LESSON_REMINDER_NOTIFICATION_IDS[1] : LESSON_REMINDER_NOTIFICATION_IDS[0];
+        await cancelPending(oldId === null ? LESSON_REMINDER_NOTIFICATION_IDS : [newId]);
+        await localNotifications.schedule({ notifications: [{
+          id: newId,
+          title: "حان وقت متابعة الدرس",
+          body: "افتح Patente B بالعربي وأكمل الدرس التالي عندما يناسبك.",
+          schedule: { on: { hour: parsedTime.hour, minute: parsedTime.minute }, repeats: true },
+          isExactNotification: false,
+          channelId: LESSON_REMINDER_CHANNEL_ID,
+          autoCancel: true,
+          extra: { type: ACTION_TYPE }
+        }] });
+        if (oldId !== null) {
+          try {
+            await cancelPending([oldId]);
+          } catch {
+            await cancelPending([newId]).catch(() => {
+            });
+            return { ok: false, reason: "replace-failed", preferences: publicPreferences() };
+          }
+        }
+        const next = { enabled: true, time: parsedTime.time, notificationId: newId };
+        if (!save(next)) {
+          await cancelPending([newId]).catch(() => {
+          });
+          return { ok: false, reason: "storage-unavailable", preferences: publicPreferences() };
+        }
+        return { ok: true, preferences: publicPreferences() };
+      } catch {
+        return { ok: false, reason: "notification-unavailable", preferences: publicPreferences() };
+      }
+    }
+    return { initialize, setEnabled, getPreferences: publicPreferences };
+  }
+
   // src/app.js
   var main = document.querySelector("#main");
   var toastNode = document.querySelector("#toast");
@@ -53811,6 +54387,7 @@ ${String(question).trim()}`;
   var officialSyllabusMeta = {};
   var officialSyllabus = [];
   var videoUrlOverrides = /* @__PURE__ */ new Map();
+  var appReady = false;
   var currentView = "home";
   var currentLessonId = null;
   var currentLessonIndex = 0;
@@ -53825,12 +54402,33 @@ ${String(question).trim()}`;
   var progressStorageAvailable = true;
   var lessonAccess = null;
   var pendingLessonRequest = null;
-  var adConsentPromise = Promise.resolve(null);
+  var adConsentPromise = Promise.resolve();
+  function openNextAvailableLesson() {
+    const all = flatLessons(), access = getLessonAccess(), suggested = nextCourseLesson();
+    const target = [...suggested ? [suggested] : [], ...all].find((item) => !state.completedLessons.has(item.key) && (access == null ? void 0 : access.hasAccess(item.key)));
+    if (!target) {
+      render("home");
+      showToast("Hai completato tutte le lezioni disponibili.", "أكملت جميع الدروس المتاحة.");
+      return;
+    }
+    openLesson(target.module.module_id, target.index);
+  }
+  var reminderOpenGate = createDeferredAction({ isReady: () => appReady, onAction: openNextAvailableLesson });
+  function openNextLessonFromReminder() {
+    return reminderOpenGate.request();
+  }
   var state = loadState();
   Object.assign(state, loadUiPreferences());
   var setEditTracker = createSetEditTracker(state);
   var speechRate = 0.8;
   var speechController = createSpeechController({ nativeTts: NativeTts, isAndroidNative: () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android", getRate: () => speechRate, onStateChange: syncSpeechControls, onWordProgress: syncItalianSpeechHighlight });
+  var reminderStorage = null;
+  try {
+    reminderStorage = globalThis.localStorage;
+  } catch {
+  }
+  var lessonReminderService = createLessonReminderService({ localNotifications: LocalNotifications, storage: reminderStorage, isNativeAndroid: () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android", onOpenNextLesson: openNextLessonFromReminder });
+  if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android") void lessonReminderService.initialize();
   document.body.dataset.audioBackend = "android-native";
   var _a2;
   (_a2 = document.querySelector("#speechToggle")) == null ? void 0 : _a2.addEventListener("click", () => speechController.toggle());
@@ -54374,7 +54972,7 @@ ${String(question).trim()}`;
       return `<li><a href="${esc3(source.url)}" target="_blank" rel="noopener noreferrer">${pair2(label2.it, label2.ar, "source-link")}</a><small>${pair2(source.legal_reference_it || "Riferimento normativo ufficiale", source.legal_reference || "مرجع قانوني رسمي")}</small></li>`;
     }).join("");
     return `<article class="lesson-detail-page" data-lesson-page="${esc3(key)}"><header class="lesson-detail-head"><div class="eyebrow" lang="it">UNITÀ ${String(module.order_hint).padStart(2, "0")} · LEZIONE ${String(index + 1).padStart(2, "0")}</div><h1>${pair2(lesson.heading_it, lesson.heading_ar, "detail-title")}</h1>${renderLessonVisualSection(lesson)}</header>
-  <div class="lesson-audio-row" role="group" aria-label="محتوى الدرس"><button class="audio-button" data-lesson-italian-audio="true" data-lesson-body-offset="${String(lesson.heading_it || "").trim().length + (lesson.body_it ? 2 : 0)}" data-tts-locale="${ITALIAN_TTS_LOCALE}" data-tts-text="${esc3(lessonText)}">${controlLabel("Ascolta in italiano", "استمع بالإيطالية")}</button>${lessonVideoBlock(lesson, moduleId, index)}</div>
+  <div class="lesson-audio-row" role="group" aria-label="محتوى الدرس"><button class="audio-button" data-lesson-italian-audio="true" data-lesson-body-offset="${String(lesson.heading_it || "").trim().length + (lesson.body_it ? 2 : 0)}" data-lesson-tts-text="${esc3(lessonText)}">${controlLabel("Ascolta in italiano", "استمع بالإيطالية")}</button>${lessonVideoBlock(lesson, moduleId, index)}</div>
   <div class="lesson-detail-copy">${renderLessonSections(lesson, "", { italianWordMarkup: dictionaryWordMarkup, trapMarkup: trapWordMarkup(lesson), quickCheckMarkup: quickCheckSectionMarkup(lesson) })}</div>
   <details class="lesson-sources" data-lesson-section="sources"><summary>${pair2("Fonti ufficiali · apri per consultarle", "مصادر رسمية · افتح لعرضها")}<span class="accordion-chevron" aria-hidden="true"></span></summary><ul>${sources}</ul></details>
   ${lessonVideoCTA(lesson, moduleId, index)}
@@ -54411,18 +55009,11 @@ ${String(question).trim()}`;
     if (q.source_url) return `<a href="${esc3(q.source_url)}" target="_blank" rel="noopener noreferrer">${controlLabel(q.source_label_it || "Fonte ufficiale del Ministero", q.source_label_ar || "مصدر وزاري رسمي")}</a>`;
     return `<a href="${esc3(bank.sourceUrl)}#page=${q.page}" target="_blank" rel="noopener noreferrer">${controlLabel(`Pagina del PDF ${q.page}`, `صفحة المصدر ${q.page}`)}</a>`;
   }
-  function questionAudio(q, answered = false) {
-    const buttons = `<button class="audio-button" data-tts-locale="${ITALIAN_TTS_LOCALE}" data-tts-text="${esc3(q.it)}">${controlLabel("Ascolta la domanda", "استمع إلى السؤال")}</button>`;
-    if (!answered) return `<div class="audio-controls">${buttons}</div>`;
-    const isTrue = q.answer === "VERO";
-    const it2 = `${q.it} Risposta corretta: ${isTrue ? "Vero" : "Falso"}.${q.explanation_it ? ` Spiegazione: ${q.explanation_it}` : ""}`;
-    return `<div class="audio-controls">${buttons}<button class="audio-button" data-tts-locale="${ITALIAN_TTS_LOCALE}" data-tts-text="${esc3(it2)}">${controlLabel("Ascolta la risposta e la spiegazione", "استمع إلى الإجابة والتفسير")}</button></div>`;
-  }
   function questionListRow(q) {
     const saved = state.favorites.has(q.id);
     const similar = similarGroupByQuestion.get(Number(q.id));
     const similarMarkup = similar ? `<div class="question-similarity-note"><span>${pair2(`Similar wording · group ${similar.id} · ${similar.member_count} records`, `مجموعة صياغات متقاربة · ${Number(similar.member_count).toLocaleString("ar")} سجلات`)}</span><button type="button" class="small-button" data-open-similar-group="${esc3(similar.id)}">${controlLabel(`Compare all ${similar.member_count} wordings`, `قارن الصياغات الـ${Number(similar.member_count).toLocaleString("ar")}`)}</button></div>` : "";
-    return `<article class="question-row"><span class="question-id" aria-label="Question number ${esc3(q.id)}">#${esc3(q.id)}</span><div class="question-copy"><p class="q-it" lang="it" dir="ltr">${esc3(q.it)}</p><p class="q-ar" lang="ar" dir="rtl">${esc3(q.ar || "")}</p>${questionFigureMarkup(q)}${questionAudio(q)}<small class="question-topic">${pair2(topicLabel(q.topic).it, topicLabel(q.topic).ar)}</small>${similarMarkup}</div><div class="question-row-actions"><button type="button" class="small-button favorite-toggle ${saved ? "is-saved" : ""}" data-toggle-favorite="${q.id}" aria-pressed="${saved}" aria-label="${saved ? "Saved question" : "Save question"} · ${saved ? "سؤال محفوظ" : "احفظ السؤال"}">${controlLabel(saved ? "Saved" : "Save question", saved ? "محفوظ" : "احفظ السؤال")}</button><button type="button" class="small-button" data-open-id="${q.id}">${controlLabel("Answer", "أجب")}</button></div></article>`;
+    return `<article class="question-row"><span class="question-id" aria-label="Question number ${esc3(q.id)}">#${esc3(q.id)}</span><div class="question-copy"><p class="q-it" lang="it" dir="ltr">${esc3(q.it)}</p><p class="q-ar" lang="ar" dir="rtl">${esc3(q.ar || "")}</p>${questionFigureMarkup(q)}<small class="question-topic">${pair2(topicLabel(q.topic).it, topicLabel(q.topic).ar)}</small>${similarMarkup}</div><div class="question-row-actions"><button type="button" class="small-button favorite-toggle ${saved ? "is-saved" : ""}" data-toggle-favorite="${q.id}" aria-pressed="${saved}" aria-label="${saved ? "Saved question" : "Save question"} · ${saved ? "سؤال محفوظ" : "احفظ السؤال"}">${controlLabel(saved ? "Saved" : "Save question", saved ? "محفوظ" : "احفظ السؤال")}</button><button type="button" class="small-button" data-open-id="${q.id}">${controlLabel("Answer", "أجب")}</button></div></article>`;
   }
   function similarStudyUnits(group) {
     return lessonModules.filter((module) => module.lessons.some((lesson) => (lesson.bank_topics || []).includes(group.topic)));
@@ -54510,10 +55101,10 @@ ${String(question).trim()}`;
   function glossaryPage() {
     const cards = glossaryEntries.map((entry) => {
       const category = glossaryCategories[entry.category] || glossaryCategories.licence_exam;
-      return `<article class="glossary-card" data-glossary-entry data-glossary-category="${esc3(entry.category)}" data-glossary-search="${esc3(`${entry.it} ${entry.ar}`)}"><div class="glossary-term-head"><div><h2 lang="it" dir="ltr">${esc3(entry.it)}</h2><p lang="ar" dir="rtl">${esc3(entry.ar)}</p></div><button type="button" class="audio-button glossary-audio" data-tts-locale="it-IT" data-tts-text="${esc3(entry.it)}" aria-label="Pronounce ${esc3(entry.it)} in Italian · استمع إلى النطق الإيطالي"><svg class="audio-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a5 5 0 0 1 0 6m2-9a9 9 0 0 1 0 12"/></svg>${controlLabel("Listen in Italian", "استمع للنطق الإيطالي")}</button></div><div class="glossary-category">${pair2(category.it, category.ar)}</div>${entry.note ? `<p class="glossary-note" lang="ar" dir="rtl">${esc3(entry.note)}</p>` : ""}</article>`;
+      return `<article class="glossary-card" data-glossary-entry data-glossary-category="${esc3(entry.category)}" data-glossary-search="${esc3(`${entry.it} ${entry.ar}`)}"><div class="glossary-term-head"><div><h2 lang="it" dir="ltr">${esc3(entry.it)}</h2><p lang="ar" dir="rtl">${esc3(entry.ar)}</p></div></div><div class="glossary-category">${pair2(category.it, category.ar)}</div>${entry.note ? `<p class="glossary-note" lang="ar" dir="rtl">${esc3(entry.note)}</p>` : ""}</article>`;
     }).join("");
     const options = Object.entries(glossaryCategories).map(([key, value]) => `<option value="${esc3(key)}">${esc3(value.it)} · ${esc3(value.ar)}</option>`).join("");
-    return `<section class="glossary-page"><header class="glossary-hero"><div class="eyebrow"><span lang="it">PATRIMONIO DI PAROLE</span><small lang="ar">مفردات الطريق والرخصة</small></div><h1>${pair2("Italian–Arabic driving glossary", "قاموس القيادة الإيطالي–العربي")}</h1><p>${pair2(`A practical glossary of ${glossaryEntries.length.toLocaleString("it-IT")} selected licence and road-safety terms drawn from the course and quiz material. Tap the audio button to hear the Italian.`, `قاموس عملي يضم ${glossaryEntries.length.toLocaleString("ar")} مصطلحًا مختارًا من دروس الرخصة وأسئلة الطريق. اضغط زر الصوت لسماع النطق بالإيطالية.`)}</p><button class="quiet-button glossary-back" data-view="home">${controlLabel("Back to course home", "العودة إلى المنهج")}</button></header><div class="glossary-controls"><label><span>${pair2("Search a word or meaning", "ابحث عن كلمة أو معنى")}</span><input id="glossarySearch" type="search" autocomplete="off" placeholder="Italiano o arabo · إيطالي أو عربي" aria-label="Search glossary in Italian or Arabic · البحث في القاموس بالإيطالية أو العربية"></label><label><span>${pair2("Category", "التصنيف")}</span><select id="glossaryCategory"><option value="">${pair2("All categories", "كل التصنيفات")}</option>${options}</select></label></div><p id="glossaryStatus" class="glossary-status" role="status" aria-live="polite">${pair2(`${glossaryEntries.length.toLocaleString("it-IT")} selected terms`, `المفردات ${glossaryEntries.length.toLocaleString("ar")}`)}</p><div class="glossary-list" id="glossaryList">${cards}</div><aside class="notice-banner glossary-disclaimer">${pair2("This is a selected study glossary, not a complete dictionary or an official legal translation. Some Arabic equivalents are explanatory; preserve the Italian wording when answering official quiz questions.", "هذا قاموس دراسي منتقى، وليس قاموسًا كاملًا أو ترجمة قانونية رسمية. بعض المقابلات العربية تفسيرية؛ حافظ على نص السؤال الإيطالي عند حل الاختبارات الرسمية.")}</aside></section>`;
+    return `<section class="glossary-page"><header class="glossary-hero"><div class="eyebrow"><span lang="it">PATRIMONIO DI PAROLE</span><small lang="ar">مفردات الطريق والرخصة</small></div><h1>${pair2("Italian–Arabic driving glossary", "قاموس القيادة الإيطالي–العربي")}</h1><p>${pair2(`A practical glossary of ${glossaryEntries.length.toLocaleString("it-IT")} selected licence and road-safety terms drawn from the course and quiz material. Search the Italian terms and Arabic meanings.`, `قاموس عملي يضم ${glossaryEntries.length.toLocaleString("ar")} مصطلحًا مختارًا من دروس الرخصة وأسئلة الطريق. ابحث في المفردات الإيطالية ومعانيها العربية.`)}</p><button class="quiet-button glossary-back" data-view="home">${controlLabel("Back to course home", "العودة إلى المنهج")}</button></header><div class="glossary-controls"><label><span>${pair2("Search a word or meaning", "ابحث عن كلمة أو معنى")}</span><input id="glossarySearch" type="search" autocomplete="off" placeholder="Italiano o arabo · إيطالي أو عربي" aria-label="Search glossary in Italian or Arabic · البحث في القاموس بالإيطالية أو العربية"></label><label><span>${pair2("Category", "التصنيف")}</span><select id="glossaryCategory"><option value="">${pair2("All categories", "كل التصنيفات")}</option>${options}</select></label></div><p id="glossaryStatus" class="glossary-status" role="status" aria-live="polite">${pair2(`${glossaryEntries.length.toLocaleString("it-IT")} selected terms`, `المفردات ${glossaryEntries.length.toLocaleString("ar")}`)}</p><div class="glossary-list" id="glossaryList">${cards}</div><aside class="notice-banner glossary-disclaimer">${pair2("This is a selected study glossary, not a complete dictionary or an official legal translation. Some Arabic equivalents are explanatory; preserve the Italian wording when answering official quiz questions.", "هذا قاموس دراسي منتقى، وليس قاموسًا كاملًا أو ترجمة قانونية رسمية. بعض المقابلات العربية تفسيرية؛ حافظ على نص السؤال الإيطالي عند حل الاختبارات الرسمية.")}</aside></section>`;
   }
   function updateGlossaryResults() {
     var _a12, _b;
@@ -54699,7 +55290,7 @@ ${String(question).trim()}`;
     const q = currentQ(), answered = quiz.answers[quiz.index], pct = quiz.index / quiz.questions.length * 100;
     const label2 = q.lesson_check ? { it: q.topic_it, ar: q.topic_ar } : topicLabel(q.topic), correct = q.answer === "VERO";
     const answerLabel = q.lesson_check ? { it: "Risposta verificata nella fonte ministeriale", ar: "الإجابة وفق مصدر الوزارة" } : { it: "Risposta corretta registrata nel PDF ufficiale", ar: "الإجابة الصحيحة المسجلة في ملف الوزارة" };
-    const feedback = isExam ? "" : answered === null || answered === void 0 ? "" : `<div class="feedback ${answered === correct ? "good" : "bad"}" role="status"><strong>${pair2(answered === correct ? "Risposta corretta" : "Risposta da rivedere", answered === correct ? "إجابتك صحيحة" : "إجابتك تحتاج إلى مراجعة")}</strong>${pair2(`${answerLabel.it}: ${correct ? "Vero" : "Falso"}`, `${answerLabel.ar}: ${correct ? "صحيح" : "خطأ"}`)}${q.explanation_it ? `<div class="quiz-explanation">${pair2(q.explanation_it, q.explanation_ar || "")}</div>` : ""}${questionAudio(q, true)}</div>`;
+    const feedback = isExam ? "" : answered === null || answered === void 0 ? "" : `<div class="feedback ${answered === correct ? "good" : "bad"}" role="status"><strong>${pair2(answered === correct ? "Risposta corretta" : "Risposta da rivedere", answered === correct ? "إجابتك صحيحة" : "إجابتك تحتاج إلى مراجعة")}</strong>${pair2(`${answerLabel.it}: ${correct ? "Vero" : "Falso"}`, `${answerLabel.ar}: ${correct ? "صحيح" : "خطأ"}`)}${q.explanation_it ? `<div class="quiz-explanation">${pair2(q.explanation_it, q.explanation_ar || "")}</div>` : ""}</div>`;
     const figure = questionFigureMarkup(q, { sourceMarkup: sourceAnchor(q) });
     const questionId = q.lesson_check ? `<span class="quiz-id">${controlLabel("Verifica da fonte ministeriale", "تحقق من مصدر الوزارة")}</span>` : "";
     const bookmarkButton = q.lesson_check ? "" : `<button class="bookmark-button ${state.favorites.has(q.id) ? "saved" : ""}" data-action="bookmark">${pair2(state.favorites.has(q.id) ? "★ Salvata" : "☆ Salva la domanda", state.favorites.has(q.id) ? "★ محفوظة" : "☆ احفظ السؤال")}</button>`;
@@ -54708,7 +55299,7 @@ ${String(question).trim()}`;
     const locked = !isExam && answered !== null && answered !== void 0;
     const title = quiz.mode === "visual" ? pair2("ESERCITAZIONE VISIVA SUI SEGNALI", "تدريب بصري على الإشارات") : pair2(isExam ? "SIMULAZIONE D’ESAME" : quiz.mode === "lesson-review" ? "RIPASSO DELLA LEZIONE" : quiz.mode === "due" ? "RIPASSO PROGRAMMATO" : quiz.mode === "smart" ? "ESERCITAZIONE PERSONALIZZATA" : quiz.mode === "custom" ? "ESERCITAZIONE PERSONALIZZATA" : "ESERCITAZIONE", isExam ? "محاكاة الامتحان النهائي" : quiz.mode === "lesson-review" ? "مراجعة الدرس" : quiz.mode === "due" ? "مراجعة مستحقة" : quiz.mode === "smart" ? "تدريب ذكي" : quiz.mode === "custom" ? "تدريب مخصص" : "تدريب");
     const examControls = isExam ? `<button class="quiet-button ${quiz.flagged[quiz.index] ? "is-flagged" : ""}" data-action="flag">${controlLabel(quiz.flagged[quiz.index] ? "Contrassegnata da rivedere" : "Contrassegna per rivedere", quiz.flagged[quiz.index] ? "معلّم للمراجعة" : "علّم للمراجعة")}</button><button class="quiet-button" data-action="skip">${controlLabel("Salta senza rispondere", "تخطَّ بلا إجابة")}</button><button class="primary-button" data-action="exam-next">${controlLabel(quiz.index === quiz.questions.length - 1 ? "Rivedi le risposte" : "Avanti →", quiz.index === quiz.questions.length - 1 ? "مراجعة الإجابات" : "التالي ←")}</button>` : `<button class="primary-button" data-action="next" ${answered === null || answered === void 0 ? "disabled" : ""}>${controlLabel(quiz.index === quiz.questions.length - 1 ? "Mostra il risultato" : "Domanda successiva →", quiz.index === quiz.questions.length - 1 ? "عرض النتيجة" : "السؤال التالي ←")}</button>`;
-    main.innerHTML = `<div class="quiz-shell"><div class="quiz-topline"><button class="quiet-button" data-action="quit">${controlLabel("Termina la sessione", "إنهاء الجلسة")}</button><span class="quiz-mode">${title}</span><span class="quiz-index">${(quiz.index + 1).toLocaleString("ar")} / ${quiz.questions.length.toLocaleString("ar")}</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><article class="quiz-card" data-question-id="${esc3(q.id)}"><div class="quiz-tags"><span class="topic-tag">${pair2(label2.it, label2.ar)}</span>${questionId}${isExam ? `<span class="exam-clock" id="examClock">${formatTime(quiz.remaining)}</span>` : ""}</div><p class="italian-question" lang="it" dir="ltr">${esc3(q.it)}</p><p class="arabic-question" lang="ar" dir="rtl">${esc3(q.ar || "")}</p>${questionAudio(q)}${figure}<div class="answer-area"><p class="answer-instruction">${pair2("La frase è vera o falsa?", "هل العبارة صحيحة أم خاطئة؟")}</p><div class="answer-buttons"><button class="answer-button true-choice ${trueClass}" data-answer="true" aria-pressed="${answered === true}" ${locked ? "disabled" : ""}>${pair2("Vero", "صحيح")}</button><button class="answer-button false-choice ${falseClass}" data-answer="false" aria-pressed="${answered === false}" ${locked ? "disabled" : ""}>${pair2("Falso", "خطأ")}</button></div>${feedback}</div><div class="quiz-controls">${bookmarkButton}<button class="quiet-button" data-action="prev" ${quiz.index === 0 ? "disabled" : ""}>${controlLabel("Indietro", "السابق")}</button>${examControls}</div></article></div>`;
+    main.innerHTML = `<div class="quiz-shell"><div class="quiz-topline"><button class="quiet-button" data-action="quit">${controlLabel("Termina la sessione", "إنهاء الجلسة")}</button><span class="quiz-mode">${title}</span><span class="quiz-index">${(quiz.index + 1).toLocaleString("ar")} / ${quiz.questions.length.toLocaleString("ar")}</span></div><div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div><article class="quiz-card" data-question-id="${esc3(q.id)}"><div class="quiz-tags"><span class="topic-tag">${pair2(label2.it, label2.ar)}</span>${questionId}${isExam ? `<span class="exam-clock" id="examClock">${formatTime(quiz.remaining)}</span>` : ""}</div><p class="italian-question" lang="it" dir="ltr">${esc3(q.it)}</p><p class="arabic-question" lang="ar" dir="rtl">${esc3(q.ar || "")}</p>${figure}<div class="answer-area"><p class="answer-instruction">${pair2("La frase è vera o falsa?", "هل العبارة صحيحة أم خاطئة؟")}</p><div class="answer-buttons"><button class="answer-button true-choice ${trueClass}" data-answer="true" aria-pressed="${answered === true}" ${locked ? "disabled" : ""}>${pair2("Vero", "صحيح")}</button><button class="answer-button false-choice ${falseClass}" data-answer="false" aria-pressed="${answered === false}" ${locked ? "disabled" : ""}>${pair2("Falso", "خطأ")}</button></div>${feedback}</div><div class="quiz-controls">${bookmarkButton}<button class="quiet-button" data-action="prev" ${quiz.index === 0 ? "disabled" : ""}>${controlLabel("Indietro", "السابق")}</button>${examControls}</div></article></div>`;
   }
   function updateQuestionMemory(q, correct) {
     if (q.lesson_check) return;
@@ -54822,7 +55413,7 @@ ${String(question).trim()}`;
       const q = r2.q, ans = q.answer === "VERO", linkedLesson = !r2.correct && !q.lesson_check ? relatedLessonForQuestion(q) : null;
       const answerIt = `${q.lesson_check ? "Controllo basato sulla fonte ministeriale" : "Risposta registrata nel PDF ufficiale"}: ${ans ? "Vero" : "Falso"}.${q.explanation_it ? ` ${q.explanation_it}` : ""}`;
       const answerAr = `${q.lesson_check ? "تحقق مستند إلى مصدر الوزارة" : "الإجابة المسجلة في ملف الأسئلة الرسمي"}: ${ans ? "صحيح" : "خطأ"}.${q.explanation_ar ? ` ${q.explanation_ar}` : ""}`;
-      return `<article class="review-item"><div class="review-question"><span class="question-id">${q.lesson_check ? controlLabel("MIT", "وزارة النقل") : "#" + esc3(q.id)}</span><div><p lang="it" dir="ltr">${esc3(q.it)}</p><p lang="ar" dir="rtl">${esc3(q.ar || "")}</p>${questionAudio(q, true)}</div></div><div class="result-answer">${pair2(r2.skipped ? "Non risposta" : r2.correct ? "Corretto" : "Da rivedere", r2.skipped ? "بلا إجابة" : r2.correct ? "صحيح" : "يحتاج إلى مراجعة")} · ${pair2(answerIt, answerAr)}</div>${linkedLesson ? `<button class="small-button remediation-link" data-open-lesson="${esc3(linkedLesson.module.module_id)}" data-lesson-index="${linkedLesson.index}">${controlLabel("Review the related lesson", "راجع الدرس المرتبط")}</button>` : ""}${sourceAnchor(q)}</article>`;
+      return `<article class="review-item"><div class="review-question"><span class="question-id">${q.lesson_check ? controlLabel("MIT", "وزارة النقل") : "#" + esc3(q.id)}</span><div><p lang="it" dir="ltr">${esc3(q.it)}</p><p lang="ar" dir="rtl">${esc3(q.ar || "")}</p></div></div><div class="result-answer">${pair2(r2.skipped ? "Non risposta" : r2.correct ? "Corretto" : "Da rivedere", r2.skipped ? "بلا إجابة" : r2.correct ? "صحيح" : "يحتاج إلى مراجعة")} · ${pair2(answerIt, answerAr)}</div>${linkedLesson ? `<button class="small-button remediation-link" data-open-lesson="${esc3(linkedLesson.module.module_id)}" data-lesson-index="${linkedLesson.index}">${controlLabel("Review the related lesson", "راجع الدرس المرتبط")}</button>` : ""}${sourceAnchor(q)}</article>`;
     }).join("");
     const lessonLabel = result.label ? (_a12 = findLesson(quiz == null ? void 0 : quiz.lessonKey)) == null ? void 0 : _a12.lesson : null;
     main.innerHTML = `<section class="result-card"><div class="eyebrow"><span lang="it">${result.isExam ? "ESITO DELLA SIMULAZIONE" : "SESSIONE DI STUDIO"}</span><small lang="ar">${result.isExam ? "نتيجة المحاكاة" : "نتيجة جلسة الدراسة"}</small></div><div class="result-seal ${result.isExam && !passed ? "fail" : ""}">${result.isExam ? passed ? "✓" : "×" : `${result.right}/${result.total}`}</div><h1>${pair2(result.isExam ? examTitle : "Sessione completata", result.isExam ? examTitleAr : "انتهت الجلسة")}</h1><p>${pair2(result.isExam ? "Simulazione didattica; l’esame ufficiale si svolge in italiano." : "Rivedi le risposte e continua con calma.", result.isExam ? result.endedByFourthError ? "توقفت المحاكاة فور تسجيل الخطأ الرابع." : "هذه محاكاة تعليمية؛ الامتحان الرسمي باللغة الإيطالية." : "راجع الإجابات وواصل التعلّم بهدوء.")}</p>${result.isExam ? `<div class="result-score"><div>${pair2("Correct", "صحيحة")}<strong>${result.right}</strong></div><div>${pair2("Wrong", "خاطئة")}<strong>${result.wrong}</strong></div><div>${pair2("Blank", "بلا إجابة")}<strong>${result.total - result.answered}</strong></div></div><p class="exam-criteria">${pair2(result.answered < result.total ? "Answer every question to complete the simulation." : result.wrong <= 3 ? "Within the published threshold: no more than three errors." : "More than three errors; review and try again.", result.answered < result.total ? "المحاكاة غير مكتملة: أجب عن جميع الأسئلة." : result.wrong <= 3 ? "ضمن الحد المنشور: ثلاثة أخطاء كحد أقصى." : "تجاوزت ثلاثة أخطاء؛ راجع الأسئلة وأعد المحاولة.")}</p>` : ""}${result.label ? `<p>${pair2("Lesson review", "مراجعة الدرس")}: ${pair2(result.label, (lessonLabel == null ? void 0 : lessonLabel.heading_ar) || result.label)}</p>` : ""}<div class="hero-actions" style="justify-content:center"><button class="primary-button" data-action="practice">${controlLabel("New practice", "تدريب جديد")}</button>${result.isExam ? `<button class="quiet-button" data-view="bank">${controlLabel("Back to the bank", "العودة إلى البنك")}</button>` : `<button class="quiet-button" data-view="review">${controlLabel("Review another lesson", "راجع درسًا آخر")}</button>`}</div><div class="review-list"><div class="section-head"><h2>${pair2(errors.length ? "Review these answers" : "Review your answers", errors.length ? "راجع هذه الإجابات" : "راجع إجاباتك")}</h2></div>${rows}</div></section>`;
@@ -54926,7 +55517,7 @@ ${String(question).trim()}`;
     if (language) language.value = state.languageOrder === "ar" ? "ar" : "it";
   }
   function profilePage() {
-    const accountStatus = (accountService == null ? void 0 : accountService.isConfigured) === false ? "Account sign-in is not configured in this build." : "Use the optional account for sync, or continue with local progress.";
+    const accountStatus = (accountService == null ? void 0 : accountService.isConfigured) === false ? "Account sign-in is not configured in this build." : "Use the optional account for sync, or continue with local progress.", reminder = lessonReminderService.getPreferences();
     return `<section class="profile-page"><header class="page-heading"><div>${pair2("IL TUO PROFILO", "ملفك الشخصي", "eyebrow-pair")}<h1>${pair2("Profile & settings", "الملف الشخصي والإعدادات")}</h1><p>${pair2("Manage your study preferences, local backup, account and privacy options.", "أدر تفضيلات الدراسة والنسخة الاحتياطية المحلية والحساب وخيارات الخصوصية.")}</p></div></header>
   <div class="profile-settings-grid">
     <section class="profile-setting-card"><h2>${pair2("Account and sync", "الحساب والمزامنة")}</h2><p>${pair2(accountStatus, "يمكنك الدراسة محليًا دون حساب؛ المزامنة اختيارية.")}</p><div id="profileAccountControls" class="profile-control-set"></div></section>
@@ -54934,6 +55525,7 @@ ${String(question).trim()}`;
     <section class="profile-setting-card"><h2>${pair2("Language order", "ترتيب اللغات")}</h2><label class="profile-language-setting" for="languageOrderSelect"><span>${pair2("Keep both languages visible; choose which appears first.", "أبقِ اللغتين ظاهرتين واختر أيهما تظهر أولًا.")}</span><select id="languageOrderSelect"><option value="it">Italiano first · الإيطالية أولًا</option><option value="ar">العربية first · العربية أولًا</option></select></label></section>
     <section class="profile-setting-card"><h2>${pair2("Progress backup", "نسخ التقدم")}</h2><p>${pair2("Export or restore a local copy of your study progress.", "صدّر نسخة محلية من تقدمك الدراسي أو استعدها.")}</p><div id="profileProgressControls" class="profile-control-set"></div></section>
     <section class="profile-setting-card"><h2>${pair2("Privacy and information", "الخصوصية والمعلومات")}</h2><p>${pair2("Review official source information and the account privacy notice. Google privacy choices appear here when required.", "راجع معلومات المصادر الرسمية وبيان خصوصية الحساب. تظهر خيارات خصوصية Google هنا عند الحاجة.")}</p><div id="profilePrivacyControls" class="profile-control-set"></div><div id="profileConnectivityControls" class="profile-connectivity"></div></section>
+    <section class="profile-setting-card lesson-reminder-card"><h2>${pair2("Lesson reminders", "تذكيرات الدروس")}</h2><p>${pair2("Optional daily reminders are stored on this device only. They are not push messages and are not sent to a server.", "تذكيرات يومية اختيارية تُحفظ على هذا الجهاز فقط، وليست إشعارات دفع ولا تُرسل إلى خادم.")}</p><form id="lessonReminderForm" class="lesson-reminder-form"><label class="lesson-reminder-enable" for="lessonReminderEnabled"><input id="lessonReminderEnabled" type="checkbox" ${reminder.enabled ? "checked" : ""}><span>${pair2("Remind me to continue studying", "ذكّرني بمتابعة الدروس")}</span></label><label class="lesson-reminder-time" for="lessonReminderTime"><span>${pair2("Daily reminder time", "وقت التذكير اليومي")}</span><input id="lessonReminderTime" type="time" value="${esc3(reminder.time)}" step="60"></label><button class="quiet-button" type="submit">${controlLabel("Save reminder settings", "احفظ إعدادات التذكير")}</button></form><p id="lessonReminderHelp" class="lesson-reminder-help">${pair2("Notifications are off until you opt in and grant Android permission. Delivery is approximate, not exact; tap a reminder to open the next available unfinished lesson.", "تظل الإشعارات متوقفة حتى تفعّلها وتمنح إذن Android. قد يصل التذكير بوقت تقريبي؛ انقره لفتح الدرس التالي المتاح وغير المكتمل.")}</p><p id="lessonReminderStatus" class="lesson-reminder-status" role="status" aria-live="polite"></p></section>
   </div></section>`;
   }
   function simulationPage() {
@@ -55453,13 +56045,7 @@ ${String(question).trim()}`;
     const lessonItalianAudio = event.target.closest('[data-lesson-italian-audio="true"]');
     if (lessonItalianAudio) {
       if (speechController.isActive(lessonItalianAudio)) speechController.toggle();
-      else speak(lessonItalianAudio.dataset.ttsText || "", ITALIAN_TTS_LOCALE, lessonItalianAudio);
-      return;
-    }
-    const tts = event.target.closest("[data-tts-locale]");
-    if (tts) {
-      if (speechController.isActive(tts)) speechController.toggle();
-      else speak(tts.dataset.ttsText, tts.dataset.ttsLocale, tts);
+      else speak(lessonItalianAudio.dataset.lessonTtsText || "", ITALIAN_TTS_LOCALE, lessonItalianAudio);
       return;
     }
     const similarPage = event.target.closest("[data-similar-page]");
@@ -55583,8 +56169,26 @@ ${String(question).trim()}`;
       render(nav.dataset.view);
     }
   });
-  main.addEventListener("submit", (event) => {
+  main.addEventListener("submit", async (event) => {
     var _a12, _b, _c, _d, _e;
+    if (event.target.id === "lessonReminderForm") {
+      event.preventDefault();
+      const form = event.target, checkbox = form.querySelector("#lessonReminderEnabled"), timeInput = form.querySelector("#lessonReminderTime"), status = form.querySelector("#lessonReminderStatus"), button = form.querySelector('button[type="submit"]');
+      if (!checkbox || !timeInput) return;
+      if (button) button.disabled = true;
+      if (status) status.textContent = "جارٍ حفظ إعدادات التذكير…";
+      let result;
+      try {
+        result = await lessonReminderService.setEnabled(checkbox.checked, timeInput.value);
+      } catch {
+        result = { ok: false, reason: "notification-unavailable", preferences: lessonReminderService.getPreferences() };
+      }
+      checkbox.checked = result.preferences.enabled;
+      timeInput.value = result.preferences.time;
+      if (status) status.textContent = result.ok ? result.preferences.enabled ? "تم تفعيل التذكير اليومي على هذا الجهاز فقط. · Promemoria locale attivo." : "تم إيقاف التذكير. · Promemoria disattivato." : result.reason === "permission-denied" ? "لم يُمنح إذن الإشعارات؛ لم تُجدول تذكيرات. · Notifiche non autorizzate." : result.reason === "unsupported" ? "التذكيرات متاحة في تطبيق Android فقط. · Disponibile solo nell’app Android." : result.reason === "cancel-failed" ? "تعذر إلغاء التذكير؛ تحقق من إعدادات الإشعارات وحاول مجددًا. · Impossibile annullare il promemoria." : "تعذر حفظ التذكير الآن؛ لم يتم إرسال بيانات إلى خادم. · Impossibile salvare il promemoria.";
+      if (button) button.disabled = false;
+      return;
+    }
     if (event.target.id === "customPracticeForm") {
       event.preventDefault();
       const topic = ((_a12 = document.querySelector("#customTopic")) == null ? void 0 : _a12.value) || "", focus = ((_b = document.querySelector("#customFocus")) == null ? void 0 : _b.value) || "all", count2 = Math.max(1, Math.min(50, Number((_c = document.querySelector("#customCount")) == null ? void 0 : _c.value) || 15));
@@ -55809,12 +56413,17 @@ ${String(question).trim()}`;
       initializeAccountUI({ service: accountService });
       const welcomeAccount = initializeWelcomeAccount({ service: accountService, dialog: welcomeDialog, button: document.querySelector("#welcomeGoogle"), note: document.querySelector("#welcomeGoogleNote") });
       render("home");
+      appReady = true;
       window.dispatchEvent(new Event("patente:ready"));
       requestOfflineContentCache();
       try {
         if (localStorage.getItem(welcomeKey) !== "1" && !welcomeAccount.isSignedIn() && welcomeDialog && !welcomeDialog.open) welcomeDialog.showModal();
       } catch {
         if (!welcomeAccount.isSignedIn() && welcomeDialog && !welcomeDialog.open) welcomeDialog.showModal();
+      }
+      if (reminderOpenGate.hasPending) {
+        welcomeDialog == null ? void 0 : welcomeDialog.close();
+        reminderOpenGate.flush();
       }
     } catch (error) {
       window.dispatchEvent(new Event("patente:failed"));

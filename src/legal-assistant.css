@@ -96,6 +96,18 @@
   font-weight: 600;
 }
 
+.legal-assistant-title-wrap {
+  min-width: 0;
+}
+
+.legal-assistant-disclosure {
+  margin: 6px 0 0;
+  color: #dbeafe;
+  font-size: .7rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .legal-assistant-close,
 .legal-assistant-icon-button {
   display: inline-grid;

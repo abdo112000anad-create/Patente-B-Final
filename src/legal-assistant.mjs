@@ -5,10 +5,13 @@ import {StrictLegalGatekeeper} from './local-legal-gatekeeper.mjs';
 
 export {SYSTEM_PROMPT};
 export const MAX_QUESTION_LENGTH = 2_000;
-export const POLLINATIONS_ENDPOINT = 'https://text.pollinations.ai/openai';
+export const LEGAL_ASSISTANT_WORKER_PATH = '/v1/legal-assistant';
+export const POLLINATIONS_TEXT_ENDPOINT = 'https://text.pollinations.ai/';
 const MAX_RESPONSE_BYTES = 48_000;
 const MAX_SOURCE_TEXT_CHARS = 4_500;
 const MAX_SOURCE_COUNT = 3;
+const DEFAULT_PROVIDER_TIMEOUT_MS = 8_000;
+const DEFAULT_QUOTA_CHECK_TIMEOUT_MS = 8_000;
 const INVALID_MESSAGE = 'اكتب سؤالًا واضحًا لا يتجاوز 2000 حرف. · Scrivi una domanda chiara di massimo 2000 caratteri.';
 const LOCAL_UNAVAILABLE_MESSAGE = 'تعذر الحصول على إجابة سحابية الآن، ولا توجد إجابة محلية موثقة مناسبة لهذا السؤال؛ لن أخمّن. · Risposta cloud non disponibile e nessuna risposta locale verificata è adatta; non farò supposizioni.';
 const ALLOWED_ACI_HOST = 'aci.gov.it';
@@ -196,6 +199,49 @@ async function readBoundedText(response) {
   }
 }
 
+function normalizeWorkerEndpoint(value) {
+  if (typeof value !== 'string' || !value.trim()) return '';
+  try {
+    const url = new URL(value.trim());
+    if (url.protocol !== 'https:' || !url.hostname.toLowerCase().endsWith('.workers.dev') ||
+        url.username || url.password || url.search || url.hash) return '';
+    return `${url.origin}${url.pathname.replace(/\/+$/u, '')}`;
+  } catch {
+    return '';
+  }
+}
+
+async function runProviderAttempt(operation, {signal, timeoutMs, AbortControllerImpl}) {
+  const controller = typeof AbortControllerImpl === 'function' ? new AbortControllerImpl() : null;
+  const providerSignal = controller?.signal || signal;
+  let timer;
+  let abortFromParent = null;
+  if (controller && signal && typeof signal.addEventListener === 'function') {
+    abortFromParent = () => controller.abort();
+    signal.addEventListener('abort', abortFromParent, {once: true});
+    if (signal.aborted) controller.abort();
+  }
+  const timedOut = new Promise(resolve => {
+    timer = setTimeout(() => {
+      try { controller?.abort(); } catch {}
+      resolve({ok: false, failure: 'provider-timeout'});
+    }, timeoutMs);
+  });
+  const attempt = Promise.resolve().then(() => operation(providerSignal))
+    .then(value => ({ok: true, value}), () => ({ok: false, failure: 'provider-error'}));
+  try {
+    return await Promise.race([attempt, timedOut]);
+  } finally {
+    if (timer) clearTimeout(timer);
+    if (abortFromParent && typeof signal?.removeEventListener === 'function') signal.removeEventListener('abort', abortFromParent);
+    try { controller?.abort(); } catch {}
+  }
+}
+
+function workerProviderName(value) {
+  return value === 'Groq API' || value === 'Cloudflare Workers AI' ? value : 'Cloudflare Worker';
+}
+
 function validRetrievedArticles(result, candidates) {
   const requested = new Set(candidates.map(item => item.number));
   const returned = Array.isArray(result?.articles) ? result.articles : Array.isArray(result) ? result : [];
@@ -217,7 +263,19 @@ function validRetrievedArticles(result, candidates) {
 
 export const DAILY_USAGE_LIMITS = Object.freeze({text: 100, media: 1_500});
 export const QUOTA_EXCEEDED_MESSAGE = 'لقد استهلكت حصتك اليومية. يرجى المحاولة غداً.';
-const QUOTA_UNAVAILABLE_MESSAGE = 'تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا.';
+const QUOTA_UNAVAILABLE_MESSAGE = 'تعذر التحقق من الحصة اليومية. لن يُرسل سؤالك أو مرفقك إلى الخدمة السحابية؛ أعد المحاولة لاحقًا أو استخدم إجابة محلية موثقة إن توفرت. · Impossibile verificare la quota giornaliera. La domanda e gli allegati non saranno inviati al servizio cloud.';
+function safeQuotaErrorCode(error) {
+  const candidate = String(error?.code || error?.name || 'unknown').toLowerCase();
+  return /^[a-z][a-z0-9/_-]{0,79}$/u.test(candidate) ? candidate : 'unknown';
+}
+
+function withQuotaTimeout(operation, timeoutMs) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(Object.assign(new Error('quota-check-timeout'), {code: 'quota-check-timeout'})), timeoutMs);
+  });
+  return Promise.race([Promise.resolve().then(operation), timeout]).finally(() => clearTimeout(timer));
+}
 
 function localDateKey(date = new Date()) {
   const year = date.getFullYear();
@@ -328,6 +386,14 @@ export function createFirestoreQuotaProvider({firebaseConfig, getToday = localDa
 
   return {
     resolveUserId: async () => (await services()).uid,
+    getProxyAuthorizationHeaders: async () => {
+      const {auth} = await services();
+      const user = auth.currentUser;
+      if (!user || typeof user.getIdToken !== 'function') throw new Error('quota-auth-token-unavailable');
+      const token = await user.getIdToken();
+      if (typeof token !== 'string' || !token) throw new Error('quota-auth-token-unavailable');
+      return {Authorization: `Bearer ${token}`};
+    },
     getQuotaStatus: async userId => readOrUpdate(userId, undefined, false),
     checkAndUpdateQuota: async (userId, type) => readOrUpdate(userId, type, true)
   };
@@ -343,35 +409,58 @@ export function createLegalAssistantService({
   isNativeApp = () => globalThis.Capacitor?.isNativePlatform?.() === true,
   firebaseAIModelProvider = null,
   fileReaderImpl = globalThis.FileReader,
-  quotaProvider = null
-} = {}) {
+  quotaProvider = null,
+  workerEndpoint = globalThis.PATENTEB_CONFIG?.legalAssistantWorkerEndpoint || '',
+  workerAuthProvider = null,
+  providerTimeoutMs = DEFAULT_PROVIDER_TIMEOUT_MS,
+  quotaTimeoutMs = DEFAULT_QUOTA_CHECK_TIMEOUT_MS
+  } = {}) {
   let lastFailure = null;
+  let lastQuotaErrorCode = null;
+  let appCheckInitialization = null;
   const getFirebaseAIModel = firebaseAIModelProvider || createFirebaseAIModelProvider({firebaseConfig, firebaseAppCheck, isNative: isNativeApp});
   const usageQuotaProvider = quotaProvider || (firebaseConfig?.apiKey && firebaseConfig?.projectId && firebaseConfig?.appId ? createFirestoreQuotaProvider({firebaseConfig}) : null);
+  const getWorkerAuthHeaders = workerAuthProvider || usageQuotaProvider?.getProxyAuthorizationHeaders;
+  const configuredWorkerEndpoint = normalizeWorkerEndpoint(workerEndpoint);
   let lastQuotaStatus = null;
 
   async function checkAndUpdateQuota(userId, type) {
+    await initLegalAssistant();
     if (!usageQuotaProvider || typeof usageQuotaProvider.checkAndUpdateQuota !== 'function') return {allowed: true, tracked: false};
-    const result = await usageQuotaProvider.checkAndUpdateQuota(userId, type);
-    lastQuotaStatus = result;
-    return result;
+    try {
+      const result = await usageQuotaProvider.checkAndUpdateQuota(userId, type);
+      lastQuotaStatus = result;
+      lastQuotaErrorCode = null;
+      return result;
+    } catch (error) {
+      lastQuotaErrorCode = safeQuotaErrorCode(error);
+      throw error;
+    }
   }
 
   async function getQuotaStatus(userId) {
+    await initLegalAssistant();
     if (!usageQuotaProvider || typeof usageQuotaProvider.getQuotaStatus !== 'function') return null;
-    const result = await usageQuotaProvider.getQuotaStatus(userId);
-    lastQuotaStatus = result;
-    return result;
+    try {
+      const result = await usageQuotaProvider.getQuotaStatus(userId);
+      lastQuotaStatus = result;
+      lastQuotaErrorCode = null;
+      return result;
+    } catch (error) {
+      lastQuotaErrorCode = safeQuotaErrorCode(error);
+      throw error;
+    }
   }
 
   async function initLegalAssistant() {
-    try {
-      if (isNativeApp() && typeof getFirebaseAIModel.initializeAppCheck === 'function') {
-        await getFirebaseAIModel.initializeAppCheck();
-      }
-    } catch {
-      lastFailure = 'app-check-unavailable';
+    if (!isNativeApp() || typeof getFirebaseAIModel.initializeAppCheck !== 'function') return true;
+    if (!appCheckInitialization) {
+      appCheckInitialization = Promise.resolve().then(() => getFirebaseAIModel.initializeAppCheck()).catch(() => {
+        lastFailure = 'app-check-unavailable';
+        appCheckInitialization = null;
+      });
     }
+    await appCheckInitialization;
     return true;
   }
 
@@ -385,10 +474,18 @@ export function createLegalAssistantService({
     const quotaType = attachmentValidation.files.length ? 'media' : 'text';
     let quota;
     try {
-      quota = await checkAndUpdateQuota(null, quotaType);
-    } catch {
+      const quotaDeadline = Number.isFinite(quotaTimeoutMs) && quotaTimeoutMs > 0 ? quotaTimeoutMs : DEFAULT_QUOTA_CHECK_TIMEOUT_MS;
+      quota = await withQuotaTimeout(() => checkAndUpdateQuota(null, quotaType), quotaDeadline);
+    } catch (error) {
+      if (error?.code === 'quota-check-timeout') lastQuotaErrorCode = 'quota-check-timeout';
       lastFailure = 'quota-unavailable';
-      return {kind: 'unavailable', answer: QUOTA_UNAVAILABLE_MESSAGE, sources: [], verified: false, quotaUnavailable: true};
+      const local = attachmentValidation.files.length ? null : localFallbackResult(question);
+      const fallback = local?.kind === 'local' ? local : {
+        kind: 'unavailable',
+        answer: `${QUOTA_UNAVAILABLE_MESSAGE}\n\n${LOCAL_UNAVAILABLE_MESSAGE}`,
+        sources: [], sourceRetrievalComplete: false, verified: false
+      };
+      return {...fallback, quotaUnavailable: true, quotaTrackingUnavailable: true, quotaFailureCode: lastQuotaErrorCode};
     }
     if (quota?.allowed === false) {
       lastFailure = 'quota-exceeded';
@@ -427,35 +524,70 @@ export function createLegalAssistantService({
         if (!answer || answer === MULTIMODAL_ERROR_MESSAGE) return {failure: 'multimodal-error', officialArticles};
         return {answer, officialArticles, multimodal: true};
       }
-      const payload = {
-        model: 'openai',
-        messages: [
-          {role: 'system', content: SYSTEM_PROMPT},
-          {role: 'user', content: prompt}
-        ],
-        stream: false,
-        max_tokens: 2_400,
-        temperature: 0.2
-      };
-      const response = await fetchImpl(POLLINATIONS_ENDPOINT, {
-        method: 'POST',
-        mode: 'cors',
-        credentials: 'omit',
-        referrerPolicy: 'no-referrer',
-        redirect: 'error',
-        headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-        body: JSON.stringify(payload),
-        ...(controller ? {signal: controller.signal} : {})
-      });
-      if (!response?.ok || !/^application\/json(?:\s*;|$)/iu.test(response.headers?.get?.('content-type') || '')) {
-        return {failure: response?.status === 402 ? 'payment-required' : 'http-or-content-type', officialArticles};
+      const requestSignal = controller?.signal || signal;
+      const providerTimeout = Math.max(1, Number(providerTimeoutMs) || DEFAULT_PROVIDER_TIMEOUT_MS);
+      const gemini = await runProviderAttempt(async providerSignal => {
+        const model = await getFirebaseAIModel();
+        const result = await model.generateContent(prompt, providerSignal ? {signal: providerSignal} : undefined);
+        const answer = sanitizeGeneratedAnswer(result?.response?.text?.());
+        if (!answer || [...answer].length > 12_000) throw new Error('empty-or-large-response');
+        return {answer, provider: 'Firebase AI Logic — gemini-3.8-flash'};
+      }, {signal: requestSignal, timeoutMs: providerTimeout, AbortControllerImpl});
+      if (signal?.aborted || controller?.signal?.aborted) return {kind: 'cancelled'};
+      if (gemini.ok) return {...gemini.value, officialArticles};
+
+      if (configuredWorkerEndpoint && typeof getWorkerAuthHeaders === 'function') {
+        const worker = await runProviderAttempt(async providerSignal => {
+          const authHeaders = await getWorkerAuthHeaders();
+          const authorization = String(authHeaders?.Authorization || authHeaders?.authorization || '');
+          if (!/^Bearer\s+[A-Za-z0-9._~-]+$/u.test(authorization)) throw new Error('worker-auth-unavailable');
+          const response = await fetchImpl(`${configuredWorkerEndpoint}${LEGAL_ASSISTANT_WORKER_PATH}`, {
+            method: 'POST',
+            mode: 'cors',
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
+            redirect: 'error',
+            headers: {'Content-Type': 'application/json', 'Accept': 'application/json', Authorization: authorization},
+            body: JSON.stringify({messages: [
+              {role: 'system', content: SYSTEM_PROMPT},
+              {role: 'user', content: prompt}
+            ]}),
+            ...(providerSignal ? {signal: providerSignal} : {})
+          });
+          if (!response?.ok || !/^application\/json(?:\s*;|$)/iu.test(response.headers?.get?.('content-type') || '')) {
+            throw new Error('worker-unavailable');
+          }
+          let data;
+          try { data = JSON.parse(await readBoundedText(response)); } catch { throw new Error('worker-response-invalid'); }
+          const answer = sanitizeGeneratedAnswer(data?.answer);
+          if (!answer || [...answer].length > 12_000) throw new Error('worker-response-invalid');
+          return {answer, provider: workerProviderName(data?.provider)};
+        }, {signal: requestSignal, timeoutMs: providerTimeout, AbortControllerImpl});
+        if (signal?.aborted || controller?.signal?.aborted) return {kind: 'cancelled'};
+        if (worker.ok) return {...worker.value, officialArticles};
       }
-      const responseText = await readBoundedText(response);
-      let data;
-      try { data = JSON.parse(responseText); } catch { return {failure: 'invalid-json', officialArticles}; }
-      const answer = sanitizeGeneratedAnswer(data?.choices?.[0]?.message?.content);
-      if (!answer || [...answer].length > 12_000) return {failure: 'empty-or-large-response', officialArticles};
-      return {answer, officialArticles};
+      const pollinations = await runProviderAttempt(async providerSignal => {
+        const pollinationsPrompt = 'Sei un esperto di diritto della circolazione stradale italiana. Rispondi in modo chiaro e conciso. Se la domanda è in arabo, rispondi in arabo e italiano: ' + question;
+        const url = `${POLLINATIONS_TEXT_ENDPOINT}${encodeURIComponent(pollinationsPrompt)}`;
+        const response = await fetchImpl(url, {
+          method: 'GET',
+          mode: 'cors',
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          redirect: 'error',
+          headers: {Accept: 'text/plain'},
+          ...(providerSignal ? {signal: providerSignal} : {})
+        });
+        if (!response?.ok || !/^text\/plain(?:\s*;|$)/iu.test(response.headers?.get?.('content-type') || '')) {
+          throw new Error('pollinations-unavailable');
+        }
+        const answer = sanitizeGeneratedAnswer(await readBoundedText(response));
+        if (!answer || [...answer].length > 12_000) throw new Error('pollinations-response-invalid');
+        return {answer, provider: 'Pollinations.ai Free API'};
+      }, {signal: requestSignal, timeoutMs: providerTimeout, AbortControllerImpl});
+      if (signal?.aborted || controller?.signal?.aborted) return {kind: 'cancelled'};
+      if (pollinations.ok) return {...pollinations.value, officialArticles};
+      return {failure: 'provider-chain-failed', officialArticles};
     };
 
     try {
@@ -505,7 +637,7 @@ export function createLegalAssistantService({
         sources,
         sourceRetrievalComplete: candidates.length > 0 && retrievedByNumber.size === candidates.length,
         verified: false,
-        provider: outcome.multimodal ? 'Firebase AI Logic — gemini-3.8-flash' : 'Pollinations Free API Classic',
+        provider: outcome.multimodal ? 'Firebase AI Logic — gemini-3.8-flash' : outcome.provider,
         quota
       };
     } catch (error) {
@@ -520,7 +652,7 @@ export function createLegalAssistantService({
     }
   }
 
-  return {initLegalAssistant, askLegalAssistant, checkAndUpdateQuota, getQuotaStatus, getLastQuotaStatus: () => lastQuotaStatus, getLastFailure: () => lastFailure};
+  return {initLegalAssistant, askLegalAssistant, checkAndUpdateQuota, getQuotaStatus, getLastQuotaStatus: () => lastQuotaStatus, getLastFailure: () => lastFailure, getLastQuotaErrorCode: () => lastQuotaErrorCode};
 }
 
 const legalAssistantService = createLegalAssistantService();

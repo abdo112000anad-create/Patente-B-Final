@@ -71,6 +71,14 @@ test('opening the single assistant button shows an empty conversation with no gr
   assert.match(html, /id="legalAssistantRecord"/u);
   assert.match(html, /id="legalAssistantDictate"/u);
   assert.match(html, /id="legalAssistantInput"/u);
+  assert.match(html, /Assistente AI didattico/u);
+  assert.match(html, /مساعد تعليمي بالذكاء الاصطناعي/u);
+  assert.match(html, /لا تُدخل بيانات شخصية أو حساسة/u);
+  const disclosure = html.match(/<p id="legalAssistantDataFlowDisclosure"[^>]*>([\s\S]*?)<\/p>/u)?.[1] || '';
+  assert.match(disclosure, /Worker غير مضبوط وغير منشور/u);
+  assert.match(disclosure, /Firebase AI Logic/u);
+  assert.match(disclosure, /معرّف Auth مجهول/u);
+  assert.ok(html.indexOf('id="legalAssistantDataFlowDisclosure"') < html.indexOf('id="legalAssistantForm"'));
   assert.doesNotMatch(html, /id="legalAssistantInput"[^>]*required/u);
   assert.doesNotMatch(html, /legalAssistantLocalMode|legalAssistantCloudConsent|mode-switch/u);
   assert.doesNotMatch(html, /مرحبا بك في المساعد|Benvenuto nell’assistente/u);
@@ -164,6 +172,23 @@ test('pending request does not insert a decorative assistant bubble; it preserve
   assert.deepEqual(history.children.map(message => message.dataset.role), ['user', 'assistant']);
   assert.match(textOf(history.children.at(-1)), /Risposta didattica pronta/u);
   assert.equal(history.scrollTop, history.scrollHeight);
+  assert.equal(history.attributes['aria-busy'], 'false');
+});
+
+test('chat UI does not wait on a duplicate App Check initialization before calling the bounded service', async () => {
+  let initializationCalled = false;
+  const assistant = {
+    initLegalAssistant: () => { initializationCalled = true; return new Promise(() => {}); },
+    askLegalAssistant: async () => ({kind: 'ai', answer: 'استجابة الخدمة المحدودة بمهلة.', sources: []})
+  };
+  const harness = await createHarness(assistant);
+  open(harness);
+  await submit(harness, 'سؤال واجهة');
+
+  const history = get(harness, '#legalAssistantHistory');
+  assert.equal(initializationCalled, false);
+  assert.deepEqual(history.children.map(message => message.dataset.role), ['user', 'assistant']);
+  assert.match(textOf(history.children.at(-1)), /استجابة الخدمة المحدودة بمهلة/u);
   assert.equal(history.attributes['aria-busy'], 'false');
 });
 
@@ -387,4 +412,29 @@ test('all quota exhaustion displays the explanation and disables text and media 
   assert.equal(get(harness, '#legalAssistantSend').disabled, true);
   assert.equal(get(harness, '#legalAssistantAttach').disabled, true);
   assert.equal(get(harness, '#legalAssistantFileInput').disabled, true);
+});
+
+test('quota lookup failure keeps text available for local-only answers and disables all media attachments', async () => {
+  const assistant = {
+    getQuotaStatus: async () => { throw new Error('private Firestore details'); },
+    initLegalAssistant: async () => true,
+    askLegalAssistant: async () => ({
+      kind: 'local', answer: 'إجابة محلية موثقة.', sources: [],
+      quotaUnavailable: true, quotaTrackingUnavailable: true
+    })
+  };
+  const harness = await createHarness(assistant);
+  open(harness);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(get(harness, '#legalAssistantInput').disabled, false);
+  assert.equal(get(harness, '#legalAssistantAttach').disabled, true);
+  assert.equal(get(harness, '#legalAssistantFileInput').disabled, true);
+  assert.match(get(harness, '#legalAssistantQuotaNotice').textContent, /لن تُرسل المرفقات أو الأسئلة إلى السحابة/u);
+
+  await submit(harness, 'ما الحد الأقصى للسرعة؟');
+  const history = get(harness, '#legalAssistantHistory');
+  assert.deepEqual(history.children.map(message => message.dataset.role), ['user', 'assistant']);
+  assert.equal(history.children.at(-1).dataset.state, 'complete');
+  assert.match(textOf(history.children.at(-1)), /إجابة محلية موثقة/u);
+  assert.match(get(harness, '#legalAssistantQuotaNotice').textContent, /إجابة محلية موثقة فقط/u);
 });

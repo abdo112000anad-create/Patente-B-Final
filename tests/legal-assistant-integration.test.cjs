@@ -30,8 +30,8 @@ test('assistant is a single cloud path shown on lessons, with typing and Android
   assert.match(html, /id="legalAssistantDictate"/u);
   assert.doesNotMatch(html, /legalAssistantLocalMode|legalAssistantCloudConsent|legal-assistant-mode-switch/u);
   assert.doesNotMatch(html, /id="legalAssistantHistory"[^>]*>[\s\S]*?المساعد: مرحبًا/u);
-  assert.match(assistant, /https:\/\/text\.pollinations\.ai\/openai/u);
-  assert.match(assistant, /method: 'POST'/u);
+  assert.match(assistant, /Firebase AI Logic — gemini-3\.8-flash/u);
+  assert.match(assistant, /legalAssistantWorkerEndpoint/u);
   assert.match(assistant, /credentials: 'omit'/u);
   assert.doesNotMatch(`${assistant}\n${app}`, /Authorization:\s*Bearer|GROQ_API_KEY|GEMINI_API_KEY/u);
 });
@@ -48,8 +48,9 @@ test('assistant shows only successfully retrieved official ACI article links and
   assert.match(assistant, /sourceRetrievalComplete:/u);
   assert.match(assistant, /sanitizeGeneratedAnswer/u);
   assert.match(systemPrompt, /لا تدّعِ إجراء بحث حي شامل على الويب/u);
-  assert.match(html, /Pollinations Free API Classic/u);
-  assert.match(html, /ليس بحثًا قانونيًا شاملًا/u);
+  assert.match(html, /عنوان Worker فارغ/u);
+  assert.match(html, /لا يوجد ضمان للمعالجة الأوروبية الحصرية/u);
+  assert.match(html, /ليس بحثًا شاملًا/u);
   assert.match(html, /Normattiva/u);
   assert.ok(html.indexOf('legal-assistant-privacy') < html.indexOf('<dialog id="legalAssistantDialog"'));
 });
@@ -93,7 +94,7 @@ test('unused legacy proxy implementations are absent and historical backend note
   assert.doesNotMatch(main, /FirebaseAppCheck|LegalAssistantProxy|PlayIntegrityAppCheck/u);
   assert.doesNotMatch(gradle, /firebase-appcheck-playintegrity|okhttp3/u);
   assert.doesNotMatch(runtimeConfig, /legalAssistantProxyEndpoint/u);
-  assert.match(read('worker/README.md'), /سجل تاريخي فقط/u);
+  assert.match(read('worker/README.md'), /مصدر محلي غير منشور/u);
   assert.match(read('worker/TLS-PINNING.md'), /أرشيف فقط/u);
 });
 

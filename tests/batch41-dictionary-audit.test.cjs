@@ -226,7 +226,7 @@ test('batch 41 and 42 pin cumulative dictionary outputs and unchanged question/l
   const release = JSON.parse(releaseBytes.toString('utf8'));
   assert.equal(sha256(database), '25697bbec64b1fd2363dee4177e605d06affd4b7ce42bc7ec42bdc88be03365a');
   assert.equal(generatedDictionarySha256(dictionaryBytes), 'fa56dfa2102f525a24858a6d72a02677649c040091b8dffb65b0ab3ad836be0a');
-  assert.equal(sha256(bundle), '85a5eb7d98dc94f3b10686225446720473e3575e5b41dc557efe5b87a804d177');
+  assert.equal(sha256(bundle), '1415d302719321a6b7a08f6502ef3829aadd617ed644fbba7eee494e274feb45');
   assert.equal(release.dictionarySha256, sha256(dictionaryBytes));
   assert.equal(release.bundleSha256, sha256(bundle));
   assert.equal(release.version, 86);

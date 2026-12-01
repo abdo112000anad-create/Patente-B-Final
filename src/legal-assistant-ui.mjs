@@ -189,7 +189,7 @@ export function initializeLegalAssistantUI({
     const length = [...input.value].length;
     const recording = mediaRecorder?.state === 'recording';
     const captureBusy = recording || recordingPending;
-    const textExhausted = quotaUnavailable || (Number.isFinite(Number(quotaStatus?.textRemaining)) && Number(quotaStatus.textRemaining) <= 0);
+    const textExhausted = Number.isFinite(Number(quotaStatus?.textRemaining)) && Number(quotaStatus.textRemaining) <= 0;
     const mediaExhausted = quotaUnavailable || (Number.isFinite(Number(quotaStatus?.mediaRemaining)) && Number(quotaStatus.mediaRemaining) <= 0);
     const selectedQuotaExhausted = selectedAttachments.length ? mediaExhausted : textExhausted;
     sendButton.disabled = sending || dictating || captureBusy || selectedQuotaExhausted || (!input.value.trim() && !selectedAttachments.length) || length > MAX_QUESTION_LENGTH;
@@ -231,11 +231,12 @@ export function initializeLegalAssistantUI({
       const current = await assistant.getQuotaStatus();
       if (current) applyQuotaStatus(current);
     } catch {
+      quotaStatus = null;
       quotaUnavailable = true;
-      if (quotaDisplay) quotaDisplay.textContent = 'تعذر التحقق من الحصة اليومية.';
+      if (quotaDisplay) quotaDisplay.textContent = 'تعذر التحقق من الحصة؛ النص المحلي فقط عند توفر إجابة موثقة.';
       if (quotaNotice) {
         quotaNotice.hidden = false;
-        quotaNotice.textContent = 'تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا.';
+        quotaNotice.textContent = 'تعذر التحقق من الحصة. سيبقى السؤال النصي داخل التطبيق، ولن تُرسل المرفقات أو الأسئلة إلى السحابة؛ ستظهر إجابة محلية موثقة فقط إن توفرت.';
       }
       updateControls();
     }
@@ -520,10 +521,10 @@ export function initializeLegalAssistantUI({
     const question = input.value.trim();
     if ((!question && !selectedAttachments.length) || [...question].length > MAX_QUESTION_LENGTH) return;
     const usesMediaQuota = selectedAttachments.length > 0;
-    if (quotaUnavailable || (usesMediaQuota && Number(quotaStatus?.mediaRemaining) <= 0) || (!usesMediaQuota && Number(quotaStatus?.textRemaining) <= 0)) {
+    if ((usesMediaQuota && (quotaUnavailable || Number(quotaStatus?.mediaRemaining) <= 0)) || (!usesMediaQuota && Number.isFinite(Number(quotaStatus?.textRemaining)) && Number(quotaStatus.textRemaining) <= 0)) {
       if (quotaNotice) {
         quotaNotice.hidden = false;
-        quotaNotice.textContent = quotaUnavailable ? 'تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا.' : 'لقد استهلكت حصتك اليومية. يرجى المحاولة غداً.';
+        quotaNotice.textContent = quotaUnavailable ? 'تعذر التحقق من الحصة. لن تُرسل المرفقات أو الأسئلة إلى السحابة؛ استخدم إجابة محلية موثقة إن توفرت.' : 'لقد استهلكت حصتك اليومية. يرجى المحاولة غداً.';
       }
       updateControls();
       return;
@@ -543,20 +544,20 @@ export function initializeLegalAssistantUI({
     updateControls();
 
     try {
-      const ready = typeof assistant.initLegalAssistant !== 'function' || await assistant.initLegalAssistant();
-      if (requestId !== requestGeneration || requestDialogGeneration !== dialogGeneration || !dialog.open) return;
       const options = {lessonContext: getLessonContext() || {}};
       if (requestController) options.signal = requestController.signal;
       if (selectedAttachments.length) options.attachments = [...selectedAttachments];
-      const result = ready && typeof assistant.askLegalAssistant === 'function'
+      const result = typeof assistant.askLegalAssistant === 'function'
         ? await assistant.askLegalAssistant(prompt, options)
         : {kind: 'error', answer: REQUEST_ERROR_MESSAGE, sources: []};
       if (requestId !== requestGeneration || requestDialogGeneration !== dialogGeneration || !dialog.open) return;
       if (result?.kind === 'cancelled') return;
       if (result?.quota) applyQuotaStatus(result.quota);
       if (result?.quotaUnavailable) {
+        quotaStatus = null;
         quotaUnavailable = true;
-        if (quotaNotice) { quotaNotice.hidden = false; quotaNotice.textContent = 'تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا.'; }
+        if (quotaDisplay) quotaDisplay.textContent = 'تعذر التحقق من الحصة؛ النص المحلي فقط عند توفر إجابة موثقة.';
+        if (quotaNotice) { quotaNotice.hidden = false; quotaNotice.textContent = 'تعذر التحقق من الحصة. سيبقى السؤال النصي داخل التطبيق، ولن تُرسل المرفقات أو الأسئلة إلى السحابة؛ ستظهر إجابة محلية موثقة فقط إن توفرت.'; }
       }
       const answer = typeof result === 'string' ? result : String(result?.answer || REQUEST_ERROR_MESSAGE);
       appendMessage('assistant', answer, result?.sources);

@@ -33,14 +33,16 @@ const stable = value => JSON.stringify(value, (_k,v) => v instanceof Set ? [...v
 export function createAccountService({ firebaseConfig, getState, replaceState, getContext, onOwnerChanged = () => {}, getGuestState = () => null, onAccountDeleted = () => {}, deps = null }) {
   if (typeof getState !== 'function' || typeof replaceState !== 'function' || typeof getContext !== 'function') throw new TypeError('getState, replaceState and getContext are required');
   const configured = !!(deps || (firebaseConfig && typeof firebaseConfig === 'object' && firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId));
-  let auth, db, sdk, nativeAuth, user = null, phase = 'guest', message = '', lastSyncedAt = null, epoch = 0, timer = null, lastAuto = 0, syncing = null;
+  let auth, db, sdk, nativeAuth, user = null, phase = 'guest', message = '', lastSyncedAt = null, epoch = 0, timer = null, lastAuto = 0, syncing = null, deletingUid = null, deletionPromise = null;
   const listeners = new Set();
   let onlineHandler, visibilityHandler;
+  let initialized = Promise.resolve();
   const snapshot = () => ({ user:userView(user), phase, message, lastSyncedAt });
   const emit = () => { const s=snapshot(); for (const fn of listeners) { try { fn(s); } catch {} } };
   const set = (p,m='') => { phase=p; message=m; emit(); };
   const isNative = () => !!globalThis.Capacitor?.isNativePlatform?.();
   const live = (u, n=epoch) => n === epoch && (user?.uid || null) === (u?.uid || null);
+  const canSync = (u, n=epoch) => live(u,n) && deletingUid !== u?.uid;
   async function init() {
     if (!configured) return;
     try {
@@ -74,21 +76,21 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
       globalThis.document?.addEventListener?.('visibilitychange',visibilityHandler);
     } catch (e) { set('error',safeError(e)); }
   }
-  const initialized = init();
+  initialized = Promise.resolve().then(init);
   function docRef(uid) { return sdk.doc(db,'users',uid,'progress','state'); }
   function parseRemote(snapshot) { return snapshot.exists() ? snapshot.data()?.payload : null; }
   async function syncNow() {
     await initialized;
     const who=user, token=epoch;
-    if (!who) return;
+    if (!who || deletingUid === who.uid) return;
     if (globalThis.navigator?.onLine === false) { set('offline',safeMessages.offline); return; }
     if (syncing) return syncing;
-    syncing=(async()=>{
+    const activeSync=(async()=>{
       try {
-        const refreshed=await sdk.reload(who); if (!live(who,token)) return;
+        const refreshed=await sdk.reload(who); if (!canSync(who,token)) return;
         user=auth.currentUser || who;
         if (!user.emailVerified) { set('ready',safeMessages.unverified); return; }
-        await sdk.getIdToken(user,true); if (!live(who,token)) return;
+        await sdk.getIdToken(user,true); if (!canSync(who,token)) return;
         const current=getState(); const context=getContext();
         const validated=validateCloudProgress(createCloudProgress(current),context);
         const captured={...validated,activeQuiz:current.activeQuiz??null,fontSize:current.fontSize};
@@ -97,21 +99,24 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
         const ref=docRef(who.uid);
         const result=await sdk.runTransaction(db,async tx=>{
           const snap=await tx.get(ref); const remote=parseRemote(snap);
+          if (!canSync(who,token)) return {cancelled:true};
           const merged=remote ? mergeCloudProgress(captured,remote,context) : validateCloudProgress(createCloudProgress(captured),context);
           const payload=createCloudProgress(merged);
           if (!remote || digest(remote)!==digest(payload)) tx.set(ref,{payload,updatedAt:sdk.serverTimestamp()});
           return {state:merged,changed:!remote || digest(remote)!==digest(payload)};
         });
-        if (!live(who,token)) return;
+        if (result?.cancelled || !canSync(who,token)) return;
         const latest=getState();
         const finalState={...mergeCloudProgress(latest,createCloudProgress(result.state),context),activeQuiz:latest.activeQuiz??result.state.activeQuiz??null,fontSize:latest.fontSize??result.state.fontSize};
         for(const key of Object.keys(latest)) if(/sync.*set|set.*sync/i.test(key)) finalState[key]=structuredClone(latest[key]);
         if (stable(finalState)!==stable(latest)) replaceState(finalState);
         lastSyncedAt=Date.now(); set('ready','');
         if (digest(createCloudProgress(finalState))!==digest(createCloudProgress(result.state))) notifyLocalChange();
-      } catch(e) { if(live(who,token)) set(globalThis.navigator?.onLine===false?'offline':'error',safeError(e)); }
-      finally { if (live(who,token)) syncing=null; }
-    })(); return syncing;
+      } catch(e) { if(canSync(who,token)) set(globalThis.navigator?.onLine===false?'offline':'error',safeError(e)); }
+      finally { if (syncing===activeSync) syncing=null; }
+    })();
+    syncing=activeSync;
+    return activeSync;
   }
   function digest(payload) {
     try { const p=typeof payload==='string'?JSON.parse(payload):{...payload}; delete p.exportedAt; return stable(p); } catch { return String(payload); }
@@ -148,23 +153,46 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
     replaceState(merged); await syncNow();
   }
   function notifyLocalChange() {
-    if(!user || !user.emailVerified) return;
+    if(!user || !user.emailVerified || deletingUid === user.uid) return;
     clearTimeout(timer); const expected=epoch;
-    const schedule=()=>{ if(expected!==epoch || !user) return; const wait=Math.max(0,60_000-(Date.now()-lastAuto));
-      timer=setTimeout(()=>{ if(expected!==epoch) return; lastAuto=Date.now(); void syncNow(); },Math.max(15_000,wait)); };
+    const schedule=()=>{ if(expected!==epoch || !user || deletingUid === user.uid) return; const wait=Math.max(0,60_000-(Date.now()-lastAuto));
+      timer=setTimeout(()=>{ if(expected!==epoch || !user || deletingUid === user.uid) return; lastAuto=Date.now(); void syncNow(); },Math.max(15_000,wait)); };
     schedule();
   }
   async function deleteAccount() {
-    await initialized; const who=user, token=epoch; if(!who) return;
-    try {
-      const tokenResult=await sdk.getIdTokenResult(who,true); const authTime=Date.parse(tokenResult.authTime || '');
-      if(!Number.isFinite(authTime) || authTime>Date.now()+60_000 || Date.now()-authTime>5*60_000) { const e=new Error(); e.code='auth/requires-recent-login'; throw e; }
-      await sdk.deleteDoc(docRef(who.uid));
-      if(!live(who,token)) return;
-      try { await sdk.deleteUser(who); }
-      catch(e) { const msg=safeMessages.partialDelete; set('error',msg); throw new Error(msg); }
-      onAccountDeleted(who.uid);
-    } catch(e) { if(live(who,token)) set('error',safeError(e,'delete')); throw new Error(safeError(e,'delete')); }
+    await initialized; const who=user; if(!who) return;
+    if (deletingUid === who.uid && deletionPromise) return deletionPromise;
+    if (deletingUid) return;
+    const token=epoch;
+    deletingUid=who.uid;
+    clearTimeout(timer); timer=null;
+    const task=(async()=>{
+      try {
+        const pendingSync=syncing;
+        if (pendingSync) await pendingSync;
+        if (!live(who,token) || deletingUid !== who.uid) return;
+        const tokenResult=await sdk.getIdTokenResult(who,true); const authTime=Date.parse(tokenResult.authTime || '');
+        if(!Number.isFinite(authTime) || authTime>Date.now()+60_000 || Date.now()-authTime>5*60_000) { const e=new Error(); e.code='auth/requires-recent-login'; throw e; }
+        if (!live(who,token) || deletingUid !== who.uid) return;
+        const batch=sdk.writeBatch(db);
+        batch.delete(docRef(who.uid));
+        batch.delete(sdk.doc(db,'usage',who.uid));
+        await batch.commit();
+        try { await sdk.deleteUser(who); }
+        catch(e) { const error=new Error(safeMessages.partialDelete); error.code='account/partial-delete'; throw error; }
+        onAccountDeleted(who.uid);
+      } catch(e) {
+        const message=e?.code==='account/partial-delete'?safeMessages.partialDelete:safeError(e,'delete');
+        if(live(who,token)) set('error',message);
+        throw new Error(message);
+      }
+      finally {
+        if (deletingUid === who.uid) deletingUid=null;
+        if (deletionPromise === task) deletionPromise=null;
+      }
+    })();
+    deletionPromise=task;
+    return task;
   }
   return { get isConfigured(){return configured;}, subscribe(listener){listeners.add(listener); listener(snapshot()); return ()=>listeners.delete(listener);}, signInGoogle,signInEmail,registerEmail,sendPasswordReset,sendVerification,syncNow,importGuestProgress,signOut,deleteAccount,notifyLocalChange,getIdTokenForLegalAssistant };
 }

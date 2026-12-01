@@ -141,3 +141,18 @@ test('v51 excludes all bundled speech models and native local TTS dependencies',
   ].join('\n');
   assert.doesNotMatch(source, /Piper|piperAlpha|sherpa-onnx|piper-phonemize|ONNX/u);
 });
+
+test('Italian TTS controls are rendered only on lesson-detail pages', () => {
+  const lessonStart = app.indexOf('function lessonDetailPage(');
+  const lessonEnd = app.indexOf('function reviewIndexPage(', lessonStart);
+  assert.ok(lessonStart >= 0 && lessonEnd > lessonStart);
+  const lessonTemplate = app.slice(lessonStart, lessonEnd);
+  assert.match(lessonTemplate, /data-lesson-italian-audio="true"/u);
+  assert.match(lessonTemplate, /data-lesson-tts-text=/u);
+  assert.doesNotMatch(app, /data-tts-locale|data-tts-text|questionAudio|glossary-audio|Ascolta la domanda|Ascolta la risposta e la spiegazione|Tap the audio button|اضغط زر الصوت/u);
+  const ttsButtons = [...app.matchAll(/<button\b[^>]*data-lesson-italian-audio="true"/gu)];
+  assert.equal(ttsButtons.length, 1);
+  assert.ok(ttsButtons[0].index >= lessonStart && ttsButtons[0].index < lessonEnd);
+  assert.match(app, /lessonItalianAudio\.dataset\.lessonTtsText\|\|''/u);
+  assert.doesNotMatch(app, /const tts=event\.target\.closest\('\[data-tts-locale\]'/u);
+});

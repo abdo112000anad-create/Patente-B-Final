@@ -124,7 +124,7 @@ const sourceHashes = {
 
 const generatedHashes = {
   'android/app/src/main/assets/dictionary.db': '25697bbec64b1fd2363dee4177e605d06affd4b7ce42bc7ec42bdc88be03365a',
-  'public/app.bundle.js': '85a5eb7d98dc94f3b10686225446720473e3575e5b41dc557efe5b87a804d177',
+  'public/app.bundle.js': '1415d302719321a6b7a08f6502ef3829aadd617ed644fbba7eee494e274feb45',
 };
 
 test('batch 36 counts complete question contexts and exact paired IDs', () => {
