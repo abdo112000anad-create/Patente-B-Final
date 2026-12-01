@@ -332,3 +332,118 @@ test('app startup initializes native App Check before any model request without 
   assert.match(result.answer, /إجابة نصية/u);
   assert.equal(appCheckInitializations, 1);
 });
+
+test('Fair-share arithmetic divides only the remaining daily pool across active users', async () => {
+  const {calculateFairShare, DAILY_USAGE_LIMITS} = await import('../src/legal-assistant.mjs');
+  assert.deepEqual(DAILY_USAGE_LIMITS, {text: 100, media: 1_500});
+  assert.deepEqual(calculateFairShare({limit: 100, totalConsumed: 40, activeUsers: 3}), {activeUsers: 3, remaining: 60, availablePerUser: 20});
+  assert.deepEqual(calculateFairShare({limit: 1_500, totalConsumed: 1_499, activeUsers: 4}), {activeUsers: 4, remaining: 1, availablePerUser: 0});
+  assert.deepEqual(calculateFairShare({limit: 100, totalConsumed: 130, activeUsers: 0}), {activeUsers: 1, remaining: 0, availablePerUser: 0});
+});
+
+test('Firestore quota uses anonymous Auth, daily usage docs, fair-share allocation, and date-based reset', async () => {
+  const {createFirestoreQuotaProvider} = await import('../src/legal-assistant.mjs');
+  const records = new Map();
+  let day = '2026-12-01';
+  let anonymousSignIns = 0;
+  const appSdk = {getApps: () => [], initializeApp: () => ({name: 'patenteb-arabic-v28'})};
+  const storeSdk = {
+    getFirestore: () => ({}),
+    doc: (_db, collection, id) => ({path: `${collection}/${id}`}),
+    async runTransaction(_db, callback) {
+      const pending = new Map();
+      const transaction = {
+        async get(ref) {
+          const value = records.get(ref.path);
+          return {exists: () => value !== undefined, data: () => value};
+        },
+        set(ref, value) { pending.set(ref.path, structuredClone(value)); }
+      };
+      const result = await callback(transaction);
+      for (const [key, value] of pending) records.set(key, value);
+      return result;
+    }
+  };
+  const makeProvider = uid => {
+    const auth = {currentUser: uid ? {uid} : null, async authStateReady() {}};
+    const authSdk = {
+      getAuth: () => auth,
+      async signInAnonymously() { anonymousSignIns++; auth.currentUser = {uid: 'anon-guest'}; return {user: auth.currentUser}; }
+    };
+    return createFirestoreQuotaProvider({
+      firebaseConfig: {apiKey: 'test-key', projectId: 'test-project', appId: 'test-app'},
+      getToday: () => day,
+      loadSdk: async () => [appSdk, authSdk, storeSdk]
+    });
+  };
+
+  const first = makeProvider(null);
+  const firstStatus = await first.getQuotaStatus();
+  assert.equal(anonymousSignIns, 1);
+  assert.equal(firstStatus.userId, 'anon-guest');
+  assert.equal(firstStatus.textRemaining, 100);
+  assert.equal(firstStatus.mediaRemaining, 1_500);
+  assert.equal(records.get('usage/anon-guest').userId, 'anon-guest');
+  assert.equal(records.get('usage/anon-guest').lastReset, day);
+  for (let index = 0; index < 20; index++) assert.equal((await first.checkAndUpdateQuota(null, 'text')).allowed, true);
+
+  const second = makeProvider('signed-in-user-2');
+  const secondStatus = await second.getQuotaStatus();
+  assert.equal(secondStatus.activeUsers, 2);
+  assert.equal(secondStatus.textRemaining, 40);
+  assert.equal(secondStatus.mediaRemaining, 750);
+  for (let index = 0; index < 40; index++) assert.equal((await second.checkAndUpdateQuota(null, 'text')).allowed, true);
+  const blocked = await second.checkAndUpdateQuota(null, 'text');
+  assert.equal(blocked.allowed, false);
+  assert.equal(blocked.textRemaining, 0);
+  assert.equal(records.get('usage_daily/2026-12-01').textCount, 60);
+  assert.equal(records.get('usage/signed-in-user-2').textCount, 40);
+
+  day = '2026-12-02';
+  const reset = await first.getQuotaStatus();
+  assert.equal(reset.textCount, 0);
+  assert.equal(reset.mediaCount, 0);
+  assert.equal(reset.textRemaining, 100);
+  assert.equal(reset.mediaRemaining, 1_500);
+  assert.equal(records.get('usage/anon-guest').lastReset, day);
+});
+
+test('askLegalAssistant checks text and media quotas before Pollinations or Gemini', async () => {
+  const {createLegalAssistantService, QUOTA_EXCEEDED_MESSAGE} = await import('../src/legal-assistant.mjs');
+  const checkedTypes = [];
+  let pollinationsCalls = 0;
+  let geminiProviderCalls = 0;
+  const service = createLegalAssistantService({
+    fetchImpl: async () => { pollinationsCalls++; return apiResponse(); },
+    firebaseAIModelProvider: async () => { geminiProviderCalls++; return {generateContent: async () => ({response: {text: () => 'unexpected'}})}; },
+    quotaProvider: {
+      async checkAndUpdateQuota(_userId, type) {
+        checkedTypes.push(type);
+        return {allowed: false, textRemaining: 0, mediaRemaining: 0, tracked: true};
+      }
+    }
+  });
+  const textResult = await service.askLegalAssistant('ما القاعدة؟');
+  const mediaResult = await service.askLegalAssistant('حلّل هذه الصورة', {attachments: [{name: 'road.png', type: 'image/png', size: 10}]});
+  assert.deepEqual(checkedTypes, ['text', 'media']);
+  assert.equal(textResult.kind, 'quota-exceeded');
+  assert.equal(textResult.answer, QUOTA_EXCEEDED_MESSAGE);
+  assert.equal(mediaResult.kind, 'quota-exceeded');
+  assert.equal(pollinationsCalls, 0);
+  assert.equal(geminiProviderCalls, 0);
+});
+
+test('quota provider failure blocks the cloud call without changing provider fallback behavior', async () => {
+  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  let calls = 0;
+  const service = createLegalAssistantService({
+    fetchImpl: async () => { calls++; return apiResponse(); },
+    quotaProvider: {checkAndUpdateQuota: async () => { throw new Error('Firestore unavailable'); }}
+  });
+  const result = await service.askLegalAssistant('ما القاعدة؟');
+  assert.equal(result.kind, 'unavailable');
+  assert.equal(result.quotaUnavailable, true);
+  assert.match(result.answer, /تعذر التحقق من الحصة اليومية/u);
+  assert.equal(calls, 0);
+  assert.equal(service.getLastFailure(), 'quota-unavailable');
+});

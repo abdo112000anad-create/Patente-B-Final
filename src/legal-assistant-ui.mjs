@@ -62,10 +62,14 @@ export function initializeLegalAssistantUI({
   const sendButton = documentRef?.querySelector('#legalAssistantSend');
   const history = documentRef?.querySelector('#legalAssistantHistory');
   const status = documentRef?.querySelector('#legalAssistantStatus');
+  const quotaDisplay = documentRef?.querySelector('#legalAssistantQuota');
+  const quotaNotice = documentRef?.querySelector('#legalAssistantQuotaNotice');
   if (!fab || !dialog || !closeButton || !form || !input || !sendButton || !history) return {setVisible() {}};
 
   let sending = false;
   let dictating = false;
+  let quotaStatus = null;
+  let quotaUnavailable = false;
   let selectedAttachments = [];
   let requestGeneration = 0;
   let dialogGeneration = 0;
@@ -179,18 +183,56 @@ export function initializeLegalAssistantUI({
     const length = [...input.value].length;
     const recording = mediaRecorder?.state === 'recording';
     const captureBusy = recording || recordingPending;
-    sendButton.disabled = sending || dictating || captureBusy || (!input.value.trim() && !selectedAttachments.length) || length > MAX_QUESTION_LENGTH;
-    if (attachButton) attachButton.disabled = sending || dictating || captureBusy;
-    if (fileInput) fileInput.disabled = sending || dictating || captureBusy;
-    if (dictateButton) dictateButton.disabled = sending || dictating || captureBusy;
+    const textExhausted = quotaUnavailable || (Number.isFinite(Number(quotaStatus?.textRemaining)) && Number(quotaStatus.textRemaining) <= 0);
+    const mediaExhausted = quotaUnavailable || (Number.isFinite(Number(quotaStatus?.mediaRemaining)) && Number(quotaStatus.mediaRemaining) <= 0);
+    const selectedQuotaExhausted = selectedAttachments.length ? mediaExhausted : textExhausted;
+    sendButton.disabled = sending || dictating || captureBusy || selectedQuotaExhausted || (!input.value.trim() && !selectedAttachments.length) || length > MAX_QUESTION_LENGTH;
+    if (attachButton) attachButton.disabled = sending || dictating || captureBusy || mediaExhausted;
+    if (fileInput) fileInput.disabled = sending || dictating || captureBusy || mediaExhausted;
+    if (dictateButton) dictateButton.disabled = sending || dictating || captureBusy || textExhausted;
     if (recordButton) {
-      recordButton.disabled = sending || dictating || recordingPending;
+      recordButton.disabled = sending || dictating || recordingPending || mediaExhausted;
       recordButton.classList?.toggle('is-recording', recording);
       recordButton.setAttribute('aria-pressed', String(recording));
       recordButton.setAttribute('aria-label', recording ? 'إيقاف تسجيل الملاحظة الصوتية' : 'تسجيل ملاحظة صوتية');
       recordButton.title = recording ? 'إيقاف التسجيل · Stop recording' : 'تسجيل ملاحظة صوتية · Registra una nota vocale';
     }
-    input.disabled = sending;
+    input.disabled = sending || textExhausted;
+  }
+
+  function applyQuotaStatus(value) {
+    if (value && Number.isFinite(Number(value.textRemaining)) && Number.isFinite(Number(value.mediaRemaining))) {
+      quotaStatus = {
+        ...value,
+        textRemaining: Math.max(0, Math.floor(Number(value.textRemaining))),
+        mediaRemaining: Math.max(0, Math.floor(Number(value.mediaRemaining)))
+      };
+      quotaUnavailable = false;
+      if (quotaDisplay) quotaDisplay.textContent = `متبقي لك: ${quotaStatus.textRemaining} رسالة نصية، ${quotaStatus.mediaRemaining} طلب وسائط`;
+      if (quotaNotice) {
+        const bothExhausted = quotaStatus.textRemaining === 0 && quotaStatus.mediaRemaining === 0;
+        quotaNotice.hidden = !bothExhausted;
+        quotaNotice.textContent = bothExhausted ? 'لقد استهلكت حصتك اليومية. يرجى المحاولة غداً.' : '';
+      }
+    }
+    updateControls();
+  }
+
+  async function refreshQuota() {
+    if (typeof assistant.getQuotaStatus !== 'function') return;
+    if (quotaDisplay && !quotaStatus) quotaDisplay.textContent = 'جارٍ التحقق من الحصة اليومية…';
+    try {
+      const current = await assistant.getQuotaStatus();
+      if (current) applyQuotaStatus(current);
+    } catch {
+      quotaUnavailable = true;
+      if (quotaDisplay) quotaDisplay.textContent = 'تعذر التحقق من الحصة اليومية.';
+      if (quotaNotice) {
+        quotaNotice.hidden = false;
+        quotaNotice.textContent = 'تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا.';
+      }
+      updateControls();
+    }
   }
 
   function updateAttachmentPreview() {
@@ -390,6 +432,7 @@ export function initializeLegalAssistantUI({
   function openDialog() {
     if (!dialog.open) dialog.showModal();
     dialogGeneration += 1;
+    void refreshQuota();
     input.focus({preventScroll: true});
   }
 
@@ -470,6 +513,15 @@ export function initializeLegalAssistantUI({
     if (sending || dictating || recordingPending || mediaRecorder?.state === 'recording') return;
     const question = input.value.trim();
     if ((!question && !selectedAttachments.length) || [...question].length > MAX_QUESTION_LENGTH) return;
+    const usesMediaQuota = selectedAttachments.length > 0;
+    if (quotaUnavailable || (usesMediaQuota && Number(quotaStatus?.mediaRemaining) <= 0) || (!usesMediaQuota && Number(quotaStatus?.textRemaining) <= 0)) {
+      if (quotaNotice) {
+        quotaNotice.hidden = false;
+        quotaNotice.textContent = quotaUnavailable ? 'تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا.' : 'لقد استهلكت حصتك اليومية. يرجى المحاولة غداً.';
+      }
+      updateControls();
+      return;
+    }
     const attachments = selectedAttachments.map(file => ({name: String(file.name || 'مرفق')}));
     const prompt = question || ATTACHMENT_ONLY_PROMPT;
 
@@ -495,10 +547,15 @@ export function initializeLegalAssistantUI({
         : {kind: 'error', answer: REQUEST_ERROR_MESSAGE, sources: []};
       if (requestId !== requestGeneration || requestDialogGeneration !== dialogGeneration || !dialog.open) return;
       if (result?.kind === 'cancelled') return;
+      if (result?.quota) applyQuotaStatus(result.quota);
+      if (result?.quotaUnavailable) {
+        quotaUnavailable = true;
+        if (quotaNotice) { quotaNotice.hidden = false; quotaNotice.textContent = 'تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا.'; }
+      }
       const answer = typeof result === 'string' ? result : String(result?.answer || REQUEST_ERROR_MESSAGE);
       appendMessage('assistant', answer, result?.sources);
       const lastMessage = history.children?.[history.children.length - 1];
-      if (lastMessage && (result?.kind === 'unavailable' || result?.kind === 'error')) lastMessage.dataset.state = 'error';
+      if (lastMessage && (result?.kind === 'unavailable' || result?.kind === 'error' || result?.kind === 'quota-exceeded')) lastMessage.dataset.state = 'error';
       else if (lastMessage) lastMessage.dataset.state = 'complete';
       if (status) status.textContent = '';
       clearAttachments();

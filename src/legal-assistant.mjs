@@ -192,6 +192,124 @@ function validRetrievedArticles(result, candidates) {
   return [...byNumber.values()];
 }
 
+export const DAILY_USAGE_LIMITS = Object.freeze({text: 100, media: 1_500});
+export const QUOTA_EXCEEDED_MESSAGE = 'لقد استهلكت حصتك اليومية. يرجى المحاولة غداً.';
+const QUOTA_UNAVAILABLE_MESSAGE = 'تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا.';
+
+function localDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function calculateFairShare({limit, totalConsumed = 0, activeUsers = 1}) {
+  const safeLimit = Math.max(0, Math.floor(Number(limit) || 0));
+  const safeConsumed = Math.max(0, Math.floor(Number(totalConsumed) || 0));
+  const safeActiveUsers = Math.max(1, Math.floor(Number(activeUsers) || 1));
+  const remaining = Math.max(0, safeLimit - safeConsumed);
+  return {activeUsers: safeActiveUsers, remaining, availablePerUser: Math.floor(remaining / safeActiveUsers)};
+}
+
+/**
+ * Best-effort client-side Firestore accounting. The counters and summary are
+ * updated together, but client code is not a security boundary: Firestore
+ * rules and Firebase Console provider settings must also permit this flow.
+ */
+export function createFirestoreQuotaProvider({firebaseConfig, getToday = localDateKey, loadSdk = null} = {}) {
+  let servicesPromise = null;
+  async function services() {
+    if (servicesPromise) return servicesPromise;
+    servicesPromise = (async () => {
+      if (!firebaseConfig?.apiKey || !firebaseConfig?.projectId || !firebaseConfig?.appId) throw new Error('firebase-config-unavailable');
+      const [appSdk, authSdk, storeSdk] = loadSdk
+        ? await loadSdk()
+        : await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore')]);
+      const appName = 'patenteb-arabic-v28';
+      const app = appSdk.getApps().find(candidate => candidate.name === appName) || appSdk.initializeApp(firebaseConfig, appName);
+      const auth = authSdk.getAuth(app);
+      if (typeof auth.authStateReady === 'function') await auth.authStateReady();
+      let user = auth.currentUser;
+      if (!user) user = (await authSdk.signInAnonymously(auth)).user;
+      if (!user?.uid) throw new Error('firebase-auth-user-unavailable');
+      return {authSdk, storeSdk, auth, db: storeSdk.getFirestore(app), uid: user.uid};
+    })().catch(error => {
+      servicesPromise = null;
+      throw error;
+    });
+    return servicesPromise;
+  }
+
+  async function readOrUpdate(userId, type, consume) {
+    if (type !== undefined && !Object.hasOwn(DAILY_USAGE_LIMITS, type)) throw new TypeError('quota-type-must-be-text-or-media');
+    const {storeSdk, db, uid} = await services();
+    if (userId && userId !== uid) throw new Error('quota-user-mismatch');
+    const today = getToday();
+    const userRef = storeSdk.doc(db, 'usage', uid);
+    const totalsRef = storeSdk.doc(db, 'usage_daily', today);
+    return storeSdk.runTransaction(db, async transaction => {
+      const [userSnapshot, totalsSnapshot] = await Promise.all([transaction.get(userRef), transaction.get(totalsRef)]);
+      const oldUser = userSnapshot.exists() ? userSnapshot.data() || {} : {};
+      const oldTotals = totalsSnapshot.exists() ? totalsSnapshot.data() || {} : {};
+      const userIsActiveToday = userSnapshot.exists() && oldUser.lastReset === today;
+      const totalsAreCurrent = totalsSnapshot.exists() && oldTotals.lastReset === today;
+      let textCount = userIsActiveToday ? Math.max(0, Number(oldUser.textCount) || 0) : 0;
+      let mediaCount = userIsActiveToday ? Math.max(0, Number(oldUser.mediaCount) || 0) : 0;
+      let totalTextCount = totalsAreCurrent ? Math.max(0, Number(oldTotals.textCount) || 0) : 0;
+      let totalMediaCount = totalsAreCurrent ? Math.max(0, Number(oldTotals.mediaCount) || 0) : 0;
+      let activeUserCount = totalsAreCurrent ? Math.max(0, Number(oldTotals.activeUserCount) || 0) : 0;
+      if (!userIsActiveToday) activeUserCount += 1;
+      activeUserCount = Math.max(1, activeUserCount);
+
+      const allocationIsCurrent = userIsActiveToday && Number(oldUser.allocationActiveUsers) === activeUserCount;
+      let textQuota = allocationIsCurrent ? Math.max(textCount, Number(oldUser.textQuota) || 0) : textCount + calculateFairShare({limit: DAILY_USAGE_LIMITS.text, totalConsumed: totalTextCount, activeUsers: activeUserCount}).availablePerUser;
+      let mediaQuota = allocationIsCurrent ? Math.max(mediaCount, Number(oldUser.mediaQuota) || 0) : mediaCount + calculateFairShare({limit: DAILY_USAGE_LIMITS.media, totalConsumed: totalMediaCount, activeUsers: activeUserCount}).availablePerUser;
+      const selectedLimit = type ? DAILY_USAGE_LIMITS[type] : null;
+      const selectedCount = type === 'text' ? textCount : type === 'media' ? mediaCount : null;
+      const selectedQuota = type === 'text' ? textQuota : type === 'media' ? mediaQuota : null;
+      const globalUsed = type === 'text' ? totalTextCount : type === 'media' ? totalMediaCount : null;
+      const allowed = type === undefined || !consume || (selectedCount < selectedQuota && globalUsed < selectedLimit);
+      if (consume && allowed) {
+        if (type === 'text') { textCount += 1; totalTextCount += 1; }
+        else if (type === 'media') { mediaCount += 1; totalMediaCount += 1; }
+      }
+      transaction.set(userRef, {
+        userId: uid,
+        textCount,
+        mediaCount,
+        lastReset: today,
+        textQuota,
+        mediaQuota,
+        allocationActiveUsers: activeUserCount
+      });
+      transaction.set(totalsRef, {
+        textCount: totalTextCount,
+        mediaCount: totalMediaCount,
+        activeUserCount,
+        lastReset: today
+      });
+      return {
+        allowed,
+        userId: uid,
+        textCount,
+        mediaCount,
+        textRemaining: Math.max(0, textQuota - textCount),
+        mediaRemaining: Math.max(0, mediaQuota - mediaCount),
+        textQuota,
+        mediaQuota,
+        activeUsers: activeUserCount,
+        tracked: true
+      };
+    });
+  }
+
+  return {
+    resolveUserId: async () => (await services()).uid,
+    getQuotaStatus: async userId => readOrUpdate(userId, undefined, false),
+    checkAndUpdateQuota: async (userId, type) => readOrUpdate(userId, type, true)
+  };
+}
+
 export function createLegalAssistantService({
   fetchImpl = (...args) => globalThis.fetch(...args),
   officialSourceProvider = null,
@@ -201,10 +319,27 @@ export function createLegalAssistantService({
   firebaseAppCheck = null,
   isNativeApp = () => globalThis.Capacitor?.isNativePlatform?.() === true,
   firebaseAIModelProvider = null,
-  fileReaderImpl = globalThis.FileReader
+  fileReaderImpl = globalThis.FileReader,
+  quotaProvider = null
 } = {}) {
   let lastFailure = null;
   const getFirebaseAIModel = firebaseAIModelProvider || createFirebaseAIModelProvider({firebaseConfig, firebaseAppCheck, isNative: isNativeApp});
+  const usageQuotaProvider = quotaProvider || (firebaseConfig?.apiKey && firebaseConfig?.projectId && firebaseConfig?.appId ? createFirestoreQuotaProvider({firebaseConfig}) : null);
+  let lastQuotaStatus = null;
+
+  async function checkAndUpdateQuota(userId, type) {
+    if (!usageQuotaProvider || typeof usageQuotaProvider.checkAndUpdateQuota !== 'function') return {allowed: true, tracked: false};
+    const result = await usageQuotaProvider.checkAndUpdateQuota(userId, type);
+    lastQuotaStatus = result;
+    return result;
+  }
+
+  async function getQuotaStatus(userId) {
+    if (!usageQuotaProvider || typeof usageQuotaProvider.getQuotaStatus !== 'function') return null;
+    const result = await usageQuotaProvider.getQuotaStatus(userId);
+    lastQuotaStatus = result;
+    return result;
+  }
 
   async function initLegalAssistant() {
     try {
@@ -227,6 +362,19 @@ export function createLegalAssistantService({
     if (typeof fetchImpl !== 'function') {
       lastFailure = 'unavailable';
       return {kind: 'unavailable', answer: CLOUD_UNAVAILABLE_MESSAGE, sources: [], verified: false};
+    }
+
+    const quotaType = attachmentValidation.files.length ? 'media' : 'text';
+    let quota;
+    try {
+      quota = await checkAndUpdateQuota(null, quotaType);
+    } catch {
+      lastFailure = 'quota-unavailable';
+      return {kind: 'unavailable', answer: QUOTA_UNAVAILABLE_MESSAGE, sources: [], verified: false, quotaUnavailable: true};
+    }
+    if (quota?.allowed === false) {
+      lastFailure = 'quota-exceeded';
+      return {kind: 'quota-exceeded', answer: QUOTA_EXCEEDED_MESSAGE, sources: [], verified: false, quota};
     }
 
     const candidates = selectOfficialSources(question, lessonContext);
@@ -329,7 +477,7 @@ export function createLegalAssistantService({
       });
       if (outcome?.failure) {
         lastFailure = outcome.failure;
-        return {kind: 'unavailable', answer: attachmentValidation.files.length ? MULTIMODAL_ERROR_MESSAGE : CLOUD_UNAVAILABLE_MESSAGE, sources, sourceRetrievalComplete: false, verified: false};
+        return {kind: 'unavailable', answer: attachmentValidation.files.length ? MULTIMODAL_ERROR_MESSAGE : CLOUD_UNAVAILABLE_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota};
       }
       lastFailure = null;
       return {
@@ -338,7 +486,8 @@ export function createLegalAssistantService({
         sources,
         sourceRetrievalComplete: candidates.length > 0 && retrievedByNumber.size === candidates.length,
         verified: false,
-        provider: outcome.multimodal ? 'Firebase AI Logic — gemini-3.8-flash' : 'Pollinations Free API Classic'
+        provider: outcome.multimodal ? 'Firebase AI Logic — gemini-3.8-flash' : 'Pollinations Free API Classic',
+        quota
       };
     } catch (error) {
       lastFailure = error?.message === 'response-too-large' ? 'empty-or-large-response' : 'network-or-timeout';
@@ -347,7 +496,8 @@ export function createLegalAssistantService({
         answer: attachmentValidation.files.length ? MULTIMODAL_ERROR_MESSAGE : CLOUD_UNAVAILABLE_MESSAGE,
         sources: candidates.map(source => ({...source, retrieved: false})),
         sourceRetrievalComplete: false,
-        verified: false
+        verified: false,
+        quota
       };
     } finally {
       if (controller) controller.abort();
@@ -356,7 +506,7 @@ export function createLegalAssistantService({
     }
   }
 
-  return {initLegalAssistant, askLegalAssistant, getLastFailure: () => lastFailure};
+  return {initLegalAssistant, askLegalAssistant, checkAndUpdateQuota, getQuotaStatus, getLastQuotaStatus: () => lastQuotaStatus, getLastFailure: () => lastFailure};
 }
 
 const legalAssistantService = createLegalAssistantService();

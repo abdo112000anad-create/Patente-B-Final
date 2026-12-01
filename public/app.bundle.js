@@ -52322,6 +52322,115 @@ ${String(question).trim()}`;
     }
     return [...byNumber.values()];
   }
+  var DAILY_USAGE_LIMITS = Object.freeze({ text: 100, media: 1500 });
+  var QUOTA_EXCEEDED_MESSAGE = "لقد استهلكت حصتك اليومية. يرجى المحاولة غداً.";
+  var QUOTA_UNAVAILABLE_MESSAGE = "تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا.";
+  function localDateKey(date = /* @__PURE__ */ new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    return `${year}-${month}-${day}`;
+  }
+  function calculateFairShare({ limit: limit2, totalConsumed = 0, activeUsers = 1 }) {
+    const safeLimit = Math.max(0, Math.floor(Number(limit2) || 0));
+    const safeConsumed = Math.max(0, Math.floor(Number(totalConsumed) || 0));
+    const safeActiveUsers = Math.max(1, Math.floor(Number(activeUsers) || 1));
+    const remaining = Math.max(0, safeLimit - safeConsumed);
+    return { activeUsers: safeActiveUsers, remaining, availablePerUser: Math.floor(remaining / safeActiveUsers) };
+  }
+  function createFirestoreQuotaProvider({ firebaseConfig: firebaseConfig2, getToday = localDateKey, loadSdk = null } = {}) {
+    let servicesPromise = null;
+    async function services() {
+      if (servicesPromise) return servicesPromise;
+      servicesPromise = (async () => {
+        if (!(firebaseConfig2 == null ? void 0 : firebaseConfig2.apiKey) || !(firebaseConfig2 == null ? void 0 : firebaseConfig2.projectId) || !(firebaseConfig2 == null ? void 0 : firebaseConfig2.appId)) throw new Error("firebase-config-unavailable");
+        const [appSdk, authSdk, storeSdk] = loadSdk ? await loadSdk() : await Promise.all([Promise.resolve().then(() => (init_index_esm5(), index_esm_exports)), Promise.resolve().then(() => (init_index_esm8(), index_esm_exports3)), Promise.resolve().then(() => (init_index_esm10(), index_esm_exports4))]);
+        const appName = "patenteb-arabic-v28";
+        const app = appSdk.getApps().find((candidate) => candidate.name === appName) || appSdk.initializeApp(firebaseConfig2, appName);
+        const auth = authSdk.getAuth(app);
+        if (typeof auth.authStateReady === "function") await auth.authStateReady();
+        let user = auth.currentUser;
+        if (!user) user = (await authSdk.signInAnonymously(auth)).user;
+        if (!(user == null ? void 0 : user.uid)) throw new Error("firebase-auth-user-unavailable");
+        return { authSdk, storeSdk, auth, db: storeSdk.getFirestore(app), uid: user.uid };
+      })().catch((error) => {
+        servicesPromise = null;
+        throw error;
+      });
+      return servicesPromise;
+    }
+    async function readOrUpdate(userId, type, consume) {
+      if (type !== void 0 && !Object.hasOwn(DAILY_USAGE_LIMITS, type)) throw new TypeError("quota-type-must-be-text-or-media");
+      const { storeSdk, db, uid } = await services();
+      if (userId && userId !== uid) throw new Error("quota-user-mismatch");
+      const today = getToday();
+      const userRef = storeSdk.doc(db, "usage", uid);
+      const totalsRef = storeSdk.doc(db, "usage_daily", today);
+      return storeSdk.runTransaction(db, async (transaction) => {
+        const [userSnapshot, totalsSnapshot] = await Promise.all([transaction.get(userRef), transaction.get(totalsRef)]);
+        const oldUser = userSnapshot.exists() ? userSnapshot.data() || {} : {};
+        const oldTotals = totalsSnapshot.exists() ? totalsSnapshot.data() || {} : {};
+        const userIsActiveToday = userSnapshot.exists() && oldUser.lastReset === today;
+        const totalsAreCurrent = totalsSnapshot.exists() && oldTotals.lastReset === today;
+        let textCount = userIsActiveToday ? Math.max(0, Number(oldUser.textCount) || 0) : 0;
+        let mediaCount = userIsActiveToday ? Math.max(0, Number(oldUser.mediaCount) || 0) : 0;
+        let totalTextCount = totalsAreCurrent ? Math.max(0, Number(oldTotals.textCount) || 0) : 0;
+        let totalMediaCount = totalsAreCurrent ? Math.max(0, Number(oldTotals.mediaCount) || 0) : 0;
+        let activeUserCount = totalsAreCurrent ? Math.max(0, Number(oldTotals.activeUserCount) || 0) : 0;
+        if (!userIsActiveToday) activeUserCount += 1;
+        activeUserCount = Math.max(1, activeUserCount);
+        const allocationIsCurrent = userIsActiveToday && Number(oldUser.allocationActiveUsers) === activeUserCount;
+        let textQuota = allocationIsCurrent ? Math.max(textCount, Number(oldUser.textQuota) || 0) : textCount + calculateFairShare({ limit: DAILY_USAGE_LIMITS.text, totalConsumed: totalTextCount, activeUsers: activeUserCount }).availablePerUser;
+        let mediaQuota = allocationIsCurrent ? Math.max(mediaCount, Number(oldUser.mediaQuota) || 0) : mediaCount + calculateFairShare({ limit: DAILY_USAGE_LIMITS.media, totalConsumed: totalMediaCount, activeUsers: activeUserCount }).availablePerUser;
+        const selectedLimit = type ? DAILY_USAGE_LIMITS[type] : null;
+        const selectedCount = type === "text" ? textCount : type === "media" ? mediaCount : null;
+        const selectedQuota = type === "text" ? textQuota : type === "media" ? mediaQuota : null;
+        const globalUsed = type === "text" ? totalTextCount : type === "media" ? totalMediaCount : null;
+        const allowed = type === void 0 || !consume || selectedCount < selectedQuota && globalUsed < selectedLimit;
+        if (consume && allowed) {
+          if (type === "text") {
+            textCount += 1;
+            totalTextCount += 1;
+          } else if (type === "media") {
+            mediaCount += 1;
+            totalMediaCount += 1;
+          }
+        }
+        transaction.set(userRef, {
+          userId: uid,
+          textCount,
+          mediaCount,
+          lastReset: today,
+          textQuota,
+          mediaQuota,
+          allocationActiveUsers: activeUserCount
+        });
+        transaction.set(totalsRef, {
+          textCount: totalTextCount,
+          mediaCount: totalMediaCount,
+          activeUserCount,
+          lastReset: today
+        });
+        return {
+          allowed,
+          userId: uid,
+          textCount,
+          mediaCount,
+          textRemaining: Math.max(0, textQuota - textCount),
+          mediaRemaining: Math.max(0, mediaQuota - mediaCount),
+          textQuota,
+          mediaQuota,
+          activeUsers: activeUserCount,
+          tracked: true
+        };
+      });
+    }
+    return {
+      resolveUserId: async () => (await services()).uid,
+      getQuotaStatus: async (userId) => readOrUpdate(userId, void 0, false),
+      checkAndUpdateQuota: async (userId, type) => readOrUpdate(userId, type, true)
+    };
+  }
   function createLegalAssistantService({
     fetchImpl = (...args) => globalThis.fetch(...args),
     officialSourceProvider = null,
@@ -52334,10 +52443,25 @@ ${String(question).trim()}`;
       return ((_b = (_a12 = globalThis.Capacitor) == null ? void 0 : _a12.isNativePlatform) == null ? void 0 : _b.call(_a12)) === true;
     },
     firebaseAIModelProvider = null,
-    fileReaderImpl = globalThis.FileReader
+    fileReaderImpl = globalThis.FileReader,
+    quotaProvider = null
   } = {}) {
     let lastFailure = null;
     const getFirebaseAIModel = firebaseAIModelProvider || createFirebaseAIModelProvider({ firebaseConfig: firebaseConfig2, firebaseAppCheck, isNative: isNativeApp });
+    const usageQuotaProvider = quotaProvider || ((firebaseConfig2 == null ? void 0 : firebaseConfig2.apiKey) && (firebaseConfig2 == null ? void 0 : firebaseConfig2.projectId) && (firebaseConfig2 == null ? void 0 : firebaseConfig2.appId) ? createFirestoreQuotaProvider({ firebaseConfig: firebaseConfig2 }) : null);
+    let lastQuotaStatus = null;
+    async function checkAndUpdateQuota(userId, type) {
+      if (!usageQuotaProvider || typeof usageQuotaProvider.checkAndUpdateQuota !== "function") return { allowed: true, tracked: false };
+      const result = await usageQuotaProvider.checkAndUpdateQuota(userId, type);
+      lastQuotaStatus = result;
+      return result;
+    }
+    async function getQuotaStatus(userId) {
+      if (!usageQuotaProvider || typeof usageQuotaProvider.getQuotaStatus !== "function") return null;
+      const result = await usageQuotaProvider.getQuotaStatus(userId);
+      lastQuotaStatus = result;
+      return result;
+    }
     async function initLegalAssistant2() {
       try {
         if (isNativeApp() && typeof getFirebaseAIModel.initializeAppCheck === "function") {
@@ -52358,6 +52482,18 @@ ${String(question).trim()}`;
       if (typeof fetchImpl !== "function") {
         lastFailure = "unavailable";
         return { kind: "unavailable", answer: CLOUD_UNAVAILABLE_MESSAGE, sources: [], verified: false };
+      }
+      const quotaType = attachmentValidation.files.length ? "media" : "text";
+      let quota;
+      try {
+        quota = await checkAndUpdateQuota(null, quotaType);
+      } catch {
+        lastFailure = "quota-unavailable";
+        return { kind: "unavailable", answer: QUOTA_UNAVAILABLE_MESSAGE, sources: [], verified: false, quotaUnavailable: true };
+      }
+      if ((quota == null ? void 0 : quota.allowed) === false) {
+        lastFailure = "quota-exceeded";
+        return { kind: "quota-exceeded", answer: QUOTA_EXCEEDED_MESSAGE, sources: [], verified: false, quota };
       }
       const candidates = selectOfficialSources(question, lessonContext);
       const controller = typeof AbortControllerImpl === "function" ? new AbortControllerImpl() : null;
@@ -52462,7 +52598,7 @@ ${String(question).trim()}`;
         });
         if (outcome == null ? void 0 : outcome.failure) {
           lastFailure = outcome.failure;
-          return { kind: "unavailable", answer: attachmentValidation.files.length ? MULTIMODAL_ERROR_MESSAGE : CLOUD_UNAVAILABLE_MESSAGE, sources, sourceRetrievalComplete: false, verified: false };
+          return { kind: "unavailable", answer: attachmentValidation.files.length ? MULTIMODAL_ERROR_MESSAGE : CLOUD_UNAVAILABLE_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota };
         }
         lastFailure = null;
         return {
@@ -52471,7 +52607,8 @@ ${String(question).trim()}`;
           sources,
           sourceRetrievalComplete: candidates.length > 0 && retrievedByNumber.size === candidates.length,
           verified: false,
-          provider: outcome.multimodal ? "Firebase AI Logic — gemini-3.8-flash" : "Pollinations Free API Classic"
+          provider: outcome.multimodal ? "Firebase AI Logic — gemini-3.8-flash" : "Pollinations Free API Classic",
+          quota
         };
       } catch (error) {
         lastFailure = (error == null ? void 0 : error.message) === "response-too-large" ? "empty-or-large-response" : "network-or-timeout";
@@ -52480,7 +52617,8 @@ ${String(question).trim()}`;
           answer: attachmentValidation.files.length ? MULTIMODAL_ERROR_MESSAGE : CLOUD_UNAVAILABLE_MESSAGE,
           sources: candidates.map((source) => ({ ...source, retrieved: false })),
           sourceRetrievalComplete: false,
-          verified: false
+          verified: false,
+          quota
         };
       } finally {
         if (controller) controller.abort();
@@ -52488,7 +52626,7 @@ ${String(question).trim()}`;
         if (onExternalAbort && typeof (signal == null ? void 0 : signal.removeEventListener) === "function") signal.removeEventListener("abort", onExternalAbort);
       }
     }
-    return { initLegalAssistant: initLegalAssistant2, askLegalAssistant: askLegalAssistant2, getLastFailure: () => lastFailure };
+    return { initLegalAssistant: initLegalAssistant2, askLegalAssistant: askLegalAssistant2, checkAndUpdateQuota, getQuotaStatus, getLastQuotaStatus: () => lastQuotaStatus, getLastFailure: () => lastFailure };
   }
   var legalAssistantService = createLegalAssistantService();
   var initLegalAssistant = legalAssistantService.initLegalAssistant;
@@ -52566,10 +52704,14 @@ ${String(question).trim()}`;
     const sendButton = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantSend");
     const history = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantHistory");
     const status = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantStatus");
+    const quotaDisplay = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantQuota");
+    const quotaNotice = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantQuotaNotice");
     if (!fab || !dialog || !closeButton || !form || !input || !sendButton || !history) return { setVisible() {
     } };
     let sending = false;
     let dictating = false;
+    let quotaStatus = null;
+    let quotaUnavailable = false;
     let selectedAttachments = [];
     let requestGeneration = 0;
     let dialogGeneration = 0;
@@ -52685,18 +52827,54 @@ ${String(question).trim()}`;
       const length = [...input.value].length;
       const recording = (mediaRecorder == null ? void 0 : mediaRecorder.state) === "recording";
       const captureBusy = recording || recordingPending;
-      sendButton.disabled = sending || dictating || captureBusy || !input.value.trim() && !selectedAttachments.length || length > MAX_QUESTION_LENGTH;
-      if (attachButton) attachButton.disabled = sending || dictating || captureBusy;
-      if (fileInput) fileInput.disabled = sending || dictating || captureBusy;
-      if (dictateButton) dictateButton.disabled = sending || dictating || captureBusy;
+      const textExhausted = quotaUnavailable || Number.isFinite(Number(quotaStatus == null ? void 0 : quotaStatus.textRemaining)) && Number(quotaStatus.textRemaining) <= 0;
+      const mediaExhausted = quotaUnavailable || Number.isFinite(Number(quotaStatus == null ? void 0 : quotaStatus.mediaRemaining)) && Number(quotaStatus.mediaRemaining) <= 0;
+      const selectedQuotaExhausted = selectedAttachments.length ? mediaExhausted : textExhausted;
+      sendButton.disabled = sending || dictating || captureBusy || selectedQuotaExhausted || !input.value.trim() && !selectedAttachments.length || length > MAX_QUESTION_LENGTH;
+      if (attachButton) attachButton.disabled = sending || dictating || captureBusy || mediaExhausted;
+      if (fileInput) fileInput.disabled = sending || dictating || captureBusy || mediaExhausted;
+      if (dictateButton) dictateButton.disabled = sending || dictating || captureBusy || textExhausted;
       if (recordButton) {
-        recordButton.disabled = sending || dictating || recordingPending;
+        recordButton.disabled = sending || dictating || recordingPending || mediaExhausted;
         (_a12 = recordButton.classList) == null ? void 0 : _a12.toggle("is-recording", recording);
         recordButton.setAttribute("aria-pressed", String(recording));
         recordButton.setAttribute("aria-label", recording ? "إيقاف تسجيل الملاحظة الصوتية" : "تسجيل ملاحظة صوتية");
         recordButton.title = recording ? "إيقاف التسجيل · Stop recording" : "تسجيل ملاحظة صوتية · Registra una nota vocale";
       }
-      input.disabled = sending;
+      input.disabled = sending || textExhausted;
+    }
+    function applyQuotaStatus(value) {
+      if (value && Number.isFinite(Number(value.textRemaining)) && Number.isFinite(Number(value.mediaRemaining))) {
+        quotaStatus = {
+          ...value,
+          textRemaining: Math.max(0, Math.floor(Number(value.textRemaining))),
+          mediaRemaining: Math.max(0, Math.floor(Number(value.mediaRemaining)))
+        };
+        quotaUnavailable = false;
+        if (quotaDisplay) quotaDisplay.textContent = `متبقي لك: ${quotaStatus.textRemaining} رسالة نصية، ${quotaStatus.mediaRemaining} طلب وسائط`;
+        if (quotaNotice) {
+          const bothExhausted = quotaStatus.textRemaining === 0 && quotaStatus.mediaRemaining === 0;
+          quotaNotice.hidden = !bothExhausted;
+          quotaNotice.textContent = bothExhausted ? "لقد استهلكت حصتك اليومية. يرجى المحاولة غداً." : "";
+        }
+      }
+      updateControls();
+    }
+    async function refreshQuota() {
+      if (typeof assistant.getQuotaStatus !== "function") return;
+      if (quotaDisplay && !quotaStatus) quotaDisplay.textContent = "جارٍ التحقق من الحصة اليومية…";
+      try {
+        const current = await assistant.getQuotaStatus();
+        if (current) applyQuotaStatus(current);
+      } catch {
+        quotaUnavailable = true;
+        if (quotaDisplay) quotaDisplay.textContent = "تعذر التحقق من الحصة اليومية.";
+        if (quotaNotice) {
+          quotaNotice.hidden = false;
+          quotaNotice.textContent = "تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا.";
+        }
+        updateControls();
+      }
     }
     function updateAttachmentPreview() {
       if (!attachmentPreview) return;
@@ -52932,6 +53110,7 @@ ${String(question).trim()}`;
     function openDialog() {
       if (!dialog.open) dialog.showModal();
       dialogGeneration += 1;
+      void refreshQuota();
       input.focus({ preventScroll: true });
     }
     fab.addEventListener("click", openDialog);
@@ -53008,6 +53187,15 @@ ${String(question).trim()}`;
       if (sending || dictating || recordingPending || (mediaRecorder == null ? void 0 : mediaRecorder.state) === "recording") return;
       const question = input.value.trim();
       if (!question && !selectedAttachments.length || [...question].length > MAX_QUESTION_LENGTH) return;
+      const usesMediaQuota = selectedAttachments.length > 0;
+      if (quotaUnavailable || usesMediaQuota && Number(quotaStatus == null ? void 0 : quotaStatus.mediaRemaining) <= 0 || !usesMediaQuota && Number(quotaStatus == null ? void 0 : quotaStatus.textRemaining) <= 0) {
+        if (quotaNotice) {
+          quotaNotice.hidden = false;
+          quotaNotice.textContent = quotaUnavailable ? "تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا." : "لقد استهلكت حصتك اليومية. يرجى المحاولة غداً.";
+        }
+        updateControls();
+        return;
+      }
       const attachments = selectedAttachments.map((file) => ({ name: String(file.name || "مرفق") }));
       const prompt = question || ATTACHMENT_ONLY_PROMPT;
       const requestId = ++requestGeneration;
@@ -53029,10 +53217,18 @@ ${String(question).trim()}`;
         const result = ready && typeof assistant.askLegalAssistant === "function" ? await assistant.askLegalAssistant(prompt, options) : { kind: "error", answer: REQUEST_ERROR_MESSAGE, sources: [] };
         if (requestId !== requestGeneration || requestDialogGeneration !== dialogGeneration || !dialog.open) return;
         if ((result == null ? void 0 : result.kind) === "cancelled") return;
+        if (result == null ? void 0 : result.quota) applyQuotaStatus(result.quota);
+        if (result == null ? void 0 : result.quotaUnavailable) {
+          quotaUnavailable = true;
+          if (quotaNotice) {
+            quotaNotice.hidden = false;
+            quotaNotice.textContent = "تعذر التحقق من الحصة اليومية الآن. تحقق من الاتصال وحاول مجددًا.";
+          }
+        }
         const answer = typeof result === "string" ? result : String((result == null ? void 0 : result.answer) || REQUEST_ERROR_MESSAGE);
         appendMessage("assistant", answer, result == null ? void 0 : result.sources);
         const lastMessage = (_a12 = history.children) == null ? void 0 : _a12[history.children.length - 1];
-        if (lastMessage && ((result == null ? void 0 : result.kind) === "unavailable" || (result == null ? void 0 : result.kind) === "error")) lastMessage.dataset.state = "error";
+        if (lastMessage && ((result == null ? void 0 : result.kind) === "unavailable" || (result == null ? void 0 : result.kind) === "error" || (result == null ? void 0 : result.kind) === "quota-exceeded")) lastMessage.dataset.state = "error";
         else if (lastMessage) lastMessage.dataset.state = "complete";
         if (status) status.textContent = "";
         clearAttachments();
@@ -53419,11 +53615,11 @@ ${String(question).trim()}`;
   function lessonKey(moduleId, index) {
     return `${moduleId}.${index}`;
   }
-  function localDateKey(date = /* @__PURE__ */ new Date()) {
+  function localDateKey2(date = /* @__PURE__ */ new Date()) {
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
   }
   function markStudyDay() {
-    const today = localDateKey(), now = /* @__PURE__ */ new Date(), yesterday = localDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+    const today = localDateKey2(), now = /* @__PURE__ */ new Date(), yesterday = localDateKey2(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
     if (state.lastStudy !== today) {
       state.streak = state.lastStudy === yesterday ? state.streak + 1 : 1;
       state.lastStudy = today;
@@ -53431,7 +53627,7 @@ ${String(question).trim()}`;
   }
   function dailyGoalToday() {
     var _a12;
-    const date = localDateKey();
+    const date = localDateKey2();
     if (((_a12 = state.dailyGoal) == null ? void 0 : _a12.date) !== date) state.dailyGoal = { date, questions: 0, lessons: 0 };
     return state.dailyGoal;
   }

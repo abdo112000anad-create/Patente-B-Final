@@ -202,6 +202,25 @@
   border-top: 1px solid #42546a;
 }
 
+.legal-assistant-quota,
+.legal-assistant-quota-notice {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 7px 10px;
+  border: 1px solid #36566a;
+  border-radius: 10px;
+  background: #142233;
+  color: #d1fae5;
+  font-size: .82rem;
+  line-height: 1.45;
+}
+
+.legal-assistant-quota-notice:not([hidden]) {
+  border-color: #9f1239;
+  background: #3f1d27;
+  color: #fca5a5;
+}
+
 .legal-assistant-input {
   grid-column: 1 / -1;
   width: 100%;

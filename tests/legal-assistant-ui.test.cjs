@@ -33,7 +33,8 @@ async function createHarness(assistant, lessonContext = {titleAr: 'درس تجر
     '#legalAssistantFab', '#legalAssistantDialog', '#legalAssistantClose', '#legalAssistantForm',
     '#legalAssistantInput', '#legalAssistantAttach', '#legalAssistantFileInput', '#legalAssistantRecord',
     '#legalAssistantAttachmentPreview', '#legalAssistantClearAttachments', '#legalAssistantDictate',
-    '#legalAssistantSend', '#legalAssistantHistory', '#legalAssistantStatus'
+    '#legalAssistantSend', '#legalAssistantHistory', '#legalAssistantStatus',
+    '#legalAssistantQuota', '#legalAssistantQuotaNotice'
   ];
   const elements = new Map(selectors.map(selector => [selector, fakeElement()]));
   const documentRef = {
@@ -324,4 +325,38 @@ test('assistant reply speaker prefers native Arabic TTS and falls back to browse
   assert.equal(speakText('إجابة عربية', speechWindow), true);
   assert.equal(utterance.lang, 'ar-EG');
   assert.equal(utterance.rate, 0.9);
+});
+
+test('quota strip shows remaining counts and blocks only the exhausted request type', async () => {
+  const assistant = {
+    getQuotaStatus: async () => ({textRemaining: 0, mediaRemaining: 3}),
+    initLegalAssistant: async () => true,
+    askLegalAssistant: async () => ({kind: 'ai', answer: 'إجابة', sources: []})
+  };
+  const harness = await createHarness(assistant);
+  open(harness);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(get(harness, '#legalAssistantQuota').textContent, 'متبقي لك: 0 رسالة نصية، 3 طلب وسائط');
+  assert.equal(get(harness, '#legalAssistantInput').disabled, true);
+  assert.equal(get(harness, '#legalAssistantSend').disabled, true);
+  assert.equal(get(harness, '#legalAssistantAttach').disabled, false);
+
+  const fileInput = get(harness, '#legalAssistantFileInput');
+  fileInput.files = [{name: 'document.pdf', type: 'application/pdf', size: 128}];
+  fileInput.dispatch('change');
+  assert.equal(get(harness, '#legalAssistantSend').disabled, false);
+  assert.equal(get(harness, '#legalAssistantInput').disabled, true);
+});
+
+test('all quota exhaustion displays the explanation and disables text and media controls', async () => {
+  const assistant = {getQuotaStatus: async () => ({textRemaining: 0, mediaRemaining: 0})};
+  const harness = await createHarness(assistant);
+  open(harness);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(get(harness, '#legalAssistantQuotaNotice').hidden, false);
+  assert.match(get(harness, '#legalAssistantQuotaNotice').textContent, /لقد استهلكت حصتك اليومية/u);
+  assert.equal(get(harness, '#legalAssistantInput').disabled, true);
+  assert.equal(get(harness, '#legalAssistantSend').disabled, true);
+  assert.equal(get(harness, '#legalAssistantAttach').disabled, true);
+  assert.equal(get(harness, '#legalAssistantFileInput').disabled, true);
 });
