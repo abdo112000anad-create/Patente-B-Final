@@ -66,7 +66,11 @@ export async function loadCourseData({fetchImpl = globalThis.fetch, timeoutMs = 
       error.code = 'course_integrity';
       throw error;
     }
-    const lessonKeys = 'id,titleIt,titleAr,summaryIt,summaryAr,keyPoints,trapWord,quickChecks';
+    const lessonKeys = {
+      canonical: 'id,titleIt,titleAr,summaryIt,summaryAr,keyPoints,trapWord,quickChecks',
+      legacy: 'id,titleIt,titleAr,summaryIt,summaryAr,keyPoints,trapWord,quickCheck'
+    };
+    const expectedLessonShape = lessonFile.path === '/data/lessons.json' ? 'legacy' : 'canonical';
     const pointKeys = 'it,ar';
     const trapWordKeys = 'word,reasonAr';
     const quickCheckKeys = 'qIt,a,explainAr';
@@ -82,11 +86,13 @@ export async function loadCourseData({fetchImpl = globalThis.fetch, timeoutMs = 
         const lesson = module.lessons[index];
         const expectedId = `u${module.order_hint}-l${index + 1}`;
         const validTrapWord = lesson?.trapWord && typeof lesson.trapWord === 'object' && !Array.isArray(lesson.trapWord) && Object.keys(lesson.trapWord).join(',') === trapWordKeys && typeof lesson.trapWord.word === 'string' && typeof lesson.trapWord.reasonAr === 'string' && ((lesson.trapWord.word === '' && lesson.trapWord.reasonAr === '') || (lesson.trapWord.word.trim() && lesson.trapWord.reasonAr.trim()));
-        const validQuickChecks = Array.isArray(lesson?.quickChecks) && lesson.quickChecks.length === 3 && lesson.quickChecks.every(item =>
+        const hasLegacyQuickCheck = Object.prototype.hasOwnProperty.call(lesson || {}, 'quickCheck') && !Object.prototype.hasOwnProperty.call(lesson || {}, 'quickChecks');
+        const quickChecks = hasLegacyQuickCheck ? lesson?.quickCheck : lesson?.quickChecks;
+        const validQuickChecks = Array.isArray(quickChecks) && quickChecks.length === 3 && quickChecks.every(item =>
           item && typeof item === 'object' && !Array.isArray(item) && Object.keys(item).join(',') === quickCheckKeys &&
           typeof item.qIt === 'string' && item.qIt.trim() && ['VERO', 'FALSO'].includes(item.a) && typeof item.explainAr === 'string' && item.explainAr.trim());
         const lessonKeyShape = hasLegacyQuickCheck ? lessonKeys.legacy : lessonKeys.canonical;
-        if (!lesson || Object.keys(lesson).join(',') !== lessonKeyShape || lesson.id !== expectedId || expectedIds.has(lesson.id) ||
+        if (!lesson || (hasLegacyQuickCheck ? 'legacy' : 'canonical') !== expectedLessonShape || Object.keys(lesson).join(',') !== lessonKeyShape || lesson.id !== expectedId || expectedIds.has(lesson.id) ||
             !['titleIt', 'titleAr', 'summaryIt', 'summaryAr'].every(key => typeof lesson[key] === 'string' && lesson[key].trim()) ||
             !Array.isArray(lesson.keyPoints) || lesson.keyPoints.length < 3 || lesson.keyPoints.length > 4 || !validTrapWord || !validQuickChecks ||
             !lesson.keyPoints.every(point => point && Object.keys(point).join(',') === pointKeys && typeof point.it === 'string' && point.it.trim() && typeof point.ar === 'string' && point.ar.trim())) {

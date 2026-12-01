@@ -7,7 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = process.env.PATENTEB_ROOT || path.resolve(__dirname, '..');
-const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
+const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative === 'data/lessons.json' ? 'dist/data/lessons.json' : relative), 'utf8'));
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const dictionary = json('data/italian_arabic_dictionary_lookup.json');
 const entries = new Map(dictionary.entries.map(row => [row.word.toLocaleLowerCase('it'), row]));
@@ -89,8 +89,8 @@ const expected = {
     uniqueItalianTexts: 202,
     uniquePairedTexts: 205,
     questionIdFingerprint: 'e6bd34f19e70a187a3e659d75c34b887c085d055e1d669a3a84f722a65e63e11',
-    lessonTokens: 12,
-    lessonIds: ['u11-l1', 'u4-l2', 'u5-l1', 'u5-l4', 'u7-l5'],
+    lessonTokens: 13,
+    lessonIds: ["u11-l1","u3-l2","u4-l2","u5-l1","u5-l4","u7-l5"],
   },
   accesa: {
     questionTokens: 71,
@@ -108,7 +108,7 @@ const expected = {
     uniquePairedTexts: 59,
     questionIdFingerprint: 'bb4f0240b2b19dc56f82bac86cba9d1bf018d8d04c21414d0ce56ca59e84b709',
     lessonTokens: 4,
-    lessonIds: ['u8-l3'],
+    lessonIds: ["u8-l3"],
   },
   laterale: {
     questionTokens: 64,
@@ -116,8 +116,8 @@ const expected = {
     uniqueItalianTexts: 61,
     uniquePairedTexts: 61,
     questionIdFingerprint: '7eebd87aadf3abc181934b93ec939f7375b6a60183f82add595918c6dd5d5162',
-    lessonTokens: 2,
-    lessonIds: ['u5-l2', 'u9-l6'],
+    lessonTokens: 4,
+    lessonIds: ["u5-l2","u9-l6"],
   },
   salvo: {
     questionTokens: 59,
@@ -125,17 +125,17 @@ const expected = {
     uniqueItalianTexts: 47,
     uniquePairedTexts: 48,
     questionIdFingerprint: '78ca2d29377ef4903a04ebd0617bcb4dbc723480326e53b442e1dcfd746126d6',
-    lessonTokens: 3,
-    lessonIds: ['u4-l1', 'u6-l4', 'u7-l5'],
+    lessonTokens: 4,
+    lessonIds: ["u4-l1","u5-l2","u6-l4","u7-l5"],
   },
 };
 
 const sourceHashes = {
-  'data/questions.json': '72ef279a39e86104f51c6fce94d06b5a1d86121db4659b37c58437f9dc4842b0',
-  'data/questions.it.json': '4f2076b4096a6d48319d4a1f33df3541398ea03aed304ce80a1916178c572ada',
-  'data/lessons.json': '7f91d6cdd6cca92d750287d9b90737e91b8e5763d1f5922824ffc187afe9c4dd',
-  'data/lessons-v2.json': '09a66320c1fa91fb1291f771ab471143708388f7eaf71e2108a203f3bba80e25',
-  'android/app/src/main/assets/dictionary.db': 'd75c7cc21ad5d9e274504555864ad9eea27b0e7ddc43216f24c69abf44b0a2d7',
+  'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
+  'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
+  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'android/app/src/main/assets/dictionary.db': '25697bbec64b1fd2363dee4177e605d06affd4b7ce42bc7ec42bdc88be03365a',
 };
 
 test('batch 30 pins all occurrences and validates every paired Arabic context and answer key', () => {
@@ -228,9 +228,9 @@ test('batch 30 note records source evidence, ambiguity, coverage limits, and no 
 
 test('batch 30 preserves question and lesson inputs and pins the regenerated SQLite artifact', () => {
   assert.equal(dictionary.entries.length, 5336);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
   for (const [relative, digest] of Object.entries(sourceHashes)) {
     assert.equal(sha256(fs.readFileSync(path.join(ROOT, relative))), digest, `${relative} fingerprint`);
   }

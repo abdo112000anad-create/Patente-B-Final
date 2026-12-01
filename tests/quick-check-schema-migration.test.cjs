@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const readText = file => fs.readFileSync(path.join(root, file), 'utf8');
 const readJson = file => JSON.parse(readText(file));
 const canonicalLessons = readJson('data/lessons-v2.json');
-const legacyLessons = readJson('data/lessons.json');
+const legacyLessons = readJson('dist/data/lessons.json');
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
@@ -106,7 +106,8 @@ function offlineCache({canonical = canonicalLessons, legacy = legacyLessons, sim
     '/data/lesson-support.json': readJson('data/lesson-support.json'),
     '/data/topic-labels.json': readJson('data/topic-labels.json'),
     '/data/similar-groups.json': similar,
-    '/data/italian_arabic_dictionary_lookup.json': readJson('data/italian_arabic_dictionary_lookup.json')
+    '/data/italian_arabic_dictionary_lookup.json': readJson('data/italian_arabic_dictionary_lookup.json'),
+    '/assets/local_legal_database.json': readJson('public/assets/local_legal_database.json')
   };
   return {
     match: async key => {

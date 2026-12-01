@@ -7,7 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = process.env.PATENTEB_ROOT || path.resolve(__dirname, '..');
-const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
+const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative === 'data/lessons.json' ? 'dist/data/lessons.json' : relative), 'utf8'));
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const dictionary = json('data/italian_arabic_dictionary_lookup.json');
 const entries = new Map(dictionary.entries.map(row => [row.word.normalize('NFC').toLocaleLowerCase('it'), row]));
@@ -85,28 +85,28 @@ const expected = {
   striscia: {
     questionTokens: 128, questionRecords: 128, uniqueItalianTexts: 127, uniquePairedTexts: 127,
     questionIdFingerprint: 'f93f7a2efac7d96a31f7584c928f52215c477fe0574c066e2affe2b73b20fa9d',
-    lessonTokensPerFile: 3,
-    currentLessonPaths: ['modules.2.quiz.0.explanation_it', 'modules.2.quiz.0.prompt_it'],
-    legacyLessonPaths: ['modules.2.quiz.0.explanation_it', 'modules.2.quiz.0.prompt_it'],
+    lessonTokensPerFile: 7,
+    currentLessonPaths: ["modules.1.quiz.1.explanation_it","modules.2.quiz.0.explanation_it","modules.2.quiz.0.prompt_it","modules.3.quiz.2.explanation_it"],
+    legacyLessonPaths: ["modules.1.quiz.1.explanation_it","modules.2.quiz.0.explanation_it","modules.2.quiz.0.prompt_it","modules.3.quiz.2.explanation_it"],
   },
   vietato: {
     questionTokens: 121, questionRecords: 121, uniqueItalianTexts: 121, uniquePairedTexts: 121,
     questionIdFingerprint: 'd33bc0e9feab68204f92593a6cc2899a2012bec68342e22cf5da267e3b7ef853',
-    lessonTokensPerFile: 0, currentLessonPaths: [], legacyLessonPaths: [],
+    lessonTokensPerFile: 2, currentLessonPaths: ['modules.4.lessons.1.quickChecks.0.qIt','modules.4.lessons.1.summaryIt'], legacyLessonPaths: ['modules.4.lessons.1.quickCheck.0.qIt','modules.4.lessons.1.summaryIt'],
   },
   circolare: {
     questionTokens: 120, questionRecords: 119, uniqueItalianTexts: 118, uniquePairedTexts: 119,
     questionIdFingerprint: '8d14f79b68358cc0bd62819e6df6e4ffd40d96059fcb22021f0d36d214fd9a6a',
-    lessonTokensPerFile: 3,
-    currentLessonPaths: ['modules.3.lessons.1.quickChecks.2.qIt', 'modules.9.intro_it', 'official_syllabus.source_name'],
-    legacyLessonPaths: ['modules.3.lessons.1.quickCheck.2.qIt', 'modules.9.intro_it', 'official_syllabus.source_name'],
+    lessonTokensPerFile: 7,
+    currentLessonPaths: ["modules.3.lessons.1.quickChecks.2.qIt","modules.7.lessons.0.quickChecks.2.qIt","modules.7.lessons.0.summaryIt","modules.9.intro_it","modules.9.sources.4.legal_reference_it","modules.9.sources.4.title_it","official_syllabus.source_name"],
+    legacyLessonPaths: ["modules.3.lessons.1.quickCheck.2.qIt","modules.7.lessons.0.quickCheck.2.qIt","modules.7.lessons.0.summaryIt","modules.9.intro_it","modules.9.sources.4.legal_reference_it","modules.9.sources.4.title_it","official_syllabus.source_name"],
   },
   corrispondenza: {
     questionTokens: 117, questionRecords: 117, uniqueItalianTexts: 114, uniquePairedTexts: 115,
     questionIdFingerprint: '07d8eabe5510861c9c477e69054192284c04d61ad20ebcc8d599cbc56cd740e8',
     lessonTokensPerFile: 2,
-    currentLessonPaths: ['modules.5.lessons.2.quickChecks.0.qIt', 'modules.5.lessons.2.summaryIt'],
-    legacyLessonPaths: ['modules.5.lessons.2.quickCheck.0.qIt', 'modules.5.lessons.2.summaryIt'],
+    currentLessonPaths: ["modules.5.lessons.2.quickChecks.0.qIt","modules.5.lessons.2.summaryIt"],
+    legacyLessonPaths: ["modules.5.lessons.2.quickCheck.0.qIt","modules.5.lessons.2.summaryIt"],
   },
   doppio: {
     questionTokens: 116, questionRecords: 116, uniqueItalianTexts: 115, uniquePairedTexts: 116,
@@ -116,16 +116,15 @@ const expected = {
 };
 
 const sourceHashes = {
-  'data/questions.json': '72ef279a39e86104f51c6fce94d06b5a1d86121db4659b37c58437f9dc4842b0',
-  'data/questions.it.json': '4f2076b4096a6d48319d4a1f33df3541398ea03aed304ce80a1916178c572ada',
-  'data/lessons.json': '7f91d6cdd6cca92d750287d9b90737e91b8e5763d1f5922824ffc187afe9c4dd',
-  'data/lessons-v2.json': '09a66320c1fa91fb1291f771ab471143708388f7eaf71e2108a203f3bba80e25',
+  'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
+  'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
+  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
 };
 
 const generatedHashes = {
-  'android/app/src/main/assets/dictionary.db': 'd75c7cc21ad5d9e274504555864ad9eea27b0e7ddc43216f24c69abf44b0a2d7',
-  'public/app.bundle.js': 'e4d827dfa7fd305ffaafd80a3386e546a8a29cd4fbc6836b4b4506e93a45e685',
-  'public/release.json': '11d3fd9970513e1c89590742faf16abdbbf0e88cf560fae8301e01263cdbbfb6',
+  'android/app/src/main/assets/dictionary.db': '25697bbec64b1fd2363dee4177e605d06affd4b7ce42bc7ec42bdc88be03365a',
+  'public/app.bundle.js': '14417842deb9385aa3867dc58fdb7f8b555efc4c3246d50f05d531d806dd812a',
 };
 
 test('batch 36 counts complete question contexts and exact paired IDs', () => {
@@ -210,21 +209,30 @@ test('batch 36 memo cites direct sources, records ambiguity limits, and makes no
 
 test('batch 36 pins dictionary totals and proves source and generated artifact fingerprints', () => {
   assert.equal(dictionary.entries.length, 5336);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
   assert.deepEqual(dictionary.metadata.counts_by_status, {
     contextual_candidate_needs_review: 3,
     contextual_override_v49: 8,
     legacy_glossary_needs_review: 31,
-    machine_draft_needs_review: 5025,
-    reviewed_override: 269,
+    machine_draft_needs_review: 5027,
+    reviewed_override: 267,
   });
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
   for (const [relative, digest] of Object.entries(sourceHashes)) {
     assert.equal(sha256(fs.readFileSync(path.join(ROOT, relative))), digest, `${relative} source fingerprint`);
   }
   for (const [relative, digest] of Object.entries(generatedHashes)) {
     assert.equal(sha256(fs.readFileSync(path.join(ROOT, relative))), digest, `${relative} generated fingerprint`);
   }
+  const dictionaryBytes = fs.readFileSync(path.join(ROOT, 'data/italian_arabic_dictionary_lookup.json'));
+  const bundleBytes = fs.readFileSync(path.join(ROOT, 'public/app.bundle.js'));
+  const release = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/release.json'), 'utf8'));
+  assert.equal(release.version, 85);
+  assert.equal(release.entry, '/app.bundle.js?v=85');
+  assert.equal(release.dictionarySha256, sha256(dictionaryBytes));
+  assert.equal(release.bundleSha256, sha256(bundleBytes));
+  assert.equal(release.lessonsSha256, sourceHashes['data/lessons-v2.json']);
+  assert.equal(release.questionBankSha256, sourceHashes['data/questions.json']);
 });

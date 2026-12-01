@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const json = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+const json = file => JSON.parse(fs.readFileSync(path.join(root, file === 'data/lessons.json' ? 'dist/data/lessons.json' : file), 'utf8'));
 
 const exactCount = (text, word) => {
   const normalized = String(text || '').normalize('NFC');
@@ -47,13 +47,13 @@ test('batch seventeen applies supported decisions and retains three ambiguous en
     seggiolino: {old:'مقعد', arabic:'مقعد أمان للأطفال (في السيارة)', questions:3, contexts:3, lessons:0, lessonRecords:0, decision:'corrected', sources:['dizionario.reverso.net/italiano-arabo/seggiolino+bambini','treccani.it/vocabolario/seggiolino/']},
     anabbagliante: {old:'متألق', arabic:'المصباح الأمامي المنخفض', questions:2, contexts:2, lessons:0, lessonRecords:0, decision:'corrected', sources:['dictionary.reverso.net/italian-arabic/anabbagliante','treccani.it/vocabolario/anabbagliante/']},
     precedere: {old:'يسبق', arabic:'يسبق', questions:1, contexts:1, lessons:0, lessonRecords:0, decision:'confirmed', sources:['dizionario.reverso.net/italiano-arabo/precedere','arabdict.com/it/italian-arabic/precedere']},
-    veicolo: {old:'مركبة', arabic:'مركبة', questions:1278, contexts:1057, lessons:47, lessonRecords:19, decision:'confirmed', sources:['context.reverso.net/traduzione/italiano-arabo/veicolo','arabdict.com/es/italian-arabic']},
-    strada: {old:'الطريق', arabic:'الطريق', questions:791, contexts:778, lessons:22, lessonRecords:12, decision:'confirmed', sources:['dizionario.reverso.net/italiano-arabo/strada','treccani.it/vocabolario/strada/']},
-    'velocità': {old:'السرعة', arabic:'السرعة', questions:496, contexts:494, lessons:20, lessonRecords:5, decision:'confirmed', sources:['glosbe.com/it/ar/velocit%C3%A0','treccani.it/vocabolario/velocita/']},
+    veicolo: {old:'مركبة', arabic:'مركبة', questions:1278, contexts:1057, lessons:53, lessonRecords:21, decision:'confirmed', sources:['context.reverso.net/traduzione/italiano-arabo/veicolo','arabdict.com/es/italian-arabic']},
+    strada: {old:'الطريق', arabic:'الطريق', questions:791, contexts:778, lessons:21, lessonRecords:11, decision:'confirmed', sources:['dizionario.reverso.net/italiano-arabo/strada','treccani.it/vocabolario/strada/']},
+    'velocità': {old:'السرعة', arabic:'السرعة', questions:496, contexts:494, lessons:21, lessonRecords:6, decision:'confirmed', sources:['glosbe.com/it/ar/velocit%C3%A0','treccani.it/vocabolario/velocita/']},
     precedenza: {old:'أولوية المرور', arabic:'أولوية المرور', questions:465, contexts:449, lessons:22, lessonRecords:5, decision:'confirmed', sources:['arabdict.com/en/italian-arabic/precedenza','treccani.it/vocabolario/precedenza/']},
-    circolazione: {old:'حركة المرور', arabic:'حركة المرور', questions:320, contexts:312, lessons:8, lessonRecords:5, decision:'retained', status:'legacy_glossary_needs_review'},
+    circolazione: {old:'حركة المرور', arabic:'حركة المرور', questions:320, contexts:312, lessons:10, lessonRecords:7, decision:'retained', status:'legacy_glossary_needs_review'},
     sosta: {old:'وقوف ممتد', arabic:'توقف / وقوف', questions:313, contexts:300, lessons:12, lessonRecords:3, decision:'corrected', sources:['aci.gov.it/codice-della-strada/art-157/','treccani.it/vocabolario/sosta/','dizionario.reverso.net/italiano-arabo/sosta']},
-    guida: {old:'مرشد', arabic:'مرشد', questions:269, contexts:261, lessons:22, lessonRecords:11, decision:'retained', status:'machine_draft_needs_review'},
+    guida: {old:'مرشد', arabic:'مرشد', questions:269, contexts:261, lessons:24, lessonRecords:11, decision:'retained', status:'machine_draft_needs_review'},
     fermata: {old:'توقف مؤقت', arabic:'توقف مؤقت / موقف', questions:145, contexts:143, lessons:7, lessonRecords:2, decision:'corrected', sources:['aci.gov.it/codice-della-strada/art-157/','treccani.it/vocabolario/fermata/','dizionario.reverso.net/italiano-arabo/fermata','glosbe.com/it/ar/fermata%20dell\'autobus']},
   };
 
@@ -65,19 +65,19 @@ test('batch seventeen applies supported decisions and retains three ambiguous en
   }), {questions:0, contexts:0, lessons:0, lessonRecords:0});
 
   assert.equal(Object.keys(expected).length, 16);
-  assert.deepEqual(totals, {questions:4108, contexts:3825, lessons:160, lessonRecords:62});
+  assert.deepEqual(totals, {questions:4108, contexts:3825, lessons:170, lessonRecords:66});
   assert.equal(questionsIt.count, 7020);
   assert.equal(questionsAr.questions.length, 7020);
   assert.equal(dictionary.entries.length, 5336);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
   assert.equal(dictionary.metadata.question_bank_context_correction_candidates, 3);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
-  assert.equal(dictionary.metadata.counts_by_status.machine_draft_needs_review, 5025);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
+  assert.equal(dictionary.metadata.counts_by_status.machine_draft_needs_review, 5027);
   assert.equal(dictionary.metadata.counts_by_status.legacy_glossary_needs_review, 31);
   assert.equal(dictionary.metadata.counts_by_status.contextual_candidate_needs_review, 3);
-  assert.equal(dictionary.metadata.counts_by_status.reviewed_override, 269);
+  assert.equal(dictionary.metadata.counts_by_status.reviewed_override, 267);
   assert.equal(dictionary.metadata.counts_by_status.contextual_override_v49, 8);
   assert.equal(Object.values(expected).filter(item => item.decision === 'corrected').length, 5);
   assert.equal(Object.values(expected).filter(item => item.decision === 'confirmed').length, 8);

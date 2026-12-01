@@ -7,7 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = process.env.PATENTEB_ROOT || path.resolve(__dirname, '..');
-const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
+const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative === 'data/lessons.json' ? 'dist/data/lessons.json' : relative), 'utf8'));
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const dictionary = json('data/italian_arabic_dictionary_lookup.json');
 const entries = new Map(dictionary.entries.map(row => [row.word.toLocaleLowerCase('it'), row]));
@@ -99,7 +99,7 @@ const expected = {
     uniquePairedTexts: 315,
     questionIdFingerprint: '0fd5179cb77ba738e5924f7fc28f6871712539cc8c0a82f8242a736dcba5f66d',
     lessonTokens: 1,
-    lessonIds: ['u6-l4'],
+    lessonIds: ["u6-l4"],
   },
   solo: {
     questionTokens: 240,
@@ -107,8 +107,8 @@ const expected = {
     uniqueItalianTexts: 236,
     uniquePairedTexts: 239,
     questionIdFingerprint: '0113049efaf1f7aa820f2351e9bfc6a8c591085469a59ecaec1eec6c90df1b23',
-    lessonTokens: 8,
-    lessonIds: ['u4-l1', 'u4-l2', 'u5-l1', 'u5-l2', 'u5-l4', 'u6-l5'],
+    lessonTokens: 6,
+    lessonIds: ["u4-l1","u4-l2","u5-l2","u5-l4","u6-l5"],
   },
   secondo: {
     questionTokens: 156,
@@ -117,7 +117,7 @@ const expected = {
     uniquePairedTexts: 154,
     questionIdFingerprint: '5d96afdb2a03435284c61c7ea9f8e41b401192079eb24932d0b353a4c335ccbb',
     lessonTokens: 2,
-    lessonIds: ['u7-l4', 'u7-l5'],
+    lessonIds: ["u7-l4","u7-l5"],
   },
   corsie: {
     questionTokens: 156,
@@ -126,15 +126,15 @@ const expected = {
     uniquePairedTexts: 151,
     questionIdFingerprint: '008f8e79f32e45c36097afc649e48e2dcdc4bd05251eb2c095899e65492058d8',
     lessonTokens: 8,
-    lessonIds: ['u1-l1', 'u4-l4', 'u6-l4', 'u6-l5'],
+    lessonIds: ["u1-l1","u4-l4","u6-l4","u6-l5"],
   },
 };
 
 const sourceHashes = {
-  'data/questions.json': '72ef279a39e86104f51c6fce94d06b5a1d86121db4659b37c58437f9dc4842b0',
-  'data/questions.it.json': '4f2076b4096a6d48319d4a1f33df3541398ea03aed304ce80a1916178c572ada',
-  'data/lessons.json': '7f91d6cdd6cca92d750287d9b90737e91b8e5763d1f5922824ffc187afe9c4dd',
-  'data/lessons-v2.json': '09a66320c1fa91fb1291f771ab471143708388f7eaf71e2108a203f3bba80e25',
+  'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
+  'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
+  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
 };
 
 test('batch 29 pins all exact question occurrences and validates every Arabic pair and answer key', () => {
@@ -215,7 +215,7 @@ test('batch 29 audit note records the directly opened sources, ambiguity decisio
 
 test('batch 29 pins unchanged question/lesson inputs and dictionary entry count', () => {
   assert.equal(dictionary.entries.length, 5336);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
   for (const [relative, digest] of Object.entries(sourceHashes)) {
     assert.equal(sha256(fs.readFileSync(path.join(ROOT, relative))), digest, `${relative} fingerprint`);
   }

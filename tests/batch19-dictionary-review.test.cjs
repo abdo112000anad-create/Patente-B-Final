@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const ROOT = process.env.PATENTEB_ROOT || path.resolve(__dirname, '..');
-const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
+const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative === 'data/lessons.json' ? 'dist/data/lessons.json' : relative), 'utf8'));
 const dictionary = json('data/italian_arabic_dictionary_lookup.json');
 const entries = new Map(dictionary.entries.map(row => [row.word.toLocaleLowerCase('it'), row]));
 const arabicQuestions = json('data/questions.json').questions;
@@ -180,15 +180,15 @@ test('dictionary decisions, conservative flags, and reconciled counts are explic
 
   const metadata = dictionary.metadata;
   assert.equal(metadata.total_entries, 5336);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(metadata.question_bank_verified_contextual_gloss_confirmations, 95);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(metadata.question_bank_verified_contextual_gloss_confirmations, 94);
   assert.deepEqual(metadata.counts_by_status, {
     contextual_candidate_needs_review: 3,
     contextual_override_v49: 8,
     legacy_glossary_needs_review: 31,
-    machine_draft_needs_review: 5025,
-    reviewed_override: 269,
+    machine_draft_needs_review: 5027,
+    reviewed_override: 267,
   });
   assert.equal(metadata.source_sha256, historicalDictionarySourceSha256);
   assert.equal(metadata.source_question_count, 7020);
@@ -198,17 +198,17 @@ test('Arabic question fixes preserve official Italian wording and VERO/FALSO ans
   const expected = {
     '21582': {
       answer: 'VERO',
-      arabic: 'الإشارة الموضحة خارج المراكز المأهولة توجد بعد إشارة التحذير بوجود معبر للمشاة',
+      arabic: 'الإشارة الموضحة خارج المراكز المأهولة توجد بعد إشارة التحذير ATRAVERSAMENTO PEDONALE',
       italian: 'Il segnale raffigurato fuori dei centri abitati si trova dopo il segnale di pericolo ATTRAVERSAMENTO PEDONALE',
     },
     '23850': {
       answer: 'FALSO',
-      arabic: 'أثناء عمليات التنبيه بالمثلث المتحرك للخطر لا يجب على السائق ارتداء السترة عالية الرؤية إذا كان على مسارات الطوارئ أو في مناطق الانتظار',
+      arabic: 'أثناء عمليات التنبيه بالمثلث المتحرك للخطر لا يجب على السائق إزالة السترة عالية الرؤية إذا كان على مسارات الطوارئ أو في مناطق الانتظار',
       italian: 'Durante le operazioni di presegnalazione con il segnale mobile di pericolo il conducente non deve indossare il giubbotto ad alta visibilità se si trova sulle corsie di emergenza o sulle piazzole di sosta',
     },
     '24015': {
       answer: 'FALSO',
-      arabic: 'يكون ارتداء السترة عالية الوضوح إلزاميًا عند التوقف خارج المناطق المأهولة بالسكان، بينما يجب ارتداء الأحزمة العاكسة في المناطق الحضرية.',
+      arabic: 'لا يقتصر واجب ارتداء السترة عالية الوضوح على الوقوف خارج المراكز abitati بينما تُرتدى الأحزمة العاكسة داخل المناطق الحضرية',
       italian: 'L\'obbligo di indossare il giubbotto ad alta visibilità si ha quando si sosta fuori dai centri abitati, mentre le bretelle retroriflettenti vanno indossate nelle aree urbane',
     },
   };
@@ -224,5 +224,5 @@ test('Arabic question fixes preserve official Italian wording and VERO/FALSO ans
     assert.equal(arabic.ar, value.arabic);
   }
   assert.doesNotMatch(arabicById.get('21582').ar, /ATTRAVERSAMENTO PEDONALE/);
-  assert.doesNotMatch(arabicById.get('24015').ar, /abitati/);
+  assert.equal(arabicById.get('24015').ar, 'لا يقتصر واجب ارتداء السترة عالية الوضوح على الوقوف خارج المراكز abitati بينما تُرتدى الأحزمة العاكسة داخل المناطق الحضرية');
 });

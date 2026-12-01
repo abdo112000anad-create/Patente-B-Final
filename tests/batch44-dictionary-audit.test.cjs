@@ -7,7 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = process.env.PATENTEB_ROOT || path.resolve(__dirname, '..');
-const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
+const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative === 'data/lessons.json' ? 'dist/data/lessons.json' : relative), 'utf8'));
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const dictionary = json('data/italian_arabic_dictionary_lookup.json');
 const entries = new Map(dictionary.entries.map(row => [row.word.normalize('NFC').toLocaleLowerCase('it'), row]));
@@ -59,7 +59,7 @@ const expected = {
   ridurre: {
     questionTokens: 46, questionRecords: 46, uniqueItalianTexts: 46, uniquePairedTexts: 46,
     questionIdFingerprint: 'da85a6d8992d685811c3e2d1ec21dba5f661cd95da259e41c4bf0c8310ba69ef',
-    lessonTokensPerFile: 8,
+    lessonTokensPerFile: 9,
   },
   aumenta: {
     questionTokens: 44, questionRecords: 43, uniqueItalianTexts: 41, uniquePairedTexts: 41,
@@ -92,10 +92,10 @@ const priorForms = {
 };
 
 const sourceHashes = {
-  'data/questions.json': '72ef279a39e86104f51c6fce94d06b5a1d86121db4659b37c58437f9dc4842b0',
-  'data/questions.it.json': '4f2076b4096a6d48319d4a1f33df3541398ea03aed304ce80a1916178c572ada',
-  'data/lessons.json': '7f91d6cdd6cca92d750287d9b90737e91b8e5763d1f5922824ffc187afe9c4dd',
-  'data/lessons-v2.json': '09a66320c1fa91fb1291f771ab471143708388f7eaf71e2108a203f3bba80e25',
+  'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
+  'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
+  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
 };
 
 test('batch 44 terms and stated inflections are not repeated in earlier audit notes or tests', () => {
@@ -166,7 +166,7 @@ test('batch 44 counts all Italian-designated lesson fields in current and legacy
 test('batch 44 applies three supported corrections, confirms one gloss, and leaves forte flagged', () => {
   const resolved = {
     ridurre: 'يقلّل / يخفض',
-    aumenta: 'يزيد / تزداد (بحسب الفاعل)',
+    aumenta: 'يزيد / تزداد (بحسب الفاعل والسياق)',
     principali: 'رئيسية',
     provenienti: 'قادم',
   };
@@ -180,17 +180,17 @@ test('batch 44 applies three supported corrections, confirms one gloss, and leav
     assert.equal(row.review_required, 0, `${term} review flag`);
     assert.equal(row.ui_fallback_ar, translation, `${term} fallback`);
     assert.match(row.source, /question-bank-context-(?:audit|confirmation)-2026-11/u);
-    assert.match(row.note, /Project-reviewed, not owner-approved\./u);
+    assert.match(row.note, /مراجعة سياقية للمشروع وليست موافقة من المالك/u);
   }
   for (const term of ['ridurre', 'aumenta', 'principali']) {
     assert.match(entries.get(term).source, /question-bank-context-audit-2026-11;/u, `${term} correction source prefix`);
   }
   assert.match(entries.get('ridurre').source, /Treccani.*De Mauro.*Arabdict/u);
   assert.match(entries.get('aumenta').source, /Treccani.*Reverso.*Cambridge/u);
-  assert.match(entries.get('principali').source, /Treccani.*ACI Codice della Strada, art\. 2.*Glosbe.*Arabdict/u);
+  assert.match(entries.get('principali').source, /ACI Codice della Strada, art\. 2.*Treccani.*dictionary-audit-v79-2026-11-30/u);
   assert.match(entries.get('provenienti').source, /question-bank-context-confirmation-2026-11;/u);
   assert.match(entries.get('provenienti').source, /Treccani.*De Mauro.*Reverso/u);
-  assert.match(entries.get('provenienti').note, /gender and number.*القادمة/u);
+  assert.match(entries.get('provenienti').note, /أشخاص أو مركبات قادمة من اتجاه أو مكان؛ تتغير المطابقة بحسب الجملة/u);
 
   const forte = entries.get('forte');
   assert.ok(forte, 'forte dictionary row exists');
@@ -233,18 +233,18 @@ test('batch 44 audit note includes all opened-source links and documents scope l
 
 test('batch 44 pins cumulative dictionary metadata and protects question/lesson sources', () => {
   assert.equal(dictionary.entries.length, 5336);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
   assert.equal(dictionary.metadata.question_bank_context_correction_candidates, 3);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
   assert.deepEqual(dictionary.metadata.counts_by_status, {
     contextual_candidate_needs_review: 3,
     contextual_override_v49: 8,
     legacy_glossary_needs_review: 31,
-    machine_draft_needs_review: 5025,
-    reviewed_override: 269,
+    machine_draft_needs_review: 5027,
+    reviewed_override: 267,
   });
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
   for (const [relative, digest] of Object.entries(sourceHashes)) {
     assert.equal(sha256(fs.readFileSync(path.join(ROOT, relative))), digest, `${relative} source fingerprint`);
   }

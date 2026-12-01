@@ -47,7 +47,8 @@ test('v62 contains exactly 50 ordered lesson records with the eight required fie
 test('startup and service worker accept quickChecks and empty trapWord records', async () => {
   const files = new Map([
     ['/data/questions.json', 'data/questions.json'],
-    ['/data/lessons.json', 'data/lessons.json'],
+    ['/data/lessons-v2.json', 'data/lessons-v2.json'],
+    ['/data/lessons.json', 'dist/data/lessons.json'],
     ['/data/topic-labels.json', 'data/topic-labels.json'],
     ['/data/similar-groups.json', 'data/similar-groups.json'],
     ['/data/lesson-support.json', 'data/lesson-support.json'],
@@ -63,7 +64,26 @@ test('startup and service worker accept quickChecks and empty trapWord records',
   const vm = require('node:vm');
   const sandbox = {self: {addEventListener() {}}};
   vm.runInNewContext(`${read('public/sw.js')}\nglobalThis.__validateJsonPayload = validJsonPayload;`, sandbox);
-  assert.equal(sandbox.__validateJsonPayload('/data/lessons.json', json('data/lessons.json')), true);
+  assert.equal(sandbox.__validateJsonPayload('/data/lessons-v2.json', json('data/lessons-v2.json')), true);
+  assert.equal(sandbox.__validateJsonPayload('/data/lessons.json', json('dist/data/lessons.json')), true);
+});
+
+test('startup falls back to the generated legacy lesson endpoint when canonical is unavailable', async () => {
+  const files = new Map([
+    ['/data/questions.json', 'data/questions.json'],
+    ['/data/lessons.json', 'dist/data/lessons.json'],
+    ['/data/topic-labels.json', 'data/topic-labels.json'],
+    ['/data/similar-groups.json', 'data/similar-groups.json'],
+    ['/data/lesson-support.json', 'data/lesson-support.json'],
+  ]);
+  const {loadCourseData} = await import(path.join(root, 'src/startup.mjs'));
+  const [, course] = await loadCourseData({fetchImpl: async url => {
+    if (url === '/data/lessons-v2.json') return {ok: false, status: 404, headers: {get: () => 'application/json'}};
+    return {ok: true, status: 200, headers: {get: name => name === 'content-type' ? 'application/json' : null}, text: async () => read(files.get(url))};
+  }});
+  const lessons = course.modules.flatMap(module => module.lessons);
+  assert.equal(lessons.length, 50);
+  assert.ok(lessons.every(lesson => Array.isArray(lesson.quickChecks) && lesson.quickChecks.length === 3));
 });
 
 test('illustrated lessons render all supported SVG scene types', async () => {
@@ -96,14 +116,14 @@ test('GitHub Actions builds the current PWA consumed by Capacitor before Android
   const workflow = read('.github/workflows/build.yml');
   const release = json('dist/release.json');
   const lessonHash = sha256('data/lessons-v2.json');
-  const legacyLessonHash = sha256('data/lessons.json');
+  const {toLegacyLessons} = require('../scripts/lesson-schema.cjs');
   assert.equal(json('package.json').scripts.build, 'node scripts/build-pwa.cjs');
   assert.equal(json('capacitor.config.json').webDir, 'dist');
   assert.match(workflow, /npm run build[\s\S]*npx cap sync android/u);
   assert.equal(release.version, 85);
   assert.equal(release.lessonsSha256, lessonHash);
   assert.equal(sha256('dist/data/lessons-v2.json'), lessonHash);
-  assert.equal(sha256('dist/data/lessons.json'), legacyLessonHash);
+  assert.deepEqual(json('dist/data/lessons.json'), toLegacyLessons(json('data/lessons-v2.json')));
   assert.equal(sha256('dist/app.bundle.js'), release.bundleSha256);
   assert.equal(sha256('public/app.bundle.js'), release.bundleSha256);
 });

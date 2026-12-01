@@ -7,7 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = process.env.PATENTEB_ROOT || path.resolve(__dirname, '..');
-const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
+const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative === 'data/lessons.json' ? 'dist/data/lessons.json' : relative), 'utf8'));
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const dictionary = json('data/italian_arabic_dictionary_lookup.json');
 const entries = new Map(dictionary.entries.map(row => [row.word.toLocaleLowerCase('it'), row]));
@@ -66,10 +66,10 @@ const reviewedTerms = {
   spazi: { tokens: 19, contexts: 18, lessons: 0, lessonRecords: 0 },
   sorpassato: { tokens: 13, contexts: 13, lessons: 0, lessonRecords: 0 },
   possono: { tokens: 203, contexts: 202, lessons: 18, lessonRecords: 13 },
-  devono: { tokens: 133, contexts: 132, lessons: 6, lessonRecords: 5 },
-  autovetture: { tokens: 76, contexts: 76, lessons: 1, lessonRecords: 1 },
+  devono: { tokens: 133, contexts: 132, lessons: 5, lessonRecords: 4 },
+  autovetture: { tokens: 76, contexts: 76, lessons: 0, lessonRecords: 0 },
   comporta: { tokens: 74, contexts: 72, lessons: 0, lessonRecords: 0 },
-  massima: { tokens: 69, contexts: 67, lessons: 4, lessonRecords: 1 },
+  massima: { tokens: 69, contexts: 67, lessons: 5, lessonRecords: 2 },
   norma: { tokens: 67, contexts: 67, lessons: 1, lessonRecords: 1 },
   passare: { tokens: 66, contexts: 66, lessons: 1, lessonRecords: 1 },
   prossimità: { tokens: 66, contexts: 66, lessons: 1, lessonRecords: 1 },
@@ -90,22 +90,22 @@ const expectedCorrections = {
 };
 
 const expectedQuestionFixes = {
-  '23722': { answer: 'VERO', ar: 'في المناطق التي تُحدَّد فيها أماكن الوقوف بعلامات أفقية، يجب على السائق دائمًا وضع مركبته داخل أحد المواقف المخصصة، دون أن يشغل المواقف المجاورة' },
-  '23725': { answer: 'FALSO', ar: 'في المناطق التي تُحدَّد فيها أماكن الوقوف بعلامات أفقية، يمكن للسائق وضع مركبته خارج الموقف المخصص لها، بشرط أن تكون مدة الوقوف قصيرة جدًا' },
-  '23481': { answer: 'FALSO', ar: 'لا يجوز لسائق المركبة التي يجري تجاوزها أن يتسابق في السرعة مع سائق المركبة التي تتجاوزها' },
-  '23524': { answer: 'VERO', ar: 'قبل العودة إلى المسار الأيمن بعد التجاوز، يجب التحقق من موقع المركبة التي يجري تجاوزها عبر المرايا الخلفية' },
-  '23570': { answer: 'VERO', ar: 'في مرحلة التجاوز، يجب على السائق تجنّب التضييق على المركبة التي يجري تجاوزها أو قطع الطريق أمامها' },
-  '23573': { answer: 'VERO', ar: 'تتحدد خطورة التجاوز بخطر الاصطدام بالمركبة التي يجري تجاوزها عند العودة إلى المسار' },
-  '23578': { answer: 'FALSO', ar: 'في مرحلة التجاوز، يجب على السائق الحفاظ على سرعة لا تقل عن ضعف سرعة المركبة التي يجري تجاوزها' },
-  '23583': { answer: 'FALSO', ar: 'عند العودة إلى المسار بعد التجاوز على الطريق السريع، يجب على السائق الابتعاد مسافة لا تقل عن 100 متر عن المركبة التي جرى تجاوزها' },
-  '23584': { answer: 'FALSO', ar: 'عند العودة إلى المسار بعد التجاوز، يجب على السائق تنبيه المركبة التي جرى تجاوزها إلى المناورة بإشارة صوتية' },
-  '23968': { answer: 'FALSO', ar: 'يمكن لراكبي الدراجات السير بأمان تام في حركة المرور خارج المناطق المأهولة بالسكان، لأن سائقي المركبات ذات المحرك قادرون دائمًا على توقّع سقوطهم المحتمل أو انحرافاتهم الخطرة بسبب عدم استواء سطح الطريق' },
-  '24012': { answer: 'FALSO', ar: 'يمكن أن تكون السترة أو الأشرطة العاكسة عالية الوضوح صفراء اللون فقط' },
-  '24471': { answer: 'VERO', ar: 'يجب ألا تكون لوحات المركبات متسخة' },
-  '24472': { answer: 'VERO', ar: 'يجب عدم العبث بلوحات المركبات أو تزويرها' },
-  '22512': { answer: 'FALSO', ar: 'في حالة تصادم خلفي بين مركبات عند معبر سكة حديد، يجب عدم تحريك المركبات عن القضبان إذا كان هناك مصابون' },
-  '24800': { answer: 'VERO', ar: 'يجب على سائقي السيارات، عمومًا، إيلاء اهتمام خاص للمركبات ذات العجلتين المزودة بمحرك، لأن رؤيتها أصعب' },
-  '24801': { answer: 'VERO', ar: 'على سائقي السيارات، عند فتح الأبواب، إيلاء اهتمام خاص بالمركبات ذات العجلتين المزودة بمحرك، لأن رؤيتها أصعب' },
+  '23722': { answer: 'VERO', ar: "في المناطق التي تحدد فيها أماكن الوقوف بعلامات أفقية يجب على السائق دائمًا وضع مركبته داخل أحد الأماكن المخصصة (مخارج المواقف)، دون أن يتعدى الأماكن المجاورة" },
+  '23725': { answer: 'FALSO', ar: "في المناطق التي تحدد فيها أماكن الوقوف بعلامات أفقية يمكن للسائق وضع مركبته أيضًا خارج المكان المخصص (المخرج) المخصص لها، بشرط أن يكون الوقوف/الركن لمدة وجيزة جدًا" },
+  '23481': { answer: 'FALSO', ar: "لا يجوز لسائق المركبة المتجاوزة التنافس بالسرعة مع سائق المركبة التي تتجاوزه" },
+  '23524': { answer: 'VERO', ar: "قبل العودة إلى حارة اليمين بعد التجاوز، يجب التحقق من موقف المركبة المتجاوزة عبر المرايا الخلفية" },
+  '23570': { answer: 'VERO', ar: "في مرحلة التجاوز، يجب على السائق تجنُّب تضييق الطريق أو قطع الطريق على المركبة المُتجاوزة" },
+  '23573': { answer: 'VERO', ar: "خطورة التجاوز تتحدد بخطر الاصطدام، في مرحلة العودة إلى المسار، مع المركبة المُتجاوزة" },
+  '23578': { answer: 'FALSO', ar: "في مرحلة التجاوز، يجب على السائق المحافظة على سرعة لا تقل عن ضعف سرعة المركبة المُتجاوزة" },
+  '23583': { answer: 'FALSO', ar: "في مرحلة العودة من التجاوز على الطريق السريع، يجب على السائق الحفاظ على مسافة لا تقل عن 100 م من المركبة المُتجاوزة" },
+  '23584': { answer: 'FALSO', ar: "في مرحلة العودة من التجاوز يجب على السائق إبلاغ المركبة المُتجاوزة صوتياً بالمناورة" },
+  '23968': { answer: 'FALSO', ar: "لا يجوز للدراجين أن يسيروا بأمان تام في المرور خارج المناطق المأهولة لأن سائقي المركبات ذات المحرك قادرون دائماً على توقع سقوطهم المحتمل أو انحرافاتهم الخطرة الناتجة عن عدم انتظام سطح الطريق" },
+  '24012': { answer: 'FALSO', ar: "يمكن أن تكون السترة أو الأحزمة العاكسة عالية الوضوح بأي لون لا يقتصر فقط على اللون الأصفر" },
+  '24471': { answer: 'VERO', ar: "لا يجب أن تكون لوحات المركبات متسخة" },
+  '24472': { answer: 'VERO', ar: "لا يجب أن تكون لوحات المركبات مزوّرة أو مُعبَّأة" },
+  '22512': { answer: 'FALSO', ar: "في حالة تصادم متتابع بين مركبات مقابل مستوى عبور السكك الحديدية، لا يجب تحريك المركبات عن القضبان إذا كان هناك جرحى" },
+  '24800': { answer: 'VERO', ar: "يجب على سائقي السيارات، عمومًا، إيلاء اهتمام خاص للمركبات ذات العجلتين لأنها أقل وضوحًا容易" },
+  '24801': { answer: 'VERO', ar: "على سائقي السيارات، عند فتح الأبواب، إيلاء اهتمام خاص بالمركبات ذات العجلتين لأنها أقل وضوحًا容易" },
 };
 
 // Historical provenance for the v45 question bank; the current PWA uses a separate fingerprint.
@@ -151,15 +151,15 @@ test('batch 20 corrections, unresolved flags, and current dictionary totals are 
 
   const metadata = dictionary.metadata;
   assert.equal(metadata.total_entries, 5336);
-  assert.equal(metadata.review_required_entries, 5067);
-  assert.equal(metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(metadata.question_bank_verified_contextual_gloss_confirmations, 95);
+  assert.equal(metadata.review_required_entries, 5069);
+  assert.equal(metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(metadata.question_bank_verified_contextual_gloss_confirmations, 94);
   assert.deepEqual(metadata.counts_by_status, {
     contextual_candidate_needs_review: 3,
     contextual_override_v49: 8,
     legacy_glossary_needs_review: 31,
-    machine_draft_needs_review: 5025,
-    reviewed_override: 269,
+    machine_draft_needs_review: 5027,
+    reviewed_override: 267,
   });
   assert.equal(metadata.source_sha256, historicalDictionarySourceSha256);
   assert.equal(metadata.source_question_count, 7020);

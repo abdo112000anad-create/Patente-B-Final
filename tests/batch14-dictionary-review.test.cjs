@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const json = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+const json = file => JSON.parse(fs.readFileSync(path.join(root, file === 'data/lessons.json' ? 'dist/data/lessons.json' : file), 'utf8'));
 
 const exactCount = (text, word) => {
   const normalized = String(text || '').normalize('NFC');
@@ -42,7 +42,7 @@ test('batch fourteen applies only supported contextual decisions and clears 18 r
   const expected = {
     curva: {old: 'منحنى', arabic: 'منعطف (للطريق)؛ منحنى/انحناء (للمسار الهندسي)', questions: 88, contexts: 86, lessons: 2, lessonRecords: 1, decision: 'corrected', sources: ['dizionario.reverso.net/italiano-arabo/curva', 'glosbe.com/it/ar/curva', 'context.reverso.net/traduzione/italiano-arabo/curva']},
     sinistro: {old: 'يسار', arabic: 'أيسر؛ حادث (مروري)', questions: 76, contexts: 76, lessons: 0, lessonRecords: 0, decision: 'corrected', sources: ['dizionario.reverso.net/italiano-arabo/sinistro']},
-    'visibilità': {old: 'مدى الرؤية', arabic: 'الرؤية؛ مدى/وضوح الرؤية بحسب السياق', questions: 75, contexts: 75, lessons: 10, lessonRecords: 5, decision: 'corrected', sources: ['dizionario.reverso.net/italiano-arabo/visibilit']},
+    'visibilità': {old: 'مدى الرؤية', arabic: 'الرؤية؛ مدى/وضوح الرؤية بحسب السياق', questions: 75, contexts: 75, lessons: 11, lessonRecords: 5, decision: 'corrected', sources: ['dizionario.reverso.net/italiano-arabo/visibilit']},
     arrestarsi: {old: '"التوقّف"', arabic: 'التوقّف', questions: 73, contexts: 73, lessons: 2, lessonRecords: 2, decision: 'corrected', sources: ['dizionario.reverso.net/italiano-arabo/arrestarsi', 'context.reverso.net/traduzione/italiano-arabo/arrestarsi']},
     bambini: {old: 'الأطفال', arabic: 'الأطفال', questions: 63, contexts: 62, lessons: 1, lessonRecords: 1, decision: 'confirmed', sources: ['it.glosbe.com/it/ar/bambini', 'context.reverso.net/traduzione/italiano-arabo/bambini']},
     parcheggio: {old: 'موقف سيارات', arabic: 'موقف سيارات؛ ركن/وقوف السيارة بحسب السياق', questions: 59, contexts: 57, lessons: 0, lessonRecords: 0, decision: 'corrected', sources: ['dizionario.reverso.net/italiano-arabo/parcheggio', 'context.reverso.net']},
@@ -51,10 +51,10 @@ test('batch fourteen applies only supported contextual decisions and clears 18 r
     arresto: {old: 'توقف بسبب حركة المرور', arabic: 'التوقّف؛ الاعتقال بحسب السياق', questions: 55, contexts: 55, lessons: 11, lessonRecords: 5, decision: 'corrected', sources: ['context.reverso.net/traduzione/italiano-arabo/arresto', 'gazzettaufficiale.it/atto/serie_generale']},
     frenatura: {old: 'فرامل', arabic: 'الكبح؛ الفرملة (فعل/نظام بحسب السياق)', questions: 52, contexts: 52, lessons: 0, lessonRecords: 0, decision: 'corrected', sources: ['context.reverso.net/traduzione/italiano-arabo/frenatura', 'treccani.it/vocabolario/frenatura']},
     marciapiede: {old: 'رصيف', arabic: 'رصيف', questions: 45, contexts: 45, lessons: 3, lessonRecords: 1, decision: 'confirmed', sources: ['context.reverso.net/traduzione/italiano-arabo/marciapiede']},
-    ciclisti: {old: 'درّاجون', arabic: 'راكبو الدراجات الهوائية', questions: 44, contexts: 44, lessons: 3, lessonRecords: 2, decision: 'corrected', sources: ['dizionario.reverso.net/italiano-arabo/ciclista', 'aci.gov.it/codice-della-strada/art-182']},
+    ciclisti: {old: 'درّاجون', arabic: 'راكبو الدراجات الهوائية', questions: 44, contexts: 44, lessons: 4, lessonRecords: 3, decision: 'corrected', sources: ['dizionario.reverso.net/italiano-arabo/ciclista', 'aci.gov.it/codice-della-strada/art-182']},
     casco: {old: 'خوذه', arabic: 'خوذة', questions: 44, contexts: 43, lessons: 4, lessonRecords: 1, decision: 'corrected', sources: ['context.reverso.net', 'dizionario.reverso.net/arabo-italiano']},
     pioggia: {old: 'مطر', arabic: 'مطر', questions: 42, contexts: 42, lessons: 2, lessonRecords: 2, decision: 'confirmed', sources: ['arabdict.com/it/italian-arabic/pioggia', 'dizionario.reverso.net/italiano-arabo/pioggia']},
-    assicurazione: {old: 'التأمين', arabic: 'التأمين', questions: 41, contexts: 38, lessons: 5, lessonRecords: 1, decision: 'confirmed', sources: ['arabita.news/dizionario/2315', 'context.reverso.net/traduzione/italiano-arabo/assicurazione']},
+    assicurazione: {old: 'التأمين', arabic: 'التأمين', questions: 41, contexts: 38, lessons: 4, lessonRecords: 1, decision: 'confirmed', sources: ['arabita.news/dizionario/2315', 'context.reverso.net/traduzione/italiano-arabo/assicurazione']},
     incidenti: {old: 'حوادث', arabic: 'حوادث', questions: 38, contexts: 38, lessons: 0, lessonRecords: 0, decision: 'confirmed', sources: ['context.reverso.net/traduzione/italiano-arabo/incidenti']},
     lampeggiante: {old: 'لامع', arabic: 'وامض؛ ضوء/مصباح وامض (للاسم)', questions: 38, contexts: 38, lessons: 1, lessonRecords: 1, decision: 'corrected', sources: ['dizionario.reverso.net/italiano-arabo/lampeggiante', 'aci.it/fileadmin/cds/art-41']},
     soccorso: {old: 'مساعدة', arabic: 'إسعاف؛ إنقاذ؛ مساعدة/إغاثة بحسب السياق', questions: 38, contexts: 37, lessons: 3, lessonRecords: 2, decision: 'corrected', sources: ['context.reverso.net/traduzione/italiano-arabo/soccorso', 'mit.gov.it/normativa/circolare-numero-3279']},
@@ -70,12 +70,12 @@ test('batch fourteen applies only supported contextual decisions and clears 18 r
   assert.equal(Object.keys(expected).length, 18);
   assert.equal(questionsIt.count, 7020);
   assert.equal(questionsAr.questions.length, 7020);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
-  assert.equal(dictionary.metadata.counts_by_status.machine_draft_needs_review, 5025);
-  assert.equal(dictionary.metadata.counts_by_status.reviewed_override, 269);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
+  assert.equal(dictionary.metadata.counts_by_status.machine_draft_needs_review, 5027);
+  assert.equal(dictionary.metadata.counts_by_status.reviewed_override, 267);
 
   for (const [word, item] of Object.entries(expected)) {
     const row = byWord.get(word);

@@ -7,7 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = process.env.PATENTEB_ROOT || path.resolve(__dirname, '..');
-const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
+const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative === 'data/lessons.json' ? 'dist/data/lessons.json' : relative), 'utf8'));
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const dictionary = json('data/italian_arabic_dictionary_lookup.json');
 const entries = new Map(dictionary.entries.map(row => [row.word.toLocaleLowerCase('it'), row]));
@@ -79,14 +79,14 @@ const expected = {
     questionRecords: 280,
     questionIdFingerprint: '25763f347eaa7b75bbea50b5db090b1e88ed66fbfb756fe5a0e89c926bade79d',
     lessonTokens: 3,
-    lessonIds: ['u2-l4'],
+    lessonIds: ["u2-l4"],
   },
   caso: {
     questionTokens: 276,
     questionRecords: 273,
     questionIdFingerprint: '56f82cbfa6b80c2b833c8b6dd5196030df241a226630599547a267b068876a30',
-    lessonTokens: 3,
-    lessonIds: ['u11-l4', 'u5-l3', 'u8-l4'],
+    lessonTokens: 5,
+    lessonIds: ["u11-l4","u5-l2","u5-l3","u8-l4"],
   },
   dare: {
     questionTokens: 207,
@@ -100,23 +100,23 @@ const expected = {
     questionRecords: 170,
     questionIdFingerprint: 'b52f61eba55c1045071830b161f7c36e7790d2adfc74d9fbcb7e12106a9b8d71',
     lessonTokens: 9,
-    lessonIds: ['u10-l4', 'u5-l4', 'u6-l1', 'u6-l4', 'u9-l1', 'u9-l6'],
+    lessonIds: ["u10-l4","u5-l4","u6-l1","u6-l4","u9-l1","u9-l6"],
   },
   durante: {
     questionTokens: 174,
     questionRecords: 174,
     questionIdFingerprint: '8bf1cf69d7a1fc50032d636e50251ce346499e92f96856929673238b1f671b31',
-    lessonTokens: 8,
-    lessonIds: ['u5-l2', 'u5-l4', 'u6-l2', 'u7-l2', 'u9-l3', 'u9-l4'],
+    lessonTokens: 12,
+    lessonIds: ["u11-l1","u11-l5","u5-l2","u5-l4","u6-l2","u7-l2","u7-l3","u9-l3","u9-l4"],
   },
 };
 
 const unresolved = { pannello: 'لوحة', caso: 'الحالة', dare: 'أعط', 'più': 'زائد' };
 const sourceHashes = {
-  'data/questions.json': '72ef279a39e86104f51c6fce94d06b5a1d86121db4659b37c58437f9dc4842b0',
-  'data/questions.it.json': '4f2076b4096a6d48319d4a1f33df3541398ea03aed304ce80a1916178c572ada',
-  'data/lessons.json': '7f91d6cdd6cca92d750287d9b90737e91b8e5763d1f5922824ffc187afe9c4dd',
-  'data/lessons-v2.json': '09a66320c1fa91fb1291f771ab471143708388f7eaf71e2108a203f3bba80e25',
+  'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
+  'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
+  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
 };
 
 test('batch 28 pins exact question counts, ID fingerprints, and every paired Arabic record', () => {
@@ -189,15 +189,15 @@ test('batch 28 records sources, ambiguity decisions, and source limitations in i
 
 test('batch 28 pins its reviewed terms, current dictionary totals, and unchanged question/lesson inputs', () => {
   assert.equal(dictionary.entries.length, 5336);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
   assert.deepEqual(dictionary.metadata.counts_by_status, {
     contextual_candidate_needs_review: 3,
     contextual_override_v49: 8,
     legacy_glossary_needs_review: 31,
-    machine_draft_needs_review: 5025,
-    reviewed_override: 269,
+    machine_draft_needs_review: 5027,
+    reviewed_override: 267,
   });
   for (const [relative, digest] of Object.entries(sourceHashes)) {
     assert.equal(sha256(fs.readFileSync(path.join(ROOT, relative))), digest, `${relative} fingerprint`);

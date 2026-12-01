@@ -180,22 +180,8 @@ function validJsonPayload(pathname, data) {
       return true;
     });
   }
-  if (pathname === '/data/lessons.json') {
-    const lessonKeys = ['id', 'titleIt', 'titleAr', 'summaryIt', 'summaryAr', 'keyPoints', 'trapWord', 'quickChecks'].join(',');
-    const pointKeys = ['it', 'ar'].join(',');
-    const quickCheckKeys = ['qIt', 'a', 'explainAr'].join(',');
-    const trapWordKeys = ['word', 'reasonAr'].join(',');
-    return !!data && data.schema_version === 4 && Array.isArray(data.modules) && data.modules.length === 11 && data.module_count === data.modules.length &&
-      data.modules.every(module => module?.title_it && module?.title_ar && Array.isArray(module.lessons) && module.lessons.length > 0 &&
-        Array.isArray(module.sources) && module.sources.length > 0 && module.lessons.every((lesson, index) => lesson &&
-          Object.keys(lesson).join(',') === lessonKeys && lesson.id === `u${module.order_hint}-l${index + 1}` &&
-          ['titleIt', 'titleAr', 'summaryIt', 'summaryAr'].every(key => typeof lesson[key] === 'string' && lesson[key].trim()) &&
-          Array.isArray(lesson.keyPoints) && lesson.keyPoints.length >= 3 && lesson.keyPoints.length <= 4 &&
-          lesson.keyPoints.every(point => point && Object.keys(point).join(',') === pointKeys && typeof point.it === 'string' && point.it.trim() && typeof point.ar === 'string' && point.ar.trim()) &&
-          (lesson.trapWord && !Array.isArray(lesson.trapWord) && Object.keys(lesson.trapWord).join(',') === trapWordKeys && typeof lesson.trapWord.word === 'string' && typeof lesson.trapWord.reasonAr === 'string' && ((lesson.trapWord.word === '' && lesson.trapWord.reasonAr === '') || (lesson.trapWord.word.trim() && lesson.trapWord.reasonAr.trim()))) &&
-          Array.isArray(lesson.quickChecks) && lesson.quickChecks.length === 3 && lesson.quickChecks.every(item => item && !Array.isArray(item) && Object.keys(item).join(',') === quickCheckKeys && typeof item.qIt === 'string' && item.qIt.trim() && ['VERO', 'FALSO'].includes(item.a) && typeof item.explainAr === 'string' && item.explainAr.trim()))) &&
-      data.modules.reduce((count, module) => count + module.lessons.length, 0) === 50;
-  }
+  if (pathname === '/data/lessons-v2.json') return validLessonPayload(data, 'canonical');
+  if (pathname === '/data/lessons.json') return validLessonPayload(data, 'legacy');
   if (pathname === '/data/lesson-support.json') {
     return !!data && data.schema_version === 1 && !!data.lessons && typeof data.lessons === 'object' && !Array.isArray(data.lessons) &&
       Object.keys(data.lessons).length === 50 && Object.entries(data.lessons).every(([id, metadata]) => /^u(?:[1-9]|1[01])-l[1-9][0-9]*$/.test(id) && metadata && typeof metadata === 'object' && !Array.isArray(metadata));
@@ -254,7 +240,7 @@ function validLessonPayload(data, shape) {
         ['titleIt', 'titleAr', 'summaryIt', 'summaryAr'].every(key => typeof lesson[key] === 'string' && lesson[key].trim()) &&
         Array.isArray(lesson.keyPoints) && lesson.keyPoints.length >= 3 && lesson.keyPoints.length <= 4 &&
         lesson.keyPoints.every(point => point && Object.keys(point).join(',') === pointKeys && typeof point.it === 'string' && point.it.trim() && typeof point.ar === 'string' && point.ar.trim()) &&
-        (lesson.trapWord === null || lesson.trapWord && !Array.isArray(lesson.trapWord) && Object.keys(lesson.trapWord).join(',') === trapWordKeys && typeof lesson.trapWord.word === 'string' && lesson.trapWord.word.trim() && typeof lesson.trapWord.reasonAr === 'string' && lesson.trapWord.reasonAr.trim()) &&
+        lesson.trapWord && !Array.isArray(lesson.trapWord) && Object.keys(lesson.trapWord).join(',') === trapWordKeys && typeof lesson.trapWord.word === 'string' && typeof lesson.trapWord.reasonAr === 'string' && ((lesson.trapWord.word === '' && lesson.trapWord.reasonAr === '') || (lesson.trapWord.word.trim() && lesson.trapWord.reasonAr.trim())) &&
         Array.isArray(quickChecks) && quickChecks.length === 3 && quickChecks.every(item => item && !Array.isArray(item) && Object.keys(item).join(',') === quickCheckKeys && typeof item.qIt === 'string' && item.qIt.trim() && ['VERO', 'FALSO'].includes(item.a) && typeof item.explainAr === 'string' && item.explainAr.trim());
       })) &&
     data.modules.reduce((count, module) => count + module.lessons.length, 0) === 50;
@@ -281,14 +267,14 @@ function lessonPayloadsMatch(canonical, legacy) {
 
 async function hasCompatibleOfflineData(cache) {
   try {
-    const [bankResponse, lessonResponse, supportResponse, labelsResponse, similarResponse, dictionaryResponse, legalResponse] = await Promise.all([
-      cache.match('/data/questions.json'), cache.match('/data/lessons.json'),
+    const [bankResponse, canonicalLessonResponse, legacyLessonResponse, supportResponse, labelsResponse, similarResponse, dictionaryResponse, legalResponse] = await Promise.all([
+      cache.match('/data/questions.json'), cache.match('/data/lessons-v2.json'), cache.match('/data/lessons.json'),
       cache.match('/data/lesson-support.json'), cache.match('/data/topic-labels.json'), cache.match('/data/similar-groups.json'),
       cache.match('/data/italian_arabic_dictionary_lookup.json'), cache.match('/assets/local_legal_database.json')
     ]);
-    if (![bankResponse, lessonResponse, supportResponse, labelsResponse, similarResponse, dictionaryResponse, legalResponse].every(Boolean)) return false;
-    const [bank, lessons, support, labels, similar, dictionary, legalDatabase] = await Promise.all([
-      bankResponse.clone().json(), lessonResponse.clone().json(), supportResponse.clone().json(), labelsResponse.clone().json(), similarResponse.clone().json(), dictionaryResponse.clone().json(), legalResponse.clone().json()
+    if (![bankResponse, canonicalLessonResponse, legacyLessonResponse, supportResponse, labelsResponse, similarResponse, dictionaryResponse, legalResponse].every(Boolean)) return false;
+    const [bank, canonicalLessons, legacyLessons, support, labels, similar, dictionary, legalDatabase] = await Promise.all([
+      bankResponse.clone().json(), canonicalLessonResponse.clone().json(), legacyLessonResponse.clone().json(), supportResponse.clone().json(), labelsResponse.clone().json(), similarResponse.clone().json(), dictionaryResponse.clone().json(), legalResponse.clone().json()
     ]);
     if (!validJsonPayload('/data/questions.json', bank) ||
         !validJsonPayload('/data/lessons-v2.json', canonicalLessons) ||

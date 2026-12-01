@@ -7,7 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = process.env.PATENTEB_ROOT || path.resolve(__dirname, '..');
-const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
+const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative === 'data/lessons.json' ? 'dist/data/lessons.json' : relative), 'utf8'));
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const dictionary = json('data/italian_arabic_dictionary_lookup.json');
 const entries = new Map(dictionary.entries.map(row => [row.word.toLocaleLowerCase('it'), row]));
@@ -78,8 +78,8 @@ const expected = {
     questionTokens: 269,
     questionRecords: 261,
     questionIdFingerprint: '9f7b8e8d417cee9479789c56e536cfc3a9de34b011c88d5e9b2b879bedfff603',
-    lessonTokens: 22,
-    lessonIds: ['u10-l1', 'u10-l4', 'u11-l3', 'u11-l5', 'u7-l5', 'u8-l1', 'u9-l1', 'u9-l2', 'u9-l3', 'u9-l4', 'u9-l5'],
+    lessonTokens: 24,
+    lessonIds: ["u10-l1","u10-l4","u11-l3","u11-l5","u7-l5","u8-l1","u9-l1","u9-l2","u9-l3","u9-l4","u9-l5"],
     lessonIdFingerprint: '1b11d11a8566025d97c74daff104a843867a83467bfeabb6fea46fc2478d932d',
   },
   abitato: {
@@ -125,13 +125,13 @@ const unresolved = {
 };
 
 const questionHashes = {
-  'data/questions.json': '72ef279a39e86104f51c6fce94d06b5a1d86121db4659b37c58437f9dc4842b0',
-  'data/questions.it.json': '4f2076b4096a6d48319d4a1f33df3541398ea03aed304ce80a1916178c572ada',
+  'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
+  'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
 };
 
 const lessonHashes = {
-  'data/lessons.json': '7f91d6cdd6cca92d750287d9b90737e91b8e5763d1f5922824ffc187afe9c4dd',
-  'data/lessons-v2.json': '09a66320c1fa91fb1291f771ab471143708388f7eaf71e2108a203f3bba80e25',
+  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
 };
 
 test('batch 26 pins every exact question context, token count, and paired record', () => {

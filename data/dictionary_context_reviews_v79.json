@@ -46,7 +46,7 @@
   },
   "simbolo": {
     "translation_ar": "رمز",
-    "source": "question-bank-context-audit-2026-11; Treccani, simbolo: https://www.treccani.it/vocabolario/simbolo/; Reverso Context Italian-Arabic: https://context.reverso.net/traduzione/italiano-arabo/simbolo/; current app context review: docs/dictionary-audit-v79-2026-11-30.md",
+    "source": "question-bank-context-confirmation-2026-11; Treccani, Vocabolario: Sìmbolo: https://www.treccani.it/vocabolario/simbolo/; Reverso Context Italiano-Arabo: https://context.reverso.net/traduzione/italiano-arabo/simbolo; ACI Codice della Strada, art. 38 (signage classification only): https://aci.gov.it/codice-della-strada/art-38/; full paired app contexts: docs/dictionary-audit-batch42-2026-11-27.md",
     "note": "تظهر simbolo في 70 سؤالًا وسياقين دراسيين حاليًا، وتشير الأمثلة المرفقة إلى رمز مرسوم على مفتاح أو لمبة بيان؛ لذلك أُبقي «رمز» وأثبتت المراجعة لهذا النطاق فقط. قد يلائم «علامة» أو «مؤشر» سياق آخر. مراجعة سياقية للمشروع وليست موافقة من المالك."
   }
 }

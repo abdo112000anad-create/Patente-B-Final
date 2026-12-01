@@ -11,7 +11,7 @@ const dist = path.join(root, 'dist');
 const sha256 = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
 const canonicalLessonsPath = path.join(root, 'data/lessons-v2.json');
 const canonicalLessons = JSON.parse(fs.readFileSync(canonicalLessonsPath, 'utf8'));
-fs.writeFileSync(path.join(root, 'data/lessons.json'), JSON.stringify(toLegacyLessons(canonicalLessons), null, 2) + '\n');
+const legacyLessons = toLegacyLessons(canonicalLessons);
 const guard = fs.readFileSync(path.join(root, 'src/boot-guard.js'), 'utf8');
 if (/<\/script/i.test(guard)) throw new Error('Unsafe script closing tag in startup guard.');
 const indexPath = path.join(root, 'index.html');
@@ -48,7 +48,7 @@ const swSource = fs.readFileSync(swPath, 'utf8');
 const cacheNamePattern = /^const CACHE_NAME = 'patente-ar-v\d+([^']*)';/m;
 if (!cacheNamePattern.test(swSource)) throw new Error('Missing versioned Service Worker cache name.');
 fs.writeFileSync(swPath, swSource.replace(cacheNamePattern, (_, suffix) => `const CACHE_NAME = 'patente-ar-v${version}${suffix}';`));
-const release = {version, entry: `/app.bundle.js?v=${version}`, bundleSha256: sha256(path.join(publicDir, 'app.bundle.js')), lessonsSha256: sha256(path.join(root, 'data/lessons.json')), lessonSupportSha256: sha256(path.join(root, 'data/lesson-support.json')), questionBankSha256: sha256(path.join(root, 'data/questions.json')), dictionarySha256: sha256(path.join(root, 'data/italian_arabic_dictionary_lookup.json'))};
+const release = {version, entry: `/app.bundle.js?v=${version}`, bundleSha256: sha256(path.join(publicDir, 'app.bundle.js')), lessonsSha256: sha256(canonicalLessonsPath), lessonSupportSha256: sha256(path.join(root, 'data/lesson-support.json')), questionBankSha256: sha256(path.join(root, 'data/questions.json')), dictionarySha256: sha256(path.join(root, 'data/italian_arabic_dictionary_lookup.json'))};
 release.localLegalDatabaseSha256 = sha256(path.join(publicDir, 'assets/local_legal_database.json'));
 fs.writeFileSync(path.join(publicDir, 'release.json'), JSON.stringify(release, null, 2) + '\n');
 fs.rmSync(dist, {recursive: true, force: true});
@@ -60,6 +60,7 @@ for (const name of fs.readdirSync(path.join(root, 'src'))) {
   if (/\.(?:css|js|mjs)$/.test(name)) fs.copyFileSync(path.join(root, 'src', name), path.join(dist, 'src', name));
 }
 fs.mkdirSync(path.join(dist, 'data'));
-for (const name of ['questions.json', 'lessons.json', 'lessons-v2.json', 'lesson-support.json', 'topic-labels.json', 'similar-groups.json', 'italian_arabic_dictionary_lookup.json']) fs.copyFileSync(path.join(root, 'data', name), path.join(dist, 'data', name));
+for (const name of ['questions.json', 'lessons-v2.json', 'lesson-support.json', 'topic-labels.json', 'similar-groups.json', 'italian_arabic_dictionary_lookup.json']) fs.copyFileSync(path.join(root, 'data', name), path.join(dist, 'data', name));
+fs.writeFileSync(path.join(dist, 'data', 'lessons.json'), JSON.stringify(legacyLessons, null, 2) + '\n');
 console.log(`Built PWA v${version} in ${dist}`);
 console.log(`Bundle SHA-256: ${release.bundleSha256}`);

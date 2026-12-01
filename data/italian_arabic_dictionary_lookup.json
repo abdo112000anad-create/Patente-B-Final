@@ -1,27 +1,27 @@
 {
   "schema_version": 1,
   "metadata": {
-    "generated_at_utc": "2026-12-01T07:43:52+00:00",
+    "generated_at_utc": "2026-12-01T08:49:17+00:00",
     "source_sha256": "0b092118291a1e2d08f8a6c39cc2d80bb4cd3341830b09a359e07a698f7bd45d",
     "source_question_count": 7020,
     "unique_question_bank_terms": 5277,
     "model": "Helsinki-NLP/opus-mt-it-ar@11004c1520b360d6955a0b52c85db0c2e2e696f4",
     "counts_by_status": {
       "contextual_candidate_needs_review": 3,
-      "contextual_override_v49": 9,
-      "legacy_glossary_needs_review": 62,
-      "machine_draft_needs_review": 5169,
-      "reviewed_override": 93
+      "contextual_override_v49": 8,
+      "legacy_glossary_needs_review": 31,
+      "machine_draft_needs_review": 5027,
+      "reviewed_override": 267
     },
     "total_entries": 5336,
     "translated_entries": 5336,
-    "review_required_entries": 5243,
+    "review_required_entries": 5069,
     "accuracy_note": "Automatic model and legacy glossary entries remain unreviewed drafts. Three v64 context corrections remain provisional. Ten entries are project-reviewed for specific app contexts, not owner-approved; see docs/dictionary-audit-v79-2026-11-30.md. Reviewed entries include documented owner corrections and requested/video/lesson additions. Isolated single-letter extraction artifacts are omitted.",
     "app_release": 64,
     "terms_with_lookup_entry": 5336,
     "entries_with_arabic_translation": 5336,
     "entries_without_lexical_translation": 1,
-    "entries_with_safe_ui_fallback": 90,
+    "entries_with_safe_ui_fallback": 264,
     "owner_approved_corrections": 9,
     "excluded_single_letter_artifacts": [
       "b",
@@ -37,7 +37,9 @@
     "lesson_dictionary_audit_additions": 64,
     "question_bank_context_correction_candidates": 3,
     "project_context_reviews_v78": 5,
-    "project_context_reviews_v79": 10
+    "project_context_reviews_v79": 10,
+    "question_bank_verified_contextual_corrections": 90,
+    "question_bank_verified_contextual_gloss_confirmations": 94
   },
   "entries": [
     {
@@ -28255,14 +28257,14 @@
     {
       "word": "infortunato",
       "translation_ar": "مصاب",
-      "source": "question-bank-context-confirmation-2026-11; Treccani, infortunato: https://www.treccani.it/vocabolario/infortunato_(Sinonimi-e-Contrari)/; Arabdict Italian-Arabic: https://www.arabdict.com/en/italian-arabic/infortunato; Reverso Context Italian-Arabic: https://context.reverso.net/traduzione/italiano-arabo/infortunato; full paired app contexts: docs/dictionary-audit-batch43-2026-11-27.md",
-      "provider": "project-contextual-audit",
+      "source": "Helsinki-NLP/opus-mt-it-ar@11004c1520b360d6955a0b52c85db0c2e2e696f4",
+      "provider": "opus-mt-local",
       "confidence": null,
-      "status": "reviewed_override",
-      "review_required": 0,
-      "note": "39 exact question-token occurrences in 38 paired question records (38 unique Italian texts and 38 unique Italian-Arabic pairs) and no Italian lesson-field matches. Every reviewed use refers to an injured road user or person; in the supplied contexts the masculine singular is used as a noun or participial adjective. Treccani identifies infortunato as a participle and gives ferito as a synonym; Arabdict and Reverso Context provide Italian-Arabic examples supporting مصاب/المصاب. The existing gloss مصاب is confirmed for these app contexts; sentence-level Arabic wording is outside this glossary decision. No question, paired Arabic text, or answer key changed. Project-reviewed, not owner-approved.",
-      "translation_kind": "contextual_translation",
-      "ui_fallback_ar": "مصاب"
+      "status": "machine_draft_needs_review",
+      "review_required": 1,
+      "note": "",
+      "translation_kind": "machine_translation",
+      "ui_fallback_ar": ""
     },
     {
       "word": "infossamento",
@@ -42750,15 +42752,15 @@
     },
     {
       "word": "prescrizione",
-      "translation_ar": "وصفة طبية؛ تعليمات أو قيود مرورية ملزمة",
-      "source": "question-bank-context-audit-2026-11; Treccani, prescrizione: https://www.treccani.it/vocabolario/prescrizione/; ACI Codice della Strada, art. 39: https://aci.gov.it/codice-della-strada/art-39/; full paired app contexts and lessons: docs/dictionary-audit-batch43-2026-11-27.md",
-      "provider": "project-contextual-audit",
+      "translation_ar": "وصفة",
+      "source": "Helsinki-NLP/opus-mt-it-ar@11004c1520b360d6955a0b52c85db0c2e2e696f4",
+      "provider": "opus-mt-local",
       "confidence": null,
-      "status": "reviewed_override",
-      "review_required": 0,
-      "note": "38 exact question-token occurrences in 38 paired question records (13 unique Italian texts; 29 unique Italian-Arabic pairs) and 7 Italian lesson-field occurrences in each current and legacy lesson file. App contexts include road-sign prescriptions and genuine medical prescriptions. ACI Article 39 defines traffic prescription signs through obligations, prohibitions, and limitations; Treccani distinguishes regulatory instructions from medical prescriptions. The previous one-sense gloss وصفة omitted the traffic use. Corrected to the sense-qualified project gloss وصفة طبية؛ تعليمات أو قيود مرورية ملزمة. This is descriptive Arabic for the app's contexts, not a standardized legal Arabic term. No question, paired Arabic text, lesson text, or answer key changed. Project-reviewed, not owner-approved.",
-      "translation_kind": "contextual_translation",
-      "ui_fallback_ar": "وصفة طبية؛ تعليمات أو قيود مرورية ملزمة"
+      "status": "machine_draft_needs_review",
+      "review_required": 1,
+      "note": "",
+      "translation_kind": "machine_translation",
+      "ui_fallback_ar": ""
     },
     {
       "word": "prescrizioni",
@@ -52519,7 +52521,7 @@
     {
       "word": "simbolo",
       "translation_ar": "رمز",
-      "source": "question-bank-context-audit-2026-11; Treccani, simbolo: https://www.treccani.it/vocabolario/simbolo/; Reverso Context Italian-Arabic: https://context.reverso.net/traduzione/italiano-arabo/simbolo/; current app context review: docs/dictionary-audit-v79-2026-11-30.md",
+      "source": "question-bank-context-confirmation-2026-11; Treccani, Vocabolario: Sìmbolo: https://www.treccani.it/vocabolario/simbolo/; Reverso Context Italiano-Arabo: https://context.reverso.net/traduzione/italiano-arabo/simbolo; ACI Codice della Strada, art. 38 (signage classification only): https://aci.gov.it/codice-della-strada/art-38/; full paired app contexts: docs/dictionary-audit-batch42-2026-11-27.md",
       "provider": "project-contextual-audit",
       "confidence": null,
       "status": "reviewed_override",

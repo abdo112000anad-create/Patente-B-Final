@@ -8,7 +8,7 @@ const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 
 const ROOT = process.env.PATENTEB_ROOT || path.resolve(__dirname, '..');
-const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
+const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative === 'data/lessons.json' ? 'dist/data/lessons.json' : relative), 'utf8'));
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const dictionary = json('data/italian_arabic_dictionary_lookup.json');
 const entries = new Map(dictionary.entries.map(row => [row.word.normalize('NFC').toLocaleLowerCase('it'), row]));
@@ -61,8 +61,8 @@ const expected = {
     questionTokens: 37, questionRecords: 37, uniqueItalianTexts: 34, uniquePairedTexts: 36,
     questionIdFingerprint: '4114debda0a0c90f12c1e1041271a53db6f156b80e59bd4302ead7a0dab4f396',
     lessons: {
-      'data/lessons-v2.json': ['modules.2.lessons.3.quickChecks.1.qIt', 'modules.2.lessons.3.quickChecks.2.qIt', 'modules.2.title_it'],
-      'data/lessons.json': ['modules.2.lessons.3.quickCheck.1.qIt', 'modules.2.lessons.3.quickCheck.2.qIt', 'modules.2.title_it'],
+      'data/lessons-v2.json': ["modules.2.lessons.3.quickChecks.1.qIt","modules.2.lessons.3.quickChecks.2.qIt","modules.2.title_it"],
+      'data/lessons.json': ["modules.2.lessons.3.quickCheck.1.qIt","modules.2.lessons.3.quickCheck.2.qIt","modules.2.title_it"],
     },
   },
   titolare: {
@@ -79,16 +79,16 @@ const expected = {
     questionTokens: 40, questionRecords: 40, uniqueItalianTexts: 40, uniquePairedTexts: 40,
     questionIdFingerprint: '3f263c72ff1ed3722f30b23147947f47e6ee73bb9a147950eca99a87d923dcbb',
     lessons: {
-      'data/lessons-v2.json': ['modules.6.quiz.0.prompt_it'],
-      'data/lessons.json': ['modules.6.quiz.0.prompt_it'],
+      'data/lessons-v2.json': ["modules.6.quiz.0.prompt_it"],
+      'data/lessons.json': ["modules.6.quiz.0.prompt_it"],
     },
   },
   pressione: {
     questionTokens: 36, questionRecords: 35, uniqueItalianTexts: 35, uniquePairedTexts: 35,
     questionIdFingerprint: '49a347547dc0bb9c326541b348bb8f59d56b7ba106ee8b12ddea0559da6d7947',
     lessons: {
-      'data/lessons-v2.json': ['modules.6.lessons.0.summaryIt', 'modules.6.lessons.0.keyPoints.1.it', 'modules.6.lessons.0.quickChecks.1.qIt'],
-      'data/lessons.json': ['modules.6.lessons.0.summaryIt', 'modules.6.lessons.0.keyPoints.1.it', 'modules.6.lessons.0.quickCheck.1.qIt'],
+      'data/lessons-v2.json': ["modules.6.lessons.0.keyPoints.1.it","modules.6.lessons.0.quickChecks.1.qIt","modules.6.lessons.0.summaryIt"],
+      'data/lessons.json': ["modules.6.lessons.0.keyPoints.1.it","modules.6.lessons.0.quickCheck.1.qIt","modules.6.lessons.0.summaryIt"],
     },
   },
 };
@@ -102,15 +102,15 @@ const priorForms = {
 };
 
 const sourceHashes = {
-  'data/questions.json': '72ef279a39e86104f51c6fce94d06b5a1d86121db4659b37c58437f9dc4842b0',
-  'data/questions.it.json': '4f2076b4096a6d48319d4a1f33df3541398ea03aed304ce80a1916178c572ada',
-  'data/lessons.json': '7f91d6cdd6cca92d750287d9b90737e91b8e5763d1f5922824ffc187afe9c4dd',
-  'data/lessons-v2.json': '09a66320c1fa91fb1291f771ab471143708388f7eaf71e2108a203f3bba80e25',
+  'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
+  'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
+  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
 };
 
 const resolved = {
-  lavori: 'أعمال (جمع lavoro؛ يتحدد المقابل بحسب السياق)',
-  titolare: 'حامل (الرخصة/الوثيقة/الحق)؛ وفي هذه المجموعة: حامل رخصة القيادة',
+  lavori: 'أعمال / أشغال',
+  titolare: 'حامل رخصة القيادة',
   giungendo: 'عند الوصول (إلى)؛ وفي سياق الاقتراب من التقاطع: عند الاقتراب (من)',
 };
 
@@ -228,10 +228,10 @@ test('batch 45 applies three corrections, confirms pressione, and keeps viaggia 
     assert.equal(row.review_required, 0, `${term} review flag`);
     assert.equal(row.ui_fallback_ar, translation, `${term} fallback`);
     assert.match(row.source, /question-bank-context-audit-2026-11;/u);
-    assert.match(row.note, /Project-reviewed, not owner-approved\./u);
+    assert.match(row.note, /مراجعة سياقية للمشروع وليست موافقة من المالك/u);
   }
-  assert.match(entries.get('lavori').source, /Treccani.*Reverso Context/u);
-  assert.match(entries.get('titolare').source, /Reverso Italian-Arabic dictionary.*Reverso Context/u);
+  assert.match(entries.get('lavori').source, /ACI Codice della Strada, art\. 21.*ACI, regole alla guida.*Treccani.*dictionary-audit-v79-2026-11-30/u);
+  assert.match(entries.get('titolare').source, /Treccani.*Reverso Italian-Arabic.*ACI Codice della Strada, art\. 116.*dictionary-audit-v79-2026-11-30/u);
   assert.match(entries.get('giungendo').source, /Treccani.*gerundio.*Reverso Context/u);
 
   const pressione = entries.get('pressione');
@@ -244,7 +244,7 @@ test('batch 45 applies three corrections, confirms pressione, and keeps viaggia 
   assert.equal(pressione.ui_fallback_ar, 'الضغط');
   assert.match(pressione.source, /question-bank-context-confirmation-2026-11;/u);
   assert.match(pressione.source, /Treccani.*Reverso Context/u);
-  assert.match(pressione.note, /Project-reviewed, not owner-approved\./u);
+  assert.match(pressione.note, /مراجعة سياقية للمشروع وليست موافقة من المالك/u);
 
   const viaggia = entries.get('viaggia');
   assert.ok(viaggia, 'viaggia dictionary row exists');
@@ -270,18 +270,18 @@ test('batch 45 note includes opened sources and discloses review limits', () => 
 
 test('batch 45 pins cumulative JSON and SQLite metadata, integrity, and reviewed rows', () => {
   assert.equal(dictionary.entries.length, 5336);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
   assert.equal(dictionary.metadata.question_bank_context_correction_candidates, 3);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
   assert.deepEqual(dictionary.metadata.counts_by_status, {
     contextual_candidate_needs_review: 3,
     contextual_override_v49: 8,
     legacy_glossary_needs_review: 31,
-    machine_draft_needs_review: 5025,
-    reviewed_override: 269,
+    machine_draft_needs_review: 5027,
+    reviewed_override: 267,
   });
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
 
   for (const [relative, digest] of Object.entries(sourceHashes)) {
     assert.equal(sha256(fs.readFileSync(path.join(ROOT, relative))), digest, `${relative} source fingerprint`);
@@ -290,11 +290,11 @@ test('batch 45 pins cumulative JSON and SQLite metadata, integrity, and reviewed
   const sqlite = sqliteAudit();
   assert.equal(sqlite.integrity, 'ok');
   assert.equal(sqlite.count, 5336);
-  assert.equal(sqlite.review_required, 5067);
+  assert.equal(sqlite.review_required, 5069);
   assert.deepEqual(sqlite.status_counts, dictionary.metadata.counts_by_status);
-  assert.equal(sqlite.metadata.verified_question_bank_context_correction_rows, '91');
-  assert.equal(sqlite.metadata.verified_question_bank_context_gloss_confirmation_rows, '95');
-  assert.equal(sqlite.metadata.reviewed_override_rows, '269');
+  assert.equal(sqlite.metadata.verified_question_bank_context_correction_rows, '90');
+  assert.equal(sqlite.metadata.verified_question_bank_context_gloss_confirmation_rows, '94');
+  assert.equal(sqlite.metadata.reviewed_override_rows, '267');
   assert.equal(sqlite.metadata.word_count, '5336');
   assert.deepEqual(Object.keys(sqlite.rows).sort(), Object.keys(expected).sort());
   for (const term of Object.keys(expected)) {

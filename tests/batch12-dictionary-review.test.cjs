@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const json = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+const json = file => JSON.parse(fs.readFileSync(path.join(root, file === 'data/lessons.json' ? 'dist/data/lessons.json' : file), 'utf8'));
 
 const exactCount = (text, word) => {
   const normalized = String(text || '').normalize('NFC');
@@ -46,7 +46,7 @@ test('batch twelve confirms four supported glosses, corrects obbliga, and retain
     evitare: {arabic: 'تجنب', questions: 107, contexts: 106, lessons: 2, lessonRecords: 2, decision: 'confirmed', sources: ['arabita.news/dizionario/1265', 'context.reverso.net/traduzione/italiano-arabo/evitare']},
     autobus: {arabic: 'حافلة', questions: 106, contexts: 104, lessons: 0, lessonRecords: 0, decision: 'confirmed', sources: ['glosbe.com/it/ar/autobus', 'context.reverso.net/translation/italian-arabic/autobus']},
     obbliga: {arabic: 'يُلزم', questions: 102, contexts: 102, lessons: 0, lessonRecords: 0, decision: 'corrected', sources: ['glosbe.com/it/ar/obbligare', 'context.reverso.net/traduzione/italiano-arabo/obbligare']},
-    strisce: {arabic: 'خطوط', questions: 99, contexts: 97, lessons: 0, lessonRecords: 0, decision: 'retain', sources: []},
+    strisce: {arabic: 'خطوط', questions: 99, contexts: 97, lessons: 1, lessonRecords: 1, decision: 'retain', sources: []},
   };
   const representativeIds = {
     superiore: [20454, 19608, 22462, 24561, 24785],
@@ -61,10 +61,10 @@ test('batch twelve confirms four supported glosses, corrects obbliga, and retain
 
   assert.equal(questionsIt.count, 7020);
   assert.equal(questionsAr.questions.length, 7020);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
 
   for (const [word, item] of Object.entries(expected)) {
     const row = byWord.get(word);

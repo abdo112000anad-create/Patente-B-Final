@@ -7,7 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = process.env.PATENTEB_ROOT || path.resolve(__dirname, '..');
-const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
+const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative === 'data/lessons.json' ? 'dist/data/lessons.json' : relative), 'utf8'));
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const dictionary = json('data/italian_arabic_dictionary_lookup.json');
 const entries = new Map(dictionary.entries.map(row => [row.word.normalize('NFC').toLocaleLowerCase('it'), row]));
@@ -59,7 +59,7 @@ const expected = {
   prescrizione: {
     questionTokens: 38, questionRecords: 38, uniqueItalianTexts: 13, uniquePairedTexts: 29,
     questionIdFingerprint: 'a5bea411810a87bf5dae3224d3814b30aba09f6e3f08b705f8f7ad2a0b5091be',
-    lessonTokensPerFile: 7,
+    lessonTokensPerFile: 8,
   },
   danni: {
     questionTokens: 45, questionRecords: 42, uniqueItalianTexts: 42, uniquePairedTexts: 42,
@@ -69,7 +69,7 @@ const expected = {
   intralcio: {
     questionTokens: 38, questionRecords: 38, uniqueItalianTexts: 38, uniquePairedTexts: 38,
     questionIdFingerprint: 'bcea78b037201ef028b12532479eb0ce592c56180ce6c275559359544b540fdd',
-    lessonTokensPerFile: 0,
+    lessonTokensPerFile: 1,
   },
   infortunato: {
     questionTokens: 39, questionRecords: 38, uniqueItalianTexts: 38, uniquePairedTexts: 38,
@@ -79,15 +79,15 @@ const expected = {
   posizione: {
     questionTokens: 44, questionRecords: 44, uniqueItalianTexts: 44, uniquePairedTexts: 44,
     questionIdFingerprint: 'f84a210f7902eed35edcc2847d24920815213f4c41af5ecd93a487f3cee474b7',
-    lessonTokensPerFile: 6,
+    lessonTokensPerFile: 7,
   },
 };
 
 const sourceHashes = {
-  'data/questions.json': '72ef279a39e86104f51c6fce94d06b5a1d86121db4659b37c58437f9dc4842b0',
-  'data/questions.it.json': '4f2076b4096a6d48319d4a1f33df3541398ea03aed304ce80a1916178c572ada',
-  'data/lessons.json': '7f91d6cdd6cca92d750287d9b90737e91b8e5763d1f5922824ffc187afe9c4dd',
-  'data/lessons-v2.json': '09a66320c1fa91fb1291f771ab471143708388f7eaf71e2108a203f3bba80e25',
+  'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
+  'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
+  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
 };
 
 const priorForms = {
@@ -162,11 +162,9 @@ test('batch 43 counts all Italian-designated lesson fields in current and legacy
   }
 });
 
-test('batch 43 applies only two source-supported corrections, confirms one gloss, and leaves two ambiguous entries flagged', () => {
+test('batch 43 retains the supported danni correction and follows v78 in deferring two entries', () => {
   const resolved = {
-    prescrizione: 'وصفة طبية؛ تعليمات أو قيود مرورية ملزمة',
     danni: 'أضرار',
-    infortunato: 'مصاب',
   };
   for (const [term, translation] of Object.entries(resolved)) {
     const row = entries.get(term);
@@ -178,17 +176,15 @@ test('batch 43 applies only two source-supported corrections, confirms one gloss
     assert.equal(row.review_required, 0, `${term} review flag`);
     assert.equal(row.ui_fallback_ar, translation, `${term} fallback`);
     assert.match(row.source, /question-bank-context-(?:audit|confirmation)-2026-11/u);
-    assert.match(row.note, /Project-reviewed, not owner-approved\./u);
+    assert.match(row.note, /مراجعة سياقية للمشروع وليست موافقة من المالك/u);
   }
-  assert.match(entries.get('prescrizione').source, /Treccani.*ACI Codice della Strada, art\. 39/u);
   assert.match(entries.get('danni').source, /Arabita.*Reverso Italian-Arabic/u);
-  assert.match(entries.get('infortunato').source, /Treccani.*Arabdict.*Reverso Context/u);
-  assert.match(entries.get('prescrizione').note, /medical prescriptions.*traffic use/u);
-  assert.match(entries.get('danni').note, /singular machine gloss/u);
-  assert.match(entries.get('infortunato').note, /injured road user/u);
+  assert.match(entries.get('danni').note, /يختلف التعبير بحسب الجملة/u);
 
-  const unresolved = { intralcio: 'عرقلة', posizione: 'الموقع' };
-  for (const [term, translation] of Object.entries(unresolved)) {
+  const deferred = { prescrizione: 'وصفة', infortunato: 'مصاب', intralcio: 'عرقلة', posizione: 'الموقع' };
+  const v78 = fs.readFileSync(path.join(ROOT, 'docs/dictionary-audit-v78-2026-11-29.md'), 'utf8');
+  assert.match(v78, /`prescrizione`, `infortunato`[^\n]*قيد المراجعة/u);
+  for (const [term, translation] of Object.entries(deferred)) {
     const row = entries.get(term);
     assert.ok(row, `${term} dictionary row exists`);
     assert.equal(row.translation_ar, translation, `${term} original gloss retained`);
@@ -226,18 +222,18 @@ test('batch 43 audit note cites the opened sources and records the two unresolve
 
 test('batch 43 pins cumulative dictionary counts and unchanged question/lesson inputs', () => {
   assert.equal(dictionary.entries.length, 5336);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
   assert.equal(dictionary.metadata.question_bank_context_correction_candidates, 3);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
   assert.deepEqual(dictionary.metadata.counts_by_status, {
     contextual_candidate_needs_review: 3,
     contextual_override_v49: 8,
     legacy_glossary_needs_review: 31,
-    machine_draft_needs_review: 5025,
-    reviewed_override: 269,
+    machine_draft_needs_review: 5027,
+    reviewed_override: 267,
   });
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
   for (const [relative, digest] of Object.entries(sourceHashes)) {
     assert.equal(sha256(fs.readFileSync(path.join(ROOT, relative))), digest, `${relative} source fingerprint`);
   }

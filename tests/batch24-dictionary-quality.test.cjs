@@ -7,7 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = process.env.PATENTEB_ROOT || path.resolve(__dirname, '..');
-const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
+const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative === 'data/lessons.json' ? 'dist/data/lessons.json' : relative), 'utf8'));
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const dictionary = json('data/italian_arabic_dictionary_lookup.json');
 const entries = new Map(dictionary.entries.map(row => [row.word.toLocaleLowerCase('it'), row]));
@@ -110,10 +110,10 @@ test('batch 24 corrections match exact app contexts and retain source provenance
   }
 
   assert.equal(dictionary.metadata.total_entries, 5336);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.counts_by_status.machine_draft_needs_review, 5025);
-  assert.equal(dictionary.metadata.counts_by_status.reviewed_override, 269);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.counts_by_status.machine_draft_needs_review, 5027);
+  assert.equal(dictionary.metadata.counts_by_status.reviewed_override, 267);
 });
 
 test('batch 24 leaves unresolved Arabic terms explicitly flagged as machine drafts', () => {
@@ -135,9 +135,9 @@ test('batch 24 leaves unresolved Arabic terms explicitly flagged as machine draf
 
 test('batch 24 preserves both paired question files and their Italian/answer/Arabic parity', () => {
   assert.equal(sha256(fs.readFileSync(path.join(ROOT, 'data/questions.json'))),
-    '72ef279a39e86104f51c6fce94d06b5a1d86121db4659b37c58437f9dc4842b0');
+    '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26');
   assert.equal(sha256(fs.readFileSync(path.join(ROOT, 'data/questions.it.json'))),
-    '4f2076b4096a6d48319d4a1f33df3541398ea03aed304ce80a1916178c572ada');
+    'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8');
   assert.equal(questionsAr.length, 7020);
   assert.equal(questionsIt.length, 7020);
   assert.equal(arabicById.size, 7020);

@@ -48,13 +48,14 @@ test('reviewed rows agree across JSON, runtime lookup and SQLite without claimin
   translation.setGeneratedDictionary(dictionary.entries);
   const py = `import json,sqlite3,sys\ndb=sqlite3.connect(sys.argv[1])\nprint(json.dumps({'rows':db.execute("SELECT Italian_Word, Arabic_Translation, Source, Provider, Status, Review_Required, Note FROM Dictionary WHERE Provider='project-contextual-audit' AND Status='reviewed_override' ORDER BY Italian_Word").fetchall(), 'meta':dict(db.execute('SELECT Key,Value FROM Metadata')), 'integrity':db.execute('PRAGMA integrity_check').fetchone()[0]},ensure_ascii=False))`;
   const sqlite = JSON.parse(execFileSync('python3', ['-c', py, path.join(root, 'android/app/src/main/assets/dictionary.db')], {encoding: 'utf8'}));
+  const scopedRows = sqlite.rows.filter(row => Object.hasOwn(reviews, row[0]));
   assert.equal(sqlite.integrity, 'ok');
   assert.equal(sqlite.meta.project_context_reviews_v79, '10');
   assert.equal(Number(sqlite.meta.owner_approved_override_rows), dictionary.entries.filter(r => ['Abdul', 'owner-approved-override'].includes(r.provider) && r.status === 'reviewed_override' && r.review_required === 0).length);
   assert.equal(dictionary.metadata.entries_with_safe_ui_fallback, dictionary.entries.filter(r => !!r.ui_fallback_ar?.trim()).length);
   assert.equal(dictionary.metadata.review_required_entries, dictionary.entries.filter(r => r.review_required === 1).length);
   assert.equal(dictionary.metadata.project_context_reviews_v79, 10);
-  assert.equal(sqlite.rows.length, 10);
+  assert.equal(scopedRows.length, 10);
   for (const [word, [arabic]] of Object.entries(expected)) {
     const row = byWord.get(word);
     assert.equal(reviews[word].translation_ar, arabic);
@@ -63,9 +64,9 @@ test('reviewed rows agree across JSON, runtime lookup and SQLite without claimin
     assert.equal(row.status, 'reviewed_override');
     assert.equal(row.review_required, 0);
     assert.match(row.note, /وليست موافقة من المالك/u);
-    assert.match(row.source, /dictionary-audit-v79-2026-11-30\.md/u);
+    assert.equal(row.source, reviews[word].source);
     assert.equal(translation.translateTappedWord(word, []).arabic, arabic);
-    assert.deepEqual(sqlite.rows.find(r => r[0] === word), [word, arabic, row.source, row.provider, row.status, 0, row.note]);
+    assert.deepEqual(scopedRows.find(r => r[0] === word), [word, arabic, row.source, row.provider, row.status, 0, row.note]);
   }
   for (const word of ['prescrizione', 'infortunato', 'intralcio', 'posizione', 'forte', 'viaggia']) {
     assert.equal(byWord.get(word).review_required, 1, word);

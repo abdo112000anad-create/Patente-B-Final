@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const json = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+const json = file => JSON.parse(fs.readFileSync(path.join(root, file === 'data/lessons.json' ? 'dist/data/lessons.json' : file), 'utf8'));
 
 const exactCount = (text, word) => {
   const normalized = String(text || '').normalize('NFC');
@@ -40,10 +40,10 @@ test('batch fifteen applies only source-supported decisions and retains four unc
   };
 
   const expected = {
-    autovettura: {old: 'سيارة ركاب', arabic: 'سيارة ركاب', questions: 83, contexts: 82, lessons: 3, lessonRecords: 1, decision: 'confirmed', sources: ['context.reverso.net/traduzione/italiano-arabo/autovettura']},
+    autovettura: {old: 'سيارة ركاب', arabic: 'سيارة ركاب', questions: 83, contexts: 82, lessons: 4, lessonRecords: 1, decision: 'confirmed', sources: ['context.reverso.net/traduzione/italiano-arabo/autovettura']},
     emergenza: {old: 'حالة طارئة', arabic: 'طارئ؛ حالة طارئة؛ طوارئ (بحسب السياق)', questions: 78, contexts: 78, lessons: 9, lessonRecords: 3, decision: 'corrected', sources: ['arabdict.com/ar/عربي-إيطالي/emergenza']},
-    autoveicolo: {old: 'مركبة آلية', arabic: 'مركبة آلية', questions: 67, contexts: 67, lessons: 1, lessonRecords: 1, decision: 'retained', status: 'legacy_glossary_needs_review'},
-    intersezione: {old: 'ملتقى طرق', arabic: 'ملتقى طرق', questions: 50, contexts: 48, lessons: 0, lessonRecords: 0, decision: 'retained', status: 'legacy_glossary_needs_review'},
+    autoveicolo: {old: 'مركبة آلية', arabic: 'مركبة آلية', questions: 67, contexts: 67, lessons: 3, lessonRecords: 1, decision: 'retained', status: 'legacy_glossary_needs_review'},
+    intersezione: {old: 'ملتقى طرق', arabic: 'ملتقى طرق', questions: 50, contexts: 48, lessons: 2, lessonRecords: 1, decision: 'retained', status: 'legacy_glossary_needs_review'},
     biciclette: {old: 'الدراجات', arabic: 'الدراجات', questions: 47, contexts: 47, lessons: 0, lessonRecords: 0, decision: 'confirmed', sources: ['it.glosbe.com/it/ar/bicicletta', 'context.reverso.net/traduzione/italiano-arabo/bicicletta']},
     segnali: {old: 'الإشارات', arabic: 'الإشارات', questions: 44, contexts: 44, lessons: 22, lessonRecords: 9, decision: 'retained', status: 'machine_draft_needs_review'},
     rimorchi: {old: 'السحب', arabic: 'مقطورات', questions: 41, contexts: 41, lessons: 1, lessonRecords: 1, decision: 'corrected', sources: ['dizionario.reverso.net/italiano-arabo/rimorchio']},
@@ -63,14 +63,14 @@ test('batch fifteen applies only source-supported decisions and retains four unc
   assert.equal(Object.keys(expected).length, 18);
   assert.equal(questionsIt.count, 7020);
   assert.equal(questionsAr.questions.length, 7020);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
-  assert.equal(dictionary.metadata.counts_by_status.machine_draft_needs_review, 5025);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
+  assert.equal(dictionary.metadata.counts_by_status.machine_draft_needs_review, 5027);
   assert.equal(dictionary.metadata.counts_by_status.legacy_glossary_needs_review, 31);
   assert.equal(dictionary.metadata.counts_by_status.contextual_candidate_needs_review, 3);
-  assert.equal(dictionary.metadata.counts_by_status.reviewed_override, 269);
+  assert.equal(dictionary.metadata.counts_by_status.reviewed_override, 267);
   assert.equal(Object.values(expected).filter(item => item.decision !== 'retained').length, 14);
   assert.equal(Object.values(expected).filter(item => item.decision === 'retained').length, 4);
 

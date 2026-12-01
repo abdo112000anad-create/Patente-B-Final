@@ -45,6 +45,7 @@ function resolveStaticFile(pathname) {
   if (decoded === '/' || decoded === '/index.html') return path.join(DIST, 'index.html');
   if (segments.length === 1 && PUBLIC_FILES.has(segments[0])) return path.join(PUBLIC, segments[0]);
   if (segments.length === 2 && segments[0] === 'src' && STATIC_SOURCE_FILES.has(segments[1])) return path.join(ROOT, ...segments);
+  if (decoded === '/data/lessons.json') return path.join(DIST, 'data', 'lessons.json');
   if (segments.length === 2 && segments[0] === 'data' && STATIC_DATA_FILES.has(segments[1])) return path.join(ROOT, ...segments);
   if (segments.length === 2 && segments[0] === 'fonts' && STATIC_FONT_FILES.has(segments[1])) return path.join(PUBLIC, ...segments);
   if (segments.length === 2 && (segments[0] === 'quiz-images' || segments[0] === 'lessons') && /\.(?:jpg|webp|svg)$/i.test(segments[1])) return path.join(PUBLIC, ...segments);

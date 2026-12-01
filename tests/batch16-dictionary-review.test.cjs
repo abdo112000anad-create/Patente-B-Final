@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const json = file => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+const json = file => JSON.parse(fs.readFileSync(path.join(root, file === 'data/lessons.json' ? 'dist/data/lessons.json' : file), 'utf8'));
 
 const exactCount = (text, word) => {
   const normalized = String(text || '').normalize('NFC');
@@ -43,12 +43,12 @@ test('batch sixteen applies only supported decisions and retains three uncertain
     frenata: {old:'كبح', arabic:'فرملة', questions:23, contexts:23, lessons:4, lessonRecords:2, decision:'corrected', sources:['context.reverso.net/traduzione/italiano-arabo/frenata','dizionario.reverso.net/italiano-arabo/frenare']},
     traino: {old:'سحب', arabic:'سحب', questions:23, contexts:22, lessons:0, lessonRecords:0, decision:'confirmed', sources:['context.reverso.net/traduzione/italiano-arabo/traino','dizionario.reverso.net/italiano-arabo/fune+di+traino']},
     marciare: {old:'سر', arabic:'السير', questions:22, contexts:22, lessons:0, lessonRecords:0, decision:'corrected', sources:['context.reverso.net/traduzione/italiano-arabo/marciare','treccani.it/vocabolario/marciare']},
-    arrestare: {old:'أوقف', arabic:'أوقف', questions:17, contexts:17, lessons:2, lessonRecords:1, decision:'confirmed', sources:['dizionario.reverso.net/italiano-arabo/arrestare','treccani.it/vocabolario/arrestare2']},
+    arrestare: {old:'أوقف', arabic:'أوقف', questions:17, contexts:17, lessons:3, lessonRecords:2, decision:'confirmed', sources:['dizionario.reverso.net/italiano-arabo/arrestare','treccani.it/vocabolario/arrestare2']},
     sterzo: {old:'نظام توجيه', arabic:'المقود؛ نظام التوجيه', questions:17, contexts:17, lessons:0, lessonRecords:0, decision:'corrected', sources:['context.reverso.net/traduzione/italiano-arabo/sterzo','it.glosbe.com/ar/it/%D8%B9%D8%AC%D9%84%D8%A9']},
     guasto: {old:'عطل', arabic:'عطل', questions:16, contexts:16, lessons:4, lessonRecords:1, decision:'retained', status:'legacy_glossary_needs_review'},
     fari: {old:'أضواء', arabic:'أضواء', questions:16, contexts:15, lessons:1, lessonRecords:1, decision:'retained', status:'machine_draft_needs_review'},
     banchina: {old:'كتف الطريق', arabic:'كتف الطريق', questions:16, contexts:16, lessons:0, lessonRecords:0, decision:'retained', status:'legacy_glossary_needs_review'},
-    consentire: {old:'اسمح', arabic:'يسمح، يتيح', questions:16, contexts:16, lessons:0, lessonRecords:0, decision:'corrected', sources:['dizionario.reverso.net/italiano-arabo/consentire','treccani.it/vocabolario/consentire']},
+    consentire: {old:'اسمح', arabic:'يسمح، يتيح', questions:16, contexts:16, lessons:1, lessonRecords:1, decision:'corrected', sources:['dizionario.reverso.net/italiano-arabo/consentire','treccani.it/vocabolario/consentire']},
     cintura: {old:'حزام', arabic:'حزام', questions:15, contexts:15, lessons:5, lessonRecords:2, decision:'confirmed', sources:['it.glosbe.com/it/ar/cintura','context.reverso.net/traduzione/italiano-arabo/cintura']},
     frenare: {old:'يفرمل / يكبح', arabic:'يفرمل / يكبح', questions:15, contexts:15, lessons:0, lessonRecords:0, decision:'confirmed', sources:['dizionario.reverso.net/italiano-arabo/frenare','question-bank-context-confirmation-2026-11']},
     parcheggiare: {old:'قف', arabic:'يركن (السيارة)', questions:15, contexts:15, lessons:0, lessonRecords:0, decision:'corrected', sources:['glosbe.com/it/ar/parcheggiare','treccani.it/vocabolario/parcheggiare']},
@@ -68,18 +68,18 @@ test('batch sixteen applies only supported decisions and retains three uncertain
   }), {questions:0, contexts:0, lessons:0, lessonRecords:0});
 
   assert.equal(Object.keys(expected).length, 18);
-  assert.deepEqual(totals, {questions:266, contexts:263, lessons:20, lessonRecords:9});
+  assert.deepEqual(totals, {questions:266, contexts:263, lessons:22, lessonRecords:11});
   assert.equal(questionsIt.count, 7020);
   assert.equal(questionsAr.questions.length, 7020);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
   assert.equal(dictionary.metadata.question_bank_context_correction_candidates, 3);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
-  assert.equal(dictionary.metadata.counts_by_status.machine_draft_needs_review, 5025);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
+  assert.equal(dictionary.metadata.counts_by_status.machine_draft_needs_review, 5027);
   assert.equal(dictionary.metadata.counts_by_status.legacy_glossary_needs_review, 31);
   assert.equal(dictionary.metadata.counts_by_status.contextual_candidate_needs_review, 3);
-  assert.equal(dictionary.metadata.counts_by_status.reviewed_override, 269);
+  assert.equal(dictionary.metadata.counts_by_status.reviewed_override, 267);
   assert.equal(dictionary.metadata.counts_by_status.contextual_override_v49, 8);
   assert.equal(Object.values(expected).filter(item => item.decision === 'corrected').length, 5);
   assert.equal(Object.values(expected).filter(item => item.decision === 'confirmed').length, 10);

@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const root = path.resolve(__dirname, '..');
-const read = file => fs.readFileSync(path.join(root, file), 'utf8');
+const read = file => fs.readFileSync(path.join(root, file === 'data/lessons.json' ? 'dist/data/lessons.json' : file), 'utf8');
 const json = file => JSON.parse(read(file));
 
 test('v64 app dictionary contains auditable rows and excludes isolated letter artifacts', () => {
@@ -42,7 +42,7 @@ test('v64 context candidates retain their flags while frenare is source-confirme
   assert.equal(questions.questions.filter(row => /\babbagliamento\b/iu.test(row.it)).length, 2);
   assert.equal(dictionary.metadata.question_bank_context_correction_candidates, 3);
   assert.equal(dictionary.metadata.counts_by_status.contextual_candidate_needs_review, 3);
-  assert.equal(dictionary.metadata.review_required_entries, 5243);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
   const expected = {
     abbagliante: { arabic: 'الضوء العالي / مُبهِر', source: /Reverso/u },
     abbagliamento: { arabic: 'الإبهار الضوئي / وهج يعيق الرؤية', source: /Translate\.com/u },
@@ -255,8 +255,8 @@ test('frequent question-bank dictionary corrections are backed by exact contexts
   };
   assert.equal(questionsIt.count, 7020);
   assert.match(questionsIt.sourceUrl, /ilportaledellautomobilista\.it/u);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
   for (const [word, item] of Object.entries(expected)) {
     const row = byWord.get(word);
     assert.equal(questionsIt.questions.reduce((count, question) => count + (question.it.match(new RegExp(`\\b${word}\\b`, 'giu')) || []).length, 0), item.count, word);
@@ -297,8 +297,8 @@ test('source-backed presenza is corrected while mixed-sense senso remains flagge
   const questionsAr = json('data/questions.json');
   const byWord = new Map(dictionary.entries.map(row => [row.word, row]));
   const arabicById = new Map(questionsAr.questions.map(row => [row.id, row]));
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
   assert.equal(questionsIt.questions.reduce((count, question) => count + (question.it.match(/\bpresenza\b/giu) || []).length, 0), 475);
   assert.equal(questionsIt.questions.reduce((count, question) => count + (question.it.match(/\bsenso\b/giu) || []).length, 0), 333);
 
@@ -403,12 +403,12 @@ test('source-backed vieta and occorre corrections match contexts; unresolved ter
     scan(json('data/lessons.json').modules);
     return count;
   };
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
   assert.equal(questionOccurrences('vieta'), 202);
   assert.equal(questionOccurrences('occorre'), 129);
   assert.equal(countLessonWord('vieta'), 0);
-  assert.equal(countLessonWord('occorre'), 10);
+  assert.equal(countLessonWord('occorre'), 9);
 
   const vieta = byWord.get('vieta');
   const prohibition = questionsIt.questions.find(question => question.id === 20455);
@@ -453,10 +453,10 @@ test('source-backed vieta and occorre corrections match contexts; unresolved ter
 
   const stillFlagged = {
     rappresentato: {arabic:'ممثّل', questions:336, lessons:0},
-    guida: {arabic:'مرشد', questions:269, lessons:22},
+    guida: {arabic:'مرشد', questions:269, lessons:24},
     extraurbane: {arabic:'خارج المناطق المأهولة', questions: 135, lessons: 3},
     passaggio: {arabic:'تمرير', questions:122, lessons:5},
-    circolare: {arabic:'دائري', questions:120, lessons:1},
+    circolare: {arabic:'دائري', questions:120, lessons:3},
   };
   for (const [word, expected] of Object.entries(stillFlagged)) {
     const candidate = byWord.get(word);
@@ -496,8 +496,8 @@ test('source-backed km and traffico corrections match app contexts; unresolved h
     return count;
   };
   assert.equal(questionsIt.count, 7020);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
 
   const km = byWord.get('km');
   assert.equal(questionOccurrences('km'), 176);
@@ -556,7 +556,7 @@ test('source-backed km and traffico corrections match app contexts; unresolved h
 
   const stillFlagged = {
     centri: {arabic: 'وسط', questions: 109, lessons: 0},
-    manovra: {arabic: 'المناورة', questions: 112, lessons: 6},
+    manovra: {arabic: 'المناورة', questions: 112, lessons: 7},
     livello: {arabic: 'المستوى', questions: 116, lessons: 0},
   };
   for (const [word, expected] of Object.entries(stillFlagged)) {
@@ -576,8 +576,8 @@ test('source-backed consente correction matches app contexts and leaves other ba
   const byWord = new Map(dictionary.entries.map(row => [row.word, row]));
   const arabicById = new Map(questionsAr.questions.map(row => [row.id, row]));
   const row = byWord.get('consente');
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
   assert.equal(questionsIt.questions.reduce((count, question) => count + (question.it.match(/\bconsente\b/giu) || []).length, 0), 235);
   const question = questionsIt.questions.find(candidate => candidate.id === 21907);
   assert.match(question.it, /uno svincolo che consente l'inversione di marcia/u);
@@ -645,17 +645,17 @@ test('batch-six confirms supported existing glosses unchanged and retains unreso
     return count;
   };
   const confirmed = {
-    incrocio: {arabic: 'تقاطع', occurrences: 634, questions: 601, lessons: 4, sources: [/dizionario\.reverso\.net\/italiano-arabo\/incrocio/u, /glosbe\.com\/it\/ar\/incrocio/u]},
+    incrocio: {arabic: 'تقاطع', occurrences: 634, questions: 601, lessons: 3, sources: [/dizionario\.reverso\.net\/italiano-arabo\/incrocio/u, /glosbe\.com\/it\/ar\/incrocio/u]},
     sorpasso: {arabic: 'تجاوز مركبة', occurrences: 216, questions: 213, lessons: 8, sources: [/arabdict\.com.*sorpasso/u, /context\.reverso\.net.*sorpassare/u, /treccani\.it\/vocabolario\/sorpasso/u]},
-    pericolo: {arabic: 'خطر', occurrences: 213, questions: 210, lessons: 8, sources: [/arabita\.news\/dizionario\/944/u, /context\.reverso\.net.*pericolo/u]},
-    distanza: {arabic: 'المسافة', occurrences: 205, questions: 202, lessons: 11, sources: [/it\.glosbe\.com\/it\/ar\/distanza/u, /context\.reverso\.net.*distanza/u]},
+    pericolo: {arabic: 'خطر', occurrences: 213, questions: 210, lessons: 9, sources: [/arabita\.news\/dizionario\/944/u, /context\.reverso\.net.*pericolo/u]},
+    distanza: {arabic: 'المسافة', occurrences: 205, questions: 202, lessons: 13, sources: [/it\.glosbe\.com\/it\/ar\/distanza/u, /context\.reverso\.net.*distanza/u]},
     semaforo: {arabic: 'إشارة ضوئية', occurrences: 204, questions: 178, lessons: 0, sources: [/ar\.glosbe\.com\/it\/ar\/semaforo/u, /context\.reverso\.net.*semaforo/u, /aci\.gov\.it\/codice-della-strada\/art-41/u]},
   };
 
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
   for (const [word, expected] of Object.entries(confirmed)) {
     const row = byWord.get(word);
     assert.equal(questionsIt.questions.reduce((count, question) => count + exactCount(question.it, word), 0), expected.occurrences, word);
@@ -713,9 +713,9 @@ test('batch-seven contextual reviews correct two obligation glosses, confirm fou
     return count;
   };
   const reviewed = {
-    deve: {arabic: 'يجب أن', questions: 702, contexts: 699, lessons: 18, type: 'corrected', sources: [/context\.reverso\.net.*ma\+deve/u, /dizionario\.reverso\.net.*sottoscrivere/u, /wisc\.pb\.unizin\.org/u], examples: [[21296, /\bdeve\b/u, /يجب التجاوز من اليمين/u], [18726, /\bdeve\b/u, /على سائق المركبة/u]]},
-    'può': {arabic: 'يستطيع', questions: 603, contexts: 599, lessons: 44, type: 'flagged', examples: [[23116, /veicolo P può passare/u, /يمكن للمركبة P أن تمر/u], [18718, /si può incorrere/u, /قد.*غرامة/u]]},
-    conducente: {arabic: 'سائق', questions: 540, contexts: 536, lessons: 39, type: 'confirmed', sources: [/context\.reverso\.net.*conducente/u, /aci\.gov\.it/u], examples: [[21413, /al conducente/u, /للسائق المتجه/u], [18716, /Il conducente/u, /لقائد مركبة/u]]},
+    deve: {arabic: 'يجب أن', questions: 702, contexts: 699, lessons: 20, type: 'corrected', sources: [/context\.reverso\.net.*ma\+deve/u, /dizionario\.reverso\.net.*sottoscrivere/u, /wisc\.pb\.unizin\.org/u], examples: [[21296, /\bdeve\b/u, /يجب التجاوز من اليمين/u], [18726, /\bdeve\b/u, /على سائق المركبة/u]]},
+    'può': {arabic: 'يستطيع', questions: 603, contexts: 599, lessons: 42, type: 'flagged', examples: [[23116, /veicolo P può passare/u, /يمكن للمركبة P أن تمر/u], [18718, /si può incorrere/u, /قد.*غرامة/u]]},
+    conducente: {arabic: 'سائق', questions: 540, contexts: 536, lessons: 35, type: 'confirmed', sources: [/context\.reverso\.net.*conducente/u, /aci\.gov\.it/u], examples: [[21413, /al conducente/u, /للسائق المتجه/u], [18716, /Il conducente/u, /لقائد مركبة/u]]},
     destra: {arabic: 'يمين', questions: 330, contexts: 323, lessons: 5, type: 'confirmed', sources: [/it\.glosbe\.com.*destra/u, /context\.reverso\.net.*destra/u, /treccani\.it.*destra/u], examples: [[20454, /a destra/u, /يمين/u], [23124, /la destra occupata/u, /الجهة اليمنى/u]]},
     strade: {arabic: 'الطرق', questions: 290, contexts: 290, lessons: 3, type: 'corrected', sources: [/treccani\.it\/vocabolario\/strada/u, /glosbe\.com\/it\/ar\/strada/u], examples: [[22244, /pulizia delle strade/u, /تنظيف الشوارع/u], [18351, /Le strade extraurbane/u, /الطرق خارج المناطق/u]]},
     bisogna: {arabic: 'يجب أن', questions: 284, contexts: 284, lessons: 1, type: 'corrected', sources: [/dizionario\.reverso\.net.*bisogna/u, /context\.reverso\.net.*bisogna/u, /treccani\.it.*bisognare/u], examples: [[21230, /bisogna percorrere/u, /يجب السير/u], [18670, /Bisogna lasciare/u, /يجب ترك التقاطعات/u]]},
@@ -723,10 +723,10 @@ test('batch-seven contextual reviews correct two obligation glosses, confirm fou
     patente: {arabic: 'رخصة القيادة', questions: 270, contexts: 231, lessons: 6, type: 'confirmed', sources: [/dizionario\.reverso\.net.*patente/u, /dizionario\.reverso\.net.*patente\+di\+guida/u, /ilportaledellautomobilista\.it.*la-patente-di-guida/u], examples: [[18559, /senza patente/u, /دون رخصة قيادة/u], [24537, /La patente di categoria B/u, /رخصة الفئة B/u]]},
   };
 
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
   for (const [word, expected] of Object.entries(reviewed)) {
     assert.equal(questionOccurrences(word), expected.questions, word);
     assert.equal(distinctQuestionContexts(word), expected.contexts, word);
@@ -784,9 +784,9 @@ test('batch-nine corrects two supported glosses, confirms four, and retains two 
     return count;
   };
   const reviewed = {
-    caso: {arabic: 'الحالة', occurrences: 276, contexts: 273, lessons: 3, type: 'flagged', examples: [[24939, /In caso di incidente stradale/u, /في حالة حادث مروري/u]]},
+    caso: {arabic: 'الحالة', occurrences: 276, contexts: 273, lessons: 5, type: 'flagged', examples: [[24939, /In caso di incidente stradale/u, /في حالة حادث مروري/u]]},
     "nell'incrocio": {arabic: 'في التقاطع', occurrences: 268, contexts: 268, lessons: 0, type: 'confirmed', sources: [/glosbe\.com\/it\/ar\/incrocio/u, /dizionario\.reverso\.net\/italiano-arabo\/incrocio/u], examples: [[23043, /Nell'incrocio rappresentato in figura/u, /في التقاطع الممثل في الشكل/u]]},
-    motore: {arabic: 'محرك', occurrences: 241, contexts: 224, lessons: 0, type: 'confirmed', sources: [/context\.reverso\.net.*motore/u, /arabita\.news\/dizionario\/2210/u], examples: [[24274, /riscaldamento del motore/u, /المحرّك/u]]},
+    motore: {arabic: 'محرك', occurrences: 241, contexts: 224, lessons: 2, type: 'confirmed', sources: [/context\.reverso\.net.*motore/u, /arabita\.news\/dizionario\/2210/u], examples: [[24274, /riscaldamento del motore/u, /المحرّك/u]]},
     dare: {arabic: 'أعط', occurrences: 207, contexts: 206, lessons: 0, type: 'flagged', examples: [[22119, /dare la precedenza a destra/u, /إفساح أولوية المرور/u]]},
     svoltare: {arabic: 'انعطف', occurrences: 173, contexts: 173, lessons: 0, type: 'corrected', sources: [/glosbe\.com\/it\/ar\/svoltare/u, /arabdict\.com.*svoltare/u, /arabicacademy\.gov\.eg/u], examples: [[20456, /obbligo di svoltare a destra/u, /بوجوب الانعطاف يمين/u]]},
     stradale: {arabic: 'متعلق بالطريق / مروري (صفة)', occurrences: 153, contexts: 152, lessons: 5, type: 'corrected', sources: [/context\.reverso\.net.*stradale/u, /arabdict\.com.*stradale/u], examples: [[22117, /incidente stradale/u, /حادث مروري/u]]},
@@ -794,10 +794,10 @@ test('batch-nine corrects two supported glosses, confirms four, and retains two 
     massa: {arabic: 'كتلة', occurrences: 129, contexts: 120, lessons: 0, type: 'confirmed', sources: [/context\.reverso\.net.*massa/u, /glosbe\.com\/it\/ar\/massa/u], examples: [[20454, /di massa superiore a 3,5 t/u, /ذات كتلة تزيد عن 3,5/u]]},
   };
 
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
   for (const [word, expected] of Object.entries(reviewed)) {
     const row = byWord.get(word);
     assert.ok(row, word);
@@ -858,15 +858,15 @@ test('batch-eight confirms six supported glosses and keeps figura and pedoni fla
     sinistra: {arabic: 'يسار', occurrences: 277, contexts: 268, lessons: 1, sources: [/glosbe\.com\/it\/ar\/sinistra/u, /glosbe\.com\/ar\/it/u], example: [20457, /svolta a sinistra/u, /يسار/u]},
     luce: {arabic: 'ضوء', occurrences: 174, contexts: 168, lessons: 4, sources: [/glosbe\.com\/it\/ar\/luce/u, /dizionario\.reverso\.net\/italiano-arabo\/luce/u, /arabdict\.com.*luce/u], example: [21949, /ha luce propria/u, /إضاءة خاصة/u]},
     obbligatorio: {arabic: 'إلزامي', occurrences: 137, contexts: 137, lessons: 1, sources: [/context\.reverso\.net.*obbligatorio/u], example: [21297, /è obbligatorio svoltare a sinistra/u, /الإلزامي.*الانعطاف/u]},
-    direzione: {arabic: 'الاتجاه', occurrences: 134, contexts: 133, lessons: 2, sources: [/arabdict\.com.*direzione/u, /dictionary\.reverso\.net\/italian-arabic\/direzione/u], example: [21820, /direzione obbligatoria/u, /باتجاه إلزامي/u]},
+    direzione: {arabic: 'الاتجاه', occurrences: 134, contexts: 133, lessons: 3, sources: [/arabdict\.com.*direzione/u, /dictionary\.reverso\.net\/italian-arabic\/direzione/u], example: [21820, /direzione obbligatoria/u, /باتجاه إلزامي/u]},
     obbligo: {arabic: 'التزام', occurrences: 132, contexts: 132, lessons: 5, sources: [/arabita\.news\/dizionario\/945/u, /context\.reverso\.net.*obbligo/u, /glosbe\.com\/it\/ar\/obbligo/u], example: [21817, /obbligo di arresto alla frontiera/u, /بوجوب التوقف على الحدود/u]},
     limite: {arabic: 'الحد', occurrences: 130, contexts: 130, lessons: 5, sources: [/context\.reverso\.net.*limite/u], example: [21532, /limite massimo di velocità/u, /الحد الأقصى للسرعة/u]},
   };
 
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
   for (const [word, expected] of Object.entries(confirmed)) {
     const row = byWord.get(word);
     assert.equal(questionOccurrences(word), expected.occurrences, word);
@@ -889,7 +889,7 @@ test('batch-eight confirms six supported glosses and keeps figura and pedoni fla
   // This historical counter scans only modules and excludes *_it fields; batch 40 pins the canonical 14-field count separately.
   const held = {
     figura: {arabic: 'صورة', occurrences: 1014, contexts: 1012, lessons: 0, example: [20462, /rappresentati in figura/u, /مركبات.*مرسومة في الشكل/u]},
-    pedoni: {arabic: 'المشاه', occurrences: 137, contexts: 137, lessons: 10, example: [21584, /pedoni transitano/u, /يعبر المشاة/u]},
+    pedoni: {arabic: 'المشاه', occurrences: 137, contexts: 137, lessons: 11, example: [21584, /pedoni transitano/u, /يعبر المشاة/u]},
   };
   for (const [word, expected] of Object.entries(held)) {
     const row = byWord.get(word);
@@ -939,18 +939,18 @@ test('batch ten source terms reflect current dictionary review and retain four u
   const reviewed = {
     striscia: {arabic: 'شريط', occurrences: 128, contexts: 128, lessons: 0, status: 'machine_draft_needs_review', example: [20973, /striscia trasversale d'arresto/u, /شريط التوقف العرضي/u]},
     sorpassare: {arabic: 'تخطّي', occurrences: 121, contexts: 118, lessons: 3, status: 'machine_draft_needs_review', example: [22163, /obbligo di sorpassare a sinistra/u, /وجوب التجاوز من اليسار/u]},
-    vietato: {arabic: 'ممنوع', occurrences: 121, contexts: 121, lessons: 0, status: 'confirmed', sources: [/treccani\.it\/vocabolario\/vietare/u, /context\.reverso\.net.*vietato/u, /aci\.gov\.it\/codice-della-strada\/art-(15|39)\//u], example: [19535, /SENSO VIETATO/u, /ممنوع الاتجاه/u]},
-    manovra: {arabic: 'المناورة', occurrences: 112, contexts: 111, lessons: 6, status: 'machine_draft_needs_review', example: [21619, /vieta la manovra di inversione/u, /تحظر مناورات/u]},
-    rimorchio: {arabic: 'مقطورة', occurrences: 103, contexts: 94, lessons: 5, status: 'legacy_glossary_needs_review', example: [24079, /Nel rimorchio è presente/u, /في المقطورة يوجد جهاز أمان/u]},
+    vietato: {arabic: 'ممنوع', occurrences: 121, contexts: 121, lessons: 2, status: 'confirmed', sources: [/treccani\.it\/vocabolario\/vietare/u, /context\.reverso\.net.*vietato/u, /aci\.gov\.it\/codice-della-strada\/art-(15|39)\//u], example: [19535, /SENSO VIETATO/u, /ممنوع الاتجاه/u]},
+    manovra: {arabic: 'المناورة', occurrences: 112, contexts: 111, lessons: 7, status: 'machine_draft_needs_review', example: [21619, /vieta la manovra di inversione/u, /تحظر مناورات/u]},
+    rimorchio: {arabic: 'مقطورة', occurrences: 103, contexts: 94, lessons: 6, status: 'legacy_glossary_needs_review', example: [24079, /Nel rimorchio è presente/u, /في المقطورة يوجد جهاز أمان/u]},
     autostrade: {arabic: 'الطرق السريعة', occurrences: 102, contexts: 102, lessons: 2, status: 'confirmed', sources: [/glosbe\.com\/it\/ar\/autostrada/u, /context\.reverso\.net.*autostrada/u, /patente\.it.*articolo-2/u], example: [21535, /130 km \/h.*sulle autostrade/u, /على الطرق السريعة/u]},
-    fermarsi: {arabic: 'توقّف', occurrences: 86, contexts: 86, lessons: 8, status: 'confirmed', sources: [/dictionary\.reverso\.net.*fermarsi/u, /glosbe\.com\/it\/ar\/fermare/u, /normattiva\.it.*art157/u], example: [22119, /indica di fermarsi e dare la precedenza/u, /ضرورة التوقف وإفساح أولوية المرور/u]},
+    fermarsi: {arabic: 'توقّف', occurrences: 86, contexts: 86, lessons: 9, status: 'confirmed', sources: [/dictionary\.reverso\.net.*fermarsi/u, /glosbe\.com\/it\/ar\/fermare/u, /normattiva\.it.*art157/u], example: [22119, /indica di fermarsi e dare la precedenza/u, /ضرورة التوقف وإفساح أولوية المرور/u]},
     pneumatici: {arabic: 'إطارات', occurrences: 78, contexts: 76, lessons: 9, status: 'confirmed', sources: [/glosbe\.com\/it\/ar\/pneumatico/u, /context\.reverso\.net.*pneumatici/u, /lautomobile\.aci\.it.*pneumatici-invernali/u], example: [21503, /pneumatici invernali/u, /إطارات شتوية/u]},
   };
 
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
   for (const [word, expected] of Object.entries(reviewed)) {
     const row = byWord.get(word);
     assert.ok(row, word);

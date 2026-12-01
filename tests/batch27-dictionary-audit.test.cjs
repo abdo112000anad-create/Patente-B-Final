@@ -7,7 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = process.env.PATENTEB_ROOT || path.resolve(__dirname, '..');
-const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
+const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative === 'data/lessons.json' ? 'dist/data/lessons.json' : relative), 'utf8'));
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const dictionary = json('data/italian_arabic_dictionary_lookup.json');
 const entries = new Map(dictionary.entries.map(row => [row.word.toLocaleLowerCase('it'), row]));
@@ -79,7 +79,7 @@ const expected = {
     questionRecords: 2678,
     questionIdFingerprint: '77ef3a36761216dfe73ed11f16cbecf7bd66ebd93df0cc5e55f345b627d0b723',
     lessonTokens: 19,
-    lessonIds: ['u11-l4', 'u2-l2', 'u2-l3', 'u2-l4', 'u3-l3', 'u4-l1'],
+    lessonIds: ["u11-l4","u2-l2","u2-l3","u2-l4","u3-l3","u4-l1"],
   },
   raffigurato: {
     questionTokens: 2779,
@@ -99,15 +99,15 @@ const expected = {
     questionTokens: 328,
     questionRecords: 328,
     questionIdFingerprint: 'c51dd4095777d6691bd850ce22e3f9e6a6ac0d3849d96826016d0ed4cc19f9ea',
-    lessonTokens: 0,
-    lessonIds: [],
+    lessonTokens: 1,
+    lessonIds: ["u8-l3"],
   },
   strade: {
     questionTokens: 290,
     questionRecords: 290,
     questionIdFingerprint: 'fbb996afbb7095ec92f1703b859f36ed9b2df51a60e24b065cf670a9a3aa6416',
     lessonTokens: 3,
-    lessonIds: ['u6-l5'],
+    lessonIds: ["u6-l5"],
   },
 };
 
@@ -119,13 +119,13 @@ const unresolved = {
 };
 
 const questionHashes = {
-  'data/questions.json': '72ef279a39e86104f51c6fce94d06b5a1d86121db4659b37c58437f9dc4842b0',
-  'data/questions.it.json': '4f2076b4096a6d48319d4a1f33df3541398ea03aed304ce80a1916178c572ada',
+  'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
+  'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
 };
 
 const lessonHashes = {
-  'data/lessons.json': '7f91d6cdd6cca92d750287d9b90737e91b8e5763d1f5922824ffc187afe9c4dd',
-  'data/lessons-v2.json': '09a66320c1fa91fb1291f771ab471143708388f7eaf71e2108a203f3bba80e25',
+  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
 };
 
 test('batch 27 pins every exact question context, token count, and paired record', () => {

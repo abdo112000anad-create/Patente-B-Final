@@ -7,7 +7,7 @@ const questionId = 19550;
 const italian =
   "Il segnale raffigurato vieta il sorpasso fra autoveicoli, anche se la manovra può compiersi entro la semicarreggiata";
 const arabic =
-  "الإشارة الموضَّحة تحظر تجاوز السيارات بعضها بعضًا، حتى لو أمكن إتمام المناورة داخل نصف الطريق المخصَّص لاتجاه سير واحد.";
+  "الإشارة الموضَّحة تحظر تجاوز المركبات بعضها بعضًا، حتى لو أمكن إتمام المناورة داخل نصف الطريق المخصَّص لاتجاه سير واحد.";
 const image = "/quiz-images/49d1253347bba2fff905.jpg";
 
 function findRecords(value, records = []) {

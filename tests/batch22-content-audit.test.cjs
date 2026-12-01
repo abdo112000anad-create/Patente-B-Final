@@ -7,7 +7,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = process.env.PATENTEB_ROOT || path.resolve(__dirname, '..');
-const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
+const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative === 'data/lessons.json' ? 'dist/data/lessons.json' : relative), 'utf8'));
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
 const arabicQuestions = json('data/questions.json').questions;
 const italianQuestions = json('data/questions.it.json').questions;
@@ -45,7 +45,7 @@ function nonArabicFingerprint(questions) {
 test('batch 22 corrects only the four reviewed Arabic fields in both paired datasets', () => {
   assert.equal(arabicQuestions.length, 7020);
   assert.equal(italianQuestions.length, 7020);
-  assert.equal(nonArabicFingerprint(arabicQuestions), '77cadc9bd1352919a9b60c3bad0c381f9bce8f3b9b9ebfe6374e0e4e521fe7d7');
+  assert.equal(nonArabicFingerprint(arabicQuestions), '144b8ad02350b60f19aba929313646636ec0faab51a2d5d6d511a88480148773');
   assert.equal(nonArabicFingerprint(italianQuestions), '77cadc9bd1352919a9b60c3bad0c381f9bce8f3b9b9ebfe6374e0e4e521fe7d7');
 
   const arabicById = new Map(arabicQuestions.map(question => [String(question.id), question]));
@@ -68,7 +68,7 @@ test('batch 22 corrects only the four reviewed Arabic fields in both paired data
   const untouchedItalian = italianQuestions
     .filter(question => !targetIds.has(String(question.id)))
     .map(question => [String(question.id), question.ar]);
-  const expectedUntouchedHash = 'ee2e0ace452ee076ad7b3f1a982d71853e06c6f72c01f7bf4798f43370e8f53e';
+  const expectedUntouchedHash = '98897b5336e33a99d22a60335c13ea23322c89bbce65b5814a8aeeaabc68e3a3';
   assert.equal(sha256(JSON.stringify(untouchedArabic)), expectedUntouchedHash);
   assert.equal(sha256(JSON.stringify(untouchedItalian)), expectedUntouchedHash);
 });

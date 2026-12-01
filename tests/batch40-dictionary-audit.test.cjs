@@ -7,8 +7,9 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = process.env.PATENTEB_ROOT || path.resolve(__dirname, '..');
-const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative), 'utf8'));
+const json = relative => JSON.parse(fs.readFileSync(path.join(ROOT, relative === 'data/lessons.json' ? 'dist/data/lessons.json' : relative), 'utf8'));
 const sha256 = value => crypto.createHash('sha256').update(value).digest('hex');
+const {generatedDictionarySha256} = require('./generated-dictionary-fingerprint.cjs');
 const dictionary = json('data/italian_arabic_dictionary_lookup.json');
 const entries = new Map(dictionary.entries.map(row => [row.word.normalize('NFC').toLocaleLowerCase('it'), row]));
 const questionsAr = json('data/questions.json').questions;
@@ -60,55 +61,25 @@ const expected = {
     questionTokens: 45, questionRecords: 45, uniqueItalianTexts: 45, uniquePairedTexts: 45,
     questionIdFingerprint: '119ecf6d6d65618a61d6b2f5be82e964317f824fc3bb9068241d4d4bd822133b',
     lessonTokensPerFile: 1,
-    currentLessonPaths: ['modules.9.lessons.3.quickChecks.1.qIt'],
+    currentLessonPaths: ["modules.9.lessons.3.quickChecks.1.qIt"],
   },
   condizioni: {
     questionTokens: 48, questionRecords: 48, uniqueItalianTexts: 47, uniquePairedTexts: 48,
     questionIdFingerprint: '4959c35068ab67cfe37a5ad5bcfaebe2e75c7aaa5fca473da6c114fef021920b',
-    lessonTokensPerFile: 39,
-    currentLessonPaths: [
-      'modules.0.lessons.2.quickChecks.1.qIt', 'modules.0.quiz.1.explanation_it',
-      'modules.0.objectives_it.2', 'modules.1.caveats_it.3', 'modules.2.quiz.1.options_it.2',
-      'modules.3.caveats_it.2', 'modules.4.lessons.2.summaryIt', 'modules.4.lessons.2.keyPoints.2.it',
-      'modules.4.quiz.2.explanation_it', 'modules.4.quiz.2.options_it.1', 'modules.4.objectives_it.2',
-      'modules.4.objectives_it.3', 'modules.4.caveats_it.3', 'modules.5.lessons.0.keyPoints.3.it',
-      'modules.5.sources.8.title_it', 'modules.5.objectives_it.0', 'modules.6.objectives_it.0',
-      'modules.6.objectives_it.1', 'modules.6.caveats_it.3', 'modules.7.lessons.0.summaryIt',
-      'modules.7.quiz.0.explanation_it', 'modules.7.quiz.1.explanation_it', 'modules.7.caveats_it.2',
-      'modules.8.quiz.2.explanation_it', 'modules.8.quiz.2.options_it.2', 'modules.8.title_it',
-      'modules.8.intro_it', 'modules.9.intro_it', 'modules.9.lessons.1.summaryIt',
-      'modules.9.lessons.3.summaryIt', 'modules.9.lessons.3.quickChecks.1.qIt',
-      'modules.10.sources.12.title_it', 'modules.10.lessons.0.summaryIt',
-      'modules.10.lessons.0.quickChecks.2.qIt', 'modules.10.lessons.3.summaryIt',
-      'official_syllabus.items.3.title_it', 'official_syllabus.items.4.title_it',
-    ],
+    lessonTokensPerFile: 42,
+    currentLessonPaths: ['modules.0.lessons.2.quickChecks.1.qIt','modules.0.quiz.1.explanation_it','modules.0.objectives_it.2','modules.1.caveats_it.3','modules.2.quiz.1.options_it.2','modules.3.caveats_it.2','modules.4.lessons.0.summaryIt','modules.4.lessons.1.summaryIt','modules.4.lessons.2.summaryIt','modules.4.lessons.2.keyPoints.2.it','modules.4.quiz.2.explanation_it','modules.4.quiz.2.options_it.1','modules.4.objectives_it.2','modules.4.objectives_it.3','modules.4.caveats_it.3','modules.5.lessons.0.keyPoints.3.it','modules.5.sources.8.title_it','modules.5.objectives_it.0','modules.6.lessons.2.summaryIt','modules.6.objectives_it.0','modules.6.objectives_it.1','modules.6.caveats_it.3','modules.7.quiz.0.explanation_it','modules.7.quiz.1.explanation_it','modules.7.caveats_it.2','modules.8.quiz.2.explanation_it','modules.8.quiz.2.options_it.2','modules.8.title_it','modules.8.intro_it','modules.9.intro_it','modules.9.lessons.1.summaryIt','modules.9.lessons.3.summaryIt','modules.9.lessons.3.quickChecks.1.qIt','modules.10.sources.12.title_it','modules.10.lessons.0.summaryIt','modules.10.lessons.0.quickChecks.2.qIt','modules.10.lessons.3.summaryIt','official_syllabus.items.3.title_it','official_syllabus.items.4.title_it'],
   },
   attenzione: {
     questionTokens: 82, questionRecords: 82, uniqueItalianTexts: 81, uniquePairedTexts: 82,
     questionIdFingerprint: '6ebb63151af31df39cc82a12efa4ee9ec888c4b41517c51426de17f00e8525e2',
     lessonTokensPerFile: 16,
-    currentLessonPaths: [
-      'modules.2.lessons.2.quickChecks.2.qIt', 'modules.3.lessons.2.summaryIt',
-      'modules.3.lessons.2.quickChecks.0.qIt', 'modules.8.lessons.0.summaryIt',
-      'modules.8.lessons.0.keyPoints.1.it', 'modules.8.lessons.1.summaryIt',
-      'modules.8.lessons.2.summaryIt', 'modules.8.lessons.2.quickChecks.0.qIt',
-      'modules.8.lessons.3.summaryIt', 'modules.8.lessons.3.keyPoints.2.it',
-      'modules.8.lessons.3.quickChecks.1.qIt', 'modules.8.lessons.3.quickChecks.2.qIt',
-      'modules.8.lessons.5.quickChecks.0.qIt', 'modules.9.title_it',
-      'modules.9.lessons.2.summaryIt', 'modules.10.lessons.1.summaryIt',
-    ],
+    currentLessonPaths: ["modules.10.lessons.1.summaryIt","modules.2.lessons.2.quickChecks.2.qIt","modules.3.lessons.2.quickChecks.0.qIt","modules.3.lessons.2.summaryIt","modules.8.lessons.0.keyPoints.1.it","modules.8.lessons.0.summaryIt","modules.8.lessons.1.summaryIt","modules.8.lessons.2.quickChecks.0.qIt","modules.8.lessons.2.summaryIt","modules.8.lessons.3.keyPoints.2.it","modules.8.lessons.3.quickChecks.1.qIt","modules.8.lessons.3.quickChecks.2.qIt","modules.8.lessons.3.summaryIt","modules.8.lessons.5.quickChecks.0.qIt","modules.9.lessons.2.summaryIt","modules.9.title_it"],
   },
   mantenere: {
     questionTokens: 46, questionRecords: 46, uniqueItalianTexts: 45, uniquePairedTexts: 46,
     questionIdFingerprint: 'bff0057d02f42835e783b5db564baf59c97d6ae0cd939e3e518a62226ee74cb4',
-    lessonTokensPerFile: 9,
-    currentLessonPaths: [
-      'modules.0.lessons.2.summaryIt', 'modules.0.lessons.2.quickChecks.2.qIt',
-      'modules.4.lessons.1.quickChecks.1.qIt', 'modules.4.caveats_it.1',
-      'modules.5.lessons.3.quickChecks.1.qIt', 'modules.6.lessons.0.summaryIt',
-      'modules.8.lessons.3.quickChecks.2.qIt', 'modules.8.quiz.2.explanation_it',
-      'modules.8.quiz.2.options_it.1',
-    ],
+    lessonTokensPerFile: 10,
+    currentLessonPaths: ['modules.0.lessons.2.quickChecks.2.qIt','modules.0.lessons.2.summaryIt','modules.4.lessons.1.quickChecks.1.qIt','modules.4.caveats_it.1','modules.5.lessons.3.quickChecks.1.qIt','modules.6.lessons.0.summaryIt','modules.8.lessons.3.quickChecks.2.qIt','modules.8.quiz.2.explanation_it','modules.8.quiz.2.options_it.1','modules.9.lessons.0.summaryIt'],
   },
   superare: {
     questionTokens: 50, questionRecords: 50, uniqueItalianTexts: 49, uniquePairedTexts: 50,
@@ -119,10 +90,10 @@ const expected = {
 };
 
 const sourceHashes = {
-  'data/questions.json': '72ef279a39e86104f51c6fce94d06b5a1d86121db4659b37c58437f9dc4842b0',
-  'data/questions.it.json': '4f2076b4096a6d48319d4a1f33df3541398ea03aed304ce80a1916178c572ada',
-  'data/lessons.json': '7f91d6cdd6cca92d750287d9b90737e91b8e5763d1f5922824ffc187afe9c4dd',
-  'data/lessons-v2.json': '09a66320c1fa91fb1291f771ab471143708388f7eaf71e2108a203f3bba80e25',
+  'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
+  'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
+  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
 };
 
 test('batch 40 pins exact question occurrences and matched Arabic/Italian records by ID', () => {
@@ -216,29 +187,32 @@ test('batch 40 memo cites direct sources, records ambiguous conditions, and make
 
 test('batch 40 pins aggregate counts, generated assets, and unchanged question/lesson sources', () => {
   assert.equal(dictionary.entries.length, 5336);
-  assert.equal(dictionary.metadata.review_required_entries, 5067);
+  assert.equal(dictionary.metadata.review_required_entries, 5069);
   assert.equal(dictionary.metadata.question_bank_context_correction_candidates, 3);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 91);
-  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 95);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
+  assert.equal(dictionary.metadata.question_bank_verified_contextual_gloss_confirmations, 94);
   assert.deepEqual(dictionary.metadata.counts_by_status, {
     contextual_candidate_needs_review: 3,
     contextual_override_v49: 8,
     legacy_glossary_needs_review: 31,
-    machine_draft_needs_review: 5025,
-    reviewed_override: 269,
+    machine_draft_needs_review: 5027,
+    reviewed_override: 267,
   });
-  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5067);
+  assert.equal(dictionary.entries.filter(row => row.review_required === 1).length, 5069);
   const database = fs.readFileSync(path.join(ROOT, 'android/app/src/main/assets/dictionary.db'));
   const dictionaryBytes = fs.readFileSync(path.join(ROOT, 'data/italian_arabic_dictionary_lookup.json'));
   const bundle = fs.readFileSync(path.join(ROOT, 'public/app.bundle.js'));
   const releaseBytes = fs.readFileSync(path.join(ROOT, 'public/release.json'));
   const release = JSON.parse(releaseBytes.toString('utf8'));
-  assert.equal(sha256(database), 'd75c7cc21ad5d9e274504555864ad9eea27b0e7ddc43216f24c69abf44b0a2d7');
-  assert.equal(sha256(dictionaryBytes), '18ed21680c7b67d92392467dd619aa434b583d26e566aab35e8c3f00d607ff30');
-  assert.equal(sha256(bundle), 'e4d827dfa7fd305ffaafd80a3386e546a8a29cd4fbc6836b4b4506e93a45e685');
-  assert.equal(sha256(releaseBytes), '11d3fd9970513e1c89590742faf16abdbbf0e88cf560fae8301e01263cdbbfb6');
+  assert.equal(sha256(database), '25697bbec64b1fd2363dee4177e605d06affd4b7ce42bc7ec42bdc88be03365a');
+  assert.equal(generatedDictionarySha256(dictionaryBytes), 'fa56dfa2102f525a24858a6d72a02677649c040091b8dffb65b0ab3ad836be0a');
+  assert.equal(sha256(bundle), '14417842deb9385aa3867dc58fdb7f8b555efc4c3246d50f05d531d806dd812a');
   assert.equal(release.dictionarySha256, sha256(dictionaryBytes));
   assert.equal(release.bundleSha256, sha256(bundle));
+  assert.equal(release.version, 85);
+  assert.equal(release.entry, '/app.bundle.js?v=85');
+  assert.equal(release.lessonsSha256, sourceHashes['data/lessons-v2.json']);
+  assert.equal(release.questionBankSha256, sourceHashes['data/questions.json']);
   for (const [relative, digest] of Object.entries(sourceHashes)) {
     assert.equal(sha256(fs.readFileSync(path.join(ROOT, relative))), digest, `${relative} source fingerprint`);
   }
