@@ -9,11 +9,17 @@ export async function loadCourseData({fetchImpl = globalThis.fetch, timeoutMs = 
       controller.abort();
     }, timeoutMs);
   });
-  const paths = ['/data/questions.json', '/data/lessons.json', '/data/topic-labels.json', '/data/similar-groups.json', '/data/lesson-support.json'];
-  const requests = Promise.all(paths.map(async path => {
+  const fetchJsonFile = async path => {
     const response = await fetchImpl(path, {signal: controller.signal, credentials: 'same-origin', cache: 'no-store'});
     if (response.headers.get('cf-mitigated') === 'challenge' || response.status === 403) {
-      throw new Error('La protezione del sito ha bloccato un file. Completa la verifica e riprova. / حجبت حماية الموقع أحد الملفات. أكمل التحقق ثم أعد المحاولة.');
+      const error = new Error('La protezione del sito ha bloccato un file. Completa la verifica e riprova. / حجبت حماية الموقع أحد الملفات. أكمل التحقق ثم أعد المحاولة.');
+      error.code = 'course_challenge';
+      throw error;
+    }
+    if (response.status === 404) {
+      const error = new Error(`File del corso non disponibile (HTTP ${response.status}). / ملف المنهج غير متاح (HTTP ${response.status}).`);
+      error.code = 'course_endpoint_unavailable';
+      throw error;
     }
     if (!response.ok) throw new Error(`File del corso non disponibile (HTTP ${response.status}). / ملف المنهج غير متاح (HTTP ${response.status}).`);
     if (!/^(application\/(?:[a-z0-9.+-]*\+)?json)(?:\s*;|$)/i.test(response.headers.get('content-type') || '')) {
@@ -26,7 +32,22 @@ export async function loadCourseData({fetchImpl = globalThis.fetch, timeoutMs = 
       if (controller.signal.aborted) throw error;
       throw new Error('Dati del corso non validi. Riprova tra poco. / بيانات المنهج غير صالحة. أعد المحاولة بعد قليل.');
     }
-  }));
+  };
+  const fetchLessons = async () => {
+    try {
+      return await fetchJsonFile('/data/lessons-v2.json');
+    } catch (error) {
+      if (error.code !== 'course_endpoint_unavailable' && (error.code || error.name !== 'TypeError')) throw error;
+      return fetchJsonFile('/data/lessons.json');
+    }
+  };
+  const requests = Promise.all([
+    fetchJsonFile('/data/questions.json'),
+    fetchLessons(),
+    fetchJsonFile('/data/topic-labels.json'),
+    fetchJsonFile('/data/similar-groups.json'),
+    fetchJsonFile('/data/lesson-support.json')
+  ]);
   try {
     const loaded = await Promise.race([requests, timeout]);
     const [bankFile, lessonFile, labelsFile, similarFile, supportFile] = loaded;
@@ -64,7 +85,8 @@ export async function loadCourseData({fetchImpl = globalThis.fetch, timeoutMs = 
         const validQuickChecks = Array.isArray(lesson?.quickChecks) && lesson.quickChecks.length === 3 && lesson.quickChecks.every(item =>
           item && typeof item === 'object' && !Array.isArray(item) && Object.keys(item).join(',') === quickCheckKeys &&
           typeof item.qIt === 'string' && item.qIt.trim() && ['VERO', 'FALSO'].includes(item.a) && typeof item.explainAr === 'string' && item.explainAr.trim());
-        if (!lesson || Object.keys(lesson).join(',') !== lessonKeys || lesson.id !== expectedId || expectedIds.has(lesson.id) ||
+        const lessonKeyShape = hasLegacyQuickCheck ? lessonKeys.legacy : lessonKeys.canonical;
+        if (!lesson || Object.keys(lesson).join(',') !== lessonKeyShape || lesson.id !== expectedId || expectedIds.has(lesson.id) ||
             !['titleIt', 'titleAr', 'summaryIt', 'summaryAr'].every(key => typeof lesson[key] === 'string' && lesson[key].trim()) ||
             !Array.isArray(lesson.keyPoints) || lesson.keyPoints.length < 3 || lesson.keyPoints.length > 4 || !validTrapWord || !validQuickChecks ||
             !lesson.keyPoints.every(point => point && Object.keys(point).join(',') === pointKeys && typeof point.it === 'string' && point.it.trim() && typeof point.ar === 'string' && point.ar.trim())) {
@@ -85,12 +107,16 @@ export async function loadCourseData({fetchImpl = globalThis.fetch, timeoutMs = 
       ...lessons,
       modules: lessons.modules.map(module => ({
         ...module,
-        lessons: module.lessons.map(lesson => ({
-          ...lesson,
-          ...(support.lessons[lesson.id] || {}),
-          heading_it: lesson.titleIt,
-          heading_ar: lesson.titleAr
-        }))
+        lessons: module.lessons.map(lesson => {
+          const {quickCheck, ...canonicalLesson} = lesson;
+          return {
+            ...canonicalLesson,
+            ...(quickCheck ? {quickChecks: quickCheck} : {}),
+            ...(support.lessons[lesson.id] || {}),
+            heading_it: lesson.titleIt,
+            heading_ar: lesson.titleAr
+          };
+        })
       }))
     };
     if (!globalThis.crypto?.subtle || typeof TextEncoder !== 'function') {

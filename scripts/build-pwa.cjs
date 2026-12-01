@@ -4,10 +4,14 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const esbuild = require('esbuild');
 const {makeSecurityHeaders} = require('./security.cjs');
+const {toLegacyLessons} = require('./lesson-schema.cjs');
 const root = path.resolve(__dirname, '..');
 const publicDir = path.join(root, 'public');
 const dist = path.join(root, 'dist');
 const sha256 = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+const canonicalLessonsPath = path.join(root, 'data/lessons-v2.json');
+const canonicalLessons = JSON.parse(fs.readFileSync(canonicalLessonsPath, 'utf8'));
+fs.writeFileSync(path.join(root, 'data/lessons.json'), JSON.stringify(toLegacyLessons(canonicalLessons), null, 2) + '\n');
 const guard = fs.readFileSync(path.join(root, 'src/boot-guard.js'), 'utf8');
 if (/<\/script/i.test(guard)) throw new Error('Unsafe script closing tag in startup guard.');
 const indexPath = path.join(root, 'index.html');
@@ -56,6 +60,6 @@ for (const name of fs.readdirSync(path.join(root, 'src'))) {
   if (/\.(?:css|js|mjs)$/.test(name)) fs.copyFileSync(path.join(root, 'src', name), path.join(dist, 'src', name));
 }
 fs.mkdirSync(path.join(dist, 'data'));
-for (const name of ['questions.json', 'lessons.json', 'lesson-support.json', 'topic-labels.json', 'similar-groups.json', 'italian_arabic_dictionary_lookup.json']) fs.copyFileSync(path.join(root, 'data', name), path.join(dist, 'data', name));
+for (const name of ['questions.json', 'lessons.json', 'lessons-v2.json', 'lesson-support.json', 'topic-labels.json', 'similar-groups.json', 'italian_arabic_dictionary_lookup.json']) fs.copyFileSync(path.join(root, 'data', name), path.join(dist, 'data', name));
 console.log(`Built PWA v${version} in ${dist}`);
 console.log(`Bundle SHA-256: ${release.bundleSha256}`);

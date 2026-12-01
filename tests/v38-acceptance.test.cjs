@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const json = file => JSON.parse(read(file));
 
-const course = json('data/lessons.json');
+const course = json('data/lessons-v2.json');
 const support = json('data/lesson-support.json');
 const bank = json('data/questions.json');
 const index = read('index.html');
@@ -227,9 +227,11 @@ test('offline cache includes local lessons, questions, dictionary, and v50 style
   const startup = read('src/startup.mjs');
   const serviceWorker = read('public/sw.js');
   assert.match(startup, /questions\.json/u);
+  assert.match(startup, /lessons-v2\.json/u);
   assert.match(startup, /lessons\.json/u);
   assert.match(startup, /lesson-support\.json/u);
   assert.match(serviceWorker, /CACHE_OFFLINE_CONTENT/u);
+  assert.match(serviceWorker, /lessons-v2\.json/u);
   assert.match(serviceWorker, /lessons\.json/u);
   assert.match(serviceWorker, /lesson-support\.json/u);
   assert.match(serviceWorker, /refactor-v38\.css/u);
