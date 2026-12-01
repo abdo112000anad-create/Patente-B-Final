@@ -124,7 +124,7 @@ const sourceHashes = {
 
 const generatedHashes = {
   'android/app/src/main/assets/dictionary.db': '25697bbec64b1fd2363dee4177e605d06affd4b7ce42bc7ec42bdc88be03365a',
-  'public/app.bundle.js': '14417842deb9385aa3867dc58fdb7f8b555efc4c3246d50f05d531d806dd812a',
+  'public/app.bundle.js': '85a5eb7d98dc94f3b10686225446720473e3575e5b41dc557efe5b87a804d177',
 };
 
 test('batch 36 counts complete question contexts and exact paired IDs', () => {
@@ -229,8 +229,8 @@ test('batch 36 pins dictionary totals and proves source and generated artifact f
   const dictionaryBytes = fs.readFileSync(path.join(ROOT, 'data/italian_arabic_dictionary_lookup.json'));
   const bundleBytes = fs.readFileSync(path.join(ROOT, 'public/app.bundle.js'));
   const release = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/release.json'), 'utf8'));
-  assert.equal(release.version, 85);
-  assert.equal(release.entry, '/app.bundle.js?v=85');
+  assert.equal(release.version, 86);
+  assert.equal(release.entry, '/app.bundle.js?v=86');
   assert.equal(release.dictionarySha256, sha256(dictionaryBytes));
   assert.equal(release.bundleSha256, sha256(bundleBytes));
   assert.equal(release.lessonsSha256, sourceHashes['data/lessons-v2.json']);

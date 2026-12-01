@@ -10,7 +10,9 @@ const ATTACHMENT_ONLY_PROMPT = 'حلّل المرفق واشرحه بالعرب�
 const SPEECH_UNAVAILABLE_MESSAGE = 'تشغيل الصوت غير متاح في هذا الجهاز.';
 const RECORDING_UNAVAILABLE_MESSAGE = 'تسجيل الصوت غير متاح؛ يمكنك إرفاق مقطع صوتي من ملفات الجهاز.';
 const ALLOWED_ACI_HOST = 'aci.gov.it';
+const ALLOWED_NORMATTIVA_HOST = 'www.normattiva.it';
 const ACI_ARTICLE_PATH = /^\/codice-della-strada\/art-\d{1,3}(?:-bis)?\/$/iu;
+const NORMATTIVA_ROAD_ARTICLE_QUERY = /^\?urn:nir:stato:decreto\.legislativo:1992-04-30;285~art\d+(?:!vig=)?$/u;
 
 export function speakText(text, windowRef = globalThis.window, {onStart = () => {}, onEnd = () => {}} = {}) {
   const SpeechUtterance = windowRef?.SpeechSynthesisUtterance || globalThis.SpeechSynthesisUtterance;
@@ -30,12 +32,13 @@ function isArabic(text) {
   return /[\u0600-\u06ff]/u.test(text);
 }
 
-function safeSourceUrl(value) {
+function safeSourceUrl(value, {allowBundledNormattiva = false} = {}) {
   try {
     const url = new URL(value);
-    return url.protocol === 'https:' && url.hostname.toLowerCase() === ALLOWED_ACI_HOST && !url.search && !url.hash && ACI_ARTICLE_PATH.test(url.pathname)
-      ? url.href
-      : null;
+    if (url.protocol !== 'https:' || url.hash) return null;
+    if (url.hostname.toLowerCase() === ALLOWED_ACI_HOST && !url.search && ACI_ARTICLE_PATH.test(url.pathname)) return url.href;
+    if (allowBundledNormattiva && url.hostname.toLowerCase() === ALLOWED_NORMATTIVA_HOST && url.pathname === '/uri-res/N2Ls' && NORMATTIVA_ROAD_ARTICLE_QUERY.test(url.search)) return url.href;
+    return null;
   } catch {
     return null;
   }
@@ -91,15 +94,18 @@ export function initializeLegalAssistantUI({
 
   function appendSourceLinks(content, sources) {
     for (const source of Array.isArray(sources) ? sources : []) {
-      if (source?.retrieved !== true) continue;
-      const href = safeSourceUrl(source?.url);
+      const bundled = source?.bundled === true;
+      if (!bundled && source?.retrieved !== true) continue;
+      const href = safeSourceUrl(source?.url, {allowBundledNormattiva: bundled});
       if (!href) continue;
       content.append(documentRef.createElement('br'));
       const link = documentRef.createElement('a');
       link.href = href;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      link.textContent = `${String(source.name || 'ACI').trim()} · Art. ${String(source.number || '').trim()}`;
+      link.textContent = bundled
+        ? `${String(source.name || 'مصدر قانوني محلي').trim()} · ${String(source.reference || '').trim()}`
+        : `${String(source.name || 'ACI').trim()} · Art. ${String(source.number || '').trim()}`;
       content.append(link);
     }
   }

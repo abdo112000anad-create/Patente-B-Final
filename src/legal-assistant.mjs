@@ -1,5 +1,7 @@
 import {SYSTEM_PROMPT} from './legal-assistant-system-prompt.mjs';
 import {analyzeMultimodalFiles, createFirebaseAIModelProvider, MULTIMODAL_ERROR_MESSAGE, validateMultimodalFiles} from './legal-assistant-firebase-ai.mjs';
+import {findLocalLegalAnswer} from './local-legal-search.mjs';
+import {StrictLegalGatekeeper} from './local-legal-gatekeeper.mjs';
 
 export {SYSTEM_PROMPT};
 export const MAX_QUESTION_LENGTH = 2_000;
@@ -8,11 +10,32 @@ const MAX_RESPONSE_BYTES = 48_000;
 const MAX_SOURCE_TEXT_CHARS = 4_500;
 const MAX_SOURCE_COUNT = 3;
 const INVALID_MESSAGE = 'اكتب سؤالًا واضحًا لا يتجاوز 2000 حرف. · Scrivi una domanda chiara di massimo 2000 caratteri.';
-const CLOUD_UNAVAILABLE_MESSAGE = 'تعذر الحصول على إجابة سحابية الآن. أعد المحاولة لاحقًا. · Risposta cloud non disponibile. Riprova più tardi.';
+const LOCAL_UNAVAILABLE_MESSAGE = 'تعذر الحصول على إجابة سحابية الآن، ولا توجد إجابة محلية موثقة مناسبة لهذا السؤال؛ لن أخمّن. · Risposta cloud non disponibile e nessuna risposta locale verificata è adatta; non farò supposizioni.';
 const ALLOWED_ACI_HOST = 'aci.gov.it';
 const ARTICLE_PATH = /^\/codice-della-strada\/art-(\d{1,3}(?:-bis)?)\/$/iu;
+const localLegalGatekeeper = new StrictLegalGatekeeper();
 function isArabic(text) {
   return /[\u0600-\u06ff]/u.test(text);
+}
+
+function localFallbackResult(question, {quota, sources = []} = {}) {
+  const entry = findLocalLegalAnswer(question);
+  const integrity = entry ? localLegalGatekeeper.enforceLegalIntegrity(question, entry) : null;
+  if (!integrity?.ok) {
+    return {kind: 'unavailable', answer: LOCAL_UNAVAILABLE_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota};
+  }
+  const record = integrity.record;
+  return {
+    kind: 'local',
+    answer: isArabic(question) ? record.answer_ar : record.answer_it,
+    sources: record.sources.map(source => ({...source, bundled: true})),
+    sourceRetrievalComplete: false,
+    verified: false,
+    provider: 'Bundled local legal reference',
+    recordId: record.id,
+    category: record.category,
+    quota
+  };
 }
 
 function safeAciArticle(source) {
@@ -359,11 +382,6 @@ export function createLegalAssistantService({
       return {kind: 'invalid', answer: INVALID_MESSAGE, sources: [], verified: false};
     }
     if (signal?.aborted) return {kind: 'cancelled', answer: '', sources: [], verified: false};
-    if (typeof fetchImpl !== 'function') {
-      lastFailure = 'unavailable';
-      return {kind: 'unavailable', answer: CLOUD_UNAVAILABLE_MESSAGE, sources: [], verified: false};
-    }
-
     const quotaType = attachmentValidation.files.length ? 'media' : 'text';
     let quota;
     try {
@@ -477,7 +495,8 @@ export function createLegalAssistantService({
       });
       if (outcome?.failure) {
         lastFailure = outcome.failure;
-        return {kind: 'unavailable', answer: attachmentValidation.files.length ? MULTIMODAL_ERROR_MESSAGE : CLOUD_UNAVAILABLE_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota};
+        if (!attachmentValidation.files.length) return localFallbackResult(question, {quota, sources});
+        return {kind: 'unavailable', answer: MULTIMODAL_ERROR_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota};
       }
       lastFailure = null;
       return {
@@ -491,14 +510,9 @@ export function createLegalAssistantService({
       };
     } catch (error) {
       lastFailure = error?.message === 'response-too-large' ? 'empty-or-large-response' : 'network-or-timeout';
-      return {
-        kind: 'unavailable',
-        answer: attachmentValidation.files.length ? MULTIMODAL_ERROR_MESSAGE : CLOUD_UNAVAILABLE_MESSAGE,
-        sources: candidates.map(source => ({...source, retrieved: false})),
-        sourceRetrievalComplete: false,
-        verified: false,
-        quota
-      };
+      const sources = candidates.map(source => ({...source, retrieved: false}));
+      if (!attachmentValidation.files.length) return localFallbackResult(question, {quota, sources});
+      return {kind: 'unavailable', answer: MULTIMODAL_ERROR_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota};
     } finally {
       if (controller) controller.abort();
       if (timer) clearTimeout(timer);

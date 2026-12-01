@@ -46,17 +46,17 @@ function isDisallowed(token) {
   return nearWhite || yellow;
 }
 
-test('v85 identity is consistent across the PWA and Android package', () => {
-  assert.match(index, /data-app-version="85"/);
-  assert.match(read('package.json'), /"version": "85\.0\.0"/);
-  assert.match(read('package-lock.json'), /"version": "85\.0\.0"/);
-  assert.match(read('android/app/build.gradle'), /versionCode 85/);
-  assert.match(read('android/app/build.gradle'), /versionName "85\.0\.0"/);
+test('v86 identity is consistent across the PWA and Android package', () => {
+  assert.match(index, /data-app-version="86"/);
+  assert.match(read('package.json'), /"version": "86\.0\.0"/);
+  assert.match(read('package-lock.json'), /"version": "86\.0\.0"/);
+  assert.match(read('android/app/build.gradle'), /versionCode 86/);
+  assert.match(read('android/app/build.gradle'), /versionName "86\.0\.0"/);
   assert.match(read('android/app/build.gradle'), /applicationId "it\.patenteb\.sideload\.v29"/);
   assert.match(read('android/app/build.gradle'), /System\.getenv\('PATENTE_DEBUG_STORE_PASSWORD'\)/);
   assert.match(read('android/app/build.gradle'), /System\.getenv\('PATENTE_DEBUG_KEY_ALIAS'\)/);
   assert.match(read('android/app/build.gradle'), /System\.getenv\('PATENTE_DEBUG_KEY_PASSWORD'\)/);
-  assert.match(read('public/sw.js'), /patente-ar-v85-native-tts-1/);
+  assert.match(read('public/sw.js'), /patente-ar-v86-native-tts-1/);
 });
 
 test('v53 applies the same legible dark palette in every theme preference', () => {

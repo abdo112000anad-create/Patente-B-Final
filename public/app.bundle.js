@@ -17066,7 +17066,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           }
         }
       };
-      hashState = (pcs, flag, ids) => {
+      hashState = (pcs, flag, ids2) => {
         let h = -2128831035;
         for (let i2 = 0; i2 < pcs.length; i2++) {
           h ^= pcs[i2];
@@ -17074,8 +17074,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
         }
         h ^= flag;
         h = Math.imul(h, 16777619);
-        for (let i2 = 0; i2 < ids.length; i2++) {
-          h ^= ids[i2];
+        for (let i2 = 0; i2 < ids2.length; i2++) {
+          h ^= ids2[i2];
           h = Math.imul(h, 16777619);
         }
         return h;
@@ -17085,7 +17085,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
         for (let i2 = 0; i2 < a.length; i2++) if (a[i2] !== b2[i2]) return false;
         return true;
       };
-      isState = (state2, pcs, flag, ids) => state2.flag === flag && arraysEqual(state2.nfaStates, pcs) && arraysEqual(state2.matchIDs, ids);
+      isState = (state2, pcs, flag, ids2) => state2.flag === flag && arraysEqual(state2.nfaStates, pcs) && arraysEqual(state2.matchIDs, ids2);
       NO_IDS = [];
       END_TEXT = -1;
       DFAState = class {
@@ -17206,38 +17206,38 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
             needflags
           };
         }
-        getState(pcs, flag, ids) {
-          const hash = hashState(pcs, flag, ids);
+        getState(pcs, flag, ids2) {
+          const hash = hashState(pcs, flag, ids2);
           const cached = this.stateCache.get(hash);
           if (cached instanceof DFAState) {
-            if (isState(cached, pcs, flag, ids)) return cached;
+            if (isState(cached, pcs, flag, ids2)) return cached;
           } else if (cached !== void 0) {
-            for (let i2 = 0; i2 < cached.length; i2++) if (isState(cached[i2], pcs, flag, ids)) return cached[i2];
+            for (let i2 = 0; i2 < cached.length; i2++) if (isState(cached[i2], pcs, flag, ids2)) return cached[i2];
           }
-          const cost = DFA2.stateCost(pcs, ids);
+          const cost = DFA2.stateCost(pcs, ids2);
           if (this.memBudget < cost) return null;
           this.memBudget -= cost;
-          const state2 = new DFAState(pcs, flag, ids);
+          const state2 = new DFAState(pcs, flag, ids2);
           if (cached === void 0) this.stateCache.set(hash, state2);
           else if (cached instanceof DFAState) this.stateCache.set(hash, [cached, state2]);
           else cached.push(state2);
           this.stateCount++;
           return state2;
         }
-        static stateCost(pcs, ids) {
-          const idsCost = ids.length === 0 ? 0 : DFA2.ARRAY_OVERHEAD + DFA2.ELEMENT_SIZE * ids.length;
+        static stateCost(pcs, ids2) {
+          const idsCost = ids2.length === 0 ? 0 : DFA2.ARRAY_OVERHEAD + DFA2.ELEMENT_SIZE * ids2.length;
           return DFA2.STATE_OVERHEAD + DFA2.ELEMENT_SIZE * pcs.length + idsCost;
         }
         *cachedStates() {
           for (const cached of this.stateCache.values()) if (cached instanceof DFAState) yield cached;
           else yield* cached;
         }
-        makeState(pcs, flag, ids) {
+        makeState(pcs, flag, ids2) {
           const closure = this.closure(pcs, flag & DFA2.FLAG_EMPTY_MASK);
           let stateFlag = flag;
           if (closure.needflags === 0) stateFlag &= DFA2.FLAG_MATCH;
           stateFlag |= closure.needflags << DFA2.FLAG_NEED_SHIFT;
-          return this.getState(closure.pcs, stateFlag, ids);
+          return this.getState(closure.pcs, stateFlag, ids2);
         }
         allocTable(state2, anchor) {
           const size = this.numClasses + 1;
@@ -17284,23 +17284,23 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           if ((beforeflag & ~oldbeforeflag & needflag) !== 0) pcs = this.closure(pcs, beforeflag).pcs;
           const nextPCs = [];
           let ismatch = false;
-          let ids = NO_IDS;
+          let ids2 = NO_IDS;
           for (let i2 = 0; i2 < pcs.length; i2++) {
             const inst = this.prog.getInst(pcs[i2]);
             if (inst.op === Inst.MATCH) {
               if (!ismatch) {
                 ismatch = true;
-                ids = [];
+                ids2 = [];
               }
-              ids.push(inst.arg);
+              ids2.push(inst.arg);
             } else if (rune !== END_TEXT && Inst.isRuneOp(inst.op) && inst.matchRune(rune)) nextPCs.push(inst.out);
           }
-          if (ids.length > 1) ids.sort((a, b2) => a - b2);
+          if (ids2.length > 1) ids2.sort((a, b2) => a - b2);
           if (anchor === RE2Flags.UNANCHORED && rune !== END_TEXT) nextPCs.push(this.prog.start);
           let flag = afterflag;
           if (ismatch) flag |= DFA2.FLAG_MATCH;
           if (isword) flag |= DFA2.FLAG_LAST_WORD;
-          const nextState = this.makeState(nextPCs, flag, ids);
+          const nextState = this.makeState(nextPCs, flag, ids2);
           if (nextState === null) return null;
           table[cls] = nextState;
           return nextState;
@@ -51952,9 +51952,9 @@ This typically indicates that your device does not have a healthy Internet conne
         current.syncSetEdits || (current.syncSetEdits = { favorites: {}, completedLessons: {}, reviewedLessons: {} });
         for (const name6 of CONTEXTS) {
           const present = new Set(current[name6] || []);
-          const ids = /* @__PURE__ */ new Set([...baseline[name6], ...present]);
+          const ids2 = /* @__PURE__ */ new Set([...baseline[name6], ...present]);
           const edits = (_a12 = current.syncSetEdits)[name6] || (_a12[name6] = {});
-          for (const id of ids) {
+          for (const id of ids2) {
             if (baseline[name6].has(id) === present.has(id)) continue;
             const key = String(id);
             const previous = Number((_b = edits[key]) == null ? void 0 : _b.at) || 0;
@@ -52178,6 +52178,387 @@ REGOLE DI RISPOSTA:
     return answer;
   }
 
+  // public/assets/local_legal_database.json
+  var local_legal_database_default = [
+    {
+      id: 1,
+      keywords: [
+        "velocità",
+        "limite velocità",
+        "limiti velocità",
+        "autostrada",
+        "autostrade",
+        "130",
+        "150",
+        "precipitazioni",
+        "pioggia",
+        "حد السرعة",
+        "السرعة",
+        "سرعة",
+        "الطرق السريعة",
+        "طريق سريع",
+        "الطريق السريع",
+        "طرق",
+        "طريق"
+      ],
+      required_signal_groups: [
+        [
+          "velocità",
+          "limite",
+          "limiti",
+          "speed",
+          "سرعة",
+          "السرعة",
+          "حد السرعة",
+          "130",
+          "150",
+          "110",
+          "pioggia",
+          "precipitazioni",
+          "أمطار",
+          "هطول"
+        ],
+        [
+          "autostrada",
+          "autostrade",
+          "الطرق السريعة",
+          "الطريق السريع",
+          "طريق سريع"
+        ]
+      ],
+      question_it: "Qual è il limite massimo generale di velocità in autostrada?",
+      question_ar: "ما الحد الأقصى العام للسرعة على الطرق السريعة؟",
+      answer_it: "Il limite massimo ordinario in autostrada è 130 km/h (art. 142, comma 1). Il limite può essere diverso se segnalato; su specifici tratti che rispettano le condizioni di legge può arrivare a 150 km/h. In caso di precipitazioni, il massimo è 110 km/h. Si applicano inoltre gli eventuali limiti inferiori previsti per alcune categorie di veicoli. Nei primi tre anni dal conseguimento della patente di categoria A2, A, B1 o B, il limite massimo è di 100 km/h in autostrada, ai sensi dell’art. 117, comma 2.",
+      answer_ar: "الحد الأقصى العام المعتاد على الطريق السريع هو 130 كم/ساعة (المادة 142، الفقرة 1). قد يختلف الحد إذا وُضعت إشارة بذلك؛ ويمكن رفعه إلى 150 كم/ساعة في مقاطع محددة مستوفية للشروط القانونية. عند الهطول الجوي، الحد الأقصى 110 كم/ساعة. وتسري أيضًا الحدود الأقل المقررة لبعض فئات المركبات. وخلال السنوات الثلاث الأولى من الحصول على رخص من الفئات A2 أو A أو B1 أو B، يكون الحد الأقصى على الطريق السريع 100 كم/ساعة، وفق المادة 117، الفقرة 2.",
+      category: "Velocità",
+      sources: [
+        {
+          name: "Normattiva — النص الرسمي الساري، المادة 142",
+          url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art142!vig=",
+          reference: "Art. 142, commi 1–3"
+        },
+        {
+          name: "ACI — Art. 142, Limiti di velocità",
+          url: "https://aci.gov.it/codice-della-strada/art-142/",
+          reference: "Art. 142, commi 1–3"
+        },
+        {
+          name: "Normattiva — النص الرسمي الساري، المادة 117",
+          url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art117!vig=",
+          reference: "Art. 117, comma 2"
+        }
+      ]
+    },
+    {
+      id: 2,
+      keywords: [
+        "precedenza",
+        "precedenze",
+        "destra",
+        "incrocio",
+        "incroci",
+        "intersezione",
+        "intersezioni",
+        "diritto di precedenza",
+        "priorità",
+        "أفضلية",
+        "الأفضلية",
+        "الأولوية",
+        "اولوية",
+        "حق الأفضلية",
+        "يمين",
+        "اليمين",
+        "تقاطع",
+        "التقاطع",
+        "التقاطعات",
+        "للتقاطعات",
+        "مرور",
+        "المرور",
+        "مرورية",
+        "المرورية"
+      ],
+      required_signal_groups: [
+        [
+          "precedenza",
+          "precedenze",
+          "diritto di precedenza",
+          "priorità",
+          "أفضلية",
+          "الأفضلية",
+          "الأولوية",
+          "اولوية"
+        ],
+        [
+          "incrocio",
+          "incroci",
+          "intersezione",
+          "intersezioni",
+          "تقاطع",
+          "التقاطع",
+          "التقاطعات",
+          "مرور",
+          "المرور",
+          "مرورية",
+          "المرورية"
+        ]
+      ],
+      question_it: "A chi bisogna dare la precedenza agli incroci?",
+      question_ar: "لمن يجب إعطاء حق الأفضلية عند التقاطعات؟",
+      answer_it: "Quando due veicoli stanno per impegnare un'intersezione, o le loro traiettorie stanno per incrociarsi, si deve dare la precedenza a chi proviene da destra, salvo diversa segnalazione (art. 145, comma 2).",
+      answer_ar: "عندما توشك مركبتان على دخول تقاطع، أو تتقاطع مساراتهما، يجب إعطاء الأفضلية للقادم من اليمين، ما لم تدل الإشارات على خلاف ذلك (المادة 145، الفقرة 2).",
+      category: "Precedenze",
+      sources: [
+        {
+          name: "Normattiva — النص الرسمي الساري، المادة 145",
+          url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art145!vig=",
+          reference: "Art. 145, comma 2"
+        },
+        {
+          name: "ACI — Art. 145, Precedenza",
+          url: "https://aci.gov.it/codice-della-strada/art-145/",
+          reference: "Art. 145, comma 2"
+        }
+      ]
+    }
+  ];
+
+  // src/local-legal-search.mjs
+  var LOCAL_LEGAL_DATABASE = local_legal_database_default;
+  var ARABIC_MARKS2 = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/gu;
+  var ARABIC_WORD = /^[\u0621-\u064a]+$/u;
+  var STOP_WORDS = /* @__PURE__ */ new Set([
+    "ما",
+    "ماذا",
+    "هل",
+    "هي",
+    "هو",
+    "من",
+    "في",
+    "على",
+    "علي",
+    "الى",
+    "عن",
+    "لمن",
+    "عند",
+    "ماهو",
+    "a",
+    "ad",
+    "al",
+    "alla",
+    "alle",
+    "allo",
+    "ai",
+    "agli",
+    "anche",
+    "che",
+    "chi",
+    "come",
+    "con",
+    "da",
+    "dal",
+    "dalla",
+    "dalle",
+    "dei",
+    "del",
+    "della",
+    "delle",
+    "di",
+    "e",
+    "gli",
+    "i",
+    "il",
+    "in",
+    "la",
+    "le",
+    "lo",
+    "ma",
+    "nei",
+    "nelle",
+    "o",
+    "per",
+    "qual",
+    "quale",
+    "quando",
+    "si",
+    "su",
+    "un",
+    "una",
+    "uno"
+  ]);
+  var REQUIRED_STRINGS = ["question_it", "question_ar", "answer_it", "answer_ar", "category"];
+  function isValidEntry(entry, ids2) {
+    if (!entry || !Number.isSafeInteger(entry.id) || entry.id < 1 || ids2.has(entry.id)) return false;
+    if (!Array.isArray(entry.keywords) || !entry.keywords.length || entry.keywords.some((value) => typeof value !== "string" || !value.trim())) return false;
+    if (REQUIRED_STRINGS.some((key) => typeof entry[key] !== "string" || !entry[key].trim())) return false;
+    if (!Array.isArray(entry.required_signal_groups) || entry.required_signal_groups.length < 2 || entry.required_signal_groups.some(
+      (group) => !Array.isArray(group) || !group.length || group.some((value) => typeof value !== "string" || !value.trim())
+    )) return false;
+    if (!Array.isArray(entry.sources) || !entry.sources.length || entry.sources.some(
+      (source) => !source || typeof source.name !== "string" || !source.name.trim() || typeof source.reference !== "string" || !source.reference.trim() || typeof source.url !== "string" || !/^https:\/\/(?:www\.normattiva\.it|aci\.gov\.it)\//u.test(source.url)
+    )) return false;
+    ids2.add(entry.id);
+    return true;
+  }
+  var ids = /* @__PURE__ */ new Set();
+  if (!Array.isArray(LOCAL_LEGAL_DATABASE) || !LOCAL_LEGAL_DATABASE.length || LOCAL_LEGAL_DATABASE.some((entry) => !isValidEntry(entry, ids))) {
+    throw new Error("The bundled local legal database failed validation.");
+  }
+  function normalizeWord(value) {
+    let word = String(value ?? "").normalize("NFKC").toLowerCase().replace(/\u0640/gu, "").replace(ARABIC_MARKS2, "").normalize("NFD").replace(new RegExp("\\p{M}", "gu"), "").replace(/[أإآٱ]/gu, "ا").replace(/ى/gu, "ي").replace(/ة/gu, "ه");
+    if (ARABIC_WORD.test(word)) {
+      word = word.replace(/^(?:و|ف)?ال(?=.{2,}$)/u, "");
+    }
+    return word;
+  }
+  function normalizeLegalQuery(value) {
+    if (typeof value !== "string") return [];
+    return [...new Set(value.normalize("NFKC").toLowerCase().replace(ARABIC_MARKS2, "").replace(/[’‘]/gu, "'").split(/[^\p{L}\p{N}]+/u).map(normalizeWord).filter((word) => word && !STOP_WORDS.has(word)))];
+  }
+  function searchableTokens(entry) {
+    return {
+      keywords: new Set(entry.keywords.flatMap(normalizeLegalQuery)),
+      question: new Set(normalizeLegalQuery(`${entry.question_ar} ${entry.question_it}`))
+    };
+  }
+  function satisfiesRequiredSignals(entry, terms) {
+    const query2 = new Set(terms);
+    return entry.required_signal_groups.every(
+      (group) => group.flatMap(normalizeLegalQuery).some((term) => query2.has(term))
+    );
+  }
+  var INDEX = LOCAL_LEGAL_DATABASE.map((entry) => ({ entry, ...searchableTokens(entry) }));
+  function searchLocalLegal(query2) {
+    const terms = normalizeLegalQuery(query2);
+    if (!terms.length) return [];
+    return INDEX.map(({ entry, keywords, question }) => {
+      let score = 0;
+      let keywordMatches = 0;
+      for (const term of terms) {
+        if (keywords.has(term)) {
+          score += 5;
+          keywordMatches += 1;
+        } else if (question.has(term)) {
+          score += 1;
+        }
+      }
+      return { entry, score, keywordMatches };
+    }).filter((result) => result.score > 0 && satisfiesRequiredSignals(result.entry, terms)).sort((left, right) => right.score - left.score || left.entry.id - right.entry.id);
+  }
+  function findLocalLegalAnswer(query2) {
+    const matches = searchLocalLegal(query2);
+    if (!matches.length) return null;
+    if (matches.length > 1 && matches[0].score === matches[1].score) return null;
+    return matches[0].entry;
+  }
+
+  // src/local-legal-gatekeeper.mjs
+  var ITALIAN_ARTICLE_REFERENCE = /\bArt\.\s*(\d+)\b/iu;
+  var ITALIAN_ARTICLE_REFERENCES = /\bArt\.\s*(\d+)\b/giu;
+  var ARABIC_ARTICLE_REFERENCES = /المادة\s*(\d+)(?!\d)/gu;
+  var ARABIC_ARTICLE_CITATION = /(?:\(?\s*)المادة\s*\d+(?:\s+من\s+قانون\s+(?:المرور|السير))?\s*\)?/gu;
+  var SOURCE_ARTICLE_REFERENCE = /\bArt\.\s*(\d+)\b/iu;
+  var CORRUPTED_TEXT = /(?:\uFFFD|Ã[\u0080-\u00BF]|Â[\u0080-\u00BF]|â€|ï¿½)/u;
+  var ARABIC_SCRIPT = new RegExp("\\p{Script=Arabic}", "u");
+  var LATIN_SCRIPT = new RegExp("\\p{Script=Latin}", "u");
+  var MINIMUM_LENGTHS = Object.freeze({
+    question_ar: 8,
+    question_it: 8,
+    answer_ar: 15,
+    answer_it: 15
+  });
+  var ROAD_FEE_TERMS = /* @__PURE__ */ new Set([
+    "رسوم",
+    "اجره",
+    "pedaggio",
+    "pedaggi",
+    "casello",
+    "caselli",
+    "tariffa",
+    "tariffe",
+    "toll",
+    "tolls"
+  ]);
+  var ROAD_CLOSURE_TERMS = /* @__PURE__ */ new Set([
+    "اغلاق",
+    "مغلق",
+    "مغلقه",
+    "chiusura",
+    "chiusure",
+    "chiuso",
+    "chiusa",
+    "chiudere",
+    "chiude",
+    "chiudono",
+    "closure",
+    "closing",
+    "closed"
+  ]);
+  var CURRENT_DATABASE_CATEGORIES = /* @__PURE__ */ new Set(["velocita", "precedenze"]);
+  function rejected(reason) {
+    return { ok: false, reason };
+  }
+  function articleNumbers(text2, pattern) {
+    return typeof text2 === "string" ? [...text2.matchAll(pattern)].map((match) => match[1]) : [];
+  }
+  function sameArticleSet(left, right) {
+    const a = [...new Set(left)].sort((x2, y2) => Number(x2) - Number(y2));
+    const b2 = [...new Set(right)].sort((x2, y2) => Number(x2) - Number(y2));
+    return a.length === b2.length && a.every((number, index) => number === b2[index]);
+  }
+  function expectedArticleNumbers(record) {
+    if (!Array.isArray(record.sources) || record.sources.length === 0) return null;
+    const numbers = record.sources.map((source) => {
+      var _a12;
+      if (!source || typeof source.reference !== "string") return null;
+      return ((_a12 = SOURCE_ARTICLE_REFERENCE.exec(source.reference)) == null ? void 0 : _a12[1]) ?? null;
+    });
+    if (numbers.some((number) => number === null)) return null;
+    return [...new Set(numbers)];
+  }
+  function textIsValid(record, field, minimumLength) {
+    const value = record[field];
+    return typeof value === "string" && [...value.trim()].length >= minimumLength && !CORRUPTED_TEXT.test(value);
+  }
+  function hasLanguageDominance(value, languagePattern, citationPattern = null) {
+    const body = citationPattern ? value.replace(citationPattern, " ") : value;
+    const letters = [...body].filter((character) => new RegExp("\\p{L}", "u").test(character));
+    if (!letters.length) return false;
+    const matchingLetters = letters.filter((character) => languagePattern.test(character)).length;
+    return matchingLetters / letters.length >= 0.6;
+  }
+  function categoryMatchesQuery(userQuery, record) {
+    const category = normalizeLegalQuery(record.category)[0];
+    if (!CURRENT_DATABASE_CATEGORIES.has(category)) return true;
+    const terms = new Set(normalizeLegalQuery(userQuery));
+    const mentionsRoadFees = [...terms].some((term) => ROAD_FEE_TERMS.has(term));
+    const mentionsRoadClosure = [...terms].some((term) => ROAD_CLOSURE_TERMS.has(term));
+    return !mentionsRoadFees && !mentionsRoadClosure;
+  }
+  var StrictLegalGatekeeper = class {
+    enforceLegalIntegrity(userQuery, record) {
+      if (!record) return rejected("no-record");
+      const sourceArticleNumbers = expectedArticleNumbers(record);
+      if (!sourceArticleNumbers) return rejected("missing-or-conflicting-source-reference");
+      const italianReferences = articleNumbers(record.answer_it, ITALIAN_ARTICLE_REFERENCES);
+      if (italianReferences.length === 0) return rejected("missing-italian-legal-reference");
+      if (!sameArticleSet(italianReferences, sourceArticleNumbers)) return rejected("italian-legal-reference-mismatch");
+      const arabicReferences = articleNumbers(record.answer_ar, ARABIC_ARTICLE_REFERENCES);
+      if (arabicReferences.length === 0) return rejected("missing-arabic-legal-reference");
+      if (!sameArticleSet(arabicReferences, sourceArticleNumbers)) return rejected("arabic-legal-reference-mismatch");
+      if (Object.entries(MINIMUM_LENGTHS).some(
+        ([field, minimum]) => !textIsValid(record, field, minimum)
+      )) return rejected("linguistic-integrity-failure");
+      if (!hasLanguageDominance(record.question_ar, ARABIC_SCRIPT) || !hasLanguageDominance(record.answer_ar, ARABIC_SCRIPT, ARABIC_ARTICLE_CITATION) || !hasLanguageDominance(record.question_it, LATIN_SCRIPT) || !hasLanguageDominance(record.answer_it, LATIN_SCRIPT, ITALIAN_ARTICLE_REFERENCE)) {
+        return rejected("language-script-mismatch");
+      }
+      if (typeof record.category !== "string" || !record.category.trim()) {
+        return rejected("missing-category");
+      }
+      if (!categoryMatchesQuery(userQuery, record)) return rejected("context-mismatch");
+      return { ok: true, record };
+    }
+  };
+
   // src/legal-assistant.mjs
   var MAX_QUESTION_LENGTH = 2e3;
   var POLLINATIONS_ENDPOINT = "https://text.pollinations.ai/openai";
@@ -52185,9 +52566,32 @@ REGOLE DI RISPOSTA:
   var MAX_SOURCE_TEXT_CHARS = 4500;
   var MAX_SOURCE_COUNT = 3;
   var INVALID_MESSAGE = "اكتب سؤالًا واضحًا لا يتجاوز 2000 حرف. · Scrivi una domanda chiara di massimo 2000 caratteri.";
-  var CLOUD_UNAVAILABLE_MESSAGE = "تعذر الحصول على إجابة سحابية الآن. أعد المحاولة لاحقًا. · Risposta cloud non disponibile. Riprova più tardi.";
+  var LOCAL_UNAVAILABLE_MESSAGE = "تعذر الحصول على إجابة سحابية الآن، ولا توجد إجابة محلية موثقة مناسبة لهذا السؤال؛ لن أخمّن. · Risposta cloud non disponibile e nessuna risposta locale verificata è adatta; non farò supposizioni.";
   var ALLOWED_ACI_HOST = "aci.gov.it";
   var ARTICLE_PATH = /^\/codice-della-strada\/art-(\d{1,3}(?:-bis)?)\/$/iu;
+  var localLegalGatekeeper = new StrictLegalGatekeeper();
+  function isArabic(text2) {
+    return /[\u0600-\u06ff]/u.test(text2);
+  }
+  function localFallbackResult(question, { quota, sources = [] } = {}) {
+    const entry = findLocalLegalAnswer(question);
+    const integrity = entry ? localLegalGatekeeper.enforceLegalIntegrity(question, entry) : null;
+    if (!(integrity == null ? void 0 : integrity.ok)) {
+      return { kind: "unavailable", answer: LOCAL_UNAVAILABLE_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota };
+    }
+    const record = integrity.record;
+    return {
+      kind: "local",
+      answer: isArabic(question) ? record.answer_ar : record.answer_it,
+      sources: record.sources.map((source) => ({ ...source, bundled: true })),
+      sourceRetrievalComplete: false,
+      verified: false,
+      provider: "Bundled local legal reference",
+      recordId: record.id,
+      category: record.category,
+      quota
+    };
+  }
   function safeAciArticle(source) {
     if (!source || typeof source !== "object" || typeof source.url !== "string") return null;
     try {
@@ -52511,10 +52915,6 @@ ${String(question).trim()}`;
         return { kind: "invalid", answer: INVALID_MESSAGE, sources: [], verified: false };
       }
       if (signal == null ? void 0 : signal.aborted) return { kind: "cancelled", answer: "", sources: [], verified: false };
-      if (typeof fetchImpl !== "function") {
-        lastFailure = "unavailable";
-        return { kind: "unavailable", answer: CLOUD_UNAVAILABLE_MESSAGE, sources: [], verified: false };
-      }
       const quotaType = attachmentValidation.files.length ? "media" : "text";
       let quota;
       try {
@@ -52630,7 +53030,8 @@ ${String(question).trim()}`;
         });
         if (outcome == null ? void 0 : outcome.failure) {
           lastFailure = outcome.failure;
-          return { kind: "unavailable", answer: attachmentValidation.files.length ? MULTIMODAL_ERROR_MESSAGE : CLOUD_UNAVAILABLE_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota };
+          if (!attachmentValidation.files.length) return localFallbackResult(question, { quota, sources });
+          return { kind: "unavailable", answer: MULTIMODAL_ERROR_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota };
         }
         lastFailure = null;
         return {
@@ -52644,14 +53045,9 @@ ${String(question).trim()}`;
         };
       } catch (error) {
         lastFailure = (error == null ? void 0 : error.message) === "response-too-large" ? "empty-or-large-response" : "network-or-timeout";
-        return {
-          kind: "unavailable",
-          answer: attachmentValidation.files.length ? MULTIMODAL_ERROR_MESSAGE : CLOUD_UNAVAILABLE_MESSAGE,
-          sources: candidates.map((source) => ({ ...source, retrieved: false })),
-          sourceRetrievalComplete: false,
-          verified: false,
-          quota
-        };
+        const sources = candidates.map((source) => ({ ...source, retrieved: false }));
+        if (!attachmentValidation.files.length) return localFallbackResult(question, { quota, sources });
+        return { kind: "unavailable", answer: MULTIMODAL_ERROR_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota };
       } finally {
         if (controller) controller.abort();
         if (timer) clearTimeout(timer);
@@ -52673,7 +53069,9 @@ ${String(question).trim()}`;
   var SPEECH_UNAVAILABLE_MESSAGE = "تشغيل الصوت غير متاح في هذا الجهاز.";
   var RECORDING_UNAVAILABLE_MESSAGE = "تسجيل الصوت غير متاح؛ يمكنك إرفاق مقطع صوتي من ملفات الجهاز.";
   var ALLOWED_ACI_HOST2 = "aci.gov.it";
+  var ALLOWED_NORMATTIVA_HOST = "www.normattiva.it";
   var ACI_ARTICLE_PATH = /^\/codice-della-strada\/art-\d{1,3}(?:-bis)?\/$/iu;
+  var NORMATTIVA_ROAD_ARTICLE_QUERY = /^\?urn:nir:stato:decreto\.legislativo:1992-04-30;285~art\d+(?:!vig=)?$/u;
   function speakText(text2, windowRef = globalThis.window, { onStart = () => {
   }, onEnd = () => {
   } } = {}) {
@@ -52704,13 +53102,16 @@ ${String(question).trim()}`;
     windowRef.speechSynthesis.speak(message);
     return true;
   }
-  function isArabic(text2) {
+  function isArabic2(text2) {
     return /[\u0600-\u06ff]/u.test(text2);
   }
-  function safeSourceUrl(value) {
+  function safeSourceUrl(value, { allowBundledNormattiva = false } = {}) {
     try {
       const url = new URL(value);
-      return url.protocol === "https:" && url.hostname.toLowerCase() === ALLOWED_ACI_HOST2 && !url.search && !url.hash && ACI_ARTICLE_PATH.test(url.pathname) ? url.href : null;
+      if (url.protocol !== "https:" || url.hash) return null;
+      if (url.hostname.toLowerCase() === ALLOWED_ACI_HOST2 && !url.search && ACI_ARTICLE_PATH.test(url.pathname)) return url.href;
+      if (allowBundledNormattiva && url.hostname.toLowerCase() === ALLOWED_NORMATTIVA_HOST && url.pathname === "/uri-res/N2Ls" && NORMATTIVA_ROAD_ARTICLE_QUERY.test(url.search)) return url.href;
+      return null;
     } catch {
       return null;
     }
@@ -52763,15 +53164,16 @@ ${String(question).trim()}`;
     }
     function appendSourceLinks(content, sources) {
       for (const source of Array.isArray(sources) ? sources : []) {
-        if ((source == null ? void 0 : source.retrieved) !== true) continue;
-        const href = safeSourceUrl(source == null ? void 0 : source.url);
+        const bundled = (source == null ? void 0 : source.bundled) === true;
+        if (!bundled && (source == null ? void 0 : source.retrieved) !== true) continue;
+        const href = safeSourceUrl(source == null ? void 0 : source.url, { allowBundledNormattiva: bundled });
         if (!href) continue;
         content.append(documentRef.createElement("br"));
         const link = documentRef.createElement("a");
         link.href = href;
         link.target = "_blank";
         link.rel = "noopener noreferrer";
-        link.textContent = `${String(source.name || "ACI").trim()} · Art. ${String(source.number || "").trim()}`;
+        link.textContent = bundled ? `${String(source.name || "مصدر قانوني محلي").trim()} · ${String(source.reference || "").trim()}` : `${String(source.name || "ACI").trim()} · Art. ${String(source.number || "").trim()}`;
         content.append(link);
       }
     }
@@ -52782,7 +53184,7 @@ ${String(question).trim()}`;
       message.setAttribute("aria-label", role === "user" ? "سؤال المستخدم · Domanda dell’utente" : "إجابة المساعد · Risposta dell’assistente");
       const content = documentRef.createElement("div");
       content.className = "legal-assistant-message-text";
-      content.lang = isArabic(text2) ? "ar" : "it";
+      content.lang = isArabic2(text2) ? "ar" : "it";
       content.dir = "auto";
       content.textContent = text2;
       message.append(content);
@@ -53363,10 +53765,10 @@ ${String(question).trim()}`;
   var privacyOptionsButton = document.querySelector("#privacyOptionsButton");
   var LegalAssistantIO = registerPlugin("LegalAssistantIO");
   var NativeTts = registerPlugin("NativeTts");
-  var legalAssistantService2 = createLegalAssistantService({ firebaseConfig, firebaseAppCheck: FirebaseAppCheck, isNativeApp: () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android", officialSourceProvider: (articleNumbers, { signal } = {}) => {
+  var legalAssistantService2 = createLegalAssistantService({ firebaseConfig, firebaseAppCheck: FirebaseAppCheck, isNativeApp: () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android", officialSourceProvider: (articleNumbers2, { signal } = {}) => {
     if (signal == null ? void 0 : signal.aborted) throw new Error("cancelled");
     const requestId = `la-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
-    const nativeRequest = LegalAssistantIO.getOfficialArticles({ requestId, articleNumbers });
+    const nativeRequest = LegalAssistantIO.getOfficialArticles({ requestId, articleNumbers: articleNumbers2 });
     if (!signal || typeof signal.addEventListener !== "function") return nativeRequest;
     let abortHandler;
     const cancelled = new Promise((_, reject) => {
@@ -55079,8 +55481,8 @@ ${String(question).trim()}`;
       const action = actionNode.dataset.action;
       if (action === "start-standard-exam") startQuiz("exam", questions, { returnView: "simulation" });
       else if (action === "practice-group") {
-        const ids = new Set((actionNode.dataset.practiceGroup || "").split(",").map(Number).filter(Number.isFinite));
-        const pool = questions.filter((q) => ids.has(Number(q.id)));
+        const ids2 = new Set((actionNode.dataset.practiceGroup || "").split(",").map(Number).filter(Number.isFinite));
+        const pool = questions.filter((q) => ids2.has(Number(q.id)));
         if (pool.length) startQuiz("custom", pool, { count: pool.length });
       } else if (action === "exam") startQuiz("exam", questions);
       else if (action === "sign-challenge") {

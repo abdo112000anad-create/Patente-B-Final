@@ -117,6 +117,34 @@ test('text submission displays exactly the user question then the cloud answer a
   assert.equal(get(harness, '#legalAssistantStatus').textContent, '');
 });
 
+test('local fallback displays only bundled allowlisted official legal references', async () => {
+  const assistant = {
+    initLegalAssistant: async () => true,
+    askLegalAssistant: async () => ({
+      kind: 'local',
+      answer: 'الحد الأقصى العام المعتاد هو 130 كم/ساعة.',
+      sources: [
+        {name: 'Normattiva — النص الرسمي الساري', reference: 'Art. 142, commi 1–3', url: 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art142!vig=', bundled: true},
+        {name: 'ACI — Art. 142', reference: 'Art. 142', url: 'https://aci.gov.it/codice-della-strada/art-142/', bundled: true},
+        {name: 'Impostor', reference: 'Art. 142', url: 'https://www.normattiva.it.evil.example/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art142!vig=', bundled: true},
+        {name: 'Not retrieved cloud source', number: '145', url: 'https://aci.gov.it/codice-della-strada/art-145/', retrieved: false}
+      ]
+    })
+  };
+  const harness = await createHarness(assistant);
+  open(harness);
+  await submit(harness, 'ما الحد الأقصى للسرعة؟');
+  const answer = get(harness, '#legalAssistantHistory').children.at(-1);
+  const links = answer.querySelector('.legal-assistant-message-text').children.filter(child => child.tagName === 'A');
+  assert.equal(answer.dataset.state, 'complete');
+  assert.equal(links.length, 2);
+  assert.equal(links[0].href, 'https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art142!vig=');
+  assert.match(links[0].textContent, /Normattiva.*Art\. 142/u);
+  assert.equal(links[1].href, 'https://aci.gov.it/codice-della-strada/art-142/');
+  assert.match(links[1].textContent, /ACI.*Art\. 142/u);
+  assert.ok(links.every(link => link.rel === 'noopener noreferrer'));
+});
+
 test('pending request does not insert a decorative assistant bubble; it preserves the question and shows the eventual answer', async () => {
   let resolveAnswer;
   const assistant = {

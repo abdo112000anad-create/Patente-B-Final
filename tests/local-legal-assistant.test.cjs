@@ -33,7 +33,7 @@ test('bundled local reference database has bilingual records and official-source
   assert.match(LOCAL_LEGAL_DATABASE[1].answer_it, /da destra.*salvo diversa segnalazione/u);
 });
 
-test('local reference search normalizes Italian accents and Arabic punctuation without becoming the active answer path', async () => {
+test('local reference search normalizes Italian accents and Arabic punctuation and remains fallback-only after cloud attempts', async () => {
   const {search: {findLocalLegalAnswer, normalizeLegalQuery}, service: {createLegalAssistantService}} = await loadLocalModules();
   assert.equal(findLocalLegalAnswer('Qual è il LIMITE di velocità sull’AUTOSTRADA?')?.id, 1);
   assert.equal(findLocalLegalAnswer('A chi dare la precedenza all’incrocio?!')?.id, 2);
@@ -64,7 +64,7 @@ test('empty questions are rejected, but unmatched or locally matching valid ques
   assert.ok(calls.every(call => JSON.parse(call.init.body).messages[1].content.includes('Domanda dell\'utente')));
 });
 
-test('legacy local database remains an offline reference asset but is not embedded as an active assistant response bundle', () => {
+test('bundled local database remains an offline asset and is used only by the gated fallback path', () => {
   const worker = read('public/sw.js');
   const builder = read('scripts/build-pwa.cjs');
   const bundle = read('public/app.bundle.js');
@@ -76,16 +76,18 @@ test('legacy local database remains an offline reference asset but is not embedd
   assert.match(worker, /hasCompatibleOfflineData/u);
   assert.match(builder, /fs\.cpSync\(publicDir, dist, \{recursive: true\}\)/u);
   assert.equal(distDatabase, database);
-  assert.doesNotMatch(bundle, /findLocalLegalAnswer\(/u);
+  assert.match(read('src/legal-assistant.mjs'), /findLocalLegalAnswer\(/u);
+  assert.match(bundle, /findLocalLegalAnswer\(/u);
   assert.equal(release.localLegalDatabaseSha256, crypto.createHash('sha256').update(database).digest('hex'));
 });
 
-test('active assistant appears only on Android lesson screens and renders only retrieved official ACI sources', () => {
+test('active assistant appears only on Android lesson screens and separately validates retrieved cloud and bundled local citations', () => {
   const app = read('src/app.js');
   const ui = read('src/legal-assistant-ui.mjs');
   assert.match(app, /legalAssistantUI\.setVisible\(view === 'lessons' \|\| view === 'lesson'\)/u);
-  assert.match(ui, /source\?\.retrieved !== true/u);
+  assert.match(ui, /!bundled && source\?\.retrieved !== true/u);
   assert.match(ui, /aci\.gov\.it/u);
+  assert.match(ui, /www\.normattiva\.it/u);
   assert.match(ui, /link\.rel = 'noopener noreferrer'/u);
   assert.doesNotMatch(ui, /legalAssistantLocalMode|legalAssistantCloudConsent|mode-switch/u);
 });
