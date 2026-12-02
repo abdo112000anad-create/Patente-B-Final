@@ -18,9 +18,9 @@ async function loadLocalModules() {
 test('bundled local reference database has bilingual records and official-source URLs', async () => {
   const {search: {LOCAL_LEGAL_DATABASE}} = await loadLocalModules();
   const sourceFile = JSON.parse(read('public/assets/local_legal_database.json'));
-  assert.equal(LOCAL_LEGAL_DATABASE.length, 2);
+  assert.equal(LOCAL_LEGAL_DATABASE.length, 3);
   assert.deepEqual(LOCAL_LEGAL_DATABASE, sourceFile);
-  assert.deepEqual(LOCAL_LEGAL_DATABASE.map(entry => entry.id), [1, 2]);
+  assert.deepEqual(LOCAL_LEGAL_DATABASE.map(entry => entry.id), [1, 2, 3]);
   for (const entry of LOCAL_LEGAL_DATABASE) {
     assert.ok(entry.question_it && entry.question_ar && entry.answer_it && entry.answer_ar);
     assert.ok(entry.sources.length >= 1);

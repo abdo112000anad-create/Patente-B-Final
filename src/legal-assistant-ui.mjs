@@ -205,10 +205,10 @@ export function initializeLegalAssistantUI({
   }
 
   function applyQuotaStatus(value) {
-    if (value && Number.isFinite(Number(value.mediaRemaining))) {
+    if (value && typeof value.mediaRemaining === 'number' && Number.isFinite(value.mediaRemaining)) {
       quotaStatus = {
         ...value,
-        mediaRemaining: Math.max(0, Math.floor(Number(value.mediaRemaining)))
+        mediaRemaining: Math.max(0, Math.floor(value.mediaRemaining))
       };
       quotaUnavailable = false;
       if (quotaDisplay) quotaDisplay.textContent = `الأسئلة النصية لا حد يوميًا لها داخل التطبيق؛ المرفقات المتبقية اليوم: ${quotaStatus.mediaRemaining}`;

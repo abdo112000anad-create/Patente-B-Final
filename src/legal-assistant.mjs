@@ -583,10 +583,7 @@ export function createLegalAssistantService({
       });
       if (outcome?.failure) {
         lastFailure = outcome.failure;
-        if (!isMediaRequest && ['network-or-timeout', 'provider-timeout', 'network-error'].includes(outcome.failure)) {
-          return localFallbackResult(question, {quota, sources});
-        }
-        if (!isMediaRequest) return {kind: 'unavailable', answer: LOCAL_UNAVAILABLE_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota};
+        if (!isMediaRequest) return localFallbackResult(question, {quota, sources});
         return {kind: 'unavailable', answer: MULTIMODAL_ERROR_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota};
       }
       lastFailure = null;
@@ -603,8 +600,7 @@ export function createLegalAssistantService({
       lastFailure = error?.message === 'response-too-large' ? 'empty-or-large-response' : 'network-or-timeout';
       const sources = candidates.map(source => ({...source, retrieved: false}));
       if (isMediaRequest) return {kind: 'unavailable', answer: MULTIMODAL_ERROR_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota};
-      if (['network-error', 'network-or-timeout'].includes(error?.code)) return localFallbackResult(question, {quota, sources});
-      return {kind: 'unavailable', answer: LOCAL_UNAVAILABLE_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota};
+      return localFallbackResult(question, {quota, sources});
     } finally {
       if (controller) controller.abort();
       if (timer) clearTimeout(timer);

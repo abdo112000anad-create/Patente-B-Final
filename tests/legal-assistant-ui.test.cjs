@@ -457,3 +457,47 @@ test('quota lookup failure keeps text available but disables media attachments w
   assert.match(textOf(history.children.at(-1)), /إجابة سحابية غير موثقة/u);
   assert.equal(calls, 1);
 });
+
+test('unknown media count returned by a text answer preserves a previously verified attachment quota', async () => {
+  const assistant = {
+    getQuotaStatus: async () => ({mediaRemaining: 3}),
+    askLegalAssistant: async () => ({kind: 'ai', answer: 'إجابة', quota: {allowed: true, tracked: false, mediaRemaining: null}})
+  };
+  const harness = await createHarness(assistant);
+  open(harness);
+  await new Promise(resolve => setImmediate(resolve));
+  await submit(harness, 'اريد شرح اجزاء الطريق');
+  assert.match(get(harness, '#legalAssistantQuota').textContent, /المرفقات المتبقية اليوم: 3/u);
+  assert.equal(get(harness, '#legalAssistantQuotaNotice').hidden, true);
+  assert.equal(get(harness, '#legalAssistantAttach').disabled, false);
+});
+
+test('unknown media count returned by a text answer cannot turn a quota error into exhaustion', async () => {
+  const assistant = {
+    getQuotaStatus: async () => { throw new Error('permission denied'); },
+    askLegalAssistant: async () => ({kind: 'unavailable', answer: 'تعذر الحصول على إجابة', quota: {allowed: true, tracked: false, mediaRemaining: null}})
+  };
+  const harness = await createHarness(assistant);
+  open(harness);
+  await new Promise(resolve => setImmediate(resolve));
+  await submit(harness, 'اريد شرح اجزاء الطريق');
+  assert.match(get(harness, '#legalAssistantQuota').textContent, /تعذر التحقق من حد المرفقات/u);
+  assert.match(get(harness, '#legalAssistantQuotaNotice').textContent, /تعذر التحقق من حصة المرفقات/u);
+  assert.doesNotMatch(get(harness, '#legalAssistantQuotaNotice').textContent, /بلغ حد المرفقات/u);
+  assert.equal(get(harness, '#legalAssistantAttach').disabled, true);
+  assert.equal(get(harness, '#legalAssistantInput').disabled, false);
+});
+
+test('an actual zero attachment quota remains zero after a text response with an unknown count', async () => {
+  const assistant = {
+    getQuotaStatus: async () => ({mediaRemaining: 0}),
+    askLegalAssistant: async () => ({kind: 'ai', answer: 'إجابة', quota: {mediaRemaining: null}})
+  };
+  const harness = await createHarness(assistant);
+  open(harness);
+  await new Promise(resolve => setImmediate(resolve));
+  await submit(harness, 'سؤال نصي');
+  assert.match(get(harness, '#legalAssistantQuota').textContent, /المرفقات المتبقية اليوم: 0/u);
+  assert.match(get(harness, '#legalAssistantQuotaNotice').textContent, /بلغ حد المرفقات/u);
+  assert.equal(get(harness, '#legalAssistantAttach').disabled, true);
+});

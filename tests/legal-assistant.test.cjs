@@ -413,12 +413,12 @@ test('usage fair-share arithmetic cannot create a negative media allocation', as
   assert.deepEqual(calculateFairShare({limit: 1_500, totalConsumed: 1_600, activeUsers: 0}), {activeUsers: 1, remaining: 0, availablePerUser: 0});
 });
 
-test('an HTTP error response does not trigger a local answer even when a matching record exists', async () => {
+test('an HTTP error response uses a matching gatekeeper-approved local answer', async () => {
   const {createLegalAssistantService} = await loadService();
   const result = await createLegalAssistantService({
     fetchImpl: async () => textResponse('temporarily unavailable', {status: 503})
   }).askLegalAssistant('ما الحد الأقصى للسرعة على الطريق السريع؟');
-  assert.equal(result.kind, 'unavailable');
-  assert.match(result.answer, /لا توجد إجابة محلية موثقة مناسبة/u);
-  assert.equal(result.provider, undefined);
+  assert.equal(result.kind, 'local');
+  assert.equal(result.recordId, 1);
+  assert.equal(result.verified, false);
 });

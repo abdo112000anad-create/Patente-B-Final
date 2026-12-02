@@ -52557,6 +52557,56 @@ REGOLE DI RISPOSTA:
           reference: "Art. 145, comma 2"
         }
       ]
+    },
+    {
+      id: 3,
+      keywords: [
+        "أجزاء الطريق",
+        "اجزاء الطريق",
+        "أجزاء من الطريق",
+        "شرح أجزاء الطريق",
+        "تعريف أجزاء الطريق",
+        "مكونات الطريق",
+        "banchina",
+        "carreggiata",
+        "corsia",
+        "marciapiede",
+        "parti della strada",
+        "elementi della strada",
+        "definizioni stradali"
+      ],
+      required_signal_groups: [
+        [
+          "طريق",
+          "الطريق",
+          "strada",
+          "stradali"
+        ],
+        [
+          "اجزاء",
+          "جزء",
+          "مكونات",
+          "banchina",
+          "carreggiata",
+          "corsia",
+          "marciapiede",
+          "parti",
+          "elementi",
+          "definizioni"
+        ]
+      ],
+      question_it: "Quali sono alcune definizioni stradali dell’art. 3?",
+      question_ar: "ما بعض تعريفات أجزاء الطريق في المادة 3؟",
+      answer_it: "L’art. 3 definisce: banchina, la parte tra il margine della carreggiata e il più vicino tra marciapiede, spartitraffico, arginello, ciglio interno della cunetta o ciglio superiore della scarpata nei rilevati; carreggiata, la parte destinata allo scorrimento dei veicoli, composta da una o più corsie di marcia; corsia, la parte longitudinale idonea al transito di una sola fila di veicoli; marciapiede, la parte esterna alla carreggiata, rialzata o altrimenti delimitata e protetta, destinata ai pedoni (art. 3). Questi elementi non sono necessariamente presenti tutti in ogni strada.",
+      answer_ar: "تعرّف المادة 3: البانكينا (banchina)، جزء من الطريق بين حافة الجزء المخصص لسير المركبات وأقرب عنصر طولي من هذه العناصر: الرصيف، أو الفاصل بين اتجاهات السير، أو الحافة الترابية الجانبية، أو الحافة الداخلية لمجرى التصريف، أو الحافة العليا لمنحدر الطريق المرتفع؛ وكارّيجّاتا (carreggiata)، الجزء المخصص لسير المركبات، ويتكوّن من حارة سير واحدة أو أكثر، وغالبًا يكون مرصوفًا ومحددًا بخطوط الحافة؛ وكورسيا (corsia)، جزء طولي بعرض يسمح بمرور صف واحد فقط من المركبات؛ ومارشيابيدي (marciapiede)، جزء من الطريق خارج الجزء المخصص لسير المركبات، مرتفع أو محدد ومحمي بطريقة أخرى، ومخصص للمشاة. لا يلزم أن توجد هذه العناصر كلها في كل طريق (المادة 3).",
+      category: "Definizioni stradali",
+      sources: [
+        {
+          name: "ACI — Codice della strada, Art. 3, Definizioni stradali e di traffico",
+          url: "https://aci.gov.it/codice-della-strada/art-3/",
+          reference: "Art. 3, nn. 4, 7, 12 e definizione di marciapiede"
+        }
+      ]
     }
   ];
 
@@ -52732,6 +52782,8 @@ REGOLE DI RISPOSTA:
     "closed"
   ]);
   var CURRENT_DATABASE_CATEGORIES = /* @__PURE__ */ new Set(["velocita", "precedenze"]);
+  var ROAD_PARTS_CATEGORY = "definizioni";
+  var ROAD_PARTS_CONFOUNDERS = /* @__PURE__ */ new Set(["non", "nessun", "nessuna", "senza", "escluso", "esclusa", "diverso", "diversa", "niente", "ليس", "لا", "دون", "بدون", "غير", "ماعدا", "باستثناء", "مختلف"]);
   function rejected(reason) {
     return { ok: false, reason };
   }
@@ -52766,8 +52818,13 @@ REGOLE DI RISPOSTA:
   }
   function categoryMatchesQuery(userQuery, record) {
     const category = normalizeLegalQuery(record.category)[0];
-    if (!CURRENT_DATABASE_CATEGORIES.has(category)) return true;
     const terms = new Set(normalizeLegalQuery(userQuery));
+    if (category === ROAD_PARTS_CATEGORY) {
+      const raw = String(userQuery || "").normalize("NFKC").toLowerCase();
+      const explicitNegationOrContrast = /(?:^|[^\p{L}])(?:non|nessun[ao]?|senza|esclus[oa]|divers[oa]|niente|لا|ليس|ليست|دون|بدون|غير|ماعدا|باستثناء|أم)(?:$|[^\p{L}])/u.test(raw);
+      return !explicitNegationOrContrast && ![...terms].some((term) => ROAD_PARTS_CONFOUNDERS.has(term));
+    }
+    if (!CURRENT_DATABASE_CATEGORIES.has(category)) return true;
     const mentionsRoadFees = [...terms].some((term) => ROAD_FEE_TERMS.has(term));
     const mentionsRoadClosure = [...terms].some((term) => ROAD_CLOSURE_TERMS.has(term));
     return !mentionsRoadFees && !mentionsRoadClosure;
@@ -53356,10 +53413,7 @@ ${String(question).trim()}`;
         });
         if (outcome == null ? void 0 : outcome.failure) {
           lastFailure = outcome.failure;
-          if (!isMediaRequest && ["network-or-timeout", "provider-timeout", "network-error"].includes(outcome.failure)) {
-            return localFallbackResult(question, { quota, sources });
-          }
-          if (!isMediaRequest) return { kind: "unavailable", answer: LOCAL_UNAVAILABLE_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota };
+          if (!isMediaRequest) return localFallbackResult(question, { quota, sources });
           return { kind: "unavailable", answer: MULTIMODAL_ERROR_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota };
         }
         lastFailure = null;
@@ -53376,8 +53430,7 @@ ${String(question).trim()}`;
         lastFailure = (error == null ? void 0 : error.message) === "response-too-large" ? "empty-or-large-response" : "network-or-timeout";
         const sources = candidates.map((source) => ({ ...source, retrieved: false }));
         if (isMediaRequest) return { kind: "unavailable", answer: MULTIMODAL_ERROR_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota };
-        if (["network-error", "network-or-timeout"].includes(error == null ? void 0 : error.code)) return localFallbackResult(question, { quota, sources });
-        return { kind: "unavailable", answer: LOCAL_UNAVAILABLE_MESSAGE, sources, sourceRetrievalComplete: false, verified: false, quota };
+        return localFallbackResult(question, { quota, sources });
       } finally {
         if (controller) controller.abort();
         if (timer) clearTimeout(timer);
@@ -53606,10 +53659,10 @@ ${String(question).trim()}`;
       input.disabled = sending;
     }
     function applyQuotaStatus(value) {
-      if (value && Number.isFinite(Number(value.mediaRemaining))) {
+      if (value && typeof value.mediaRemaining === "number" && Number.isFinite(value.mediaRemaining)) {
         quotaStatus = {
           ...value,
-          mediaRemaining: Math.max(0, Math.floor(Number(value.mediaRemaining)))
+          mediaRemaining: Math.max(0, Math.floor(value.mediaRemaining))
         };
         quotaUnavailable = false;
         if (quotaDisplay) quotaDisplay.textContent = `الأسئلة النصية لا حد يوميًا لها داخل التطبيق؛ المرفقات المتبقية اليوم: ${quotaStatus.mediaRemaining}`;

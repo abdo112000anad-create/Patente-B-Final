@@ -138,5 +138,55 @@
         "reference": "Art. 145, comma 2"
       }
     ]
+  },
+  {
+    "id": 3,
+    "keywords": [
+      "أجزاء الطريق",
+      "اجزاء الطريق",
+      "أجزاء من الطريق",
+      "شرح أجزاء الطريق",
+      "تعريف أجزاء الطريق",
+      "مكونات الطريق",
+      "banchina",
+      "carreggiata",
+      "corsia",
+      "marciapiede",
+      "parti della strada",
+      "elementi della strada",
+      "definizioni stradali"
+    ],
+    "required_signal_groups": [
+      [
+        "طريق",
+        "الطريق",
+        "strada",
+        "stradali"
+      ],
+      [
+        "اجزاء",
+        "جزء",
+        "مكونات",
+        "banchina",
+        "carreggiata",
+        "corsia",
+        "marciapiede",
+        "parti",
+        "elementi",
+        "definizioni"
+      ]
+    ],
+    "question_it": "Quali sono alcune definizioni stradali dell’art. 3?",
+    "question_ar": "ما بعض تعريفات أجزاء الطريق في المادة 3؟",
+    "answer_it": "L’art. 3 definisce: banchina, la parte tra il margine della carreggiata e il più vicino tra marciapiede, spartitraffico, arginello, ciglio interno della cunetta o ciglio superiore della scarpata nei rilevati; carreggiata, la parte destinata allo scorrimento dei veicoli, composta da una o più corsie di marcia; corsia, la parte longitudinale idonea al transito di una sola fila di veicoli; marciapiede, la parte esterna alla carreggiata, rialzata o altrimenti delimitata e protetta, destinata ai pedoni (art. 3). Questi elementi non sono necessariamente presenti tutti in ogni strada.",
+    "answer_ar": "تعرّف المادة 3: البانكينا (banchina)، جزء من الطريق بين حافة الجزء المخصص لسير المركبات وأقرب عنصر طولي من هذه العناصر: الرصيف، أو الفاصل بين اتجاهات السير، أو الحافة الترابية الجانبية، أو الحافة الداخلية لمجرى التصريف، أو الحافة العليا لمنحدر الطريق المرتفع؛ وكارّيجّاتا (carreggiata)، الجزء المخصص لسير المركبات، ويتكوّن من حارة سير واحدة أو أكثر، وغالبًا يكون مرصوفًا ومحددًا بخطوط الحافة؛ وكورسيا (corsia)، جزء طولي بعرض يسمح بمرور صف واحد فقط من المركبات؛ ومارشيابيدي (marciapiede)، جزء من الطريق خارج الجزء المخصص لسير المركبات، مرتفع أو محدد ومحمي بطريقة أخرى، ومخصص للمشاة. لا يلزم أن توجد هذه العناصر كلها في كل طريق (المادة 3).",
+    "category": "Definizioni stradali",
+    "sources": [
+      {
+        "name": "ACI — Codice della strada, Art. 3, Definizioni stradali e di traffico",
+        "url": "https://aci.gov.it/codice-della-strada/art-3/",
+        "reference": "Art. 3, nn. 4, 7, 12 e definizione di marciapiede"
+      }
+    ]
   }
 ]

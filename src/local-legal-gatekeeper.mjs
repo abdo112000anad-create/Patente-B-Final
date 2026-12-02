@@ -23,6 +23,8 @@ const ROAD_CLOSURE_TERMS = new Set([
   'chiudere', 'chiude', 'chiudono', 'closure', 'closing', 'closed'
 ]);
 const CURRENT_DATABASE_CATEGORIES = new Set(['velocita', 'precedenze']);
+const ROAD_PARTS_CATEGORY = 'definizioni';
+const ROAD_PARTS_CONFOUNDERS = new Set(['non', 'nessun', 'nessuna', 'senza', 'escluso', 'esclusa', 'diverso', 'diversa', 'niente', 'ليس', 'لا', 'دون', 'بدون', 'غير', 'ماعدا', 'باستثناء', 'مختلف']);
 
 function rejected(reason) {
   return {ok: false, reason};
@@ -65,8 +67,13 @@ function hasLanguageDominance(value, languagePattern, citationPattern = null) {
 
 function categoryMatchesQuery(userQuery, record) {
   const category = normalizeLegalQuery(record.category)[0];
-  if (!CURRENT_DATABASE_CATEGORIES.has(category)) return true;
   const terms = new Set(normalizeLegalQuery(userQuery));
+  if (category === ROAD_PARTS_CATEGORY) {
+    const raw = String(userQuery || '').normalize('NFKC').toLowerCase();
+    const explicitNegationOrContrast = /(?:^|[^\p{L}])(?:non|nessun[ao]?|senza|esclus[oa]|divers[oa]|niente|لا|ليس|ليست|دون|بدون|غير|ماعدا|باستثناء|أم)(?:$|[^\p{L}])/u.test(raw);
+    return !explicitNegationOrContrast && ![...terms].some(term => ROAD_PARTS_CONFOUNDERS.has(term));
+  }
+  if (!CURRENT_DATABASE_CATEGORIES.has(category)) return true;
   const mentionsRoadFees = [...terms].some(term => ROAD_FEE_TERMS.has(term));
   const mentionsRoadClosure = [...terms].some(term => ROAD_CLOSURE_TERMS.has(term));
   return !mentionsRoadFees && !mentionsRoadClosure;
