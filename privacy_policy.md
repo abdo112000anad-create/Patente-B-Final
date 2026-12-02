@@ -1,12 +1,12 @@
 # مسودة سياسة الخصوصية — Patente B بالعربي (Android v86)
 
-> **مسودة للمراجعة فقط — ليست منشورة أو نهائية.** أُعدّت وفق الشيفرة والإعدادات التي فُحصت لإصدار `86.0.0` بتاريخ 2 ديسمبر 2026. لا تُنشر قبل ملء بيانات الناشر والاتصال، والتحقق من مزودي الخدمات والمنطقة والاحتفاظ والحذف. لا تمثل هذه المسودة استشارة قانونية.
+> **هذه مسودة غير منشورة للمراجعة فقط، وليست نهائية.** أُعدّت وفق الشيفرة والإعدادات التي فُحصت لإصدار `86.0.0` بتاريخ 2 ديسمبر 2026. لا تُنشر قبل ملء بيانات الناشر والاتصال، والتحقق من مزودي الخدمات والمنطقة والاحتفاظ والحذف. لا تمثل هذه المسودة استشارة قانونية.
 
 ## العربية
 
 ### من المسؤول؟
 
-الناشر/المتحكم بالبيانات: **[أدخل الاسم القانوني للناشر]**. بريد الخصوصية: **[أدخل بريدًا مخصصًا لطلبات الخصوصية]**. قبل النشر يجب إدخال الاسم والعنوان ووسيلة الاتصال القانونية، وتحديد الأساس القانوني لكل معالجة، ومراجعة متطلبات GDPR وقواعد المتاجر في البلدان التي يتوفر فيها التطبيق. هذه البيانات غير موجودة في الشيفرة التي فُحصت، لذلك لا يجوز استبدال الحقول بعناوين مفترضة.
+الناشر/المتحكم بالبيانات: **ABDELRAHMAN AHMED ABDELHAMID EID**. بريد الخصوصية: **abdo112000anad@gmail.com**. قبل النشر يجب إدخال الاسم والعنوان ووسيلة الاتصال القانونية، وتحديد الأساس القانوني لكل معالجة، ومراجعة متطلبات GDPR وقواعد المتاجر في البلدان التي يتوفر فيها التطبيق. هذه البيانات غير موجودة في الشيفرة التي فُحصت، لذلك لا يجوز استبدال الحقول بعناوين مفترضة.
 
 تخص هذه المسودة تطبيق Android `Patente B بالعربي` الإصدار 86.0.0، بما في ذلك مساعد الأسئلة. قد تختلف معالجة الموقع أو النسخ الأخرى من التطبيق.
 
@@ -43,7 +43,7 @@
 
 ### حقوق المستخدم والاتصال
 
-قد تشمل حقوق المستخدم بموجب قوانين الخصوصية الوصول إلى البيانات وتصحيحها ومحوها وتقييدها والاعتراض عليها ونقلها، وتقديم شكوى إلى جهة حماية البيانات المختصة. تُرسل الطلبات إلى **[بريد الخصوصية الذي يحدده الناشر]**. لا تنشر السياسة قبل تعيين المتحكم وبيانات الاتصال، وتأكيد الأساس القانوني ومدد الاحتفاظ والمناطق والمتلقين وآلية حذف الحساب الخارجية.
+قد تشمل حقوق المستخدم بموجب قوانين الخصوصية الوصول إلى البيانات وتصحيحها ومحوها وتقييدها والاعتراض عليها ونقلها، وتقديم شكوى إلى جهة حماية البيانات المختصة. تُرسل الطلبات إلى **abdo112000anad@gmail.com**. لا تنشر السياسة قبل تعيين المتحكم وبيانات الاتصال، وتأكيد الأساس القانوني ومدد الاحتفاظ والمناطق والمتلقين وآلية حذف الحساب الخارجية.
 
 ### القاصرون والتحديثات
 
@@ -51,9 +51,11 @@
 
 ## English
 
+> **This is an unpublished draft for review only, not a final policy.**
+
 ### Who is responsible?
 
-Publisher/data controller: **[insert the publisher’s legal name]**. Privacy contact: **[insert a dedicated privacy-request email]**. Before publication, the publisher must provide its legal identity and contact details, determine the lawful basis for each processing activity, and review GDPR and store requirements in every country where the app is offered. These details are not present in the inspected source, so they must not be guessed.
+Publisher/data controller: **ABDELRAHMAN AHMED ABDELHAMID EID**. Privacy contact: **abdo112000anad@gmail.com**. Before publication, the publisher must provide its legal identity and contact details, determine the lawful basis for each processing activity, and review GDPR and store requirements in every country where the app is offered. These details are not present in the inspected source, so they must not be guessed.
 
 This draft covers the Android application `Patente B بالعربي`, version 86.0.0, including its question assistant. Other platforms or builds may process data differently.
 
@@ -90,7 +92,7 @@ The direct network connections inspected use HTTPS/TLS. Android system backup is
 
 ### User rights and contact
 
-Depending on applicable privacy law, users may have rights to access, correct, erase, restrict, object to or receive a copy of their data, and to complain to a competent data-protection authority. Requests should be sent to **[publisher’s designated privacy contact]**. Do not publish this policy until the controller and contact details, lawful bases, retention periods, processing regions, recipients and an external account-deletion route have been confirmed.
+Depending on applicable privacy law, users may have rights to access, correct, erase, restrict, object to or receive a copy of their data, and to complain to a competent data-protection authority. Requests should be sent to **abdo112000anad@gmail.com**. Do not publish this policy until the controller and contact details, lawful bases, retention periods, processing regions, recipients and an external account-deletion route have been confirmed.
 
 ### Children and updates
 
