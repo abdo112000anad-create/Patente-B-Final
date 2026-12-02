@@ -29,6 +29,7 @@ import com.google.android.ump.UserMessagingPlatform;
 /** Google test ads only. Replace nothing here with a live unit without a separate, approved release task. */
 @CapacitorPlugin(name = "RewardedAds")
 public class RewardedAdsPlugin extends Plugin {
+    private static final boolean ADS_ENABLED_FOR_THIS_RELEASE = false;
     private static final String TEST_REWARDED_UNIT_ID = "ca-app-pub-3940256099942544/5224354917";
     private static final String TEST_INTERSTITIAL_UNIT_ID = "ca-app-pub-3940256099942544/1033173712";
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -46,6 +47,10 @@ public class RewardedAdsPlugin extends Plugin {
 
     @PluginMethod
     public void updateConsent(PluginCall call) {
+        if (!ADS_ENABLED_FOR_THIS_RELEASE) {
+            call.resolve(consentResult(false, false, "ads_disabled_in_this_release"));
+            return;
+        }
         Activity activity = getActivity();
         if (activity == null || activity.isFinishing()) {
             call.resolve(consentResult(false, false, "activity_unavailable"));
@@ -78,6 +83,10 @@ public class RewardedAdsPlugin extends Plugin {
 
     @PluginMethod
     public void showPrivacyOptions(PluginCall call) {
+        if (!ADS_ENABLED_FOR_THIS_RELEASE) {
+            call.resolve(consentResult(false, false, "ads_disabled_in_this_release"));
+            return;
+        }
         Activity activity = getActivity();
         if (activity == null || activity.isFinishing()) {
             call.resolve(consentResult(false, false, "activity_unavailable"));
@@ -96,6 +105,10 @@ public class RewardedAdsPlugin extends Plugin {
 
     @PluginMethod
     public void showRewarded(PluginCall call) {
+        if (!ADS_ENABLED_FOR_THIS_RELEASE) {
+            call.resolve(rewardResult(false, "ads_disabled_in_this_release"));
+            return;
+        }
         Activity activity = getActivity();
         if (activity == null || activity.isFinishing()) {
             call.resolve(rewardResult(false, "activity_unavailable"));
@@ -107,6 +120,10 @@ public class RewardedAdsPlugin extends Plugin {
 
     @PluginMethod
     public void showInterstitial(PluginCall call) {
+        if (!ADS_ENABLED_FOR_THIS_RELEASE) {
+            call.resolve(interstitialResult(false, "ads_disabled_in_this_release"));
+            return;
+        }
         Activity activity = getActivity();
         if (activity == null || activity.isFinishing()) {
             call.resolve(interstitialResult(false, "activity_unavailable"));

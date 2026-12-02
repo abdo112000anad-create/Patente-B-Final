@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const {makeSecurityHeaders, normalizeWorkerOrigin} = require('../scripts/security.cjs');
+const {makeSecurityHeaders} = require('../scripts/security.cjs');
 
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
@@ -15,30 +15,19 @@ function connectSource(csp) {
   return directive;
 }
 
-test('an unconfigured Worker stays absent while CSP allows only the Pollinations text origin', () => {
-  const sourceIndex = testIndex();
-  const csp = makeSecurityHeaders(sourceIndex)['content-security-policy'];
-  const connect = connectSource(csp);
+test('assistant CSP allows Pollinations only on its fixed HTTPS origin and excludes Worker endpoints', () => {
+  const headers = makeSecurityHeaders(testIndex());
+  const connect = connectSource(headers['content-security-policy']);
   assert.match(connect, /(?:^|\s)https:\/\/text\.pollinations\.ai(?:\s|$)/u);
-  assert.doesNotMatch(connect, /workers\.dev/u);
-  assert.doesNotMatch(connect, /(?:^|\s)https:(?:\s|$)/u);
-  assert.equal(read('public/runtime-config.js').match(/legalAssistantWorkerEndpoint\s*:\s*(['"])(.*?)\1/u)?.[2], '');
+  assert.doesNotMatch(connect, /workers\.dev|https:\s/u);
+  assert.equal(headers['x-app-version'], '86');
+  assert.doesNotMatch(read('public/runtime-config.js'), /legalAssistantWorkerEndpoint/u);
 });
 
-test('CSP allows only the exact origin of an explicitly configured HTTPS workers.dev endpoint', () => {
-  const sourceIndex = testIndex();
-  const endpoint = 'https://patente-b-fallback.workers.dev';
-  const csp = makeSecurityHeaders(sourceIndex, {workerEndpoint: endpoint})['content-security-policy'];
-  const connect = connectSource(csp);
-  assert.match(connect, /(?:^|\s)https:\/\/patente-b-fallback\.workers\.dev(?:\s|$)/u);
-  assert.doesNotMatch(connect, /(?:^|\s)https:(?:\s|$)/u);
-  assert.equal(normalizeWorkerOrigin(endpoint), 'https://patente-b-fallback.workers.dev');
-  assert.equal(normalizeWorkerOrigin(`${endpoint}/prefix`), endpoint);
-  for (const invalid of [
-    'http://patente-b-fallback.workers.dev',
-    'https://patente-b-fallback.workers.dev.evil.example',
-    'https://user:pass@patente-b-fallback.workers.dev'
-  ]) {
-    assert.equal(normalizeWorkerOrigin(invalid), '', invalid);
-  }
+test('Content Security Policy keeps scripts, frames, and objects restricted', () => {
+  const csp = makeSecurityHeaders(testIndex())['content-security-policy'];
+  assert.match(csp, /default-src 'self'/u);
+  assert.match(csp, /object-src 'none'/u);
+  assert.match(csp, /frame-ancestors 'none'/u);
+  assert.match(csp, /frame-src https:\/\/patente-b-arabic\.firebaseapp\.com/u);
 });

@@ -29,41 +29,55 @@ test('bundled local reference database has bilingual records and official-source
   assert.match(LOCAL_LEGAL_DATABASE[1].answer_it, /da destra.*salvo diversa segnalazione/u);
 });
 
-test('local reference search normalizes Italian accents and Arabic punctuation and Gemini answers before local fallback', async () => {
+test('local reference search normalizes Italian accents and Arabic punctuation; text answers use Pollinations directly', async () => {
   const {search: {findLocalLegalAnswer, normalizeLegalQuery}, service: {createLegalAssistantService}} = await loadLocalModules();
   assert.equal(findLocalLegalAnswer('Qual è il LIMITE di velocità sull’AUTOSTRADA?')?.id, 1);
   assert.equal(findLocalLegalAnswer('A chi dare la precedenza all’incrocio?!')?.id, 2);
   assert.equal(findLocalLegalAnswer('ما السَّرعة القُصوى على الطريق السريع؟')?.id, 1);
   assert.deepEqual(normalizeLegalQuery('السَّرعة، عَلى اليمين!'), ['سرعه', 'يمين']);
 
-  let calls = 0;
-  const service = createLegalAssistantService({firebaseAIModelProvider: async () => ({generateContent: async () => {
-    calls++;
-    return {response: {text: () => 'Risposta Gemini.'}};
-  }})});
+  const requests = [];
+  let modelCalls = 0;
+  const service = createLegalAssistantService({
+    fetchImpl: async (url, init) => {
+      requests.push({url: String(url), init});
+      return new Response('Risposta Pollinations didattica.', {headers: {'content-type': 'text/plain; charset=utf-8'}});
+    },
+    firebaseAIModelProvider: async () => { modelCalls++; throw new Error('text must not use Firebase AI'); }
+  });
   const result = await service.askLegalAssistant('A chi bisogna dare la precedenza agli incroci?');
   assert.equal(result.kind, 'ai');
   assert.equal(result.recordId, undefined);
-  assert.equal(result.answer, 'Risposta Gemini.');
-  assert.equal(result.provider, 'Firebase AI Logic — gemini-3.8-flash');
-  assert.equal(calls, 1);
+  assert.equal(result.answer, 'Risposta Pollinations didattica.');
+  assert.equal(result.provider, 'Pollinations.ai Free API Classic');
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].init.method, 'GET');
+  assert.ok(decodeURIComponent(new URL(requests[0].url).pathname).includes('A chi bisogna dare la precedenza'));
+  assert.equal(modelCalls, 0);
 });
 
-test('empty questions are rejected and valid text questions go to Gemini before considering local fallback', async () => {
+test('empty questions are rejected and valid text questions go to Pollinations without a daily text quota', async () => {
   const {service: {createLegalAssistantService}} = await loadLocalModules();
-  const prompts = [];
-  const service = createLegalAssistantService({firebaseAIModelProvider: async () => ({generateContent: async prompt => {
-    prompts.push(prompt);
-    return {response: {text: () => 'Risposta didattica Gemini.'}};
-  }})});
+  const requests = [];
+  let modelCalls = 0;
+  const service = createLegalAssistantService({
+    fetchImpl: async url => {
+      requests.push(String(url));
+      return new Response('Risposta didattica Pollinations.', {headers: {'content-type': 'text/plain; charset=utf-8'}});
+    },
+    firebaseAIModelProvider: async () => { modelCalls++; throw new Error('text must not use Firebase AI'); }
+  });
   assert.equal((await service.askLegalAssistant('   ')).kind, 'invalid');
   const matching = await service.askLegalAssistant('ما الحد الأقصى للسرعة على الطريق السريع؟');
   const unmatched = await service.askLegalAssistant('كم سعر سيارة مستعملة؟');
   assert.equal(matching.kind, 'ai');
   assert.equal(unmatched.kind, 'ai');
-  assert.equal(prompts.length, 2);
-  assert.ok(prompts.every(prompt => prompt.includes('Domanda dell\'utente')));
-  assert.match(matching.provider, /Firebase AI Logic/u);
+  assert.equal(requests.length, 2);
+  assert.equal(modelCalls, 0);
+  assert.equal(matching.provider, 'Pollinations.ai Free API Classic');
+  const prompts = requests.map(url => decodeURIComponent(new URL(url).pathname));
+  assert.ok(prompts.some(prompt => prompt.endsWith('ما الحد الأقصى للسرعة على الطريق السريع؟')));
+  assert.ok(prompts.some(prompt => prompt.endsWith('كم سعر سيارة مستعملة؟')));
 });
 
 test('bundled local database remains an offline asset and is used only by the gated fallback path', () => {

@@ -35,13 +35,17 @@ test('strict content gate rejects truncated or visibly corrupted bilingual text'
   assert.equal(gate.enforceLegalIntegrity('speed autostrada', {...speed, answer_ar: 'The general limit is 130 km/h (المادة 142، المادة 117).'}).reason, 'language-script-mismatch');
 });
 
-test('active assistant tries Gemini for valid questions; local gatekeeper remains the final fallback only', async () => {
+test('active assistant calls Pollinations directly for valid questions; local references are not auto-substituted', async () => {
   const {searchModule: {findLocalLegalAnswer}, assistantModule: {createLegalAssistantService}} = await loadModules();
-  const calls = [];
-  const service = createLegalAssistantService({firebaseAIModelProvider: async () => ({generateContent: async prompt => {
-    calls.push(prompt);
-    return {response: {text: () => 'Risposta Gemini didattica.'}};
-  }})});
+  const requests = [];
+  let modelCalls = 0;
+  const service = createLegalAssistantService({
+    fetchImpl: async url => {
+      requests.push(String(url));
+      return new Response('Risposta Pollinations didattica.', {headers: {'content-type': 'text/plain; charset=utf-8'}});
+    },
+    firebaseAIModelProvider: async () => { modelCalls++; throw new Error('text must not use Firebase AI'); }
+  });
   const questions = [
     'ما الحد الأقصى للسرعة على الطريق السريع مع رسوم الطريق؟',
     'ما الحد الأقصى للسرعة على الطريق السريع عند إغلاق الطريق؟',
@@ -54,8 +58,12 @@ test('active assistant tries Gemini for valid questions; local gatekeeper remain
     assert.equal(response.kind, 'ai', question);
     assert.equal(response.recordId, undefined);
     assert.equal(response.verified, false);
-    assert.match(response.answer, /Risposta Gemini/u);
+    assert.equal(response.answer, 'Risposta Pollinations didattica.');
+    assert.equal(response.provider, 'Pollinations.ai Free API Classic');
   }
-  assert.equal(calls.length, questions.length);
-  for (let index = 0; index < calls.length; index++) assert.ok(calls[index].includes(questions[index]));
+  assert.equal(requests.length, questions.length);
+  assert.equal(modelCalls, 0);
+  for (let index = 0; index < requests.length; index++) {
+    assert.ok(decodeURIComponent(new URL(requests[index]).pathname).includes(questions[index]));
+  }
 });

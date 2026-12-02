@@ -29,6 +29,9 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
+        <!-- Disable the AdMob SDK's automatic initializer for this release; remove this override only after a future ads-enabled release is approved. -->
+        <provider android:name="com.google.android.gms.ads.MobileAdsInitProvider" tools:node="remove" />
+
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-3940256099942544~3347511713" />

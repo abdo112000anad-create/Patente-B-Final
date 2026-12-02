@@ -71,13 +71,15 @@ test('opening the single assistant button shows an empty conversation with no gr
   assert.match(html, /id="legalAssistantRecord"/u);
   assert.match(html, /id="legalAssistantDictate"/u);
   assert.match(html, /id="legalAssistantInput"/u);
-  assert.match(html, /Assistente AI didattico/u);
-  assert.match(html, /مساعد تعليمي بالذكاء الاصطناعي/u);
-  assert.match(html, /لا تُدخل بيانات شخصية أو حساسة/u);
+  assert.match(html, /Assistente legale/u);
+  assert.match(html, /المساعد القانوني/u);
+  assert.match(html, /لا تدخل بيانات شخصية أو حساسة/u);
   const disclosure = html.match(/<p id="legalAssistantDataFlowDisclosure"[^>]*>([\s\S]*?)<\/p>/u)?.[1] || '';
-  assert.match(disclosure, /Worker غير مضبوط وغير منشور/u);
+  assert.match(disclosure, /بطلب GET/u);
+  assert.match(disclosure, /احتمال تخزين عام/u);
   assert.match(disclosure, /Firebase AI Logic/u);
-  assert.match(disclosure, /معرّف Auth مجهول/u);
+  assert.match(disclosure, /دون سياق الدرس أو المرفقات/u);
+  assert.match(disclosure, /لا ضمان للتوفر أو الدقة/u);
   assert.ok(html.indexOf('id="legalAssistantDataFlowDisclosure"') < html.indexOf('id="legalAssistantForm"'));
   assert.doesNotMatch(html, /id="legalAssistantInput"[^>]*required/u);
   assert.doesNotMatch(html, /legalAssistantLocalMode|legalAssistantCloudConsent|mode-switch/u);
@@ -123,6 +125,25 @@ test('text submission displays exactly the user question then the cloud answer a
   assert.equal(history.attributes['aria-busy'], 'false');
   assert.equal(history.scrollTop, history.scrollHeight);
   assert.equal(get(harness, '#legalAssistantStatus').textContent, '');
+});
+
+test('sending from the chat form reaches Pollinations with the question but no lesson context', async () => {
+  const {createLegalAssistantService} = await import('../src/legal-assistant.mjs');
+  let request;
+  const assistant = createLegalAssistantService({fetchImpl: async (url, init) => {
+    request = {url: String(url), init};
+    return new Response('إجابة اختبارية.', {headers: {'content-type': 'text/plain; charset=utf-8'}});
+  }});
+  const harness = await createHarness(assistant, {titleAr: 'عنوان درس داخلي لا يرسل'});
+  open(harness);
+  await submit(harness, 'اشرح قاعدة الأولوية');
+  assert.equal(request.init.method, 'GET');
+  const prompt = decodeURIComponent(new URL(request.url).pathname.slice(1));
+  assert.ok(prompt.endsWith('اشرح قاعدة الأولوية'));
+  assert.doesNotMatch(prompt, /عنوان درس داخلي لا يرسل/u);
+  const history = get(harness, '#legalAssistantHistory');
+  assert.deepEqual(history.children.map(message => message.dataset.role), ['user', 'assistant']);
+  assert.match(textOf(history.children.at(-1)), /إجابة اختبارية/u);
 });
 
 test('local fallback displays only bundled allowlisted official legal references', async () => {
@@ -380,17 +401,17 @@ test('assistant reply speaker prefers native Arabic TTS and falls back to browse
   assert.equal(utterance.rate, 0.9);
 });
 
-test('quota strip shows remaining counts and blocks only the exhausted request type', async () => {
+test('quota strip keeps text available and shows only the remaining attachment allowance', async () => {
   const assistant = {
-    getQuotaStatus: async () => ({textRemaining: 0, mediaRemaining: 3}),
+    getQuotaStatus: async () => ({textRemaining: null, mediaRemaining: 3}),
     initLegalAssistant: async () => true,
     askLegalAssistant: async () => ({kind: 'ai', answer: 'إجابة', sources: []})
   };
   const harness = await createHarness(assistant);
   open(harness);
   await new Promise(resolve => setImmediate(resolve));
-  assert.equal(get(harness, '#legalAssistantQuota').textContent, 'متبقي لك: 0 رسالة نصية، 3 طلب وسائط');
-  assert.equal(get(harness, '#legalAssistantInput').disabled, true);
+  assert.equal(get(harness, '#legalAssistantQuota').textContent, 'الأسئلة النصية لا حد يوميًا لها داخل التطبيق؛ المرفقات المتبقية اليوم: 3');
+  assert.equal(get(harness, '#legalAssistantInput').disabled, false);
   assert.equal(get(harness, '#legalAssistantSend').disabled, true);
   assert.equal(get(harness, '#legalAssistantAttach').disabled, false);
 
@@ -398,30 +419,28 @@ test('quota strip shows remaining counts and blocks only the exhausted request t
   fileInput.files = [{name: 'document.pdf', type: 'application/pdf', size: 128}];
   fileInput.dispatch('change');
   assert.equal(get(harness, '#legalAssistantSend').disabled, false);
-  assert.equal(get(harness, '#legalAssistantInput').disabled, true);
+  assert.equal(get(harness, '#legalAssistantInput').disabled, false);
 });
 
-test('all quota exhaustion displays the explanation and disables text and media controls', async () => {
-  const assistant = {getQuotaStatus: async () => ({textRemaining: 0, mediaRemaining: 0})};
+test('attachment quota exhaustion explains the limit but keeps text questions enabled', async () => {
+  const assistant = {getQuotaStatus: async () => ({textRemaining: null, mediaRemaining: 0})};
   const harness = await createHarness(assistant);
   open(harness);
   await new Promise(resolve => setImmediate(resolve));
   assert.equal(get(harness, '#legalAssistantQuotaNotice').hidden, false);
-  assert.match(get(harness, '#legalAssistantQuotaNotice').textContent, /لقد استهلكت حصتك اليومية/u);
-  assert.equal(get(harness, '#legalAssistantInput').disabled, true);
+  assert.match(get(harness, '#legalAssistantQuotaNotice').textContent, /حد المرفقات اليومي/u);
+  assert.equal(get(harness, '#legalAssistantInput').disabled, false);
   assert.equal(get(harness, '#legalAssistantSend').disabled, true);
   assert.equal(get(harness, '#legalAssistantAttach').disabled, true);
   assert.equal(get(harness, '#legalAssistantFileInput').disabled, true);
 });
 
-test('quota lookup failure keeps text available for local-only answers and disables all media attachments', async () => {
+test('quota lookup failure keeps text available but disables media attachments with a privacy notice', async () => {
+  let calls = 0;
   const assistant = {
     getQuotaStatus: async () => { throw new Error('private Firestore details'); },
     initLegalAssistant: async () => true,
-    askLegalAssistant: async () => ({
-      kind: 'local', answer: 'إجابة محلية موثقة.', sources: [],
-      quotaUnavailable: true, quotaTrackingUnavailable: true
-    })
+    askLegalAssistant: async () => { calls++; return {kind: 'ai', answer: 'إجابة سحابية غير موثقة.', sources: []}; }
   };
   const harness = await createHarness(assistant);
   open(harness);
@@ -429,12 +448,12 @@ test('quota lookup failure keeps text available for local-only answers and disab
   assert.equal(get(harness, '#legalAssistantInput').disabled, false);
   assert.equal(get(harness, '#legalAssistantAttach').disabled, true);
   assert.equal(get(harness, '#legalAssistantFileInput').disabled, true);
-  assert.match(get(harness, '#legalAssistantQuotaNotice').textContent, /لن تُرسل المرفقات أو الأسئلة إلى السحابة/u);
+  assert.match(get(harness, '#legalAssistantQuotaNotice').textContent, /الأسئلة النصية تظل متاحة وقد تُرسل إلى Pollinations عبر رابط الطلب/u);
 
   await submit(harness, 'ما الحد الأقصى للسرعة؟');
   const history = get(harness, '#legalAssistantHistory');
   assert.deepEqual(history.children.map(message => message.dataset.role), ['user', 'assistant']);
   assert.equal(history.children.at(-1).dataset.state, 'complete');
-  assert.match(textOf(history.children.at(-1)), /إجابة محلية موثقة/u);
-  assert.match(get(harness, '#legalAssistantQuotaNotice').textContent, /إجابة محلية موثقة فقط/u);
+  assert.match(textOf(history.children.at(-1)), /إجابة سحابية غير موثقة/u);
+  assert.equal(calls, 1);
 });

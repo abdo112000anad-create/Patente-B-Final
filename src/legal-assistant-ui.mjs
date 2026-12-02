@@ -1,4 +1,4 @@
-import {askLegalAssistant, initLegalAssistant, MAX_QUESTION_LENGTH} from './legal-assistant.mjs';
+import {askLegalAssistant, initLegalAssistant} from './legal-assistant.mjs';
 import {MAX_MULTIMODAL_FILE_BYTES, validateMultimodalFiles} from './legal-assistant-firebase-ai.mjs';
 
 const REQUEST_ERROR_MESSAGE = 'تعذر الحصول على إجابة الآن. · Non è stato possibile ottenere una risposta.';
@@ -186,16 +186,14 @@ export function initializeLegalAssistantUI({
   }
 
   function updateControls() {
-    const length = [...input.value].length;
     const recording = mediaRecorder?.state === 'recording';
     const captureBusy = recording || recordingPending;
-    const textExhausted = Number.isFinite(Number(quotaStatus?.textRemaining)) && Number(quotaStatus.textRemaining) <= 0;
     const mediaExhausted = quotaUnavailable || (Number.isFinite(Number(quotaStatus?.mediaRemaining)) && Number(quotaStatus.mediaRemaining) <= 0);
-    const selectedQuotaExhausted = selectedAttachments.length ? mediaExhausted : textExhausted;
-    sendButton.disabled = sending || dictating || captureBusy || selectedQuotaExhausted || (!input.value.trim() && !selectedAttachments.length) || length > MAX_QUESTION_LENGTH;
+    const selectedQuotaExhausted = selectedAttachments.length > 0 && mediaExhausted;
+    sendButton.disabled = sending || dictating || captureBusy || selectedQuotaExhausted || (!input.value.trim() && !selectedAttachments.length);
     if (attachButton) attachButton.disabled = sending || dictating || captureBusy || mediaExhausted;
     if (fileInput) fileInput.disabled = sending || dictating || captureBusy || mediaExhausted;
-    if (dictateButton) dictateButton.disabled = sending || dictating || captureBusy || textExhausted;
+    if (dictateButton) dictateButton.disabled = sending || dictating || captureBusy;
     if (recordButton) {
       recordButton.disabled = sending || dictating || recordingPending || mediaExhausted;
       recordButton.classList?.toggle('is-recording', recording);
@@ -203,22 +201,21 @@ export function initializeLegalAssistantUI({
       recordButton.setAttribute('aria-label', recording ? 'إيقاف تسجيل الملاحظة الصوتية' : 'تسجيل ملاحظة صوتية');
       recordButton.title = recording ? 'إيقاف التسجيل · Stop recording' : 'تسجيل ملاحظة صوتية · Registra una nota vocale';
     }
-    input.disabled = sending || textExhausted;
+    input.disabled = sending;
   }
 
   function applyQuotaStatus(value) {
-    if (value && Number.isFinite(Number(value.textRemaining)) && Number.isFinite(Number(value.mediaRemaining))) {
+    if (value && Number.isFinite(Number(value.mediaRemaining))) {
       quotaStatus = {
         ...value,
-        textRemaining: Math.max(0, Math.floor(Number(value.textRemaining))),
         mediaRemaining: Math.max(0, Math.floor(Number(value.mediaRemaining)))
       };
       quotaUnavailable = false;
-      if (quotaDisplay) quotaDisplay.textContent = `متبقي لك: ${quotaStatus.textRemaining} رسالة نصية، ${quotaStatus.mediaRemaining} طلب وسائط`;
+      if (quotaDisplay) quotaDisplay.textContent = `الأسئلة النصية لا حد يوميًا لها داخل التطبيق؛ المرفقات المتبقية اليوم: ${quotaStatus.mediaRemaining}`;
       if (quotaNotice) {
-        const bothExhausted = quotaStatus.textRemaining === 0 && quotaStatus.mediaRemaining === 0;
-        quotaNotice.hidden = !bothExhausted;
-        quotaNotice.textContent = bothExhausted ? 'لقد استهلكت حصتك اليومية. يرجى المحاولة غداً.' : '';
+        const mediaExhausted = quotaStatus.mediaRemaining === 0;
+        quotaNotice.hidden = !mediaExhausted;
+        quotaNotice.textContent = mediaExhausted ? 'بلغ حد المرفقات اليومي؛ يمكنك متابعة الأسئلة النصية.' : '';
       }
     }
     updateControls();
@@ -226,17 +223,17 @@ export function initializeLegalAssistantUI({
 
   async function refreshQuota() {
     if (typeof assistant.getQuotaStatus !== 'function') return;
-    if (quotaDisplay && !quotaStatus) quotaDisplay.textContent = 'جارٍ التحقق من الحصة اليومية…';
+    if (quotaDisplay && !quotaStatus) quotaDisplay.textContent = 'جارٍ التحقق من حد المرفقات اليومي…';
     try {
       const current = await assistant.getQuotaStatus();
       if (current) applyQuotaStatus(current);
     } catch {
       quotaStatus = null;
       quotaUnavailable = true;
-      if (quotaDisplay) quotaDisplay.textContent = 'تعذر التحقق من الحصة؛ النص المحلي فقط عند توفر إجابة موثقة.';
+      if (quotaDisplay) quotaDisplay.textContent = 'تعذر التحقق من حد المرفقات؛ الأسئلة النصية تظل متاحة.';
       if (quotaNotice) {
         quotaNotice.hidden = false;
-        quotaNotice.textContent = 'تعذر التحقق من الحصة. سيبقى السؤال النصي داخل التطبيق، ولن تُرسل المرفقات أو الأسئلة إلى السحابة؛ ستظهر إجابة محلية موثقة فقط إن توفرت.';
+        quotaNotice.textContent = 'تعذر التحقق من حصة المرفقات؛ أُوقفت المرفقات مؤقتًا. الأسئلة النصية تظل متاحة وقد تُرسل إلى Pollinations عبر رابط الطلب.';
       }
       updateControls();
     }
@@ -494,7 +491,7 @@ export function initializeLegalAssistantUI({
         }
       }
       if (resultStatus === 'recognized' && recognized.trim()) {
-        input.value = recognized.trim().slice(0, MAX_QUESTION_LENGTH);
+        input.value = recognized.trim();
         if (status) status.textContent = '';
         updateControls();
         input.focus({preventScroll: true});
@@ -519,12 +516,12 @@ export function initializeLegalAssistantUI({
     event.preventDefault();
     if (sending || dictating || recordingPending || mediaRecorder?.state === 'recording') return;
     const question = input.value.trim();
-    if ((!question && !selectedAttachments.length) || [...question].length > MAX_QUESTION_LENGTH) return;
+    if (!question && !selectedAttachments.length) return;
     const usesMediaQuota = selectedAttachments.length > 0;
-    if ((usesMediaQuota && (quotaUnavailable || Number(quotaStatus?.mediaRemaining) <= 0)) || (!usesMediaQuota && Number.isFinite(Number(quotaStatus?.textRemaining)) && Number(quotaStatus.textRemaining) <= 0)) {
+    if (usesMediaQuota && (quotaUnavailable || Number(quotaStatus?.mediaRemaining) <= 0)) {
       if (quotaNotice) {
         quotaNotice.hidden = false;
-        quotaNotice.textContent = quotaUnavailable ? 'تعذر التحقق من الحصة. لن تُرسل المرفقات أو الأسئلة إلى السحابة؛ استخدم إجابة محلية موثقة إن توفرت.' : 'لقد استهلكت حصتك اليومية. يرجى المحاولة غداً.';
+        quotaNotice.textContent = quotaUnavailable ? 'تعذر التحقق من حصة المرفقات؛ أُوقفت المرفقات مؤقتًا. يمكنك متابعة الأسئلة النصية.' : 'بلغ حد المرفقات اليومي؛ يمكنك متابعة الأسئلة النصية.';
       }
       updateControls();
       return;
@@ -553,11 +550,11 @@ export function initializeLegalAssistantUI({
       if (requestId !== requestGeneration || requestDialogGeneration !== dialogGeneration || !dialog.open) return;
       if (result?.kind === 'cancelled') return;
       if (result?.quota) applyQuotaStatus(result.quota);
-      if (result?.quotaUnavailable) {
+      if (result?.quotaUnavailable && usesMediaQuota) {
         quotaStatus = null;
         quotaUnavailable = true;
-        if (quotaDisplay) quotaDisplay.textContent = 'تعذر التحقق من الحصة؛ النص المحلي فقط عند توفر إجابة موثقة.';
-        if (quotaNotice) { quotaNotice.hidden = false; quotaNotice.textContent = 'تعذر التحقق من الحصة. سيبقى السؤال النصي داخل التطبيق، ولن تُرسل المرفقات أو الأسئلة إلى السحابة؛ ستظهر إجابة محلية موثقة فقط إن توفرت.'; }
+        if (quotaDisplay) quotaDisplay.textContent = 'تعذر التحقق من حد المرفقات؛ الأسئلة النصية تظل متاحة.';
+        if (quotaNotice) { quotaNotice.hidden = false; quotaNotice.textContent = 'تعذر التحقق من حصة المرفقات؛ أُوقفت المرفقات مؤقتًا. يمكنك متابعة الأسئلة النصية.'; }
       }
       const answer = typeof result === 'string' ? result : String(result?.answer || REQUEST_ERROR_MESSAGE);
       appendMessage('assistant', answer, result?.sources);

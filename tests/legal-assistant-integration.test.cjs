@@ -18,6 +18,8 @@ test('assistant is a single cloud path shown on lessons, with typing and Android
   assert.match(app, /firebaseAIModelProvider|firebaseAppCheck:FirebaseAppCheck/u);
   assert.match(assistant, /analyzeMultimodalFiles/u);
   assert.match(assistant, /createFirebaseAIModelProvider/u);
+  assert.match(assistant, /POLLINATIONS_TEXT_ENDPOINT = 'https:\/\/text\.pollinations\.ai\/'/u);
+  assert.match(assistant, /method: 'GET'/u);
   assert.match(app, /officialSourceProvider:/u);
   assert.match(app, /getLessonContext:\(\)=>buildLegalAssistantLessonContext\(lessonModules,currentLessonId,currentLessonIndex\)/u);
   assert.match(context, /exampleAr: lesson\.example_ar/u);
@@ -31,8 +33,8 @@ test('assistant is a single cloud path shown on lessons, with typing and Android
   assert.doesNotMatch(html, /legalAssistantLocalMode|legalAssistantCloudConsent|legal-assistant-mode-switch/u);
   assert.doesNotMatch(html, /id="legalAssistantHistory"[^>]*>[\s\S]*?المساعد: مرحبًا/u);
   assert.match(assistant, /Firebase AI Logic — gemini-3\.8-flash/u);
-  assert.match(assistant, /legalAssistantWorkerEndpoint/u);
   assert.match(assistant, /credentials: 'omit'/u);
+  assert.doesNotMatch(assistant, /workerEndpoint|legalAssistantWorkerEndpoint|GROQ_API_KEY/u);
   assert.doesNotMatch(`${assistant}\n${app}`, /Authorization:\s*Bearer|GROQ_API_KEY|GEMINI_API_KEY/u);
 });
 
@@ -48,9 +50,10 @@ test('assistant shows only successfully retrieved official ACI article links and
   assert.match(assistant, /sourceRetrievalComplete:/u);
   assert.match(assistant, /sanitizeGeneratedAnswer/u);
   assert.match(systemPrompt, /لا تدّعِ إجراء بحث حي شامل على الويب/u);
-  assert.match(html, /عنوان Worker فارغ/u);
-  assert.match(html, /لا يوجد ضمان للمعالجة الأوروبية الحصرية/u);
-  assert.match(html, /ليس بحثًا شاملًا/u);
+  assert.match(html, /Pollinations\.ai Free API Classic/u);
+  assert.match(html, /لا تدخل بيانات شخصية أو حساسة/u);
+  assert.match(html, /لا ضمان للتوفر أو الدقة/u);
+  assert.match(html, /احتمال تخزين عام/u);
   assert.match(html, /Normattiva/u);
   assert.ok(html.indexOf('legal-assistant-privacy') < html.indexOf('<dialog id="legalAssistantDialog"'));
 });

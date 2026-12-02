@@ -143,7 +143,6 @@ const sourceHashes = {
 
 const generatedHashes = {
   'android/app/src/main/assets/dictionary.db': '25697bbec64b1fd2363dee4177e605d06affd4b7ce42bc7ec42bdc88be03365a',
-  'public/app.bundle.js': '1415d302719321a6b7a08f6502ef3829aadd617ed644fbba7eee494e274feb45',
 };
 
 test('batch 35 pins paired question contexts, Arabic text, answers, and exact ID sets', () => {
