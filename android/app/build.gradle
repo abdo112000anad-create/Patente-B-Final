@@ -3,6 +3,15 @@ def patenteDebugStorePassword = System.getenv('PATENTE_DEBUG_STORE_PASSWORD') ?:
 def patenteDebugKeyAlias = System.getenv('PATENTE_DEBUG_KEY_ALIAS') ?: project.findProperty('patenteDebugKeyAlias')?.toString() ?: 'androiddebugkey'
 def patenteDebugKeyPassword = System.getenv('PATENTE_DEBUG_KEY_PASSWORD') ?: project.findProperty('patenteDebugKeyPassword')?.toString() ?: patenteDebugStorePassword
 
+def patenteReleaseKeystorePath = System.getenv('PATENTE_RELEASE_KEYSTORE') ?: "${System.getProperty('user.home')}/.keys/patente-release.jks"
+def patenteReleaseStorePassword = System.getenv('PATENTE_RELEASE_STORE_PASSWORD')
+def patenteReleaseKeyPassword = System.getenv('PATENTE_RELEASE_KEY_PASSWORD')
+def patenteReleaseSigningReady = patenteReleaseStorePassword?.trim() && patenteReleaseKeyPassword?.trim() && new File(patenteReleaseKeystorePath).isFile()
+def patenteReleaseSigningRequested = System.getenv('PATENTE_RELEASE_STORE_PASSWORD') != null || System.getenv('PATENTE_RELEASE_KEY_PASSWORD') != null || System.getenv('PATENTE_RELEASE_KEYSTORE') != null
+if (patenteReleaseSigningRequested && !patenteReleaseSigningReady) {
+    throw new GradleException('Release signing configuration is incomplete or the configured keystore file is missing.')
+}
+
 apply plugin: 'com.android.application'
 
 android {
@@ -34,9 +43,20 @@ android {
                 keyPassword patenteDebugKeyPassword
             }
         }
+        if (patenteReleaseSigningReady) {
+            create('release') {
+                storeFile file(patenteReleaseKeystorePath)
+                storePassword patenteReleaseStorePassword
+                keyAlias 'patente-key'
+                keyPassword patenteReleaseKeyPassword
+            }
+        }
     }
     buildTypes {
         release {
+            if (patenteReleaseSigningReady) {
+                signingConfig signingConfigs.getByName('release')
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
@@ -56,8 +76,6 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     implementation 'org.jetbrains.kotlin:kotlin-stdlib:2.1.21'
-    implementation 'com.google.android.gms:play-services-ads:25.5.0'
-    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

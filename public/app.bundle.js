@@ -31,10 +31,10 @@
         }
       };
       getPlatformId = (win) => {
-        var _a12, _b;
+        var _a10, _b;
         if (win === null || win === void 0 ? void 0 : win.androidBridge) {
           return "android";
-        } else if ((_b = (_a12 = win === null || win === void 0 ? void 0 : win.webkit) === null || _a12 === void 0 ? void 0 : _a12.messageHandlers) === null || _b === void 0 ? void 0 : _b.bridge) {
+        } else if ((_b = (_a10 = win === null || win === void 0 ? void 0 : win.webkit) === null || _a10 === void 0 ? void 0 : _a10.messageHandlers) === null || _b === void 0 ? void 0 : _b.bridge) {
           return "ios";
         } else {
           return "web";
@@ -59,8 +59,8 @@
           return false;
         };
         const getPluginHeader = (pluginName) => {
-          var _a12;
-          return (_a12 = cap.PluginHeaders) === null || _a12 === void 0 ? void 0 : _a12.find((h) => h.name === pluginName);
+          var _a10;
+          return (_a10 = cap.PluginHeaders) === null || _a10 === void 0 ? void 0 : _a10.find((h) => h.name === pluginName);
         };
         const handleError = (err) => win.console.error(err);
         const registeredPlugins = /* @__PURE__ */ new Map();
@@ -82,7 +82,7 @@
             return jsImplementation;
           };
           const createPluginMethod = (impl, prop) => {
-            var _a12, _b;
+            var _a10, _b;
             if (pluginHeader) {
               const methodHeader = pluginHeader === null || pluginHeader === void 0 ? void 0 : pluginHeader.methods.find((m2) => prop === m2.name);
               if (methodHeader) {
@@ -92,7 +92,7 @@
                   return (options, callback) => cap.nativeCallback(pluginName, prop.toString(), options, callback);
                 }
               } else if (impl) {
-                return (_a12 = impl[prop]) === null || _a12 === void 0 ? void 0 : _a12.bind(impl);
+                return (_a10 = impl[prop]) === null || _a10 === void 0 ? void 0 : _a10.bind(impl);
               }
             } else if (impl) {
               return (_b = impl[prop]) === null || _b === void 0 ? void 0 : _b.bind(impl);
@@ -233,8 +233,8 @@
           listeners.forEach((listener) => listener(data));
         }
         hasListeners(eventName) {
-          var _a12;
-          return !!((_a12 = this.listeners[eventName]) === null || _a12 === void 0 ? void 0 : _a12.length);
+          var _a10;
+          return !!((_a10 = this.listeners[eventName]) === null || _a10 === void 0 ? void 0 : _a10.length);
         }
         registerWindowListener(windowEventName, pluginEventName) {
           this.windowListeners[pluginEventName] = {
@@ -704,11 +704,11 @@
           }
         }
         sendPending() {
-          var _a12;
+          var _a10;
           const toRemove = [];
           const now = (/* @__PURE__ */ new Date()).getTime();
           for (const notification of this.pending) {
-            if (((_a12 = notification.schedule) === null || _a12 === void 0 ? void 0 : _a12.at) && notification.schedule.at.getTime() <= now) {
+            if (((_a10 = notification.schedule) === null || _a10 === void 0 ? void 0 : _a10.at) && notification.schedule.at.getTime() <= now) {
               this.buildNotification(notification);
               toRemove.push(notification);
             }
@@ -716,8 +716,8 @@
           this.pending = this.pending.filter((notification) => !toRemove.find((n2) => n2 === notification));
         }
         sendNotification(notification) {
-          var _a12;
-          if ((_a12 = notification.schedule) === null || _a12 === void 0 ? void 0 : _a12.at) {
+          var _a10;
+          if ((_a10 = notification.schedule) === null || _a10 === void 0 ? void 0 : _a10.at) {
             const diff = notification.schedule.at.getTime() - (/* @__PURE__ */ new Date()).getTime();
             this.pending.push(notification);
             setTimeout(() => {
@@ -825,8 +825,8 @@
     !!(window["cordova"] || window["phonegap"] || window["PhoneGap"]) && /ios|iphone|ipod|ipad|android|blackberry|iemobile/i.test(getUA());
   }
   function isNode() {
-    var _a12;
-    const forceEnvironment = (_a12 = getDefaults()) == null ? void 0 : _a12.forceEnvironment;
+    var _a10;
+    const forceEnvironment = (_a10 = getDefaults()) == null ? void 0 : _a10.forceEnvironment;
     if (forceEnvironment === "node") {
       return true;
     } else if (forceEnvironment === "browser") {
@@ -888,8 +888,8 @@
           preExist = false;
         };
         request.onerror = () => {
-          var _a12;
-          reject(((_a12 = request.error) == null ? void 0 : _a12.message) || "");
+          var _a10;
+          reject(((_a10 = request.error) == null ? void 0 : _a10.message) || "");
         };
       } catch (error) {
         reject(error);
@@ -1327,8 +1327,8 @@
         }
       };
       getDefaultEmulatorHost = (productName) => {
-        var _a12, _b;
-        return (_b = (_a12 = getDefaults()) == null ? void 0 : _a12.emulatorHosts) == null ? void 0 : _b[productName];
+        var _a10, _b;
+        return (_b = (_a10 = getDefaults()) == null ? void 0 : _a10.emulatorHosts) == null ? void 0 : _b[productName];
       };
       getDefaultEmulatorHostnameAndPort = (productName) => {
         const host = getDefaultEmulatorHost(productName);
@@ -1347,12 +1347,12 @@
         }
       };
       getDefaultAppConfig = () => {
-        var _a12;
-        return (_a12 = getDefaults()) == null ? void 0 : _a12.config;
+        var _a10;
+        return (_a10 = getDefaults()) == null ? void 0 : _a10.config;
       };
       getExperimentalSetting = (name6) => {
-        var _a12;
-        return (_a12 = getDefaults()) == null ? void 0 : _a12[`_${name6}`];
+        var _a10;
+        return (_a10 = getDefaults()) == null ? void 0 : _a10[`_${name6}`];
       };
       Deferred = class {
         constructor() {
@@ -2949,12 +2949,12 @@
          * already logged, subsequent calls to this function in the same day will be ignored.
          */
         async triggerHeartbeat() {
-          var _a12, _b;
+          var _a10, _b;
           try {
             const platformLogger = this.container.getProvider("platform-logger").getImmediate();
             const agent = platformLogger.getPlatformInfoString();
             const date = getUTCDateString();
-            if (((_a12 = this._heartbeatsCache) == null ? void 0 : _a12.heartbeats) == null) {
+            if (((_a10 = this._heartbeatsCache) == null ? void 0 : _a10.heartbeats) == null) {
               this._heartbeatsCache = await this._heartbeatsCachePromise;
               if (((_b = this._heartbeatsCache) == null ? void 0 : _b.heartbeats) == null) {
                 return;
@@ -2982,12 +2982,12 @@
          * returns an empty string.
          */
         async getHeartbeatsHeader() {
-          var _a12;
+          var _a10;
           try {
             if (this._heartbeatsCache === null) {
               await this._heartbeatsCachePromise;
             }
-            if (((_a12 = this._heartbeatsCache) == null ? void 0 : _a12.heartbeats) == null || this._heartbeatsCache.heartbeats.length === 0) {
+            if (((_a10 = this._heartbeatsCache) == null ? void 0 : _a10.heartbeats) == null || this._heartbeatsCache.heartbeats.length === 0) {
               return "";
             }
             const date = getUTCDateString();
@@ -3125,9 +3125,9 @@
     });
   }
   function getRecaptcha(isEnterprise2 = false) {
-    var _a12;
+    var _a10;
     if (isEnterprise2) {
-      return (_a12 = self.grecaptcha) == null ? void 0 : _a12.enterprise;
+      return (_a10 = self.grecaptcha) == null ? void 0 : _a10.enterprise;
     }
     return self.grecaptcha;
   }
@@ -3252,9 +3252,9 @@
           resolve(event.target.result);
         };
         request.onerror = (event) => {
-          var _a12;
+          var _a10;
           reject(ERROR_FACTORY2.create("storage-open", {
-            originalErrorMessage: (_a12 = event.target.error) == null ? void 0 : _a12.message
+            originalErrorMessage: (_a10 = event.target.error) == null ? void 0 : _a10.message
           }));
         };
         request.onupgradeneeded = (event) => {
@@ -3299,9 +3299,9 @@
         resolve();
       };
       transaction.onerror = (event) => {
-        var _a12;
+        var _a10;
         reject(ERROR_FACTORY2.create("storage-set", {
-          originalErrorMessage: (_a12 = event.target.error) == null ? void 0 : _a12.message
+          originalErrorMessage: (_a10 = event.target.error) == null ? void 0 : _a10.message
         }));
       };
     });
@@ -3321,9 +3321,9 @@
         }
       };
       transaction.onerror = (event) => {
-        var _a12;
+        var _a10;
         reject(ERROR_FACTORY2.create("storage-get", {
-          originalErrorMessage: (_a12 = event.target.error) == null ? void 0 : _a12.message
+          originalErrorMessage: (_a10 = event.target.error) == null ? void 0 : _a10.message
         }));
       };
     });
@@ -3775,7 +3775,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     }
   }
   function initializeAppCheck(app = getApp(), options) {
-    var _a12;
+    var _a10;
     app = getModularInstance(app);
     const provider = _getProvider(app, "app-check");
     if (!getDebugState().initialized) {
@@ -3789,7 +3789,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     if (provider.isInitialized()) {
       const existingInstance = provider.getImmediate();
       const initialOptions = provider.getOptions();
-      if (initialOptions && !!initialOptions.isTokenAutoRefreshEnabled === !!options.isTokenAutoRefreshEnabled && ((_a12 = initialOptions.provider) == null ? void 0 : _a12.isEqual(options.provider))) {
+      if (initialOptions && !!initialOptions.isTokenAutoRefreshEnabled === !!options.isTokenAutoRefreshEnabled && ((_a10 = initialOptions.provider) == null ? void 0 : _a10.isEqual(options.provider))) {
         return existingInstance;
       } else {
         throw ERROR_FACTORY2.create("already-initialized", {
@@ -4079,7 +4079,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
          * @internal
          */
         async getToken(isLimitedUse = false) {
-          var _a12, _b, _c;
+          var _a10, _b, _c;
           throwIfThrottled(this._throttleData);
           const attestedClaimsToken = await getToken$1(this._app).catch((_e) => {
             throw ERROR_FACTORY2.create(
@@ -4087,7 +4087,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
               /* AppCheckError.RECAPTCHA_ERROR */
             );
           });
-          if (!((_a12 = getStateReference(this._app).reCAPTCHAState) == null ? void 0 : _a12.succeeded)) {
+          if (!((_a10 = getStateReference(this._app).reCAPTCHAState) == null ? void 0 : _a10.succeeded)) {
             throw ERROR_FACTORY2.create(
               "recaptcha-error"
               /* AppCheckError.RECAPTCHA_ERROR */
@@ -4148,7 +4148,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
          * @internal
          */
         async getToken(isLimitedUse = false) {
-          var _a12, _b, _c;
+          var _a10, _b, _c;
           throwIfThrottled(this._throttleData);
           const attestedClaimsToken = await getToken$1(this._app).catch((_e) => {
             throw ERROR_FACTORY2.create(
@@ -4156,7 +4156,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
               /* AppCheckError.RECAPTCHA_ERROR */
             );
           });
-          if (!((_a12 = getStateReference(this._app).reCAPTCHAState) == null ? void 0 : _a12.succeeded)) {
+          if (!((_a10 = getStateReference(this._app).reCAPTCHAState) == null ? void 0 : _a10.succeeded)) {
             throw ERROR_FACTORY2.create(
               "recaptcha-error"
               /* AppCheckError.RECAPTCHA_ERROR */
@@ -4853,15 +4853,15 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     }
   }
   function _getCurrentUrl() {
-    var _a12;
-    return typeof self !== "undefined" && ((_a12 = self.location) == null ? void 0 : _a12.href) || "";
+    var _a10;
+    return typeof self !== "undefined" && ((_a10 = self.location) == null ? void 0 : _a10.href) || "";
   }
   function _isHttpOrHttps() {
     return _getCurrentScheme() === "http:" || _getCurrentScheme() === "https:";
   }
   function _getCurrentScheme() {
-    var _a12;
-    return typeof self !== "undefined" && ((_a12 = self.location) == null ? void 0 : _a12.protocol) || null;
+    var _a10;
+    return typeof self !== "undefined" && ((_a10 = self.location) == null ? void 0 : _a10.protocol) || null;
   }
   function _isOnline() {
     if (typeof navigator !== "undefined" && navigator && "onLine" in navigator && typeof navigator.onLine === "boolean" && // Apply only for traditional web apps and Chrome extensions.
@@ -5157,7 +5157,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return code === `auth/${"user-disabled"}` || code === `auth/${"user-token-expired"}`;
   }
   async function _reloadWithoutSaving(user) {
-    var _a12;
+    var _a10;
     const auth = user.auth;
     const idToken = await user.getIdToken();
     const response = await _logoutIfInvalidated(user, getAccountInfo(auth, { idToken }));
@@ -5169,7 +5169,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     );
     const coreAccount = response.users[0];
     user._notifyReloadListener(coreAccount);
-    const newProviderData = ((_a12 = coreAccount.providerUserInfo) == null ? void 0 : _a12.length) ? extractProviderData(coreAccount.providerUserInfo) : [];
+    const newProviderData = ((_a10 = coreAccount.providerUserInfo) == null ? void 0 : _a10.length) ? extractProviderData(coreAccount.providerUserInfo) : [];
     const providerData = mergeProviderData(user.providerData, newProviderData);
     const oldIsAnonymous = user.isAnonymous;
     const newIsAnonymous = !(user.email && coreAccount.passwordHash) && !(providerData == null ? void 0 : providerData.length);
@@ -5318,8 +5318,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return /iphone|ipad|ipod/i.test(ua2) || /macintosh/i.test(ua2) && /mobile/i.test(ua2);
   }
   function _isIOSStandalone(ua2 = getUA()) {
-    var _a12;
-    return _isIOS(ua2) && !!((_a12 = window.navigator) == null ? void 0 : _a12.standalone);
+    var _a10;
+    return _isIOS(ua2) && !!((_a10 = window.navigator) == null ? void 0 : _a10.standalone);
   }
   function _isIE10() {
     return isIE() && document.documentMode === 10;
@@ -5431,9 +5431,9 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return newRequest;
   }
   async function handleRecaptchaFlow(authInstance, request, actionName, actionMethod, recaptchaAuthProvider) {
-    var _a12, _b;
+    var _a10, _b;
     if (recaptchaAuthProvider === "EMAIL_PASSWORD_PROVIDER") {
-      if ((_a12 = authInstance._getRecaptchaConfig()) == null ? void 0 : _a12.isProviderEnabled("EMAIL_PASSWORD_PROVIDER")) {
+      if ((_a10 = authInstance._getRecaptchaConfig()) == null ? void 0 : _a10.isProviderEnabled("EMAIL_PASSWORD_PROVIDER")) {
         const requestWithRecaptcha = await injectRecaptchaFields(
           authInstance,
           request,
@@ -5463,8 +5463,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
       if ((_b = authInstance._getRecaptchaConfig()) == null ? void 0 : _b.isProviderEnabled("PHONE_PROVIDER")) {
         const requestWithRecaptcha = await injectRecaptchaFields(authInstance, request, actionName);
         return actionMethod(authInstance, requestWithRecaptcha).catch(async (error) => {
-          var _a13;
-          if (((_a13 = authInstance._getRecaptchaConfig()) == null ? void 0 : _a13.getProviderEnforcementState("PHONE_PROVIDER")) === "AUDIT") {
+          var _a11;
+          if (((_a11 = authInstance._getRecaptchaConfig()) == null ? void 0 : _a11.getProviderEnforcementState("PHONE_PROVIDER")) === "AUDIT") {
             if (error.code === `auth/${"missing-recaptcha-token"}` || error.code === `auth/${"invalid-app-credential"}`) {
               console.log(`Failed to verify with reCAPTCHA Enterprise. Automatically triggering the reCAPTCHA v2 flow to complete the ${actionName} flow.`);
               const requestWithRecaptchaFields = await injectRecaptchaFields(
@@ -5743,13 +5743,13 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return null;
   }
   async function signInAnonymously(auth) {
-    var _a12;
+    var _a10;
     if (_isFirebaseServerApp(auth.app)) {
       return Promise.reject(_serverAppCurrentUserOperationNotSupportedError(auth));
     }
     const authInternal = _castAuth(auth);
     await authInternal._initializationPromise;
-    if ((_a12 = authInternal.currentUser) == null ? void 0 : _a12.isAnonymous) {
+    if ((_a10 = authInternal.currentUser) == null ? void 0 : _a10.isAnonymous) {
       return new UserCredentialImpl({
         user: authInternal.currentUser,
         providerId: null,
@@ -5884,9 +5884,9 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return cred;
   }
   function _setActionCodeSettingsOnRequest(auth, request, actionCodeSettings) {
-    var _a12;
+    var _a10;
     _assert(
-      ((_a12 = actionCodeSettings.url) == null ? void 0 : _a12.length) > 0,
+      ((_a10 = actionCodeSettings.url) == null ? void 0 : _a10.length) > 0,
       auth,
       "invalid-continue-uri"
       /* AuthErrorCode.INVALID_CONTINUE_URI */
@@ -6213,7 +6213,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     );
   }
   function _fromIdTokenResponse(idTokenResponse) {
-    var _a12, _b;
+    var _a10, _b;
     if (!idTokenResponse) {
       return null;
     }
@@ -6221,7 +6221,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     const profile = idTokenResponse.rawUserInfo ? JSON.parse(idTokenResponse.rawUserInfo) : {};
     const isNewUser = idTokenResponse.isNewUser || idTokenResponse.kind === "identitytoolkit#SignupNewUserResponse";
     if (!providerId && (idTokenResponse == null ? void 0 : idTokenResponse.idToken)) {
-      const signInProvider = (_b = (_a12 = _parseToken(idTokenResponse.idToken)) == null ? void 0 : _a12.firebase) == null ? void 0 : _b["sign_in_provider"];
+      const signInProvider = (_b = (_a10 = _parseToken(idTokenResponse.idToken)) == null ? void 0 : _a10.firebase) == null ? void 0 : _b["sign_in_provider"];
       if (signInProvider) {
         const filteredProviderId = signInProvider !== "anonymous" && signInProvider !== "custom" ? signInProvider : null;
         return new GenericAdditionalUserInfo(isNewUser, filteredProviderId);
@@ -6293,7 +6293,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return getModularInstance(user).delete();
   }
   function getMultiFactorResolver(auth, error) {
-    var _a12;
+    var _a10;
     const authModular = getModularInstance(auth);
     const errorInternal = error;
     _assert(
@@ -6303,7 +6303,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
       /* AuthErrorCode.ARGUMENT_ERROR */
     );
     _assert(
-      (_a12 = errorInternal.customData._serverResponse) == null ? void 0 : _a12.mfaPendingCredential,
+      (_a10 = errorInternal.customData._serverResponse) == null ? void 0 : _a10.mfaPendingCredential,
       authModular,
       "argument-error"
       /* AuthErrorCode.ARGUMENT_ERROR */
@@ -6333,10 +6333,10 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return multiFactorUserCache.get(userModular);
   }
   function getDocumentCookie(name6) {
-    var _a12;
+    var _a10;
     const escapedName = name6.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
     const matcher = RegExp(`${escapedName}=([^;]+)`);
-    return ((_a12 = document.cookie.match(matcher)) == null ? void 0 : _a12[1]) ?? null;
+    return ((_a10 = document.cookie.match(matcher)) == null ? void 0 : _a10[1]) ?? null;
   }
   function getCookieName(key) {
     const isDevMode = window.location.protocol === "http:";
@@ -6386,8 +6386,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     }
   }
   function _getServiceWorkerController() {
-    var _a12;
-    return ((_a12 = navigator == null ? void 0 : navigator.serviceWorker) == null ? void 0 : _a12.controller) || null;
+    var _a10;
+    return ((_a10 = navigator == null ? void 0 : navigator.serviceWorker) == null ? void 0 : _a10.controller) || null;
   }
   function _getWorkerGlobalScope() {
     return _isWorker() ? self : null;
@@ -6497,7 +6497,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return new ConfirmationResultImpl(verificationId, (cred) => reauthenticateWithCredential(userInternal, cred));
   }
   async function _verifyPhoneNumber(auth, options, verifier) {
-    var _a12;
+    var _a10;
     if (!auth._getRecaptchaConfig()) {
       try {
         await _initializeRecaptchaConfig(auth);
@@ -6563,7 +6563,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
             "internal-error"
             /* AuthErrorCode.INTERNAL_ERROR */
           );
-          const mfaEnrollmentId = ((_a12 = phoneInfoOptions.multiFactorHint) == null ? void 0 : _a12.uid) || phoneInfoOptions.multiFactorUid;
+          const mfaEnrollmentId = ((_a10 = phoneInfoOptions.multiFactorHint) == null ? void 0 : _a10.uid) || phoneInfoOptions.multiFactorUid;
           _assert(
             mfaEnrollmentId,
             auth,
@@ -6937,7 +6937,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
   }
   function loadGapi(auth) {
     return new Promise((resolve, reject) => {
-      var _a12, _b, _c;
+      var _a10, _b, _c;
       function loadGapiIframe() {
         resetUnloadedGapiModules();
         gapi.load("gapi.iframes", {
@@ -6955,7 +6955,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           timeout: NETWORK_TIMEOUT.get()
         });
       }
-      if ((_b = (_a12 = _window().gapi) == null ? void 0 : _a12.iframes) == null ? void 0 : _b.Iframe) {
+      if ((_b = (_a10 = _window().gapi) == null ? void 0 : _a10.iframes) == null ? void 0 : _b.Iframe) {
         resolve(gapi.iframes.getContext());
       } else if (!!((_c = _window().gapi) == null ? void 0 : _c.load)) {
         loadGapiIframe();
@@ -7245,8 +7245,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return auth;
   }
   function getScriptParentElement() {
-    var _a12;
-    return ((_a12 = document.getElementsByTagName("head")) == null ? void 0 : _a12[0]) ?? document;
+    var _a10;
+    return ((_a10 = document.getElementsByTagName("head")) == null ? void 0 : _a10[0]) ?? document;
   }
   var FactorId, ProviderId, SignInMethod, OperationType, ActionCodeOperation, debugErrorMap, prodErrorMap, _DEFAULT_AUTH_ERROR_FACTORY, AUTH_ERROR_CODES_MAP_DO_NOT_USE_INTERNALLY, logClient, Delay, FetchProvider, SERVER_ERROR_MAP, CookieAuthProxiedEndpoints, DEFAULT_API_TIMEOUT_MS, NetworkTimeout, RecaptchaConfig, ProactiveRefresh, UserMetadata, StsTokenManager, UserImpl, instanceCache, InMemoryPersistence, inMemoryPersistence, PersistenceUserManager, AuthMiddlewareQueue, MINIMUM_MIN_PASSWORD_LENGTH, PasswordPolicyImpl, AuthImpl, Subscription, externalJSProvider, _SOLVE_TIME_MS, _EXPIRATION_TIME_MS, _WIDGET_ID_START, MockReCaptcha, MockGreCAPTCHATopLevel, MockGreCAPTCHA, MockWidget, RECAPTCHA_ENTERPRISE_VERIFIER_TYPE, FAKE_TOKEN, RECAPTCHA_ENTERPRISE_ONLOAD_CALLBACK_NAME, RecaptchaEnterpriseVerifier, AuthCredential, EmailAuthCredential, IDP_REQUEST_URI$1, OAuthCredential, VERIFY_PHONE_NUMBER_FOR_EXISTING_ERROR_MAP_, PhoneAuthCredential, ActionCodeURL, EmailAuthProvider, FederatedAuthProvider, BaseOAuthProvider, OAuthProvider, FacebookAuthProvider, GoogleAuthProvider, GithubAuthProvider, IDP_REQUEST_URI, SAMLAuthCredential, SAML_PROVIDER_PREFIX, SAMLAuthProvider, TwitterAuthProvider, UserCredentialImpl, MultiFactorError, MultiFactorInfoImpl, PhoneMultiFactorInfoImpl, TotpMultiFactorInfoImpl, GenericAdditionalUserInfo, FederatedAdditionalUserInfoWithUsername, FacebookAdditionalUserInfo, GithubAdditionalUserInfo, GoogleAdditionalUserInfo, TwitterAdditionalUserInfo, MultiFactorSessionImpl, MultiFactorResolverImpl, MultiFactorUserImpl, multiFactorUserCache, STORAGE_AVAILABLE_KEY, BrowserPersistenceClass, _POLLING_INTERVAL_MS$1, IE10_LOCAL_STORAGE_SYNC_DELAY, BrowserLocalPersistence, browserLocalPersistence, POLLING_INTERVAL_MS, CookiePersistence, browserCookiePersistence, BrowserSessionPersistence, browserSessionPersistence, Receiver, Sender, DB_NAME3, DB_VERSION3, DB_OBJECTSTORE_NAME, DB_DATA_KEYPATH, DBPromise, _POLLING_INTERVAL_MS, _TRANSACTION_RETRY_COUNT, IndexedDBLocalPersistence, indexedDBLocalPersistence, _JSLOAD_CALLBACK, NETWORK_TIMEOUT_DELAY, ReCaptchaLoaderImpl, MockReCaptchaLoaderImpl, RECAPTCHA_VERIFIER_TYPE, DEFAULT_PARAMS, RecaptchaVerifier, ConfirmationResultImpl, PhoneAuthProvider, IdpCredential, AbstractPopupRedirectOperation, _POLL_WINDOW_CLOSE_TIMEOUT, PopupOperation, PENDING_REDIRECT_KEY, redirectOutcomeMap, RedirectAction, EVENT_DUPLICATION_CACHE_DURATION_MS, AuthEventManager, IP_ADDRESS_REGEX, HTTP_REGEX, NETWORK_TIMEOUT, cachedGApiLoader, PING_TIMEOUT, IFRAME_PATH, EMULATED_IFRAME_PATH, IFRAME_ATTRIBUTES, EID_FROM_APIHOST, BASE_POPUP_OPTIONS, DEFAULT_WIDTH, DEFAULT_HEIGHT, TARGET_BLANK, FIREFOX_EMPTY_URL, AuthPopup, WIDGET_PATH, EMULATOR_WIDGET_PATH, FIREBASE_APP_CHECK_FRAGMENT_ID, WEB_STORAGE_SUPPORT_KEY, BrowserPopupRedirectResolver, browserPopupRedirectResolver, MultiFactorAssertionImpl, PhoneMultiFactorAssertionImpl, PhoneMultiFactorGenerator, TotpMultiFactorGenerator, TotpMultiFactorAssertionImpl, TotpSecret, name4, version4, AuthInterop, DEFAULT_ID_TOKEN_MAX_AGE, authIdTokenMaxAge, lastPostedIdToken, mintCookieFactory;
   var init_index_4NFEPWkC = __esm({
@@ -8444,7 +8444,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
       MINIMUM_MIN_PASSWORD_LENGTH = 6;
       PasswordPolicyImpl = class {
         constructor(response) {
-          var _a12;
+          var _a10;
           const responseOptions = response.customStrengthOptions;
           this.customStrengthOptions = {};
           this.customStrengthOptions.minPasswordLength = responseOptions.minPasswordLength ?? MINIMUM_MIN_PASSWORD_LENGTH;
@@ -8467,7 +8467,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           if (this.enforcementState === "ENFORCEMENT_STATE_UNSPECIFIED") {
             this.enforcementState = "OFF";
           }
-          this.allowedNonAlphanumericCharacters = ((_a12 = response.allowedNonAlphanumericCharacters) == null ? void 0 : _a12.join("")) ?? "";
+          this.allowedNonAlphanumericCharacters = ((_a10 = response.allowedNonAlphanumericCharacters) == null ? void 0 : _a10.join("")) ?? "";
           this.forceUpgradeOnSignin = response.forceUpgradeOnSignin ?? false;
           this.schemaVersion = response.schemaVersion;
         }
@@ -8602,7 +8602,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
             this._popupRedirectResolver = _getInstance(popupRedirectResolver);
           }
           this._initializationPromise = this.queue(async () => {
-            var _a12, _b, _c;
+            var _a10, _b, _c;
             if (this._deleted) {
               return;
             }
@@ -8612,7 +8612,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
               _logWarn(`Failed to initialize persistence: ${e2}`);
               this.persistenceManager = await PersistenceUserManager.create(this, []);
             } finally {
-              (_a12 = this._resolvePersistenceManagerAvailable) == null ? void 0 : _a12.call(this);
+              (_a10 = this._resolvePersistenceManagerAvailable) == null ? void 0 : _a10.call(this);
             }
             if (this._deleted) {
               return;
@@ -8671,7 +8671,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           }
         }
         async initializeCurrentUser(popupRedirectResolver) {
-          var _a12;
+          var _a10;
           if (_isFirebaseServerApp(this.app)) {
             const idToken = this.app.settings.authIdToken;
             if (idToken) {
@@ -8687,7 +8687,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           let needsTocheckMiddleware = false;
           if (popupRedirectResolver && this.config.authDomain) {
             await this.getOrInitRedirectPersistenceManager();
-            const redirectUserEventId = (_a12 = this.redirectUser) == null ? void 0 : _a12._redirectEventId;
+            const redirectUserEventId = (_a10 = this.redirectUser) == null ? void 0 : _a10._redirectEventId;
             const storedUserEventId = futureCurrentUser == null ? void 0 : futureCurrentUser._redirectEventId;
             const result = await this.tryRedirectSignIn(popupRedirectResolver);
             if ((!redirectUserEventId || redirectUserEventId === storedUserEventId) && (result == null ? void 0 : result.user)) {
@@ -8889,12 +8889,12 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           }
         }
         toJSON() {
-          var _a12;
+          var _a10;
           return {
             apiKey: this.config.apiKey,
             authDomain: this.config.authDomain,
             appName: this.name,
-            currentUser: (_a12 = this._currentUser) == null ? void 0 : _a12.toJSON()
+            currentUser: (_a10 = this._currentUser) == null ? void 0 : _a10.toJSON()
           };
         }
         async _setRedirectUser(user, popupRedirectResolver) {
@@ -8921,12 +8921,12 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           return this.redirectPersistenceManager;
         }
         async _redirectUserForId(id) {
-          var _a12, _b;
+          var _a10, _b;
           if (this._isInitialized) {
             await this.queue(async () => {
             });
           }
-          if (((_a12 = this._currentUser) == null ? void 0 : _a12._redirectEventId) === id) {
+          if (((_a10 = this._currentUser) == null ? void 0 : _a10._redirectEventId) === id) {
             return this._currentUser;
           }
           if (((_b = this.redirectUser) == null ? void 0 : _b._redirectEventId) === id) {
@@ -8965,12 +8965,12 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           return this.currentUser;
         }
         notifyAuthListeners() {
-          var _a12;
+          var _a10;
           if (!this._isInitialized) {
             return;
           }
           this.idTokenSubscription.next(this.currentUser);
-          const currentUid = ((_a12 = this.currentUser) == null ? void 0 : _a12.uid) ?? null;
+          const currentUid = ((_a10 = this.currentUser) == null ? void 0 : _a10.uid) ?? null;
           if (this.lastNotifiedUid !== currentUid) {
             this.lastNotifiedUid = currentUid;
             this.authStateSubscription.next(this.currentUser);
@@ -9074,7 +9074,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           return this.frameworks;
         }
         async _getAdditionalHeaders() {
-          var _a12;
+          var _a10;
           const headers = {
             [
               "X-Client-Version"
@@ -9087,9 +9087,9 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
               /* HttpHeader.X_FIREBASE_GMPID */
             ] = this.app.options.appId;
           }
-          const heartbeatsHeader = await ((_a12 = this.heartbeatServiceProvider.getImmediate({
+          const heartbeatsHeader = await ((_a10 = this.heartbeatServiceProvider.getImmediate({
             optional: true
-          })) == null ? void 0 : _a12.getHeartbeatsHeader());
+          })) == null ? void 0 : _a10.getHeartbeatsHeader());
           if (heartbeatsHeader) {
             headers[
               "X-Firebase-Client"
@@ -9106,11 +9106,11 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           return headers;
         }
         async _getAppCheckToken() {
-          var _a12;
+          var _a10;
           if (_isFirebaseServerApp(this.app) && this.app.settings.appCheckToken) {
             return this.app.settings.appCheckToken;
           }
-          const appCheckTokenResult = await ((_a12 = this.appCheckServiceProvider.getImmediate({ optional: true })) == null ? void 0 : _a12.getToken());
+          const appCheckTokenResult = await ((_a10 = this.appCheckServiceProvider.getImmediate({ optional: true })) == null ? void 0 : _a10.getToken());
           if (appCheckTokenResult == null ? void 0 : appCheckTokenResult.error) {
             _logWarn(`Error while retrieving App Check token: ${appCheckTokenResult.error}`);
           }
@@ -9157,20 +9157,20 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           return id;
         }
         reset(optWidgetId) {
-          var _a12;
+          var _a10;
           const id = optWidgetId || _WIDGET_ID_START;
-          void ((_a12 = this._widgets.get(id)) == null ? void 0 : _a12.delete());
+          void ((_a10 = this._widgets.get(id)) == null ? void 0 : _a10.delete());
           this._widgets.delete(id);
         }
         getResponse(optWidgetId) {
-          var _a12;
+          var _a10;
           const id = optWidgetId || _WIDGET_ID_START;
-          return ((_a12 = this._widgets.get(id)) == null ? void 0 : _a12.getResponse()) || "";
+          return ((_a10 = this._widgets.get(id)) == null ? void 0 : _a10.getResponse()) || "";
         }
         async execute(optWidgetId) {
-          var _a12;
+          var _a10;
           const id = optWidgetId || _WIDGET_ID_START;
-          void ((_a12 = this._widgets.get(id)) == null ? void 0 : _a12.execute());
+          void ((_a10 = this._widgets.get(id)) == null ? void 0 : _a10.execute());
           return "";
         }
       };
@@ -9352,12 +9352,12 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
                 }
                 _RecaptchaEnterpriseVerifier.scriptInjectionDeferred = new Deferred();
                 window[RECAPTCHA_ENTERPRISE_ONLOAD_CALLBACK_NAME] = () => {
-                  var _a12;
-                  (_a12 = _RecaptchaEnterpriseVerifier.scriptInjectionDeferred) == null ? void 0 : _a12.resolve();
+                  var _a10;
+                  (_a10 = _RecaptchaEnterpriseVerifier.scriptInjectionDeferred) == null ? void 0 : _a10.resolve();
                 };
                 _loadJS(url).then(() => {
-                  var _a12;
-                  return (_a12 = _RecaptchaEnterpriseVerifier.scriptInjectionDeferred) == null ? void 0 : _a12.promise;
+                  var _a10;
+                  return (_a10 = _RecaptchaEnterpriseVerifier.scriptInjectionDeferred) == null ? void 0 : _a10.promise;
                 }).then(() => {
                   retrieveRecaptchaToken(siteKey, resolve, reject);
                 }).catch((error) => {
@@ -10495,9 +10495,9 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           };
         }
         static fromJSON(obj) {
-          var _a12, _b;
+          var _a10, _b;
           if (obj == null ? void 0 : obj.multiFactorSession) {
-            if ((_a12 = obj.multiFactorSession) == null ? void 0 : _a12.pendingCredential) {
+            if ((_a10 = obj.multiFactorSession) == null ? void 0 : _a10.pendingCredential) {
               return _MultiFactorSessionImpl._fromMfaPendingCredential(obj.multiFactorSession.pendingCredential);
             } else if ((_b = obj.multiFactorSession) == null ? void 0 : _b.idToken) {
               return _MultiFactorSessionImpl._fromIdtoken(obj.multiFactorSession.idToken);
@@ -11205,7 +11205,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
          * may not resolve.
          */
         async initializeSender() {
-          var _a12, _b;
+          var _a10, _b;
           this.activeServiceWorker = await _getActiveServiceWorker();
           if (!this.activeServiceWorker) {
             return;
@@ -11220,7 +11220,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           if (!results) {
             return;
           }
-          if (((_a12 = results[0]) == null ? void 0 : _a12.fulfilled) && ((_b = results[0]) == null ? void 0 : _b.value.includes("keyChanged"))) {
+          if (((_a10 = results[0]) == null ? void 0 : _a10.fulfilled) && ((_b = results[0]) == null ? void 0 : _b.value.includes("keyChanged"))) {
             this.serviceWorkerReceiverAvailable = true;
           }
         }
@@ -11381,10 +11381,10 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
       NETWORK_TIMEOUT_DELAY = new Delay(3e4, 6e4);
       ReCaptchaLoaderImpl = class {
         constructor() {
-          var _a12;
+          var _a10;
           this.hostLanguage = "";
           this.counter = 0;
-          this.librarySeparatelyLoaded = !!((_a12 = _window().grecaptcha) == null ? void 0 : _a12.render);
+          this.librarySeparatelyLoaded = !!((_a10 = _window().grecaptcha) == null ? void 0 : _a10.render);
         }
         load(auth, hl = "") {
           _assert(
@@ -11444,8 +11444,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           this.counter--;
         }
         shouldResolveImmediately(hl) {
-          var _a12;
-          return !!((_a12 = _window().grecaptcha) == null ? void 0 : _a12.render) && (hl === this.hostLanguage || this.counter > 0 || this.librarySeparatelyLoaded);
+          var _a10;
+          return !!((_a10 = _window().grecaptcha) == null ? void 0 : _a10.render) && (hl === this.hostLanguage || this.counter > 0 || this.librarySeparatelyLoaded);
         }
       };
       MockReCaptchaLoaderImpl = class {
@@ -11965,8 +11965,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           this.pollUserCancellation();
         }
         get eventId() {
-          var _a12;
-          return ((_a12 = this.authWindow) == null ? void 0 : _a12.associatedEvent) || null;
+          var _a10;
+          return ((_a10 = this.authWindow) == null ? void 0 : _a10.associatedEvent) || null;
         }
         cancel() {
           this.reject(_createError(
@@ -11988,8 +11988,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
         }
         pollUserCancellation() {
           const poll = () => {
-            var _a12, _b;
-            if ((_b = (_a12 = this.authWindow) == null ? void 0 : _a12.window) == null ? void 0 : _b.closed) {
+            var _a10, _b;
+            if ((_b = (_a10 = this.authWindow) == null ? void 0 : _a10.window) == null ? void 0 : _b.closed) {
               this.pollId = window.setTimeout(
                 () => {
                   this.pollId = null;
@@ -12110,9 +12110,9 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           return handled;
         }
         sendToConsumer(event, consumer) {
-          var _a12;
+          var _a10;
           if (event.error && !isNullRedirectEvent(event)) {
-            const code = ((_a12 = event.error.code) == null ? void 0 : _a12.split("auth/")[1]) || "internal-error";
+            const code = ((_a10 = event.error.code) == null ? void 0 : _a10.split("auth/")[1]) || "internal-error";
             consumer.onError(_createError(this.auth, code));
           } else {
             consumer.onAuthEvent(event);
@@ -12198,8 +12198,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
         // Wrapping in async even though we don't await anywhere in order
         // to make sure errors are raised as promise rejections
         async _openPopup(auth, provider, authType, eventId) {
-          var _a12;
-          debugAssert((_a12 = this.eventManagers[auth._key()]) == null ? void 0 : _a12.manager, "_initialize() not called before _openPopup()");
+          var _a10;
+          debugAssert((_a10 = this.eventManagers[auth._key()]) == null ? void 0 : _a10.manager, "_initialize() not called before _openPopup()");
           const url = await _getRedirectUrl(auth, provider, authType, _getCurrentUrl(), eventId);
           return _open(auth, url, _generateEventId());
         }
@@ -12251,8 +12251,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
         _isIframeWebStorageSupported(auth, cb) {
           const iframe = this.iframes[auth._key()];
           iframe.send(WEB_STORAGE_SUPPORT_KEY, { type: WEB_STORAGE_SUPPORT_KEY }, (result) => {
-            var _a12;
-            const isSupported = (_a12 = result == null ? void 0 : result[0]) == null ? void 0 : _a12[WEB_STORAGE_SUPPORT_KEY];
+            var _a10;
+            const isSupported = (_a10 = result == null ? void 0 : result[0]) == null ? void 0 : _a10[WEB_STORAGE_SUPPORT_KEY];
             if (isSupported !== void 0) {
               cb(!!isSupported);
             }
@@ -12372,10 +12372,10 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
          * @returns A promise to {@link TotpSecret}.
          */
         static async generateSecret(session) {
-          var _a12;
+          var _a10;
           const mfaSession = session;
           _assert(
-            typeof ((_a12 = mfaSession.user) == null ? void 0 : _a12.auth) !== "undefined",
+            typeof ((_a10 = mfaSession.user) == null ? void 0 : _a10.auth) !== "undefined",
             "internal-error"
             /* AuthErrorCode.INTERNAL_ERROR */
           );
@@ -12465,14 +12465,14 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
          * @returns A QR code URL string.
          */
         generateQrCodeUrl(accountName, issuer) {
-          var _a12;
+          var _a10;
           let useDefaults = false;
           if (_isEmptyString(accountName) || _isEmptyString(issuer)) {
             useDefaults = true;
           }
           if (useDefaults) {
             if (_isEmptyString(accountName)) {
-              accountName = ((_a12 = this.auth.currentUser) == null ? void 0 : _a12.email) || "unknownuser";
+              accountName = ((_a10 = this.auth.currentUser) == null ? void 0 : _a10.email) || "unknownuser";
             }
             if (_isEmptyString(issuer)) {
               issuer = this.auth.name;
@@ -12489,9 +12489,9 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           this.internalListeners = /* @__PURE__ */ new Map();
         }
         getUid() {
-          var _a12;
+          var _a10;
           this.assertAuthConfigured();
-          return ((_a12 = this.auth.currentUser) == null ? void 0 : _a12.uid) || null;
+          return ((_a10 = this.auth.currentUser) == null ? void 0 : _a10.uid) || null;
         }
         async getToken(forceRefresh) {
           this.assertAuthConfigured();
@@ -22072,8 +22072,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return "string" == typeof e2 ? ByteString.fromBase64String(e2) : ByteString.fromUint8Array(e2);
   }
   function __PRIVATE_isServerTimestamp(e2) {
-    var _a12, _b;
-    const t2 = (_b = (((_a12 = e2 == null ? void 0 : e2.mapValue) == null ? void 0 : _a12.fields) || {})[Ue]) == null ? void 0 : _b.stringValue;
+    var _a10, _b;
+    const t2 = (_b = (((_a10 = e2 == null ? void 0 : e2.mapValue) == null ? void 0 : _a10.fields) || {})[Ue]) == null ? void 0 : _b.stringValue;
     return t2 === Be;
   }
   function __PRIVATE_getPreviousValue(e2) {
@@ -22215,8 +22215,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
         return __PRIVATE_compareArrays(e2.arrayValue, t2.arrayValue);
       case 10:
         return (function __PRIVATE_compareVectors(e3, t3) {
-          var _a12, _b, _c, _d;
-          const n3 = e3.fields || {}, r3 = t3.fields || {}, i2 = (_a12 = n3[je]) == null ? void 0 : _a12.arrayValue, s2 = (_b = r3[je]) == null ? void 0 : _b.arrayValue, _ = __PRIVATE_primitiveComparator(((_c = i2 == null ? void 0 : i2.values) == null ? void 0 : _c.length) || 0, ((_d = s2 == null ? void 0 : s2.values) == null ? void 0 : _d.length) || 0);
+          var _a10, _b, _c, _d;
+          const n3 = e3.fields || {}, r3 = t3.fields || {}, i2 = (_a10 = n3[je]) == null ? void 0 : _a10.arrayValue, s2 = (_b = r3[je]) == null ? void 0 : _b.arrayValue, _ = __PRIVATE_primitiveComparator(((_c = i2 == null ? void 0 : i2.values) == null ? void 0 : _c.length) || 0, ((_d = s2 == null ? void 0 : s2.values) == null ? void 0 : _d.length) || 0);
           if (0 !== _) return _;
           return __PRIVATE_compareArrays(i2, s2);
         })(e2.mapValue, t2.mapValue);
@@ -22344,13 +22344,13 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return !!e2 && "mapValue" in e2;
   }
   function __PRIVATE_isVectorValue(e2) {
-    var _a12, _b;
-    const t2 = (_b = (((_a12 = e2 == null ? void 0 : e2.mapValue) == null ? void 0 : _a12.fields) || {})[Qe]) == null ? void 0 : _b.stringValue;
+    var _a10, _b;
+    const t2 = (_b = (((_a10 = e2 == null ? void 0 : e2.mapValue) == null ? void 0 : _a10.fields) || {})[Qe]) == null ? void 0 : _b.stringValue;
     return t2 === ze;
   }
   function __PRIVATE_getVectorValue(e2) {
-    var _a12, _b;
-    return (_b = (((_a12 = e2 == null ? void 0 : e2.mapValue) == null ? void 0 : _a12.fields) || {})[je]) == null ? void 0 : _b.arrayValue;
+    var _a10, _b;
+    return (_b = (((_a10 = e2 == null ? void 0 : e2.mapValue) == null ? void 0 : _a10.fields) || {})[je]) == null ? void 0 : _b.arrayValue;
   }
   function __PRIVATE_deepClone(e2) {
     if (e2.geoPointValue) return {
@@ -22707,8 +22707,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     })(e2) : "Filter";
   }
   function __PRIVATE_extractDocumentKeysFromArrayValue(e2, t2) {
-    var _a12;
-    return (((_a12 = t2.arrayValue) == null ? void 0 : _a12.values) || []).map(((e3) => DocumentKey.fromName(e3.referenceValue)));
+    var _a10;
+    return (((_a10 = t2.arrayValue) == null ? void 0 : _a10.values) || []).map(((e3) => DocumentKey.fromName(e3.referenceValue)));
   }
   function __PRIVATE_orderByEquals(e2, t2) {
     return e2.dir === t2.dir && e2.field.isEqual(t2.field);
@@ -23821,7 +23821,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return new __PRIVATE_LruGarbageCollectorImpl(e2, t2);
   }
   function connectFirestoreEmulator(t2, n2, r2, i2 = {}) {
-    var _a12;
+    var _a10;
     t2 = ra(t2, Dt);
     const s2 = isCloudWorkstation(n2), _ = t2._getSettings(), o2 = {
       ..._,
@@ -23838,7 +23838,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
       let n3, r3;
       if ("string" == typeof i2.mockUserToken) n3 = i2.mockUserToken, r3 = User.MOCK_USER;
       else {
-        n3 = createMockUserToken(i2.mockUserToken, (_a12 = t2._app) == null ? void 0 : _a12.options.projectId);
+        n3 = createMockUserToken(i2.mockUserToken, (_a10 = t2._app) == null ? void 0 : _a10.options.projectId);
         const s3 = i2.mockUserToken.sub || i2.mockUserToken.user_id;
         if (!s3) throw new e(ta.INVALID_ARGUMENT, "mockUserToken must contain 'sub' or 'user_id' field!");
         r3 = new User(s3);
@@ -24380,8 +24380,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
   }
   function __PRIVATE_strictValueEquals(e2, t2) {
     return __PRIVATE_typeOrder(e2) !== __PRIVATE_typeOrder(t2) ? "TYPE_MISMATCH" : __PRIVATE_isNanValue(e2) || __PRIVATE_isNanValue(t2) ? "NOT_EQ" : __PRIVATE_isNullValue(e2) && __PRIVATE_isNullValue(t2) ? "EQ" : __PRIVATE_isNullValue(e2) || __PRIVATE_isNullValue(t2) ? "NULL" : isArray(e2) && isArray(t2) ? (function __PRIVATE_strictArrayValueEquals(e3, t3) {
-      var _a12, _b, _c;
-      if (((_a12 = e3.values) == null ? void 0 : _a12.length) !== ((_b = t3.values) == null ? void 0 : _b.length)) return "NOT_EQ";
+      var _a10, _b, _c;
+      if (((_a10 = e3.values) == null ? void 0 : _a10.length) !== ((_b = t3.values) == null ? void 0 : _b.length)) return "NOT_EQ";
       let n2 = false;
       for (let r2 = 0; r2 < (((_c = e3.values) == null ? void 0 : _c.length) ?? 0); r2++) {
         const i2 = e3.values[r2], s2 = t3.values[r2];
@@ -24714,9 +24714,9 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return i2 = (function __PRIVATE_isPipelineQueryTarget(e3) {
       return void 0 !== e3.structuredPipeline;
     })(t2.query) ? (function __PRIVATE_fromPipelineTarget(e3, t3) {
-      var _a12, _b;
+      var _a10, _b;
       const n3 = e3.structuredPipeline;
-      __PRIVATE_hardAssert((((_a12 = n3 == null ? void 0 : n3.pipeline) == null ? void 0 : _a12.stages) ?? []).length > 0, 1845);
+      __PRIVATE_hardAssert((((_a10 = n3 == null ? void 0 : n3.pipeline) == null ? void 0 : _a10.stages) ?? []).length > 0, 1845);
       const r3 = (_b = n3 == null ? void 0 : n3.pipeline) == null ? void 0 : _b.stages.map(__PRIVATE_stageFromProto);
       return new CorePipeline(t3, r3);
     })(t2.query, e2.$r) : (function __PRIVATE_isDocumentQuery(e3) {
@@ -24792,8 +24792,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
       }
       case "sort":
         return new L(e2.args.map(((e3) => (function __PRIVATE_orderingFromProto(e4) {
-          var _a12, _b;
-          const t2 = (_a12 = e4.mapValue) == null ? void 0 : _a12.fields;
+          var _a10, _b;
+          const t2 = (_a10 = e4.mapValue) == null ? void 0 : _a10.fields;
           return new Ordering(__PRIVATE_exprFromProto(t2.expression), (_b = t2.direction) == null ? void 0 : _b.stringValue, "orderingFromProto");
         })(e3))), {});
       default:
@@ -24802,8 +24802,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
   }
   function __PRIVATE_exprFromProto(e2) {
     return e2.fieldReferenceValue ? new o(K("_exprFromProto", e2.fieldReferenceValue), "_exprFromProto") : e2.functionValue ? (function __PRIVATE_functionFromProto(e3) {
-      var _a12;
-      return new y(e3.functionValue.name, ((_a12 = e3.functionValue.args) == null ? void 0 : _a12.map(__PRIVATE_exprFromProto)) || []);
+      var _a10;
+      return new y(e3.functionValue.name, ((_a10 = e3.functionValue.args) == null ? void 0 : _a10.map(__PRIVATE_exprFromProto)) || []);
     })(e2) : Constant._fromProto(e2);
   }
   function __PRIVATE_mutationQueueContainsKey(e2, t2, n2) {
@@ -24892,10 +24892,10 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     })(e2);
   }
   function __PRIVATE_computeInExpansion(e2) {
-    var _a12, _b;
+    var _a10, _b;
     if (__PRIVATE_hardAssert(e2 instanceof FieldFilter || e2 instanceof CompositeFilter, 20012), e2 instanceof FieldFilter) {
       if (e2 instanceof __PRIVATE_InFilter) {
-        const t3 = ((_b = (_a12 = e2.value.arrayValue) == null ? void 0 : _a12.values) == null ? void 0 : _b.map(((t4) => FieldFilter.create(e2.field, "==", t4)))) || [];
+        const t3 = ((_b = (_a10 = e2.value.arrayValue) == null ? void 0 : _a10.values) == null ? void 0 : _b.map(((t4) => FieldFilter.create(e2.field, "==", t4)))) || [];
         return CompositeFilter.create(
           t3,
           "or"
@@ -25029,11 +25029,11 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     })(t2, e2.currentSequenceNumber));
   }
   function __PRIVATE_runPipeline(e2, t2) {
-    var _a12;
+    var _a10;
     let n2 = t2;
     for (const t3 of e2.stages) n2 = evaluate({
       serializer: e2.serializer,
-      serverTimestampBehavior: (_a12 = e2.listenOptions) == null ? void 0 : _a12.serverTimestampBehavior
+      serverTimestampBehavior: (_a10 = e2.listenOptions) == null ? void 0 : _a10.serverTimestampBehavior
     }, t3, n2);
     return n2;
   }
@@ -26175,9 +26175,9 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     const r2 = __PRIVATE_debugCast(e2), i2 = [], s2 = [], _ = [];
     r2.Tc.isEmpty() || (r2.Tc.forEach(((e3, o2) => {
       _.push(r2.yc(o2, t2, n2).then(((e4) => {
-        var _a12;
+        var _a10;
         if ((e4 || n2) && r2.isPrimaryClient) {
-          const t3 = e4 ? !e4.fromCache : (_a12 = n2 == null ? void 0 : n2.targetChanges.get(o2.targetId)) == null ? void 0 : _a12.current;
+          const t3 = e4 ? !e4.fromCache : (_a10 = n2 == null ? void 0 : n2.targetChanges.get(o2.targetId)) == null ? void 0 : _a10.current;
           r2.sharedClientState.updateQueryState(o2.targetId, t3 ? "current" : "not-current");
         }
         if (e4) {
@@ -26634,7 +26634,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
       try {
         const i2 = await __PRIVATE_getDatastore(e2);
         r2.resolve((async function __PRIVATE_invokeRunAggregationQueryRpc(e3, t3, n3) {
-          var _a12;
+          var _a10;
           const r3 = __PRIVATE_debugCast(e3), { request: i3, ve: s2, parent: _ } = __PRIVATE_toRunAggregationQueryRequest(r3.serializer, __PRIVATE_queryToAggregateTarget(t3), n3);
           r3.connection.Ze || delete i3.parent;
           const o2 = (await r3._t(
@@ -26646,7 +26646,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
             1
           )).filter(((e4) => !!e4.result));
           __PRIVATE_hardAssert(1 === o2.length, 64727);
-          const a = (_a12 = o2[0].result) == null ? void 0 : _a12.aggregateFields;
+          const a = (_a10 = o2[0].result) == null ? void 0 : _a10.aggregateFields;
           return Object.keys(a).reduce(((e4, t4) => (e4[s2[t4]] = a[t4], e4)), {});
         })(i2, t2, n2));
       } catch (e3) {
@@ -26784,8 +26784,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return t2._firestoreClient || __PRIVATE_configureFirestore(t2), t2._firestoreClient;
   }
   function __PRIVATE_configureFirestore(e2) {
-    var _a12, _b, _c, _d;
-    const t2 = e2._freezeSettings(), n2 = __PRIVATE_makeDatabaseInfo(e2._databaseId, ((_a12 = e2._app) == null ? void 0 : _a12.options.appId) || "", e2._persistenceKey, (_b = e2._app) == null ? void 0 : _b.options.apiKey, t2);
+    var _a10, _b, _c, _d;
+    const t2 = e2._freezeSettings(), n2 = __PRIVATE_makeDatabaseInfo(e2._databaseId, ((_a10 = e2._app) == null ? void 0 : _a10.options.appId) || "", e2._persistenceKey, (_b = e2._app) == null ? void 0 : _b.options.apiKey, t2);
     e2._componentsProvider || ((_c = t2.localCache) == null ? void 0 : _c._offlineComponentProvider) && ((_d = t2.localCache) == null ? void 0 : _d._onlineComponentProvider) && (e2._componentsProvider = {
       _offline: t2.localCache._offlineComponentProvider,
       _online: t2.localCache._onlineComponentProvider
@@ -26915,13 +26915,13 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
     return e2 instanceof DocumentSnapshot2 && t2 instanceof DocumentSnapshot2 ? e2._firestore === t2._firestore && e2._key.isEqual(t2._key) && (null === e2._document ? null === t2._document : e2._document.isEqual(t2._document)) && e2._converter === t2._converter : e2 instanceof QuerySnapshot && t2 instanceof QuerySnapshot && (e2._firestore === t2._firestore && queryEqual(e2.query, t2.query) && e2.metadata.isEqual(t2.metadata) && e2._snapshot.isEqual(t2._snapshot));
   }
   function _internalQueryToProtoQueryTarget(e2) {
-    var _a12;
-    const t2 = oa(ra(e2.firestore, da)), n2 = (_a12 = t2._onlineComponents) == null ? void 0 : _a12.datastore.serializer;
+    var _a10;
+    const t2 = oa(ra(e2.firestore, da)), n2 = (_a10 = t2._onlineComponents) == null ? void 0 : _a10.datastore.serializer;
     return void 0 === n2 ? null : __PRIVATE_toQueryTarget(n2, __PRIVATE_queryToTarget(e2._query)).Se;
   }
   function _internalAggregationQueryToProtoRunAggregationQueryRequest(e2, t2) {
-    var _a12;
-    const n2 = __PRIVATE_mapToArray(t2, ((e3, t3) => new __PRIVATE_AggregateImpl(t3, e3.aggregateType, e3._internalFieldPath))), r2 = oa(ra(e2.firestore, da)), i2 = (_a12 = r2._onlineComponents) == null ? void 0 : _a12.datastore.serializer;
+    var _a10;
+    const n2 = __PRIVATE_mapToArray(t2, ((e3, t3) => new __PRIVATE_AggregateImpl(t3, e3.aggregateType, e3._internalFieldPath))), r2 = oa(ra(e2.firestore, da)), i2 = (_a10 = r2._onlineComponents) == null ? void 0 : _a10.datastore.serializer;
     return void 0 === i2 ? null : __PRIVATE_toRunAggregationQueryRequest(
       i2,
       __PRIVATE_queryToAggregateTarget(e2._query),
@@ -28960,8 +28960,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           }));
         }
         Ee(e2) {
-          var _a12;
-          return __PRIVATE_targetIsPipelineTarget(e2) ? "documents" === e2.getPipelineSourceType() && 1 === ((_a12 = e2.getPipelineDocuments()) == null ? void 0 : _a12.length) : __PRIVATE_targetIsDocumentTarget(e2);
+          var _a10;
+          return __PRIVATE_targetIsPipelineTarget(e2) ? "documents" === e2.getPipelineSourceType() && 1 === ((_a10 = e2.getPipelineDocuments()) == null ? void 0 : _a10.length) : __PRIVATE_targetIsDocumentTarget(e2);
         }
         /**
          * Handles existence filters and synthesizes deletes for filter mismatches.
@@ -28986,7 +28986,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
                   this.se = this.se.insert(t2, e3);
                 }
                 ot == null ? void 0 : ot.Ae((function __PRIVATE_createExistenceFilterMismatchInfoForTestingHooks(e3, t3, n4, r4, i4) {
-                  var _a12, _b, _c;
+                  var _a10, _b, _c;
                   const s2 = {
                     localCacheCount: e3,
                     existenceFilterCount: t3.count,
@@ -28996,7 +28996,7 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
                   _ && (s2.bloomFilter = {
                     applied: 0 === i4,
                     hashCount: (_ == null ? void 0 : _.hashCount) ?? 0,
-                    bitmapLength: ((_b = (_a12 = _ == null ? void 0 : _.bits) == null ? void 0 : _a12.bitmap) == null ? void 0 : _b.length) ?? 0,
+                    bitmapLength: ((_b = (_a10 = _ == null ? void 0 : _.bits) == null ? void 0 : _a10.bitmap) == null ? void 0 : _b.length) ?? 0,
                     padding: ((_c = _ == null ? void 0 : _.bits) == null ? void 0 : _c.padding) ?? 0,
                     mightContain: (e4) => (r4 == null ? void 0 : r4.mightContain(e4)) ?? false
                   });
@@ -29892,11 +29892,11 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
           })), __PRIVATE_unguardedEventListen(c2, WebChannel.EventType.ERROR, ((n3) => {
             E || (E = true, __PRIVATE_logWarn(Rt, `RPC '${t2}' stream ${i2} transport errored. Name:`, n3.name, "Message:", n3.message), h.Vt(new e(ta.UNAVAILABLE, "The operation could not be completed")));
           })), __PRIVATE_unguardedEventListen(c2, WebChannel.EventType.MESSAGE, ((n3) => {
-            var _a12;
+            var _a10;
             if (!E) {
               const r3 = n3.data[0];
               __PRIVATE_hardAssert(!!r3, 16349);
-              const s3 = r3, _2 = (s3 == null ? void 0 : s3.error) || ((_a12 = s3[0]) == null ? void 0 : _a12.error);
+              const s3 = r3, _2 = (s3 == null ? void 0 : s3.error) || ((_a10 = s3[0]) == null ? void 0 : _a10.error);
               if (_2) {
                 __PRIVATE_logDebug(Rt, `RPC '${t2}' stream ${i2} received error:`, _2);
                 const n4 = _2.status;
@@ -30542,8 +30542,8 @@ Firebase CLI install instructions: https://firebase.google.com/docs/cli
          * (see https://github.com/axemclion/IndexedDBShim).
          */
         static Dn() {
-          var _a12;
-          return "undefined" != typeof process && "YES" === ((_a12 = process.__PRIVATE_env) == null ? void 0 : _a12.__PRIVATE_USE_MOCK_PERSISTENCE);
+          var _a10;
+          return "undefined" != typeof process && "YES" === ((_a10 = process.__PRIVATE_env) == null ? void 0 : _a10.__PRIVATE_USE_MOCK_PERSISTENCE);
         }
         /** Helper to get a typed SimpleDbStore from a transaction. */
         static Cn(e2, t2) {
@@ -31245,16 +31245,16 @@ Total Duration: ${a - u2}ms`);
           }, this.databaseId, this.serializer, this.ignoreUndefinedProperties, this.fieldTransforms, this.fieldMask);
         }
         childContextForField(e2) {
-          var _a12;
-          const t2 = (_a12 = this.path) == null ? void 0 : _a12.child(e2), n2 = this.contextWith({
+          var _a10;
+          const t2 = (_a10 = this.path) == null ? void 0 : _a10.child(e2), n2 = this.contextWith({
             path: t2,
             arrayElement: false
           });
           return n2.validatePathSegment(e2), n2;
         }
         childContextForFieldPath(e2) {
-          var _a12;
-          const t2 = (_a12 = this.path) == null ? void 0 : _a12.child(e2), n2 = this.contextWith({
+          var _a10;
+          const t2 = (_a10 = this.path) == null ? void 0 : _a10.child(e2), n2 = this.contextWith({
             path: t2,
             arrayElement: false
           });
@@ -33800,13 +33800,13 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12;
+          var _a10;
           let n2 = false, r2 = false;
           for (const i2 of this.expr.params) {
             const s2 = __PRIVATE_toEvaluable(i2).evaluate(e2, t2);
             switch (s2.type) {
               case "BOOLEAN":
-                if (!((_a12 = s2.value) == null ? void 0 : _a12.booleanValue)) return __PRIVATE_EvaluateResult.newValue(Ye);
+                if (!((_a10 = s2.value) == null ? void 0 : _a10.booleanValue)) return __PRIVATE_EvaluateResult.newValue(Ye);
                 break;
               case "NULL":
                 r2 = true;
@@ -33823,13 +33823,13 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12;
+          var _a10;
           __PRIVATE_hardAssert(1 === this.expr.params.length, 9634);
           const n2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
           switch (n2.type) {
             case "BOOLEAN":
               return __PRIVATE_EvaluateResult.newValue({
-                booleanValue: !((_a12 = n2.value) == null ? void 0 : _a12.booleanValue)
+                booleanValue: !((_a10 = n2.value) == null ? void 0 : _a10.booleanValue)
               });
             case "NULL":
               return __PRIVATE_EvaluateResult.gr();
@@ -33843,13 +33843,13 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12;
+          var _a10;
           let n2 = false, r2 = false;
           for (const i2 of this.expr.params) {
             const s2 = __PRIVATE_toEvaluable(i2).evaluate(e2, t2);
             switch (s2.type) {
               case "BOOLEAN":
-                if ((_a12 = s2.value) == null ? void 0 : _a12.booleanValue) return __PRIVATE_EvaluateResult.newValue(Je);
+                if ((_a10 = s2.value) == null ? void 0 : _a10.booleanValue) return __PRIVATE_EvaluateResult.newValue(Je);
                 break;
               case "NULL":
                 r2 = true;
@@ -33866,13 +33866,13 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12;
+          var _a10;
           let n2 = false, r2 = false;
           for (const i2 of this.expr.params) {
             const s2 = __PRIVATE_toEvaluable(i2).evaluate(e2, t2);
             switch (s2.type) {
               case "BOOLEAN":
-                n2 = ___PRIVATE_CoreXor.xor(n2, !!((_a12 = s2.value) == null ? void 0 : _a12.booleanValue));
+                n2 = ___PRIVATE_CoreXor.xor(n2, !!((_a10 = s2.value) == null ? void 0 : _a10.booleanValue));
                 break;
               case "NULL":
                 r2 = true;
@@ -33897,7 +33897,7 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12, _b;
+          var _a10, _b;
           __PRIVATE_hardAssert(2 === this.expr.params.length, 55094);
           let n2 = false;
           const r2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
@@ -33920,7 +33920,7 @@ Total Duration: ${a - u2}ms`);
               return __PRIVATE_EvaluateResult.mr();
           }
           if (n2) return __PRIVATE_EvaluateResult.gr();
-          for (const e3 of ((_b = (_a12 = i2.value) == null ? void 0 : _a12.arrayValue) == null ? void 0 : _b.values) ?? []) {
+          for (const e3 of ((_b = (_a10 = i2.value) == null ? void 0 : _a10.arrayValue) == null ? void 0 : _b.values) ?? []) {
             switch (__PRIVATE_isNullValue(r2.value) && __PRIVATE_isNullValue(e3) ? "EQ" : __PRIVATE_strictValueEquals(r2.value, e3)) {
               case "EQ":
                 return __PRIVATE_EvaluateResult.newValue(Je);
@@ -34034,12 +34034,12 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12;
+          var _a10;
           __PRIVATE_hardAssert(3 === this.expr.params.length, 11706);
           const n2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
           switch (n2.type) {
             case "BOOLEAN":
-              return ((_a12 = n2.value) == null ? void 0 : _a12.booleanValue) ? __PRIVATE_toEvaluable(this.expr.params[1]).evaluate(e2, t2) : __PRIVATE_toEvaluable(this.expr.params[2]).evaluate(e2, t2);
+              return ((_a10 = n2.value) == null ? void 0 : _a10.booleanValue) ? __PRIVATE_toEvaluable(this.expr.params[1]).evaluate(e2, t2) : __PRIVATE_toEvaluable(this.expr.params[2]).evaluate(e2, t2);
             case "NULL":
               return __PRIVATE_toEvaluable(this.expr.params[2]).evaluate(e2, t2);
             default:
@@ -34202,14 +34202,14 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12;
+          var _a10;
           __PRIVATE_hardAssert(1 === this.expr.params.length, 216);
           const n2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
           switch (n2.type) {
             case "NULL":
               return __PRIVATE_EvaluateResult.gr();
             case "ARRAY": {
-              const e3 = ((_a12 = n2.value.arrayValue) == null ? void 0 : _a12.values) ?? [];
+              const e3 = ((_a10 = n2.value.arrayValue) == null ? void 0 : _a10.values) ?? [];
               return __PRIVATE_EvaluateResult.newValue({
                 arrayValue: {
                   values: [...e3].reverse()
@@ -34234,7 +34234,7 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12, _b, _c, _d;
+          var _a10, _b, _c, _d;
           __PRIVATE_hardAssert(2 === this.expr.params.length, 1392);
           let n2 = false;
           const r2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
@@ -34258,7 +34258,7 @@ Total Duration: ${a - u2}ms`);
               return __PRIVATE_EvaluateResult.mr();
           }
           if (n2) return __PRIVATE_EvaluateResult.gr();
-          const s2 = ((_b = (_a12 = i2.value) == null ? void 0 : _a12.arrayValue) == null ? void 0 : _b.values) ?? [], _ = ((_d = (_c = r2.value) == null ? void 0 : _c.arrayValue) == null ? void 0 : _d.values) ?? [];
+          const s2 = ((_b = (_a10 = i2.value) == null ? void 0 : _a10.arrayValue) == null ? void 0 : _b.values) ?? [], _ = ((_d = (_c = r2.value) == null ? void 0 : _c.arrayValue) == null ? void 0 : _d.values) ?? [];
           for (const e3 of s2) {
             let t3 = false;
             n2 = false;
@@ -34293,7 +34293,7 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12, _b, _c, _d;
+          var _a10, _b, _c, _d;
           __PRIVATE_hardAssert(2 === this.expr.params.length, 2680);
           let n2 = false;
           const r2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
@@ -34317,7 +34317,7 @@ Total Duration: ${a - u2}ms`);
               return __PRIVATE_EvaluateResult.mr();
           }
           if (n2) return __PRIVATE_EvaluateResult.gr();
-          const s2 = ((_b = (_a12 = i2.value) == null ? void 0 : _a12.arrayValue) == null ? void 0 : _b.values) ?? [], _ = ((_d = (_c = r2.value) == null ? void 0 : _c.arrayValue) == null ? void 0 : _d.values) ?? [];
+          const s2 = ((_b = (_a10 = i2.value) == null ? void 0 : _a10.arrayValue) == null ? void 0 : _b.values) ?? [], _ = ((_d = (_c = r2.value) == null ? void 0 : _c.arrayValue) == null ? void 0 : _d.values) ?? [];
           for (const e3 of _) for (const t3 of s2) {
             switch (__PRIVATE_isNullValue(e3) && __PRIVATE_isNullValue(t3) ? "EQ" : __PRIVATE_strictValueEquals(e3, t3)) {
               case "EQ":
@@ -34343,7 +34343,7 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12, _b, _c;
+          var _a10, _b, _c;
           __PRIVATE_hardAssert(1 === this.expr.params.length, 38605);
           const n2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
           switch (n2.type) {
@@ -34351,7 +34351,7 @@ Total Duration: ${a - u2}ms`);
               return __PRIVATE_EvaluateResult.gr();
             case "ARRAY":
               return __PRIVATE_EvaluateResult.newValue({
-                integerValue: `${((_c = (_b = (_a12 = n2.value) == null ? void 0 : _a12.arrayValue) == null ? void 0 : _b.values) == null ? void 0 : _c.length) ?? 0}`
+                integerValue: `${((_c = (_b = (_a10 = n2.value) == null ? void 0 : _a10.arrayValue) == null ? void 0 : _b.values) == null ? void 0 : _c.length) ?? 0}`
               });
             default:
               return __PRIVATE_EvaluateResult.mr();
@@ -34371,14 +34371,14 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12, _b;
+          var _a10, _b;
           __PRIVATE_hardAssert(1 === this.expr.params.length, 1508);
           const n2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
           switch (n2.type) {
             case "NULL":
               return __PRIVATE_EvaluateResult.gr();
             case "BYTES": {
-              const e3 = (_a12 = n2.value) == null ? void 0 : _a12.bytesValue;
+              const e3 = (_a10 = n2.value) == null ? void 0 : _a10.bytesValue;
               if ("string" == typeof e3) {
                 const t3 = ByteString.fromBase64String(e3).toUint8Array();
                 return t3.reverse(), __PRIVATE_EvaluateResult.newValue({
@@ -34470,12 +34470,12 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12, _b;
+          var _a10, _b;
           __PRIVATE_hardAssert(1 === this.expr.params.length, 8486);
           const n2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
           switch (n2.type) {
             case "BYTES": {
-              const e3 = (_a12 = n2.value) == null ? void 0 : _a12.bytesValue;
+              const e3 = (_a10 = n2.value) == null ? void 0 : _a10.bytesValue;
               return "string" == typeof e3 ? __PRIVATE_EvaluateResult.newValue({
                 integerValue: ByteString.fromBase64String(e3).toUint8Array().length
               }) : __PRIVATE_EvaluateResult.newValue({
@@ -34521,7 +34521,7 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12, _b;
+          var _a10, _b;
           __PRIVATE_hardAssert(2 === this.expr.params.length, 39773, `${this.expr.name}() function should have exactly two parameters`);
           let n2 = false;
           const r2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
@@ -34544,7 +34544,7 @@ Total Duration: ${a - u2}ms`);
             default:
               return __PRIVATE_EvaluateResult.mr();
           }
-          return n2 ? __PRIVATE_EvaluateResult.gr() : this.Or((_a12 = r2.value) == null ? void 0 : _a12.stringValue, (_b = i2.value) == null ? void 0 : _b.stringValue);
+          return n2 ? __PRIVATE_EvaluateResult.gr() : this.Or((_a10 = r2.value) == null ? void 0 : _a10.stringValue, (_b = i2.value) == null ? void 0 : _b.stringValue);
         }
       };
       __PRIVATE_CoreLike = class extends __PRIVATE_StringSearchFunctionBase {
@@ -34642,13 +34642,13 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12, _b;
+          var _a10, _b;
           __PRIVATE_hardAssert(1 === this.expr.params.length, 29079);
           const n2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
           switch (n2.type) {
             case "STRING":
               return __PRIVATE_EvaluateResult.newValue({
-                stringValue: (_b = (_a12 = n2.value) == null ? void 0 : _a12.stringValue) == null ? void 0 : _b.toLowerCase()
+                stringValue: (_b = (_a10 = n2.value) == null ? void 0 : _a10.stringValue) == null ? void 0 : _b.toLowerCase()
               });
             case "NULL":
               return __PRIVATE_EvaluateResult.gr();
@@ -34662,13 +34662,13 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12, _b;
+          var _a10, _b;
           __PRIVATE_hardAssert(1 === this.expr.params.length, 60487);
           const n2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
           switch (n2.type) {
             case "STRING":
               return __PRIVATE_EvaluateResult.newValue({
-                stringValue: (_b = (_a12 = n2.value) == null ? void 0 : _a12.stringValue) == null ? void 0 : _b.toUpperCase()
+                stringValue: (_b = (_a10 = n2.value) == null ? void 0 : _a10.stringValue) == null ? void 0 : _b.toUpperCase()
               });
             case "NULL":
               return __PRIVATE_EvaluateResult.gr();
@@ -34682,13 +34682,13 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12, _b;
+          var _a10, _b;
           __PRIVATE_hardAssert(1 === this.expr.params.length, 28544);
           const n2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
           switch (n2.type) {
             case "STRING":
               return __PRIVATE_EvaluateResult.newValue({
-                stringValue: (_b = (_a12 = n2.value) == null ? void 0 : _a12.stringValue) == null ? void 0 : _b.trim()
+                stringValue: (_b = (_a10 = n2.value) == null ? void 0 : _a10.stringValue) == null ? void 0 : _b.trim()
               });
             case "NULL":
               return __PRIVATE_EvaluateResult.gr();
@@ -34724,7 +34724,7 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12, _b, _c, _d;
+          var _a10, _b, _c, _d;
           __PRIVATE_hardAssert(2 === this.expr.params.length, 4483);
           const n2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
           switch (n2.type) {
@@ -34737,7 +34737,7 @@ Total Duration: ${a - u2}ms`);
           }
           const r2 = __PRIVATE_toEvaluable(this.expr.params[1]).evaluate(e2, t2);
           if ("STRING" !== r2.type) return __PRIVATE_EvaluateResult.mr();
-          const i2 = (_d = (_b = (_a12 = n2.value) == null ? void 0 : _a12.mapValue) == null ? void 0 : _b.fields) == null ? void 0 : _d[(_c = r2.value) == null ? void 0 : _c.stringValue];
+          const i2 = (_d = (_b = (_a10 = n2.value) == null ? void 0 : _a10.mapValue) == null ? void 0 : _b.fields) == null ? void 0 : _d[(_c = r2.value) == null ? void 0 : _c.stringValue];
           return void 0 === i2 ? __PRIVATE_EvaluateResult.pr() : __PRIVATE_EvaluateResult.newValue(i2);
         }
       };
@@ -34746,7 +34746,7 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12, _b;
+          var _a10, _b;
           __PRIVATE_hardAssert(2 === this.expr.params.length, 25231, `${this.expr.name}() function should have exactly 2 params`);
           let n2 = false;
           const r2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
@@ -34771,7 +34771,7 @@ Total Duration: ${a - u2}ms`);
           }
           if (n2) return __PRIVATE_EvaluateResult.gr();
           const s2 = __PRIVATE_getVectorValue(r2.value), _ = __PRIVATE_getVectorValue(i2.value);
-          if (void 0 === s2 || void 0 === _ || ((_a12 = s2.values) == null ? void 0 : _a12.length) !== ((_b = _.values) == null ? void 0 : _b.length)) return __PRIVATE_EvaluateResult.mr();
+          if (void 0 === s2 || void 0 === _ || ((_a10 = s2.values) == null ? void 0 : _a10.length) !== ((_b = _.values) == null ? void 0 : _b.length)) return __PRIVATE_EvaluateResult.mr();
           const o2 = this.Mr(s2, _);
           return void 0 === o2 || isNaN(o2) ? __PRIVATE_EvaluateResult.mr() : __PRIVATE_EvaluateResult.newValue({
             doubleValue: o2
@@ -34823,14 +34823,14 @@ Total Duration: ${a - u2}ms`);
           this.expr = e2;
         }
         evaluate(e2, t2) {
-          var _a12;
+          var _a10;
           __PRIVATE_hardAssert(1 === this.expr.params.length, 39044);
           const n2 = __PRIVATE_toEvaluable(this.expr.params[0]).evaluate(e2, t2);
           switch (n2.type) {
             case "VECTOR": {
               const e3 = __PRIVATE_getVectorValue(n2.value);
               return __PRIVATE_EvaluateResult.newValue({
-                integerValue: ((_a12 = e3 == null ? void 0 : e3.values) == null ? void 0 : _a12.length) ?? 0
+                integerValue: ((_a10 = e3 == null ? void 0 : e3.values) == null ? void 0 : _a10.length) ?? 0
               });
             }
             case "NULL":
@@ -35732,10 +35732,10 @@ Total Duration: ${a - u2}ms`);
           for (const e3 of Object.keys(n2)) this._i(e3, t2), this.ti(n2[e3], t2);
         }
         ci(e2, t2) {
-          var _a12, _b;
+          var _a10, _b;
           const n2 = e2.fields || {};
           this.ri(t2, 53);
-          const r2 = je, i2 = ((_b = (_a12 = n2[r2].arrayValue) == null ? void 0 : _a12.values) == null ? void 0 : _b.length) || 0;
+          const r2 = je, i2 = ((_b = (_a10 = n2[r2].arrayValue) == null ? void 0 : _a10.values) == null ? void 0 : _b.length) || 0;
           this.ri(t2, 15), t2.ii(__PRIVATE_normalizeNumber(i2)), // Vectors then sort by position value
           this._i(r2, t2), this.ti(n2[r2], t2);
         }
@@ -38648,8 +38648,8 @@ Total Duration: ${a - u2}ms`);
          * handler.
          */
         Z_() {
-          var _a12;
-          "function" == typeof ((_a12 = this.window) == null ? void 0 : _a12.addEventListener) && (this.q_ = () => {
+          var _a10;
+          "function" == typeof ((_a10 = this.window) == null ? void 0 : _a10.addEventListener) && (this.q_ = () => {
             this.ho();
             const e2 = /(?:Version|Mobile)\/1[456]/;
             isSafari() && (navigator.appVersion.match(e2) || navigator.userAgent.match(e2)) && // On Safari 14, 15, and 16, we do not run any cleanup actions as it might
@@ -38671,9 +38671,9 @@ Total Duration: ${a - u2}ms`);
          * cleanup logic in `shutdown()`.
          */
         Eo(e2) {
-          var _a12;
+          var _a10;
           try {
-            const t2 = null !== ((_a12 = this.H_) == null ? void 0 : _a12.getItem(this.lo(e2)));
+            const t2 = null !== ((_a10 = this.H_) == null ? void 0 : _a10.getItem(this.lo(e2)));
             return __PRIVATE_logDebug(sr, `Client '${e2}' ${t2 ? "is" : "is not"} zombied in LocalStorage`), t2;
           } catch (e3) {
             return __PRIVATE_logError(sr, "Failed to get zombied client id.", e3), false;
@@ -40188,8 +40188,8 @@ This typically indicates that your device does not have a healthy Internet conne
           };
         }
         rc(e2) {
-          var _a12;
-          return __PRIVATE_isPipeline(e2) ? (_a12 = __PRIVATE_getLastEffectiveLimit(e2)) == null ? void 0 : _a12.limit : e2.limit || void 0;
+          var _a10;
+          return __PRIVATE_isPipeline(e2) ? (_a10 = __PRIVATE_getLastEffectiveLimit(e2)) == null ? void 0 : _a10.limit : e2.limit || void 0;
         }
         sc(e2) {
           if (__PRIVATE_isPipeline(e2)) {
@@ -40199,9 +40199,9 @@ This typically indicates that your device does not have a healthy Internet conne
           return e2.limitType;
         }
         tc(e2, t2) {
-          var _a12;
+          var _a10;
           if (__PRIVATE_isPipeline(e2)) {
-            const n2 = (_a12 = __PRIVATE_getLastEffectiveLimit(e2)) == null ? void 0 : _a12.limit;
+            const n2 = (_a10 = __PRIVATE_getLastEffectiveLimit(e2)) == null ? void 0 : _a10.limit;
             return [t2.size === n2 ? t2.last() : null, null];
           }
           return ["F" === e2.limitType && t2.size === this.rc(this.query) ? t2.last() : null, "L" === e2.limitType && t2.size === this.rc(this.query) ? t2.first() : null];
@@ -40428,8 +40428,8 @@ This typically indicates that your device does not have a healthy Internet conne
           return new __PRIVATE_MemorySharedClientState();
         }
         async terminate() {
-          var _a12, _b;
-          (_a12 = this.gcScheduler) == null ? void 0 : _a12.stop(), (_b = this.indexBackfillerScheduler) == null ? void 0 : _b.stop(), this.sharedClientState.shutdown(), await this.persistence.shutdown();
+          var _a10, _b;
+          (_a10 = this.gcScheduler) == null ? void 0 : _a10.stop(), (_b = this.indexBackfillerScheduler) == null ? void 0 : _b.stop(), this.sharedClientState.shutdown(), await this.persistence.shutdown();
         }
       };
       __PRIVATE_MemoryOfflineComponentProvider.provider = {
@@ -40550,7 +40550,7 @@ This typically indicates that your device does not have a healthy Internet conne
           })(this.localStore, this.remoteStore, this.eventManager, this.sharedClientState, e2.initialUser, e2.maxConcurrentLimboResolutions, t2);
         }
         async terminate() {
-          var _a12, _b;
+          var _a10, _b;
           await (async function __PRIVATE_remoteStoreShutdown(e2) {
             const t2 = __PRIVATE_debugCast(e2);
             __PRIVATE_logDebug(hr, "RemoteStore shutting down."), t2.la.add(
@@ -40562,7 +40562,7 @@ This typically indicates that your device does not have a healthy Internet conne
               "Unknown"
               /* OnlineState.Unknown */
             );
-          })(this.remoteStore), (_a12 = this.datastore) == null ? void 0 : _a12.terminate(), (_b = this.eventManager) == null ? void 0 : _b.terminate();
+          })(this.remoteStore), (_a10 = this.datastore) == null ? void 0 : _a10.terminate(), (_b = this.eventManager) == null ? void 0 : _b.terminate();
         }
       };
       OnlineComponentProvider.provider = {
@@ -40821,8 +40821,8 @@ This typically indicates that your device does not have a healthy Internet conne
          * if the document doesn't exist.
          */
         _fieldsProto() {
-          var _a12;
-          return ((_a12 = this._document) == null ? void 0 : _a12.data.clone().value.mapValue.fields) ?? void 0;
+          var _a10;
+          return ((_a10 = this._document) == null ? void 0 : _a10.data.clone().value.mapValue.fields) ?? void 0;
         }
         /**
          * Retrieves the field specified by `fieldPath`. Returns `undefined` if the
@@ -40902,8 +40902,8 @@ This typically indicates that your device does not have a healthy Internet conne
          * @internal
          */
         convertVectorValue(e2) {
-          var _a12, _b, _c;
-          const t2 = (_c = (_b = (_a12 = e2.fields) == null ? void 0 : _a12[je].arrayValue) == null ? void 0 : _b.values) == null ? void 0 : _c.map(((e3) => __PRIVATE_normalizeNumber(e3.doubleValue)));
+          var _a10, _b, _c;
+          const t2 = (_c = (_b = (_a10 = e2.fields) == null ? void 0 : _a10[je].arrayValue) == null ? void 0 : _b.values) == null ? void 0 : _c.map(((e3) => __PRIVATE_normalizeNumber(e3.doubleValue)));
           return new n(t2);
         }
         convertGeoPoint(e2) {
@@ -41597,8 +41597,8 @@ This typically indicates that your device does not have a healthy Internet conne
     return new AggregateField("count");
   }
   function aggregateFieldEqual(e2, t2) {
-    var _a12, _b;
-    return e2 instanceof AggregateField && t2 instanceof AggregateField && e2.aggregateType === t2.aggregateType && ((_a12 = e2._internalFieldPath) == null ? void 0 : _a12.canonicalString()) === ((_b = t2._internalFieldPath) == null ? void 0 : _b.canonicalString());
+    var _a10, _b;
+    return e2 instanceof AggregateField && t2 instanceof AggregateField && e2.aggregateType === t2.aggregateType && ((_a10 = e2._internalFieldPath) == null ? void 0 : _a10.canonicalString()) === ((_b = t2._internalFieldPath) == null ? void 0 : _b.canonicalString());
   }
   function aggregateQuerySnapshotEqual(e2, t2) {
     return queryEqual(e2.query, t2.query) && deepEqual(e2.data(), t2.data());
@@ -41726,7 +41726,7 @@ This typically indicates that your device does not have a healthy Internet conne
     return executeWrite(n2, [__PRIVATE_parseSetData(a, "addDoc", r2._key, s2, null !== e2.converter, {}).toMutation(r2._key, Precondition.exists(false))]).then((() => r2));
   }
   function onSnapshot(e2, ...t2) {
-    var _a12, _b, _c;
+    var _a10, _b, _c;
     e2 = getModularInstance(e2);
     let n2 = {
       includeMetadataChanges: false,
@@ -41739,7 +41739,7 @@ This typically indicates that your device does not have a healthy Internet conne
     };
     if (__PRIVATE_isPartialObserver(t2[r2])) {
       const e3 = t2[r2];
-      t2[r2] = (_a12 = e3.next) == null ? void 0 : _a12.bind(e3), t2[r2 + 1] = (_b = e3.error) == null ? void 0 : _b.bind(e3), t2[r2 + 2] = (_c = e3.complete) == null ? void 0 : _c.bind(e3);
+      t2[r2] = (_a10 = e3.next) == null ? void 0 : _a10.bind(e3), t2[r2 + 1] = (_b = e3.error) == null ? void 0 : _b.bind(e3), t2[r2 + 2] = (_c = e3.complete) == null ? void 0 : _c.bind(e3);
     }
     let a, i2, c2;
     if (e2 instanceof aa) i2 = ra(e2.firestore, da), c2 = __PRIVATE_newQueryForPath(e2._key.path), a = {
@@ -41922,12 +41922,12 @@ This typically indicates that your device does not have a healthy Internet conne
     return e$1[t2];
   }
   function getPersistentCacheIndexManager(e2) {
-    var _a12;
+    var _a10;
     e2 = ra(e2, da);
     const t2 = De2.get(e2);
     if (t2) return t2;
     const n2 = oa(e2);
-    if ("persistent" !== ((_a12 = n2._uninitializedComponentsProvider) == null ? void 0 : _a12._offline.kind)) return null;
+    if ("persistent" !== ((_a10 = n2._uninitializedComponentsProvider) == null ? void 0 : _a10._offline.kind)) return null;
     const r2 = new PersistentCacheIndexManager(e2);
     return De2.set(e2, r2), r2;
   }
@@ -43252,8 +43252,8 @@ This typically indicates that your device does not have a healthy Internet conne
     return new AIService(app, backend, auth, appCheckProvider, chromeAdapterFactory);
   }
   function initApiSettings(ai) {
-    var _a12, _b, _c, _d, _e, _f, _g;
-    if (!((_b = (_a12 = ai.app) == null ? void 0 : _a12.options) == null ? void 0 : _b.apiKey)) {
+    var _a10, _b, _c, _d, _e, _f, _g;
+    if (!((_b = (_a10 = ai.app) == null ? void 0 : _a10.options) == null ? void 0 : _b.apiKey)) {
       throw new AIError(AIErrorCode.NO_API_KEY, `The "apiKey" field is empty in the local Firebase config. Firebase AI requires this field to contain a valid API key.`);
     } else if (!((_d = (_c = ai.app) == null ? void 0 : _c.options) == null ? void 0 : _d.projectId)) {
       throw new AIError(AIErrorCode.NO_PROJECT_ID, `The "projectId" field is empty in the local Firebase config. Firebase AI requires this field to contain a valid project ID.`);
@@ -43320,10 +43320,10 @@ This typically indicates that your device does not have a healthy Internet conne
     return headers;
   }
   async function makeRequest(requestUrlParams, body) {
-    var _a12, _b;
+    var _a10, _b;
     const url = new RequestURL(requestUrlParams);
     let response;
-    const externalSignal = (_a12 = requestUrlParams.singleRequestOptions) == null ? void 0 : _a12.signal;
+    const externalSignal = (_a10 = requestUrlParams.singleRequestOptions) == null ? void 0 : _a10.signal;
     const timeoutMillis = ((_b = requestUrlParams.singleRequestOptions) == null ? void 0 : _b.timeout) != null && requestUrlParams.singleRequestOptions.timeout >= 0 ? requestUrlParams.singleRequestOptions.timeout : DEFAULT_FETCH_TIMEOUT_MS;
     const internalAbortController = new AbortController();
     const fetchTimeoutId = setTimeout(() => {
@@ -43356,8 +43356,8 @@ This typically indicates that your device does not have a healthy Internet conne
         } catch (e2) {
         }
         if (response.status === 403 && errorDetails && errorDetails.some((detail) => detail.reason === "SERVICE_DISABLED") && errorDetails.some((detail) => {
-          var _a13, _b2;
-          return (_b2 = (_a13 = detail.links) == null ? void 0 : _a13[0]) == null ? void 0 : _b2.description.includes("Google developers console API activation");
+          var _a11, _b2;
+          return (_b2 = (_a11 = detail.links) == null ? void 0 : _a11[0]) == null ? void 0 : _b2.description.includes("Google developers console API activation");
         })) {
           throw new AIError(AIErrorCode.API_NOT_ENABLED, `The Firebase AI SDK requires the Firebase AI API ('firebasevertexai.googleapis.com') to be enabled in your Firebase project. Enable this API by visiting the Firebase Console at https://console.firebase.google.com/project/${url.params.apiSettings.project}/ailogic/ and clicking "Get started". If you enabled this API recently, wait a few minutes for the action to propagate to our systems and then retry.`, {
             status: response.status,
@@ -43451,9 +43451,9 @@ This typically indicates that your device does not have a healthy Internet conne
     return response;
   }
   function getText(response, partFilter) {
-    var _a12, _b, _c, _d;
+    var _a10, _b, _c, _d;
     const textStrings = [];
-    if ((_b = (_a12 = response.candidates) == null ? void 0 : _a12[0].content) == null ? void 0 : _b.parts) {
+    if ((_b = (_a10 = response.candidates) == null ? void 0 : _a10[0].content) == null ? void 0 : _b.parts) {
       for (const part of (_d = (_c = response.candidates) == null ? void 0 : _c[0].content) == null ? void 0 : _d.parts) {
         if (part.text && partFilter(part)) {
           textStrings.push(part.text);
@@ -43467,12 +43467,12 @@ This typically indicates that your device does not have a healthy Internet conne
     }
   }
   function getFunctionCalls(response) {
-    var _a12, _b, _c, _d;
+    var _a10, _b, _c, _d;
     if (!response) {
       return void 0;
     }
     const functionCalls = [];
-    if ((_b = (_a12 = response.candidates) == null ? void 0 : _a12[0].content) == null ? void 0 : _b.parts) {
+    if ((_b = (_a10 = response.candidates) == null ? void 0 : _a10[0].content) == null ? void 0 : _b.parts) {
       for (const part of (_d = (_c = response.candidates) == null ? void 0 : _c[0].content) == null ? void 0 : _d.parts) {
         if (part.functionCall) {
           functionCalls.push(part.functionCall);
@@ -43486,9 +43486,9 @@ This typically indicates that your device does not have a healthy Internet conne
     }
   }
   function getInlineDataParts(response) {
-    var _a12, _b, _c, _d;
+    var _a10, _b, _c, _d;
     const data = [];
-    if ((_b = (_a12 = response.candidates) == null ? void 0 : _a12[0].content) == null ? void 0 : _b.parts) {
+    if ((_b = (_a10 = response.candidates) == null ? void 0 : _a10[0].content) == null ? void 0 : _b.parts) {
       for (const part of (_d = (_c = response.candidates) == null ? void 0 : _c[0].content) == null ? void 0 : _d.parts) {
         if (part.inlineData) {
           data.push(part);
@@ -43505,11 +43505,11 @@ This typically indicates that your device does not have a healthy Internet conne
     return !!candidate.finishReason && badFinishReasons.some((reason) => reason === candidate.finishReason);
   }
   function formatBlockErrorMessage(response) {
-    var _a12, _b, _c;
+    var _a10, _b, _c;
     let message = "";
     if ((!response.candidates || response.candidates.length === 0) && response.promptFeedback) {
       message += "Response was blocked";
-      if ((_a12 = response.promptFeedback) == null ? void 0 : _a12.blockReason) {
+      if ((_a10 = response.promptFeedback) == null ? void 0 : _a10.blockReason) {
         message += ` due to ${response.promptFeedback.blockReason}`;
       }
       if ((_b = response.promptFeedback) == null ? void 0 : _b.blockReasonMessage) {
@@ -43527,8 +43527,8 @@ This typically indicates that your device does not have a healthy Internet conne
     return message;
   }
   function mapGenerateContentRequest(generateContentRequest) {
-    var _a12, _b;
-    (_a12 = generateContentRequest.safetySettings) == null ? void 0 : _a12.forEach((safetySetting) => {
+    var _a10, _b;
+    (_a10 = generateContentRequest.safetySettings) == null ? void 0 : _a10.forEach((safetySetting) => {
       if (safetySetting.method) {
         throw new AIError(AIErrorCode.UNSUPPORTED, "SafetySetting.method is not supported in the the Gemini Developer API. Please remove this property.");
       }
@@ -43564,7 +43564,7 @@ This typically indicates that your device does not have a healthy Internet conne
     let mappedSafetyRatings;
     if (mappedCandidates) {
       candidates.forEach((candidate) => {
-        var _a12, _b;
+        var _a10, _b;
         let citationMetadata;
         if (candidate.citationMetadata) {
           citationMetadata = {
@@ -43581,7 +43581,7 @@ This typically indicates that your device does not have a healthy Internet conne
             };
           });
         }
-        if ((_b = (_a12 = candidate.content) == null ? void 0 : _a12.parts) == null ? void 0 : _b.some((part) => part == null ? void 0 : part.videoMetadata)) {
+        if ((_b = (_a10 = candidate.content) == null ? void 0 : _a10.parts) == null ? void 0 : _b.some((part) => part == null ? void 0 : part.videoMetadata)) {
           throw new AIError(AIErrorCode.UNSUPPORTED, "Part.videoMetadata is not supported in the Gemini Developer API. Please remove this property.");
         }
         const mappedCandidate = {
@@ -43654,7 +43654,7 @@ This typically indicates that your device does not have a healthy Internet conne
     }
   }
   async function* generateResponseSequence(stream, apiSettings, inferenceSource) {
-    var _a12, _b;
+    var _a10, _b;
     const reader = stream.getReader();
     while (true) {
       const { value, done } = await reader.read();
@@ -43667,7 +43667,7 @@ This typically indicates that your device does not have a healthy Internet conne
       } else {
         enhancedResponse = createEnhancedContentResponse(value, inferenceSource);
       }
-      const firstCandidate = (_a12 = enhancedResponse.candidates) == null ? void 0 : _a12[0];
+      const firstCandidate = (_a10 = enhancedResponse.candidates) == null ? void 0 : _a10[0];
       if (!((_b = firstCandidate == null ? void 0 : firstCandidate.content) == null ? void 0 : _b.parts) && !(firstCandidate == null ? void 0 : firstCandidate.finishReason) && !(firstCandidate == null ? void 0 : firstCandidate.citationMetadata) && !(firstCandidate == null ? void 0 : firstCandidate.urlContextMetadata)) {
         continue;
       }
@@ -44016,10 +44016,10 @@ This typically indicates that your device does not have a healthy Internet conne
     return countTokensOnCloud(apiSettings, model, params, requestOptions);
   }
   function validateGenerationConfig(generationConfig) {
-    var _a12, _b;
+    var _a10, _b;
     if (
       // != allows for null and undefined. 0 is considered "set" by the model
-      ((_a12 = generationConfig.thinkingConfig) == null ? void 0 : _a12.thinkingBudget) != null && ((_b = generationConfig.thinkingConfig) == null ? void 0 : _b.thinkingLevel)
+      ((_a10 = generationConfig.thinkingConfig) == null ? void 0 : _a10.thinkingBudget) != null && ((_b = generationConfig.thinkingConfig) == null ? void 0 : _b.thinkingLevel)
     ) {
       throw new AIError(AIErrorCode.UNSUPPORTED, `Cannot set both thinkingBudget and thinkingLevel in a config.`);
     }
@@ -44100,7 +44100,7 @@ This typically indicates that your device does not have a healthy Internet conne
     return aiInstance;
   }
   function getGenerativeModel(ai, modelParams, requestOptions) {
-    var _a12;
+    var _a10;
     const hybridParams = modelParams;
     let inCloudParams;
     if (hybridParams.mode) {
@@ -44118,7 +44118,7 @@ This typically indicates that your device does not have a healthy Internet conne
     if (!inCloudParams.model) {
       throw new AIError(AIErrorCode.NO_MODEL, `Must provide a model name. Example: getGenerativeModel({ model: 'my-model-name' })`);
     }
-    const chromeAdapter = (_a12 = ai.chromeAdapterFactory) == null ? void 0 : _a12.call(ai, hybridParams.mode, typeof window === "undefined" ? void 0 : window, hybridParams.onDeviceParams);
+    const chromeAdapter = (_a10 = ai.chromeAdapterFactory) == null ? void 0 : _a10.call(ai, hybridParams.mode, typeof window === "undefined" ? void 0 : window, hybridParams.onDeviceParams);
     const generativeModel = new GenerativeModel(ai, inCloudParams, requestOptions, chromeAdapter);
     generativeModel._apiSettings.inferenceMode = hybridParams.mode;
     return generativeModel;
@@ -44712,7 +44712,7 @@ This typically indicates that your device does not have a healthy Internet conne
          * separation of concerns.
          */
         async isAvailable(request) {
-          var _a12;
+          var _a10;
           if (!this.mode) {
             logger3.debug(`On-device inference unavailable because mode is undefined.`);
             return false;
@@ -44721,7 +44721,7 @@ This typically indicates that your device does not have a healthy Internet conne
             logger3.debug(`On-device inference unavailable because mode is "only_in_cloud".`);
             return false;
           }
-          const availability = await ((_a12 = this.languageModelProvider) == null ? void 0 : _a12.availability(this.onDeviceParams.createOptions));
+          const availability = await ((_a10 = this.languageModelProvider) == null ? void 0 : _a10.availability(this.onDeviceParams.createOptions));
           if (this.mode === InferenceMode.ONLY_ON_DEVICE) {
             if (availability === Availability.UNAVAILABLE) {
               throw new AIError(AIErrorCode.API_NOT_ENABLED, "Local LanguageModel API not available in this environment.");
@@ -44805,8 +44805,8 @@ This typically indicates that your device does not have a healthy Internet conne
          * Encapsulates logic to get availability and download a model if one is downloadable.
          */
         async downloadIfAvailable(onDownloadProgress) {
-          var _a12;
-          const availability = await ((_a12 = this.languageModelProvider) == null ? void 0 : _a12.availability(this.onDeviceParams.createOptions));
+          var _a10;
+          const availability = await ((_a10 = this.languageModelProvider) == null ? void 0 : _a10.availability(this.onDeviceParams.createOptions));
           if (availability === Availability.DOWNLOADABLE || availability === Availability.DOWNLOADING) {
             this.download(onDownloadProgress);
           }
@@ -44822,7 +44822,7 @@ This typically indicates that your device does not have a healthy Internet conne
          * tracking if a download has previously been requested.
          */
         download(onDownloadProgress) {
-          var _a12;
+          var _a10;
           if (this.downloadPromise) {
             return;
           }
@@ -44834,7 +44834,7 @@ This typically indicates that your device does not have a healthy Internet conne
               });
             };
           }
-          this.downloadPromise = (_a12 = this.languageModelProvider) == null ? void 0 : _a12.create(options).finally(() => {
+          this.downloadPromise = (_a10 = this.languageModelProvider) == null ? void 0 : _a10.create(options).finally(() => {
             this.downloadPromise = null;
           });
         }
@@ -45043,8 +45043,8 @@ This typically indicates that your device does not have a healthy Internet conne
           }
         }
         get baseUrl() {
-          var _a12;
-          return ((_a12 = this.params.singleRequestOptions) == null ? void 0 : _a12.baseUrl) ?? `https://${DEFAULT_DOMAIN}`;
+          var _a10;
+          return ((_a10 = this.params.singleRequestOptions) == null ? void 0 : _a10.baseUrl) ?? `https://${DEFAULT_DOMAIN}`;
         }
         get queryParams() {
           const params = new URLSearchParams();
@@ -45130,10 +45130,10 @@ This typically indicates that your device does not have a healthy Internet conne
           await this._sendPromise;
           const tempHistory = [];
           this._sendPromise = this._sendPromise.then(async () => {
-            var _a12, _b, _c;
+            var _a10, _b, _c;
             let functionCalls;
             let functionCallTurnCount = 0;
-            const functionCallMaxTurns = ((_a12 = this.requestOptions) == null ? void 0 : _a12.maxSequentialFunctionCalls) ?? DEFAULT_MAX_SEQUENTIAL_FUNCTION_CALLS;
+            const functionCallMaxTurns = ((_a10 = this.requestOptions) == null ? void 0 : _a10.maxSequentialFunctionCalls) ?? DEFAULT_MAX_SEQUENTIAL_FUNCTION_CALLS;
             do {
               let formattedContent;
               if (functionCalls) {
@@ -45186,10 +45186,10 @@ This typically indicates that your device does not have a healthy Internet conne
           await this._sendPromise;
           const tempHistory = [];
           const callGenerateContentStream = async () => {
-            var _a12;
+            var _a10;
             let functionCalls;
             let functionCallTurnCount = 0;
-            const functionCallMaxTurns = ((_a12 = this.requestOptions) == null ? void 0 : _a12.maxSequentialFunctionCalls) ?? DEFAULT_MAX_SEQUENTIAL_FUNCTION_CALLS;
+            const functionCallMaxTurns = ((_a10 = this.requestOptions) == null ? void 0 : _a10.maxSequentialFunctionCalls) ?? DEFAULT_MAX_SEQUENTIAL_FUNCTION_CALLS;
             let result;
             do {
               let formattedContent;
@@ -45254,8 +45254,8 @@ This typically indicates that your device does not have a healthy Internet conne
          * @internal
          */
         _getCallableFunctionCalls(response) {
-          var _a12, _b, _c;
-          const functionDeclarationsTool = (_b = (_a12 = this.params) == null ? void 0 : _a12.tools) == null ? void 0 : _b.find((tool) => tool.functionDeclarations);
+          var _a10, _b, _c;
+          const functionDeclarationsTool = (_b = (_a10 = this.params) == null ? void 0 : _a10.tools) == null ? void 0 : _b.find((tool) => tool.functionDeclarations);
           if (!(functionDeclarationsTool == null ? void 0 : functionDeclarationsTool.functionDeclarations)) {
             return;
           }
@@ -45277,10 +45277,10 @@ This typically indicates that your device does not have a healthy Internet conne
          * @internal
          */
         async _callFunctionsAsNeeded(functionCalls) {
-          var _a12, _b;
+          var _a10, _b;
           const activeCallList = [];
           const promiseList = [];
-          const functionDeclarationsTool = (_b = (_a12 = this.params) == null ? void 0 : _a12.tools) == null ? void 0 : _b.find((tool) => tool.functionDeclarations);
+          const functionDeclarationsTool = (_b = (_a10 = this.params) == null ? void 0 : _a10.tools) == null ? void 0 : _b.find((tool) => tool.functionDeclarations);
           if (functionDeclarationsTool && functionDeclarationsTool.functionDeclarations) {
             for (const functionCall of functionCalls) {
               const functionDeclaration = functionDeclarationsTool.functionDeclarations.find((declaration) => declaration.name === functionCall.name);
@@ -45342,7 +45342,7 @@ This typically indicates that your device does not have a healthy Internet conne
       };
       ChatSession = class extends ChatSessionBase {
         constructor(apiSettings, model, chromeAdapter, params, requestOptions) {
-          var _a12;
+          var _a10;
           super(apiSettings, params, requestOptions);
           this.model = model;
           this.chromeAdapter = chromeAdapter;
@@ -45352,7 +45352,7 @@ This typically indicates that your device does not have a healthy Internet conne
             validateChatHistory(params.history);
             this._history = params.history;
           }
-          if (((_a12 = this.params) == null ? void 0 : _a12.systemInstruction) != null) {
+          if (((_a10 = this.params) == null ? void 0 : _a10.systemInstruction) != null) {
             this.params = {
               ...this.params,
               systemInstruction: formatSystemInstruction(this.params.systemInstruction)
@@ -45365,9 +45365,9 @@ This typically indicates that your device does not have a healthy Internet conne
          * @internal
          */
         _formatRequest(incomingContent, tempHistory) {
-          var _a12, _b, _c, _d, _e;
+          var _a10, _b, _c, _d, _e;
           return {
-            safetySettings: (_a12 = this.params) == null ? void 0 : _a12.safetySettings,
+            safetySettings: (_a10 = this.params) == null ? void 0 : _a10.safetySettings,
             generationConfig: (_b = this.params) == null ? void 0 : _b.generationConfig,
             tools: (_c = this.params) == null ? void 0 : _c.tools,
             toolConfig: (_d = this.params) == null ? void 0 : _d.toolConfig,
@@ -45625,7 +45625,7 @@ This typically indicates that your device does not have a healthy Internet conne
             }
           };
           const closeListener = (event) => {
-            var _a12, _b, _c;
+            var _a10, _b, _c;
             if (event.reason) {
               logger3.warn(`WebSocket connection closed by the server with reason: ${event.reason}`);
             }
@@ -45634,7 +45634,7 @@ This typically indicates that your device does not have a healthy Internet conne
               resolvePromise();
               resolvePromise = null;
             }
-            (_a12 = this.ws) == null ? void 0 : _a12.removeEventListener("message", messageListener);
+            (_a10 = this.ws) == null ? void 0 : _a10.removeEventListener("message", messageListener);
             (_b = this.ws) == null ? void 0 : _b.removeEventListener("close", closeListener);
             (_c = this.ws) == null ? void 0 : _c.removeEventListener("error", errorListener);
           };
@@ -46034,7 +46034,7 @@ This typically indicates that your device does not have a healthy Internet conne
          * @internal
          */
         _formatRequest(incomingContent, tempHistory) {
-          var _a12;
+          var _a10;
           const request = {
             history: [...this._history, ...tempHistory, incomingContent]
           };
@@ -46042,7 +46042,7 @@ This typically indicates that your device does not have a healthy Internet conne
             request.inputs = this.params.templateVariables;
           }
           if (this.params.tools) {
-            request.tools = (_a12 = this.params.tools) == null ? void 0 : _a12.map((tool) => {
+            request.tools = (_a10 = this.params.tools) == null ? void 0 : _a10.map((tool) => {
               if (tool.functionDeclarations) {
                 return {
                   templateFunctions: tool.functionDeclarations.map((declaration) => {
@@ -46503,7 +46503,7 @@ This typically indicates that your device does not have a healthy Internet conne
          * The main loop that listens for and processes messages from the server.
          */
         async runReceiveLoop() {
-          var _a12;
+          var _a10;
           const messageGenerator = this.liveSession.receive();
           while (!this.isStopped) {
             const result = await Promise.race([
@@ -46519,9 +46519,9 @@ This typically indicates that your device does not have a healthy Internet conne
               if (serverContent.interrupted) {
                 this.interruptPlayback();
               }
-              const audioPart = (_a12 = serverContent.modelTurn) == null ? void 0 : _a12.parts.find((part) => {
-                var _a13;
-                return (_a13 = part.inlineData) == null ? void 0 : _a13.mimeType.startsWith("audio/");
+              const audioPart = (_a10 = serverContent.modelTurn) == null ? void 0 : _a10.parts.find((part) => {
+                var _a11;
+                return (_a11 = part.inlineData) == null ? void 0 : _a11.mimeType.startsWith("audio/");
               });
               if (audioPart == null ? void 0 : audioPart.inlineData) {
                 const audioData = Uint8Array.from(atob(audioPart.inlineData.data), (c2) => c2.charCodeAt(0)).buffer;
@@ -46880,8 +46880,8 @@ This typically indicates that your device does not have a healthy Internet conne
     });
     importButton.addEventListener("click", () => input.click());
     input.addEventListener("change", async () => {
-      var _a12;
-      const file = (_a12 = input.files) == null ? void 0 : _a12[0];
+      var _a10;
+      const file = (_a10 = input.files) == null ? void 0 : _a10[0];
       if (!file) return;
       try {
         if (file.size > MAX_FILE_BYTES) throw new Error("backup_too_large");
@@ -46960,7 +46960,7 @@ This typically indicates that your device does not have a healthy Internet conne
     return void 0;
   }
   function restoreActiveQuiz(saved, context = {}) {
-    var _a12, _b;
+    var _a10, _b;
     if (!plainObject2(saved) || !VALID_MODES2.has(saved.mode)) return null;
     const maxQuestions = MAX_QUESTIONS[saved.mode];
     if (!Array.isArray(saved.questionIds) || saved.questionIds.length < 1 || saved.questionIds.length > maxQuestions) return null;
@@ -46992,7 +46992,7 @@ This typically indicates that your device does not have a healthy Internet conne
     const remaining = finiteInteger(saved.remaining, 0, timerMinutes * 60);
     if (remaining === null) return null;
     const flagged = Array.isArray(saved.flagged) && saved.flagged.length === questions2.length && saved.flagged.every((value) => typeof value === "boolean") ? saved.flagged.slice() : Array(questions2.length).fill(false);
-    const lessonKey2 = typeof saved.lessonKey === "string" && ((_b = (_a12 = context.lessonKeys) == null ? void 0 : _a12.has) == null ? void 0 : _b.call(_a12, saved.lessonKey)) ? saved.lessonKey : "";
+    const lessonKey2 = typeof saved.lessonKey === "string" && ((_b = (_a10 = context.lessonKeys) == null ? void 0 : _a10.has) == null ? void 0 : _b.call(_a10, saved.lessonKey)) ? saved.lessonKey : "";
     const lessonTitle = typeof saved.lessonTitle === "string" ? saved.lessonTitle.slice(0, 180) : "";
     const returnView = VALID_RETURN_VIEWS.has(saved.returnView) ? saved.returnView : "bank";
     const savedAt = finiteInteger(saved.savedAt, 0, Number.MAX_SAFE_INTEGER);
@@ -47016,7 +47016,7 @@ This typically indicates that your device does not have a healthy Internet conne
 
   // src/startup.mjs
   async function loadCourseData({ fetchImpl = globalThis.fetch, timeoutMs = 15e3 } = {}) {
-    var _a12, _b;
+    var _a10, _b;
     const controller = new AbortController();
     let timer;
     const timeout = new Promise((_, reject) => {
@@ -47133,7 +47133,7 @@ This typically indicates that your device does not have a healthy Internet conne
           })
         }))
       };
-      if (!((_a12 = globalThis.crypto) == null ? void 0 : _a12.subtle) || typeof TextEncoder !== "function") {
+      if (!((_a10 = globalThis.crypto) == null ? void 0 : _a10.subtle) || typeof TextEncoder !== "function") {
         const error = new Error("Il controllo d’integrità non è disponibile sul dispositivo. / التحقق من سلامة الملفات غير متاح على هذا الجهاز.");
         error.code = "course_integrity";
         throw error;
@@ -47287,9 +47287,9 @@ This typically indicates that your device does not have a healthy Internet conne
       }
     };
     const setButtonState = (button, state2) => {
-      var _a12, _b, _c, _d, _e, _f;
+      var _a10, _b, _c, _d, _e, _f;
       if (!(button == null ? void 0 : button.classList)) return;
-      (_b = (_a12 = button.classList).toggle) == null ? void 0 : _b.call(_a12, "speaking", state2 === "playing");
+      (_b = (_a10 = button.classList).toggle) == null ? void 0 : _b.call(_a10, "speaking", state2 === "playing");
       (_d = (_c = button.classList).toggle) == null ? void 0 : _d.call(_c, "speech-paused", state2 === "paused");
       (_f = (_e = button.classList).toggle) == null ? void 0 : _f.call(_e, "speech-error", state2 === "error");
     };
@@ -47370,9 +47370,9 @@ This typically indicates that your device does not have a healthy Internet conne
       return task.token === sequence;
     }
     async function stopNativeEngine() {
-      var _a12;
+      var _a10;
       try {
-        await withTimeout(Promise.resolve((_a12 = nativeTts == null ? void 0 : nativeTts.stop) == null ? void 0 : _a12.call(nativeTts)), 2e3, "tts-stop-timeout");
+        await withTimeout(Promise.resolve((_a10 = nativeTts == null ? void 0 : nativeTts.stop) == null ? void 0 : _a10.call(nativeTts)), 2e3, "tts-stop-timeout");
       } catch {
       }
     }
@@ -50266,14 +50266,14 @@ This typically indicates that your device does not have a healthy Internet conne
       return /* @__PURE__ */ new Map();
     }
   }
-  async function loadVideoManifest({ endpoint = ((_a12) => (_a12 = globalThis.PATENTEB_CONFIG) == null ? void 0 : _a12.videoManifestEndpoint)() || "", fetchImpl = globalThis.fetch, storage = globalThis.localStorage, timeoutMs = 3500 } = {}) {
-    var _a13;
+  async function loadVideoManifest({ endpoint = ((_a10) => (_a10 = globalThis.PATENTEB_CONFIG) == null ? void 0 : _a10.videoManifestEndpoint)() || "", fetchImpl = globalThis.fetch, storage = globalThis.localStorage, timeoutMs = 3500 } = {}) {
+    var _a11;
     const cached = readCachedManifest(storage);
     const source = String(endpoint || "").trim();
     if (!source) return cached;
     let url;
     try {
-      url = new URL(source, ((_a13 = globalThis.location) == null ? void 0 : _a13.href) || "https://localhost/");
+      url = new URL(source, ((_a11 = globalThis.location) == null ? void 0 : _a11.href) || "https://localhost/");
     } catch {
       return cached;
     }
@@ -50347,11 +50347,11 @@ This typically indicates that your device does not have a healthy Internet conne
     }));
   }
   function wordAtOffset(text2 = "", offset = 0) {
-    var _a12;
+    var _a10;
     const value = String(text2);
     const position = Math.max(0, Math.min(value.length, Number(offset) || 0));
     const words = lexicalTerms(value);
-    return ((_a12 = words.find((word) => position >= word.start && position <= word.end)) == null ? void 0 : _a12.text) || "";
+    return ((_a10 = words.find((word) => position >= word.start && position <= word.end)) == null ? void 0 : _a10.text) || "";
   }
   var ATTACHED_PRONOUN_SUFFIXES = Object.freeze(["le", "lo", "la", "ne", "ci", "vi", "li"]);
   function lookupExactOfflineWord(selected, entries = []) {
@@ -50450,7 +50450,7 @@ This typically indicates that your device does not have a healthy Internet conne
     return sentenceRanges(text2).map((item) => item.text);
   }
   function translateLessonSentence(italianText = "", arabicText = "", offset = 0) {
-    var _a12;
+    var _a10;
     const italian = String(italianText).trim();
     const arabic = String(arabicText).trim();
     const italianParts = sentenceRanges(italian);
@@ -50459,7 +50459,7 @@ This typically indicates that your device does not have a healthy Internet conne
     const selectedIndex = Math.max(0, italianParts.findIndex((part) => position <= part.end));
     if (italianParts.length > 1 && italianParts.length === arabicParts.length) {
       return {
-        source: ((_a12 = italianParts[selectedIndex]) == null ? void 0 : _a12.text) || italian,
+        source: ((_a10 = italianParts[selectedIndex]) == null ? void 0 : _a10.text) || italian,
         translation: arabicParts[selectedIndex] || arabic,
         alignment: "sentence",
         note: "ترجمة الجملة المقابلة من نص الدرس المحلي."
@@ -50581,41 +50581,6 @@ This typically indicates that your device does not have a healthy Internet conne
   }
   function isQuickCheckDue(record, now = Date.now()) {
     return !record || !Number.isFinite(Number(record.dueAt)) || Number(record.dueAt) <= Number(now);
-  }
-
-  // src/lesson-access.mjs
-  var FREE_LESSON_COUNT = 5;
-  function createLessonAccess(orderedKeys, freeLessonCount = FREE_LESSON_COUNT) {
-    if (!Array.isArray(orderedKeys)) throw new TypeError("orderedKeys must be an array");
-    if (!Number.isInteger(freeLessonCount) || freeLessonCount < 0 || freeLessonCount > orderedKeys.length) {
-      throw new RangeError("freeLessonCount must be a valid lesson count");
-    }
-    const ranks = /* @__PURE__ */ new Map();
-    orderedKeys.forEach((key, index) => {
-      if (typeof key !== "string" || !key) throw new TypeError("lesson keys must be non-empty strings");
-      if (ranks.has(key)) throw new Error(`duplicate lesson key: ${key}`);
-      ranks.set(key, index);
-    });
-    const sessionUnlocks = /* @__PURE__ */ new Set();
-    const rankOf = (key) => ranks.has(key) ? ranks.get(key) : -1;
-    const isFree = (key) => {
-      const rank = rankOf(key);
-      return rank >= 0 && rank < freeLessonCount;
-    };
-    const hasAccess = (key) => isFree(key) || sessionUnlocks.has(key);
-    return Object.freeze({
-      isFree,
-      hasAccess,
-      grantRewardedUnlock(key, result, isNativePlatform) {
-        const rank = rankOf(key);
-        if (isNativePlatform !== true || (result == null ? void 0 : result.rewarded) !== true || rank < freeLessonCount) return false;
-        sessionUnlocks.add(key);
-        return true;
-      },
-      getSessionUnlockCount() {
-        return sessionUnlocks.size;
-      }
-    });
   }
 
   // src/cloud-progress.mjs
@@ -50766,11 +50731,11 @@ This typically indicates that your device does not have a healthy Internet conne
     return { date: a.date, questions: Math.max(a.questions, b2.questions), lessons: Math.max(a.lessons, b2.lessons) };
   }
   function mergeMembership(name6, localSet, remoteSet, localEdits, remoteEdits) {
-    var _a12, _b;
+    var _a10, _b;
     const merged = union(localSet, remoteSet);
     const edits = /* @__PURE__ */ Object.create(null);
     for (const key of /* @__PURE__ */ new Set([...Object.keys((localEdits == null ? void 0 : localEdits[name6]) || {}), ...Object.keys((remoteEdits == null ? void 0 : remoteEdits[name6]) || {})])) {
-      const a = (_a12 = localEdits == null ? void 0 : localEdits[name6]) == null ? void 0 : _a12[key], b2 = (_b = remoteEdits == null ? void 0 : remoteEdits[name6]) == null ? void 0 : _b[key];
+      const a = (_a10 = localEdits == null ? void 0 : localEdits[name6]) == null ? void 0 : _a10[key], b2 = (_b = remoteEdits == null ? void 0 : remoteEdits[name6]) == null ? void 0 : _b[key];
       const selected = !a ? b2 : !b2 ? a : b2.at > a.at ? b2 : a.at > b2.at ? a : { value: a.value && b2.value, at: a.at };
       edits[key] = { ...selected };
       const id = name6 === "favorites" ? Number(key) : key;
@@ -50886,13 +50851,13 @@ This typically indicates that your device does not have a healthy Internet conne
       emit();
     };
     const isNative = () => {
-      var _a12, _b;
-      return !!((_b = (_a12 = globalThis.Capacitor) == null ? void 0 : _a12.isNativePlatform) == null ? void 0 : _b.call(_a12));
+      var _a10, _b;
+      return !!((_b = (_a10 = globalThis.Capacitor) == null ? void 0 : _a10.isNativePlatform) == null ? void 0 : _b.call(_a10));
     };
     const live = (u2, n2 = epoch) => n2 === epoch && ((user == null ? void 0 : user.uid) || null) === ((u2 == null ? void 0 : u2.uid) || null);
     const canSync = (u2, n2 = epoch) => live(u2, n2) && deletingUid !== (u2 == null ? void 0 : u2.uid);
     async function init() {
-      var _a12, _b, _c;
+      var _a10, _b, _c;
       if (!configured) return;
       try {
         if (deps) {
@@ -50927,7 +50892,7 @@ This typically indicates that your device does not have a healthy Internet conne
         }
         auth.languageCode = "ar";
         sdk.onAuthStateChanged(auth, async (next) => {
-          var _a13, _b2, _c2;
+          var _a11, _b2, _c2;
           const uid = (next == null ? void 0 : next.uid) || null;
           if (((user == null ? void 0 : user.uid) || null) !== uid) {
             ++epoch;
@@ -50940,17 +50905,17 @@ This typically indicates that your device does not have a healthy Internet conne
           } else user = next;
           if (user) {
             set("ready");
-            if (((_a13 = globalThis.navigator) == null ? void 0 : _a13.onLine) === false) set("offline", safeMessages.offline);
+            if (((_a11 = globalThis.navigator) == null ? void 0 : _a11.onLine) === false) set("offline", safeMessages.offline);
             else void syncNow();
           } else set(((_b2 = globalThis.navigator) == null ? void 0 : _b2.onLine) === false ? "offline" : "guest", ((_c2 = globalThis.navigator) == null ? void 0 : _c2.onLine) === false ? safeMessages.offline : "");
         });
         onlineHandler = () => {
           if (user) void syncNow();
         };
-        (_a12 = globalThis.addEventListener) == null ? void 0 : _a12.call(globalThis, "online", onlineHandler);
+        (_a10 = globalThis.addEventListener) == null ? void 0 : _a10.call(globalThis, "online", onlineHandler);
         visibilityHandler = () => {
-          var _a13;
-          if (user && ((_a13 = globalThis.document) == null ? void 0 : _a13.visibilityState) === "visible") void syncNow();
+          var _a11;
+          if (user && ((_a11 = globalThis.document) == null ? void 0 : _a11.visibilityState) === "visible") void syncNow();
         };
         (_c = (_b = globalThis.document) == null ? void 0 : _b.addEventListener) == null ? void 0 : _c.call(_b, "visibilitychange", visibilityHandler);
       } catch (e2) {
@@ -50962,21 +50927,21 @@ This typically indicates that your device does not have a healthy Internet conne
       return sdk.doc(db, "users", uid, "progress", "state");
     }
     function parseRemote(snapshot2) {
-      var _a12;
-      return snapshot2.exists() ? (_a12 = snapshot2.data()) == null ? void 0 : _a12.payload : null;
+      var _a10;
+      return snapshot2.exists() ? (_a10 = snapshot2.data()) == null ? void 0 : _a10.payload : null;
     }
     async function syncNow() {
-      var _a12;
+      var _a10;
       await initialized;
       const who = user, token = epoch;
       if (!who || deletingUid === who.uid) return;
-      if (((_a12 = globalThis.navigator) == null ? void 0 : _a12.onLine) === false) {
+      if (((_a10 = globalThis.navigator) == null ? void 0 : _a10.onLine) === false) {
         set("offline", safeMessages.offline);
         return;
       }
       if (syncing) return syncing;
       const activeSync = (async () => {
-        var _a13;
+        var _a11;
         try {
           const refreshed = await sdk.reload(who);
           if (!canSync(who, token)) return;
@@ -51011,7 +50976,7 @@ This typically indicates that your device does not have a healthy Internet conne
           set("ready", "");
           if (digest(createCloudProgress(finalState)) !== digest(createCloudProgress(result.state))) notifyLocalChange();
         } catch (e2) {
-          if (canSync(who, token)) set(((_a13 = globalThis.navigator) == null ? void 0 : _a13.onLine) === false ? "offline" : "error", safeError(e2));
+          if (canSync(who, token)) set(((_a11 = globalThis.navigator) == null ? void 0 : _a11.onLine) === false ? "offline" : "error", safeError(e2));
         } finally {
           if (syncing === activeSync) syncing = null;
         }
@@ -51071,7 +51036,7 @@ This typically indicates that your device does not have a healthy Internet conne
       }
     }
     async function signInGoogle() {
-      var _a12;
+      var _a10;
       await initialized;
       try {
         const provider = new sdk.GoogleAuthProvider();
@@ -51079,7 +51044,7 @@ This typically indicates that your device does not have a healthy Internet conne
         provider.addScope("profile");
         if (isNative()) {
           const result = await nativeAuth.signInWithGoogle();
-          const credential = sdk.GoogleAuthProvider.credential((_a12 = result.credential) == null ? void 0 : _a12.idToken);
+          const credential = sdk.GoogleAuthProvider.credential((_a10 = result.credential) == null ? void 0 : _a10.idToken);
           await sdk.signInWithCredential(auth, credential);
         } else await sdk.signInWithPopup(auth, provider);
       } catch (e2) {
@@ -51419,9 +51384,9 @@ This typically indicates that your device does not have a healthy Internet conne
       trigger.focus();
     });
     trigger.addEventListener("click", () => {
-      var _a12;
+      var _a10;
       if (!dialog.open) dialog.showModal();
-      if (current == null ? void 0 : current.user) (_a12 = actions.querySelector("button:not([disabled])")) == null ? void 0 : _a12.focus();
+      if (current == null ? void 0 : current.user) (_a10 = actions.querySelector("button:not([disabled])")) == null ? void 0 : _a10.focus();
       else if (!form.hidden) email.focus();
       else close.focus();
     });
@@ -52221,12 +52186,12 @@ This typically indicates that your device does not have a healthy Internet conne
     const baseline = membership(state2);
     return {
       record(current) {
-        var _a12, _b;
+        var _a10, _b;
         current.syncSetEdits || (current.syncSetEdits = { favorites: {}, completedLessons: {}, reviewedLessons: {} });
         for (const name6 of CONTEXTS) {
           const present = new Set(current[name6] || []);
           const ids2 = /* @__PURE__ */ new Set([...baseline[name6], ...present]);
-          const edits = (_a12 = current.syncSetEdits)[name6] || (_a12[name6] = {});
+          const edits = (_a10 = current.syncSetEdits)[name6] || (_a10[name6] = {});
           for (const id of ids2) {
             if (baseline[name6].has(id) === present.has(id)) continue;
             const key = String(id);
@@ -52286,11 +52251,11 @@ REGOLE DI RISPOSTA:
     [".webm", "audio/webm"]
   ]);
   function supportedAttachmentMimeType(file) {
-    var _a12;
+    var _a10;
     const given = String((file == null ? void 0 : file.type) || "").toLowerCase().split(";", 1)[0].trim();
     if (IMAGE_TYPES.has(given) || AUDIO_TYPES.has(given) || given === "application/pdf" || given === "text/plain") return given;
     const name6 = String((file == null ? void 0 : file.name) || "").toLowerCase();
-    const extension = (_a12 = name6.match(/\.[a-z0-9]+$/u)) == null ? void 0 : _a12[0];
+    const extension = (_a10 = name6.match(/\.[a-z0-9]+$/u)) == null ? void 0 : _a10[0];
     return MIME_BY_EXTENSION.get(extension) || "";
   }
   function validateMultimodalFiles(files) {
@@ -52317,12 +52282,12 @@ REGOLE DI RISPOSTA:
     if (typeof FileReaderImpl !== "function") return Promise.reject(new Error("file-reader-unavailable"));
     if (signal == null ? void 0 : signal.aborted) return Promise.reject(new Error("file-read-aborted"));
     return new Promise((resolve, reject) => {
-      var _a12;
+      var _a10;
       const reader = new FileReaderImpl();
       let settled = false;
       const cleanup = () => {
-        var _a13;
-        return (_a13 = signal == null ? void 0 : signal.removeEventListener) == null ? void 0 : _a13.call(signal, "abort", onAbort);
+        var _a11;
+        return (_a11 = signal == null ? void 0 : signal.removeEventListener) == null ? void 0 : _a11.call(signal, "abort", onAbort);
       };
       const finish = (callback, value) => {
         if (settled) return;
@@ -52348,7 +52313,7 @@ REGOLE DI RISPOSTA:
         }
         finish(resolve, dataUrl.slice(comma + 1));
       };
-      (_a12 = signal == null ? void 0 : signal.addEventListener) == null ? void 0 : _a12.call(signal, "abort", onAbort, { once: true });
+      (_a10 = signal == null ? void 0 : signal.addEventListener) == null ? void 0 : _a10.call(signal, "abort", onAbort, { once: true });
       if (signal == null ? void 0 : signal.aborted) {
         onAbort();
         return;
@@ -52361,14 +52326,14 @@ REGOLE DI RISPOSTA:
     });
   }
   async function analyzeImage(base64Image, userText, { model, mimeType = "image/jpeg", signal } = {}) {
-    var _a12, _b;
+    var _a10, _b;
     try {
       if (!model || typeof model.generateContent !== "function" || !String(base64Image || "")) throw new Error("firebase-ai-model-unavailable");
       const result = await model.generateContent([
         { text: String(userText || "حلّل هذه الصورة واشرح محتواها بالعربية ببساطة.") },
         { inlineData: { data: String(base64Image), mimeType } }
       ], signal ? { signal } : void 0);
-      return String(((_b = (_a12 = result == null ? void 0 : result.response) == null ? void 0 : _a12.text) == null ? void 0 : _b.call(_a12)) || "").trim() || MULTIMODAL_ERROR_MESSAGE;
+      return String(((_b = (_a10 = result == null ? void 0 : result.response) == null ? void 0 : _a10.text) == null ? void 0 : _b.call(_a10)) || "").trim() || MULTIMODAL_ERROR_MESSAGE;
     } catch {
       return MULTIMODAL_ERROR_MESSAGE;
     }
@@ -52395,9 +52360,9 @@ REGOLE DI RISPOSTA:
       if (!firebaseAppCheck || typeof firebaseAppCheck.initialize !== "function" || typeof firebaseAppCheck.getToken !== "function") throw new Error("native-app-check-unavailable");
       if (!appCheckPromise) {
         appCheckPromise = (async () => {
-          var _a12;
+          var _a10;
           await firebaseAppCheck.initialize();
-          await ((_a12 = firebaseAppCheck.setTokenAutoRefreshEnabled) == null ? void 0 : _a12.call(firebaseAppCheck, { enabled: true }));
+          await ((_a10 = firebaseAppCheck.setTokenAutoRefreshEnabled) == null ? void 0 : _a10.call(firebaseAppCheck, { enabled: true }));
           const app = await getFirebaseApp();
           const checkSdk = await Promise.resolve().then(() => (init_index_esm7(), index_esm_exports2));
           try {
@@ -52432,7 +52397,7 @@ REGOLE DI RISPOSTA:
     return getFirebaseAIModel;
   }
   async function analyzeMultimodalFiles(question, files, { model, fileReaderImpl = globalThis.FileReader, signal } = {}) {
-    var _a12, _b;
+    var _a10, _b;
     const validation = validateMultimodalFiles(files);
     if (!validation.ok) throw new Error("unsupported-or-large-attachment");
     if (!validation.files.length || !model || typeof model.generateContent !== "function") throw new Error("firebase-ai-model-unavailable");
@@ -52446,7 +52411,7 @@ REGOLE DI RISPOSTA:
       return analyzeImage(fileParts[0].inlineData.data, prompt, { model, mimeType: fileParts[0].inlineData.mimeType, signal });
     }
     const result = await model.generateContent([...fileParts, { text: prompt }], signal ? { signal } : void 0);
-    const answer = String(((_b = (_a12 = result == null ? void 0 : result.response) == null ? void 0 : _a12.text) == null ? void 0 : _b.call(_a12)) || "").trim();
+    const answer = String(((_b = (_a10 = result == null ? void 0 : result.response) == null ? void 0 : _a10.text) == null ? void 0 : _b.call(_a10)) || "").trim();
     if (!answer) throw new Error("empty-multimodal-response");
     return answer;
   }
@@ -52781,9 +52746,9 @@ REGOLE DI RISPOSTA:
   function expectedArticleNumbers(record) {
     if (!Array.isArray(record.sources) || record.sources.length === 0) return null;
     const numbers = record.sources.map((source) => {
-      var _a12;
+      var _a10;
       if (!source || typeof source.reference !== "string") return null;
-      return ((_a12 = SOURCE_ARTICLE_REFERENCE.exec(source.reference)) == null ? void 0 : _a12[1]) ?? null;
+      return ((_a10 = SOURCE_ARTICLE_REFERENCE.exec(source.reference)) == null ? void 0 : _a10[1]) ?? null;
     });
     if (numbers.some((number) => number === null)) return null;
     return [...new Set(numbers)];
@@ -52990,8 +52955,8 @@ ${String(question).trim()}`;
     return String(value || "").replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/giu, "$1").replace(/https?:\/\/[^\s)\]]+/giu, "").replace(/[ \t]{2,}/gu, " ").trim();
   }
   async function readBoundedText(response) {
-    var _a12, _b, _c, _d, _e;
-    const declaredLength = Number((_b = (_a12 = response.headers) == null ? void 0 : _a12.get) == null ? void 0 : _b.call(_a12, "content-length"));
+    var _a10, _b, _c, _d, _e;
+    const declaredLength = Number((_b = (_a10 = response.headers) == null ? void 0 : _a10.get) == null ? void 0 : _b.call(_a10, "content-length"));
     if (Number.isFinite(declaredLength) && declaredLength > MAX_RESPONSE_BYTES) throw new Error("response-too-large");
     const reader = (_d = (_c = response.body) == null ? void 0 : _c.getReader) == null ? void 0 : _d.call(_c);
     if (!reader) {
@@ -53200,8 +53165,8 @@ ${String(question).trim()}`;
     firebaseConfig: firebaseConfig2 = null,
     firebaseAppCheck = null,
     isNativeApp = () => {
-      var _a12, _b;
-      return ((_b = (_a12 = globalThis.Capacitor) == null ? void 0 : _a12.isNativePlatform) == null ? void 0 : _b.call(_a12)) === true;
+      var _a10, _b;
+      return ((_b = (_a10 = globalThis.Capacitor) == null ? void 0 : _a10.isNativePlatform) == null ? void 0 : _b.call(_a10)) === true;
     },
     firebaseAIModelProvider = null,
     fileReaderImpl = globalThis.FileReader,
@@ -53297,7 +53262,7 @@ ${String(question).trim()}`;
         resolveCancellation = resolve;
       }) : null;
       const work = async () => {
-        var _a12, _b;
+        var _a10, _b;
         let officialArticles = [];
         if (typeof officialSourceProvider === "function" && candidates.length) {
           try {
@@ -53307,7 +53272,7 @@ ${String(question).trim()}`;
             officialArticles = [];
           }
         }
-        if ((signal == null ? void 0 : signal.aborted) || ((_a12 = controller == null ? void 0 : controller.signal) == null ? void 0 : _a12.aborted)) return { kind: "cancelled" };
+        if ((signal == null ? void 0 : signal.aborted) || ((_a10 = controller == null ? void 0 : controller.signal) == null ? void 0 : _a10.aborted)) return { kind: "cancelled" };
         if (attachmentValidation.files.length) {
           const prompt = buildDetailedPrompt(question, lessonContext, officialArticles);
           const model = await getFirebaseAIModel();
@@ -53322,7 +53287,7 @@ ${String(question).trim()}`;
         const requestSignal = (controller == null ? void 0 : controller.signal) || signal;
         const providerTimeout = Math.max(1, Number(providerTimeoutMs) || DEFAULT_PROVIDER_TIMEOUT_MS);
         const pollinations = await runProviderAttempt(async (providerSignal) => {
-          var _a13, _b2;
+          var _a11, _b2;
           let response;
           try {
             response = await fetchImpl(pollinationsUrl, {
@@ -53338,7 +53303,7 @@ ${String(question).trim()}`;
             throw Object.assign(new Error("pollinations-network-error"), { code: "network-error" });
           }
           if (!(response == null ? void 0 : response.ok)) throw Object.assign(new Error("pollinations-service-unavailable"), { code: "service-unavailable" });
-          if (!/^text\/plain(?:\s*;|$)/iu.test(((_b2 = (_a13 = response.headers) == null ? void 0 : _a13.get) == null ? void 0 : _b2.call(_a13, "content-type")) || "")) {
+          if (!/^text\/plain(?:\s*;|$)/iu.test(((_b2 = (_a11 = response.headers) == null ? void 0 : _a11.get) == null ? void 0 : _b2.call(_a11, "content-type")) || "")) {
             throw Object.assign(new Error("pollinations-invalid-response"), { code: "invalid-response" });
           }
           let answer;
@@ -53622,7 +53587,7 @@ ${String(question).trim()}`;
       return message;
     }
     function updateControls() {
-      var _a12;
+      var _a10;
       const recording = (mediaRecorder == null ? void 0 : mediaRecorder.state) === "recording";
       const captureBusy = recording || recordingPending;
       const mediaExhausted = quotaUnavailable || Number.isFinite(Number(quotaStatus == null ? void 0 : quotaStatus.mediaRemaining)) && Number(quotaStatus.mediaRemaining) <= 0;
@@ -53633,7 +53598,7 @@ ${String(question).trim()}`;
       if (dictateButton) dictateButton.disabled = sending || dictating || captureBusy;
       if (recordButton) {
         recordButton.disabled = sending || dictating || recordingPending || mediaExhausted;
-        (_a12 = recordButton.classList) == null ? void 0 : _a12.toggle("is-recording", recording);
+        (_a10 = recordButton.classList) == null ? void 0 : _a10.toggle("is-recording", recording);
         recordButton.setAttribute("aria-pressed", String(recording));
         recordButton.setAttribute("aria-label", recording ? "إيقاف تسجيل الملاحظة الصوتية" : "تسجيل ملاحظة صوتية");
         recordButton.title = recording ? "إيقاف التسجيل · Stop recording" : "تسجيل ملاحظة صوتية · Registra una nota vocale";
@@ -53686,10 +53651,10 @@ ${String(question).trim()}`;
       updateControls();
     }
     function stopRecordingTracks() {
-      var _a12;
+      var _a10;
       const stream = recordingStream;
       recordingStream = null;
-      for (const track of ((_a12 = stream == null ? void 0 : stream.getTracks) == null ? void 0 : _a12.call(stream)) || []) {
+      for (const track of ((_a10 = stream == null ? void 0 : stream.getTracks) == null ? void 0 : _a10.call(stream)) || []) {
         try {
           track.stop();
         } catch {
@@ -53697,9 +53662,9 @@ ${String(question).trim()}`;
       }
     }
     function finishRecording(recorder) {
-      var _a12;
+      var _a10;
       const chunks = recordingChunks;
-      const mimeType = String((recorder == null ? void 0 : recorder.mimeType) || ((_a12 = chunks.find((chunk) => chunk == null ? void 0 : chunk.type)) == null ? void 0 : _a12.type) || "audio/webm").split(";", 1)[0].toLowerCase();
+      const mimeType = String((recorder == null ? void 0 : recorder.mimeType) || ((_a10 = chunks.find((chunk) => chunk == null ? void 0 : chunk.type)) == null ? void 0 : _a10.type) || "audio/webm").split(";", 1)[0].toLowerCase();
       const keepRecording = !recordingDiscarded && !recordingFailed && recordingBytes > 0 && dialog.open;
       stopRecordingTracks();
       if (mediaRecorder === recorder) mediaRecorder = null;
@@ -53749,7 +53714,7 @@ ${String(question).trim()}`;
       }
     }
     async function toggleRecording() {
-      var _a12, _b;
+      var _a10, _b;
       if ((mediaRecorder == null ? void 0 : mediaRecorder.state) === "recording") {
         try {
           mediaRecorder.stop();
@@ -53760,7 +53725,7 @@ ${String(question).trim()}`;
       }
       if (recordingPending || sending || dictating) return;
       const MediaRecorderCtor = (windowRef == null ? void 0 : windowRef.MediaRecorder) || globalThis.MediaRecorder;
-      const mediaDevices = (_a12 = windowRef == null ? void 0 : windowRef.navigator) == null ? void 0 : _a12.mediaDevices;
+      const mediaDevices = (_a10 = windowRef == null ? void 0 : windowRef.navigator) == null ? void 0 : _a10.mediaDevices;
       if (typeof MediaRecorderCtor !== "function" || typeof (mediaDevices == null ? void 0 : mediaDevices.getUserMedia) !== "function") {
         if (status) status.textContent = RECORDING_UNAVAILABLE_MESSAGE;
         return;
@@ -53832,14 +53797,14 @@ ${String(question).trim()}`;
       }
     }
     function stopAssistantSpeech() {
-      var _a12;
+      var _a10;
       speechGeneration += 1;
       const wasActive = Boolean(activeSpeechButton);
       if (activeSpeechButton) activeSpeechButton.setAttribute("aria-pressed", "false");
       activeSpeechButton = null;
       if (wasActive) {
         try {
-          (_a12 = windowRef == null ? void 0 : windowRef.speechSynthesis) == null ? void 0 : _a12.cancel();
+          (_a10 = windowRef == null ? void 0 : windowRef.speechSynthesis) == null ? void 0 : _a10.cancel();
         } catch {
         }
         if (typeof assistant.stopSpeech === "function") {
@@ -53868,8 +53833,8 @@ ${String(question).trim()}`;
           resolve(result);
         };
         recognition.onresult = (event) => {
-          var _a12, _b, _c;
-          const text2 = String(((_c = (_b = (_a12 = event == null ? void 0 : event.results) == null ? void 0 : _a12[0]) == null ? void 0 : _b[0]) == null ? void 0 : _c.transcript) || "").trim();
+          var _a10, _b, _c;
+          const text2 = String(((_c = (_b = (_a10 = event == null ? void 0 : event.results) == null ? void 0 : _a10[0]) == null ? void 0 : _b[0]) == null ? void 0 : _c.transcript) || "").trim();
           finish(text2 ? { status: "recognized", text: text2 } : { status: "empty", text: "" });
         };
         recognition.onerror = (event) => {
@@ -53885,11 +53850,11 @@ ${String(question).trim()}`;
       });
     }
     function cancelCurrentRequest() {
-      var _a12;
+      var _a10;
       requestGeneration += 1;
       dialogGeneration += 1;
       try {
-        (_a12 = activeRecognition == null ? void 0 : activeRecognition.abort) == null ? void 0 : _a12.call(activeRecognition);
+        (_a10 = activeRecognition == null ? void 0 : activeRecognition.abort) == null ? void 0 : _a10.call(activeRecognition);
       } catch {
       }
       activeRecognition = null;
@@ -53979,7 +53944,7 @@ ${String(question).trim()}`;
       }
     });
     form.addEventListener("submit", async (event) => {
-      var _a12;
+      var _a10;
       event.preventDefault();
       if (sending || dictating || recordingPending || (mediaRecorder == null ? void 0 : mediaRecorder.state) === "recording") return;
       const question = input.value.trim();
@@ -54024,7 +53989,7 @@ ${String(question).trim()}`;
         }
         const answer = typeof result === "string" ? result : String((result == null ? void 0 : result.answer) || REQUEST_ERROR_MESSAGE);
         appendMessage("assistant", answer, result == null ? void 0 : result.sources);
-        const lastMessage = (_a12 = history.children) == null ? void 0 : _a12[history.children.length - 1];
+        const lastMessage = (_a10 = history.children) == null ? void 0 : _a10[history.children.length - 1];
         if (lastMessage && ((result == null ? void 0 : result.kind) === "unavailable" || (result == null ? void 0 : result.kind) === "error" || (result == null ? void 0 : result.kind) === "quota-exceeded")) lastMessage.dataset.state = "error";
         else if (lastMessage) lastMessage.dataset.state = "complete";
         if (status) status.textContent = "";
@@ -54146,10 +54111,10 @@ ${String(question).trim()}`;
     return hour <= 23 && minute <= 59 ? { time: `${match[1]}:${match[2]}`, hour, minute } : null;
   }
   function readPreferences(storage) {
-    var _a12;
+    var _a10;
     try {
       const parsed = JSON.parse((storage == null ? void 0 : storage.getItem(LESSON_REMINDER_STORAGE_KEY)) || "null");
-      const time = ((_a12 = validTime(parsed == null ? void 0 : parsed.time)) == null ? void 0 : _a12.time) || DEFAULT_TIME;
+      const time = ((_a10 = validTime(parsed == null ? void 0 : parsed.time)) == null ? void 0 : _a10.time) || DEFAULT_TIME;
       const notificationId = LESSON_REMINDER_NOTIFICATION_IDS.includes(Number(parsed == null ? void 0 : parsed.notificationId)) ? Number(parsed.notificationId) : LESSON_REMINDER_NOTIFICATION_IDS[0];
       return { enabled: (parsed == null ? void 0 : parsed.enabled) === true, time, notificationId };
     } catch {
@@ -54160,8 +54125,8 @@ ${String(question).trim()}`;
     localNotifications,
     storage = globalThis.localStorage,
     isNativeAndroid = () => {
-      var _a12, _b, _c, _d;
-      return ((_b = (_a12 = globalThis.Capacitor) == null ? void 0 : _a12.isNativePlatform) == null ? void 0 : _b.call(_a12)) === true && ((_d = (_c = globalThis.Capacitor) == null ? void 0 : _c.getPlatform) == null ? void 0 : _d.call(_c)) === "android";
+      var _a10, _b, _c, _d;
+      return ((_b = (_a10 = globalThis.Capacitor) == null ? void 0 : _a10.isNativePlatform) == null ? void 0 : _b.call(_a10)) === true && ((_d = (_c = globalThis.Capacitor) == null ? void 0 : _c.getPlatform) == null ? void 0 : _d.call(_c)) === "android";
     },
     onOpenNextLesson = () => {
     }
@@ -54196,8 +54161,8 @@ ${String(question).trim()}`;
       }
       if (!listenerPromise) {
         listenerPromise = Promise.resolve(localNotifications.addListener("localNotificationActionPerformed", (action) => {
-          var _a12, _b, _c;
-          if ((action == null ? void 0 : action.actionId) !== "tap" || ((_b = (_a12 = action == null ? void 0 : action.notification) == null ? void 0 : _a12.extra) == null ? void 0 : _b.type) !== ACTION_TYPE) return;
+          var _a10, _b, _c;
+          if ((action == null ? void 0 : action.actionId) !== "tap" || ((_b = (_a10 = action == null ? void 0 : action.notification) == null ? void 0 : _a10.extra) == null ? void 0 : _b.type) !== ACTION_TYPE) return;
           try {
             const result = onOpenNextLesson();
             (_c = result == null ? void 0 : result.catch) == null ? void 0 : _c.call(result, () => {
@@ -54270,15 +54235,6 @@ ${String(question).trim()}`;
     return { initialize, setEnabled, getPreferences: publicPreferences };
   }
 
-  // src/ads-release-policy.mjs
-  var ADS_ENABLED_FOR_THIS_RELEASE = false;
-  function runAdsActionForRelease(action, disabledValue = null) {
-    if (!ADS_ENABLED_FOR_THIS_RELEASE || typeof action !== "function") {
-      return Promise.resolve(disabledValue);
-    }
-    return Promise.resolve().then(action);
-  }
-
   // src/app.js
   var main = document.querySelector("#main");
   var toastNode = document.querySelector("#toast");
@@ -54296,9 +54252,6 @@ ${String(question).trim()}`;
     }
   }, true);
   var sourceDialog = document.querySelector("#sourceDialog");
-  var lessonUnlockDialog = document.querySelector("#lessonUnlockDialog");
-  var watchRewardedLessonButton = document.querySelector("#watchRewardedLesson");
-  var privacyOptionsButton = document.querySelector("#privacyOptionsButton");
   var LegalAssistantIO = registerPlugin("LegalAssistantIO");
   var NativeTts = registerPlugin("NativeTts");
   var legalAssistantService2 = createLegalAssistantService({ firebaseConfig, firebaseAppCheck: FirebaseAppCheck, isNativeApp: () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android", officialSourceProvider: (articleNumbers2, { signal } = {}) => {
@@ -54330,7 +54283,6 @@ ${String(question).trim()}`;
     getLessonContext: () => buildLegalAssistantLessonContext(lessonModules, currentLessonId, currentLessonIndex),
     isAvailable: () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android"
   });
-  var NativeRewardedAds = registerPlugin("RewardedAds");
   var stateKey = "patente-ar-state-v1";
   var welcomeKey = "patente-b-welcome-dismissed-v37";
   var activeStateKey = stateKey;
@@ -54360,12 +54312,9 @@ ${String(question).trim()}`;
   var offlineCacheStats = null;
   var lastQuizDefinition = null;
   var progressStorageAvailable = true;
-  var lessonAccess = null;
-  var pendingLessonRequest = null;
-  var adConsentPromise = Promise.resolve();
   function openNextAvailableLesson() {
-    const all = flatLessons(), access = getLessonAccess(), suggested = nextCourseLesson();
-    const target = [...suggested ? [suggested] : [], ...all].find((item) => !state.completedLessons.has(item.key) && (access == null ? void 0 : access.hasAccess(item.key)));
+    const all = flatLessons(), suggested = nextCourseLesson();
+    const target = [...suggested ? [suggested] : [], ...all].find((item) => !state.completedLessons.has(item.key));
     if (!target) {
       render("home");
       showToast("Hai completato tutte le lezioni disponibili.", "أكملت جميع الدروس المتاحة.");
@@ -54534,16 +54483,16 @@ ${String(question).trim()}`;
     }
   }
   function clearLessonWordHighlight(button = null) {
-    var _a12;
-    const scope = ((_a12 = button == null ? void 0 : button.closest) == null ? void 0 : _a12.call(button, ".lesson-detail-page")) || main;
+    var _a10;
+    const scope = ((_a10 = button == null ? void 0 : button.closest) == null ? void 0 : _a10.call(button, ".lesson-detail-page")) || main;
     scope == null ? void 0 : scope.querySelectorAll(".speech-current-word").forEach((node) => {
       node.classList.remove("speech-current-word");
       node.removeAttribute("aria-current");
     });
   }
   function syncItalianSpeechHighlight({ button = null, locale = "", charIndex = 0, status = "progress" } = {}) {
-    var _a12;
-    const page = (_a12 = button == null ? void 0 : button.closest) == null ? void 0 : _a12.call(button, ".lesson-detail-page");
+    var _a10;
+    const page = (_a10 = button == null ? void 0 : button.closest) == null ? void 0 : _a10.call(button, ".lesson-detail-page");
     if (!page || button.dataset.lessonItalianAudio !== "true") return;
     if (status === "clear" || !String(locale).toLowerCase().startsWith("it")) {
       clearLessonWordHighlight(button);
@@ -54618,9 +54567,9 @@ ${String(question).trim()}`;
     }
   }
   function dailyGoalToday() {
-    var _a12;
+    var _a10;
     const date = localDateKey2();
-    if (((_a12 = state.dailyGoal) == null ? void 0 : _a12.date) !== date) state.dailyGoal = { date, questions: 0, lessons: 0 };
+    if (((_a10 = state.dailyGoal) == null ? void 0 : _a10.date) !== date) state.dailyGoal = { date, questions: 0, lessons: 0 };
     return state.dailyGoal;
   }
   function recordDailyGoal(kind, count2 = 1) {
@@ -54662,139 +54611,6 @@ ${String(question).trim()}`;
   function progressLessonKeys() {
     return new Set(flatLessons().flatMap((item) => [item.key, item.lesson.id]));
   }
-  function getLessonAccess() {
-    if (!lessonAccess && lessonModules.length) lessonAccess = createLessonAccess(flatLessons().map((item) => item.key), FREE_LESSON_COUNT);
-    return lessonAccess;
-  }
-  function setLessonUnlockStatus(it2, ar2) {
-    const node = document.querySelector("#lessonUnlockStatus");
-    if (!node) return;
-    const italian = node.querySelector('[lang="it"]'), arabic = node.querySelector('[lang="ar"]');
-    if (italian) italian.textContent = it2;
-    if (arabic) arabic.textContent = ar2;
-  }
-  function updatePrivacyOptionsButton(status) {
-    const button = document.querySelector("#privacyOptionsButton");
-    if (button) button.hidden = !ADS_ENABLED_FOR_THIS_RELEASE || !Capacitor.isNativePlatform() || (status == null ? void 0 : status.privacyOptionsRequired) !== true;
-  }
-  function ensureLessonAccess(moduleId, index, continueAfterUnlock) {
-    const key = lessonKey(moduleId, index), access = getLessonAccess();
-    if (access == null ? void 0 : access.hasAccess(key)) return true;
-    const item = findLesson(key);
-    if (!item) {
-      showToast("Lezione non trovata.", "لم نعثر على الدرس.");
-      return false;
-    }
-    pendingLessonRequest = { key, continueAfterUnlock };
-    const italian = document.querySelector("#lessonUnlockLesson"), arabic = document.querySelector("#lessonUnlockLessonArabic");
-    if (italian) italian.textContent = item.lesson.heading_it;
-    if (arabic) arabic.textContent = item.lesson.heading_ar;
-    const native = Capacitor.isNativePlatform(), button = document.querySelector("#watchRewardedLesson");
-    if (button) {
-      button.hidden = !ADS_ENABLED_FOR_THIS_RELEASE || !native;
-      button.disabled = false;
-    }
-    setLessonUnlockStatus(
-      ADS_ENABLED_FOR_THIS_RELEASE ? native ? "A Google test ad can unlock only this lesson for the current session." : "The test ad runs only in the Android test build." : "Ads are disabled in v86; this lesson remains locked.",
-      ADS_ENABLED_FOR_THIS_RELEASE ? native ? "إعلان Google الاختباري يفتح هذا الدرس وحده لهذه الجلسة." : "إعلانات الاختبار تعمل فقط في نسخة Android التجريبية." : "الإعلانات متوقفة في الإصدار 86؛ يظل هذا الدرس مقفلًا."
-    );
-    if (lessonUnlockDialog && !lessonUnlockDialog.open) lessonUnlockDialog.showModal();
-    return false;
-  }
-  async function attemptRewardedLessonUnlock() {
-    var _a12;
-    const request = pendingLessonRequest, button = document.querySelector("#watchRewardedLesson");
-    if (!request) return;
-    if (!ADS_ENABLED_FOR_THIS_RELEASE) {
-      setLessonUnlockStatus("Ads are disabled in v86; this lesson remains locked.", "الإعلانات متوقفة في الإصدار 86؛ يظل هذا الدرس مقفلًا.");
-      return;
-    }
-    if (!Capacitor.isNativePlatform() || typeof NativeRewardedAds.showRewarded !== "function") {
-      setLessonUnlockStatus("A rewarded test ad is unavailable here; no lesson was unlocked.", "إعلان المكافأة الاختباري غير متاح هنا؛ لم يُفتح أي درس.");
-      return;
-    }
-    if (button) button.disabled = true;
-    setLessonUnlockStatus("Checking privacy choices and preparing the Google test ad…", "جارٍ التحقق من خيارات الخصوصية وتجهيز إعلان Google الاختباري…");
-    try {
-      const consent = await adConsentPromise;
-      if ((consent == null ? void 0 : consent.canRequestAds) === false) {
-        setLessonUnlockStatus("Google reports that an ad cannot be requested now. No lesson was unlocked.", "تفيد Google بأنه لا يمكن طلب إعلان الآن؛ لم يُفتح أي درس.");
-        return;
-      }
-      const result = await runAdsActionForRelease(() => NativeRewardedAds.showRewarded(), { rewarded: false, reason: "ads_disabled_in_this_release" });
-      if (pendingLessonRequest !== request) return;
-      const access = getLessonAccess();
-      if (!(access == null ? void 0 : access.grantRewardedUnlock(request.key, result, Capacitor.isNativePlatform()))) {
-        setLessonUnlockStatus("The ad did not complete with a verified reward. This lesson remains locked.", "لم يكتمل الإعلان بمكافأة متحققة؛ يظل هذا الدرس مقفلًا.");
-        return;
-      }
-      pendingLessonRequest = null;
-      if (lessonUnlockDialog == null ? void 0 : lessonUnlockDialog.open) lessonUnlockDialog.close();
-      (_a12 = request.continueAfterUnlock) == null ? void 0 : _a12.call(request);
-    } catch (error) {
-      console.warn("Rewarded test ad was unavailable or failed", error);
-      setLessonUnlockStatus("The test ad could not be loaded. Try again later; no lesson was unlocked.", "تعذّر تحميل الإعلان الاختباري. أعد المحاولة لاحقًا؛ لم يُفتح أي درس.");
-    } finally {
-      if (button) button.disabled = false;
-    }
-  }
-  async function updateAdConsentAtStartup() {
-    if (!ADS_ENABLED_FOR_THIS_RELEASE) {
-      updatePrivacyOptionsButton(null);
-      adConsentPromise = Promise.resolve(null);
-      return null;
-    }
-    if (!Capacitor.isNativePlatform() || typeof NativeRewardedAds.updateConsent !== "function") {
-      updatePrivacyOptionsButton(null);
-      adConsentPromise = Promise.resolve(null);
-      return null;
-    }
-    adConsentPromise = Promise.resolve().then(() => runAdsActionForRelease(() => NativeRewardedAds.updateConsent(), null)).catch((error) => {
-      console.warn("Google UMP consent update failed", error);
-      return null;
-    });
-    const status = await adConsentPromise;
-    updatePrivacyOptionsButton(status);
-    return status;
-  }
-  async function openPrivacyOptions() {
-    if (!ADS_ENABLED_FOR_THIS_RELEASE || !Capacitor.isNativePlatform() || typeof NativeRewardedAds.showPrivacyOptions !== "function") return;
-    try {
-      const status = await runAdsActionForRelease(() => NativeRewardedAds.showPrivacyOptions(), null);
-      adConsentPromise = Promise.resolve(status);
-      updatePrivacyOptionsButton(status);
-    } catch (error) {
-      console.warn("Google UMP privacy options could not be shown", error);
-      showToast("Impostazioni privacy non disponibili.", "خيارات الخصوصية غير متاحة الآن.");
-    }
-  }
-  async function showExamInterstitial() {
-    if (!ADS_ENABLED_FOR_THIS_RELEASE || !Capacitor.isNativePlatform() || typeof NativeRewardedAds.showInterstitial !== "function") return;
-    try {
-      const consent = await adConsentPromise;
-      if ((consent == null ? void 0 : consent.canRequestAds) !== true) return;
-      const result = await runAdsActionForRelease(() => NativeRewardedAds.showInterstitial(), { shown: false, reason: "ads_disabled_in_this_release" });
-      if ((result == null ? void 0 : result.shown) !== true) console.info("Test interstitial not shown:", (result == null ? void 0 : result.reason) || "not_available");
-    } catch (error) {
-      console.warn("Test interstitial could not be shown", error);
-    }
-  }
-  var _a5;
-  (_a5 = document.querySelector("#watchRewardedLesson")) == null ? void 0 : _a5.addEventListener("click", () => {
-    void attemptRewardedLessonUnlock();
-  });
-  var _a6;
-  (_a6 = document.querySelector("#privacyOptionsButton")) == null ? void 0 : _a6.addEventListener("click", () => {
-    void openPrivacyOptions();
-  });
-  lessonUnlockDialog == null ? void 0 : lessonUnlockDialog.addEventListener("close", () => {
-    pendingLessonRequest = null;
-    const button = document.querySelector("#watchRewardedLesson");
-    if (button) button.disabled = false;
-  });
-  window.addEventListener("patente:ready", () => {
-    void updateAdConsentAtStartup();
-  }, { once: true });
   function orderedTopics() {
     const found = [];
     const seen = /* @__PURE__ */ new Set();
@@ -54867,7 +54683,6 @@ ${String(question).trim()}`;
     return all.find((x2) => !state.completedLessons.has(x2.key)) || all[0] || null;
   }
   function openLesson(moduleId, index) {
-    if (!ensureLessonAccess(moduleId, index, () => openLesson(moduleId, index))) return;
     currentLessonId = moduleId;
     currentLessonIndex = index;
     const key = lessonKey(moduleId, index);
@@ -54877,15 +54692,15 @@ ${String(question).trim()}`;
     render("lesson", { moduleId, index });
   }
   function homePage() {
-    var _a12;
-    const all = flatLessons(), access = getLessonAccess(), suggested = nextCourseLesson();
-    const current = suggested && !state.completedLessons.has(suggested.key) && (access == null ? void 0 : access.hasAccess(suggested.key)) ? suggested.key : ((_a12 = all.find((item) => !state.completedLessons.has(item.key) && (access == null ? void 0 : access.hasAccess(item.key)))) == null ? void 0 : _a12.key) || null;
+    var _a10;
+    const all = flatLessons(), suggested = nextCourseLesson();
+    const current = suggested && !state.completedLessons.has(suggested.key) ? suggested.key : ((_a10 = all.find((item) => !state.completedLessons.has(item.key))) == null ? void 0 : _a10.key) || null;
     const path = all.map((item, index) => {
-      const key = item.key, done = state.completedLessons.has(key), accessible = (access == null ? void 0 : access.hasAccess(key)) === true, isCurrent = !done && accessible && key === current;
-      const status = done ? "is-complete" : isCurrent ? "is-current" : !accessible ? "is-locked" : "is-available";
+      const key = item.key, done = state.completedLessons.has(key), isCurrent = !done && key === current;
+      const status = done ? "is-complete" : isCurrent ? "is-current" : "is-available";
       const mark = done ? "✔" : isCurrent ? "●" : String(index + 1).padStart(2, "0");
-      const statusIt = done ? "Completata" : isCurrent ? "Lezione attuale" : !accessible ? "Bloccata" : "Disponibile";
-      const statusAr = done ? "مكتمل" : isCurrent ? "الدرس الحالي" : !accessible ? "مقفل" : "متاح";
+      const statusIt = done ? "Completata" : isCurrent ? "Lezione attuale" : "Disponibile";
+      const statusAr = done ? "مكتمل" : isCurrent ? "الدرس الحالي" : "متاح";
       const moduleFirst = item.index === 0;
       const moduleLabel = moduleFirst ? `<small class="lesson-path-unit">${esc3(item.module.title_it)} · ${esc3(item.module.title_ar)}</small>` : "";
       return `<li class="lesson-path-node ${status}" data-path-status="${status}">${moduleLabel}<button class="lesson-path-step" type="button" data-open-lesson="${esc3(item.module.module_id)}" data-lesson-index="${item.index}" aria-current="${isCurrent ? "step" : "false"}"><span class="lesson-path-marker" aria-hidden="true">${mark}</span><span class="lesson-path-copy"><strong>${esc3(item.lesson.titleIt)}</strong><span lang="ar" dir="rtl">${esc3(item.lesson.titleAr)}</span><small>${pair2(statusIt, statusAr)}</small></span><span class="lesson-path-arrow" aria-hidden="true">›</span></button></li>`;
@@ -54896,8 +54711,8 @@ ${String(question).trim()}`;
     return new Date(Number(timestamp) || 0).toLocaleDateString("ar-IT", { day: "numeric", month: "short" });
   }
   function quickCheckCardMarkup(lesson, index, { reviewOnly = false } = {}) {
-    var _a12;
-    const question = (_a12 = lesson.quickChecks) == null ? void 0 : _a12[index];
+    var _a10;
+    const question = (_a10 = lesson.quickChecks) == null ? void 0 : _a10[index];
     if (!question) return "";
     const id = quickCheckId(lesson.id, index);
     if (!id) return "";
@@ -54919,12 +54734,12 @@ ${String(question).trim()}`;
   }
   function quickErrorReviewPage() {
     const all = flatLessons(), entries = state.wrongAnswers.map((id) => {
-      var _a12;
+      var _a10;
       const match = /^(u\d+-l\d+)::q(\d+)$/.exec(id);
       if (!match) return null;
       const item = all.find((candidate) => candidate.lesson.id === match[1]);
       if (!item) return null;
-      const index = Number(match[2]) - 1, question = (_a12 = item.lesson.quickChecks) == null ? void 0 : _a12[index];
+      const index = Number(match[2]) - 1, question = (_a10 = item.lesson.quickChecks) == null ? void 0 : _a10[index];
       return question ? { item, index } : null;
     }).filter(Boolean);
     if (!entries.length) return `<section class="quick-errors-page"><button class="quiet-button" data-view="home">${controlLabel("Back to the path", "العودة إلى المسار")}</button><div class="empty-state"><strong>لا توجد أسئلة أخطأت فيها</strong><p>سجّل اختبار الدرس الأسئلة الخاطئة هنا لتراجعها.</p></div></section>`;
@@ -54954,8 +54769,8 @@ ${String(question).trim()}`;
       const reviewed = state.reviewedLessons.has(key) || !!stored;
       const marker = check ? (stored == null ? void 0 : stored.correct) ? "✓" : stored ? "!" : "" : reviewed ? "✓" : "";
       const countText = check ? pair2("Punto di verifica ministeriale; separato dal gruppo di quiz collegati.", "نقطة تحقق من مصدر الوزارة؛ مستقلة عن مجموعة الأسئلة المرتبطة.") : pair2(`${count2.toLocaleString("it-IT")} domande del PDF ufficiale selezionate dagli argomenti collegati`, `${count2.toLocaleString("ar")} سؤالًا من ملف الوزارة مختارًا من الموضوعات المرتبطة`);
-      const access = getLessonAccess(), accessible = (access == null ? void 0 : access.hasAccess(key)) === true, reviewLabel = accessible ? controlLabel(reviewed ? "Ripeti la revisione" : "Avvia la revisione", reviewed ? "أعد المراجعة" : "ابدأ المراجعة") : controlLabel("Sblocca con annuncio di prova", "افتح بإعلان اختباري");
-      return `<article class="review-lesson ${reviewed ? "reviewed" : ""} ${accessible ? "" : "is-locked"}">${lessonReviewVisualMarkup(lesson, true)}<div class="review-lesson-copy">${pair2(lesson.heading_it, lesson.heading_ar, "review-heading")}<small>${countText}</small></div><span class="review-mark" aria-label="${check && stored && !stored.correct ? "Da rivedere · تحتاج إلى مراجعة" : ""}">${marker}</span><button class="primary-button" data-review-lesson="${esc3(key)}">${reviewLabel}</button></article>`;
+      const reviewLabel = controlLabel(reviewed ? "Ripeti la revisione" : "Avvia la revisione", reviewed ? "أعد المراجعة" : "ابدأ المراجعة");
+      return `<article class="review-lesson ${reviewed ? "reviewed" : ""}">${lessonReviewVisualMarkup(lesson, true)}<div class="review-lesson-copy">${pair2(lesson.heading_it, lesson.heading_ar, "review-heading")}<small>${countText}</small></div><span class="review-mark" aria-label="${check && stored && !stored.correct ? "Da rivedere · تحتاج إلى مراجعة" : ""}">${marker}</span><button class="primary-button" data-review-lesson="${esc3(key)}">${reviewLabel}</button></article>`;
     }).join("")}</section>`).join("");
     return `<div class="page-heading"><div>${pair2("RIPASSO · UNA LEZIONE ALLA VOLTA", "المراجعة · درس مستقل في كل مرة", "eyebrow-pair")}<h1>${pair2("Verifica la tua comprensione", "تحقق مما فهمته")}</h1><p>${pair2("Scegli una lezione, rispondi ai quiz collegati agli argomenti del Ministero e consulta le correzioni. La lezione sugli aggiornamenti del 2024 include un controllo ministeriale separato.", "اختر درسًا وأجب عن الأسئلة المرتبطة بموضوعات الوزارة، ثم راجع التصحيح. يتضمن درس تحديثات 2024 نقطة تحقق مستقلة من مصدر الوزارة.")}</p></div><span class="lesson-progress-label">${pair2(`${state.reviewedLessons.size} lezioni ripassate`, `راجعت ${state.reviewedLessons.size.toLocaleString("ar")} درسًا`)}</span></div><div class="review-module-list">${modules}</div><div class="notice-banner">${pair2("Le revisioni basate sulla banca usano le affermazioni italiane del PDF e le risposte Vero/Falso registrate. Il controllo ministeriale sulla legge del 2024 è un’attività distinta: non certifica la data di rilascio della banca né l’eventuale recepimento delle modifiche successive.", "تعتمد المراجعات المأخوذة من البنك على العبارات الإيطالية الرسمية وإجاباتها المسجلة. أما نقطة التحقق المستندة إلى الوزارة بشأن قانون 2024 فهي تدريب مستقل؛ ولا تثبت تاريخ إصدار بنك الأسئلة أو مدى تغطيته للتعديلات اللاحقة.")}</div>`;
   }
@@ -55076,8 +54891,8 @@ ${String(question).trim()}`;
     return `<section class="glossary-page"><header class="glossary-hero"><div class="eyebrow"><span lang="it">PATRIMONIO DI PAROLE</span><small lang="ar">مفردات الطريق والرخصة</small></div><h1>${pair2("Italian–Arabic driving glossary", "قاموس القيادة الإيطالي–العربي")}</h1><p>${pair2(`A practical glossary of ${glossaryEntries.length.toLocaleString("it-IT")} selected licence and road-safety terms drawn from the course and quiz material. Search the Italian terms and Arabic meanings.`, `قاموس عملي يضم ${glossaryEntries.length.toLocaleString("ar")} مصطلحًا مختارًا من دروس الرخصة وأسئلة الطريق. ابحث في المفردات الإيطالية ومعانيها العربية.`)}</p><button class="quiet-button glossary-back" data-view="home">${controlLabel("Back to course home", "العودة إلى المنهج")}</button></header><div class="glossary-controls"><label><span>${pair2("Search a word or meaning", "ابحث عن كلمة أو معنى")}</span><input id="glossarySearch" type="search" autocomplete="off" placeholder="Italiano o arabo · إيطالي أو عربي" aria-label="Search glossary in Italian or Arabic · البحث في القاموس بالإيطالية أو العربية"></label><label><span>${pair2("Category", "التصنيف")}</span><select id="glossaryCategory"><option value="">${pair2("All categories", "كل التصنيفات")}</option>${options}</select></label></div><p id="glossaryStatus" class="glossary-status" role="status" aria-live="polite">${pair2(`${glossaryEntries.length.toLocaleString("it-IT")} selected terms`, `المفردات ${glossaryEntries.length.toLocaleString("ar")}`)}</p><div class="glossary-list" id="glossaryList">${cards}</div><aside class="notice-banner glossary-disclaimer">${pair2("This is a selected study glossary, not a complete dictionary or an official legal translation. Some Arabic equivalents are explanatory; preserve the Italian wording when answering official quiz questions.", "هذا قاموس دراسي منتقى، وليس قاموسًا كاملًا أو ترجمة قانونية رسمية. بعض المقابلات العربية تفسيرية؛ حافظ على نص السؤال الإيطالي عند حل الاختبارات الرسمية.")}</aside></section>`;
   }
   function updateGlossaryResults() {
-    var _a12, _b;
-    const query2 = ((_a12 = document.querySelector("#glossarySearch")) == null ? void 0 : _a12.value) || "", category = ((_b = document.querySelector("#glossaryCategory")) == null ? void 0 : _b.value) || "";
+    var _a10, _b;
+    const query2 = ((_a10 = document.querySelector("#glossarySearch")) == null ? void 0 : _a10.value) || "", category = ((_b = document.querySelector("#glossaryCategory")) == null ? void 0 : _b.value) || "";
     let visible = 0;
     document.querySelectorAll("[data-glossary-entry]").forEach((node) => {
       const match = (!category || node.dataset.glossaryCategory === category) && (!query2 || matchesSearchText(node.dataset.glossarySearch, query2));
@@ -55113,15 +54928,7 @@ ${String(question).trim()}`;
     return { questions: questionsById, sourceChecks, lessonKeys: new Set(flatLessons().map((item) => item.key)) };
   }
   function resumeActiveQuiz() {
-    var _a12;
     const saved = state.activeQuiz;
-    if ((saved == null ? void 0 : saved.mode) === "lesson-review" && saved.lessonKey && !((_a12 = getLessonAccess()) == null ? void 0 : _a12.hasAccess(saved.lessonKey))) {
-      const item = findLesson(saved.lessonKey);
-      if (item) {
-        ensureLessonAccess(item.module.module_id, item.index, () => resumeActiveQuiz());
-        return;
-      }
-    }
     const restored = restoreActiveQuiz(saved, quizRecoveryContext());
     if (!restored) {
       clearActiveQuiz();
@@ -55182,14 +54989,6 @@ ${String(question).trim()}`;
     }
   }
   function startQuiz(mode = "practice", pool = null, meta = {}) {
-    var _a12;
-    if (mode === "lesson-review" && meta.lessonKey && !((_a12 = getLessonAccess()) == null ? void 0 : _a12.hasAccess(meta.lessonKey))) {
-      const item = findLesson(meta.lessonKey);
-      if (item) {
-        ensureLessonAccess(item.module.module_id, item.index, () => startQuiz(mode, pool, meta));
-        return;
-      }
-    }
     stopTimer();
     stopSpeech();
     let candidates = pool || questions;
@@ -55197,9 +54996,9 @@ ${String(question).trim()}`;
     if (mode === "favorites") candidates = questions.filter((q) => state.favorites.has(q.id));
     if (mode === "smart") candidates = smartPracticePool(meta.count || 10);
     if (mode === "due") candidates = dueQuestionPool(questions, state.questionStats).sort((a, b2) => {
-      var _a13, _b;
+      var _a10, _b;
       const priority = (q) => state.wrong.has(q.id) ? 0 : state.solved.has(q.id) ? 1 : 2;
-      return priority(a) - priority(b2) || (Number((_a13 = state.questionStats[String(a.id)]) == null ? void 0 : _a13.nextReviewAt) || 0) - (Number((_b = state.questionStats[String(b2.id)]) == null ? void 0 : _b.nextReviewAt) || 0);
+      return priority(a) - priority(b2) || (Number((_a10 = state.questionStats[String(a.id)]) == null ? void 0 : _a10.nextReviewAt) || 0) - (Number((_b = state.questionStats[String(b2.id)]) == null ? void 0 : _b.nextReviewAt) || 0);
     });
     if (!candidates.length) {
       showToast("Nessuna domanda disponibile.", "لا توجد أسئلة متاحة.");
@@ -55230,7 +55029,7 @@ ${String(question).trim()}`;
     return quiz == null ? void 0 : quiz.questions[quiz.index];
   }
   function renderQuiz() {
-    var _a12;
+    var _a10;
     if (!quiz) return;
     stopSpeech();
     const isExam = quiz.mode === "exam";
@@ -55252,7 +55051,7 @@ ${String(question).trim()}`;
         shortcut.className = "quiet-button";
         shortcut.dataset.action = "first-unanswered";
         shortcut.innerHTML = controlLabel("Vai alla prima domanda senza risposta", "انتقل إلى أول سؤال بلا إجابة");
-        (_a12 = main.querySelector(".quiz-controls")) == null ? void 0 : _a12.prepend(shortcut);
+        (_a10 = main.querySelector(".quiz-controls")) == null ? void 0 : _a10.prepend(shortcut);
       }
       return;
     }
@@ -55344,7 +55143,6 @@ ${String(question).trim()}`;
     state.activeQuiz = null;
     persistState();
     showResult({ isExam: true, byTime, endedByFourthError, total: session.questions.length, answered, right, wrong, results, returnView: session.returnView, studyAdjusted: !!session.studyAdjusted, timerMinutes: session.timerMinutes || 20 });
-    if (explicitSubmit && !byTime && !session.studyAdjusted) void showExamInterstitial();
     quiz = null;
   }
   function recordExamAnswer(q, correct) {
@@ -55368,7 +55166,7 @@ ${String(question).trim()}`;
     persistState();
   }
   function showResult(result) {
-    var _a12;
+    var _a10;
     recordSessionSummary(result);
     stopTimer();
     stopSpeech();
@@ -55384,7 +55182,7 @@ ${String(question).trim()}`;
       const answerAr = `${q.lesson_check ? "تحقق مستند إلى مصدر الوزارة" : "الإجابة المسجلة في ملف الأسئلة الرسمي"}: ${ans ? "صحيح" : "خطأ"}.${q.explanation_ar ? ` ${q.explanation_ar}` : ""}`;
       return `<article class="review-item"><div class="review-question"><span class="question-id">${q.lesson_check ? controlLabel("MIT", "وزارة النقل") : "#" + esc3(q.id)}</span><div><p lang="it" dir="ltr">${esc3(q.it)}</p><p lang="ar" dir="rtl">${esc3(q.ar || "")}</p></div></div><div class="result-answer">${pair2(r2.skipped ? "Non risposta" : r2.correct ? "Corretto" : "Da rivedere", r2.skipped ? "بلا إجابة" : r2.correct ? "صحيح" : "يحتاج إلى مراجعة")} · ${pair2(answerIt, answerAr)}</div>${linkedLesson ? `<button class="small-button remediation-link" data-open-lesson="${esc3(linkedLesson.module.module_id)}" data-lesson-index="${linkedLesson.index}">${controlLabel("Review the related lesson", "راجع الدرس المرتبط")}</button>` : ""}${sourceAnchor(q)}</article>`;
     }).join("");
-    const lessonLabel = result.label ? (_a12 = findLesson(quiz == null ? void 0 : quiz.lessonKey)) == null ? void 0 : _a12.lesson : null;
+    const lessonLabel = result.label ? (_a10 = findLesson(quiz == null ? void 0 : quiz.lessonKey)) == null ? void 0 : _a10.lesson : null;
     main.innerHTML = `<section class="result-card"><div class="eyebrow"><span lang="it">${result.isExam ? "ESITO DELLA SIMULAZIONE" : "SESSIONE DI STUDIO"}</span><small lang="ar">${result.isExam ? "نتيجة المحاكاة" : "نتيجة جلسة الدراسة"}</small></div><div class="result-seal ${result.isExam && !passed ? "fail" : ""}">${result.isExam ? passed ? "✓" : "×" : `${result.right}/${result.total}`}</div><h1>${pair2(result.isExam ? examTitle : "Sessione completata", result.isExam ? examTitleAr : "انتهت الجلسة")}</h1><p>${pair2(result.isExam ? "Simulazione didattica; l’esame ufficiale si svolge in italiano." : "Rivedi le risposte e continua con calma.", result.isExam ? result.endedByFourthError ? "توقفت المحاكاة فور تسجيل الخطأ الرابع." : "هذه محاكاة تعليمية؛ الامتحان الرسمي باللغة الإيطالية." : "راجع الإجابات وواصل التعلّم بهدوء.")}</p>${result.isExam ? `<div class="result-score"><div>${pair2("Correct", "صحيحة")}<strong>${result.right}</strong></div><div>${pair2("Wrong", "خاطئة")}<strong>${result.wrong}</strong></div><div>${pair2("Blank", "بلا إجابة")}<strong>${result.total - result.answered}</strong></div></div><p class="exam-criteria">${pair2(result.answered < result.total ? "Answer every question to complete the simulation." : result.wrong <= 3 ? "Within the published threshold: no more than three errors." : "More than three errors; review and try again.", result.answered < result.total ? "المحاكاة غير مكتملة: أجب عن جميع الأسئلة." : result.wrong <= 3 ? "ضمن الحد المنشور: ثلاثة أخطاء كحد أقصى." : "تجاوزت ثلاثة أخطاء؛ راجع الأسئلة وأعد المحاولة.")}</p>` : ""}${result.label ? `<p>${pair2("Lesson review", "مراجعة الدرس")}: ${pair2(result.label, (lessonLabel == null ? void 0 : lessonLabel.heading_ar) || result.label)}</p>` : ""}<div class="hero-actions" style="justify-content:center"><button class="primary-button" data-action="practice">${controlLabel("New practice", "تدريب جديد")}</button>${result.isExam ? `<button class="quiet-button" data-view="bank">${controlLabel("Back to the bank", "العودة إلى البنك")}</button>` : `<button class="quiet-button" data-view="review">${controlLabel("Review another lesson", "راجع درسًا آخر")}</button>`}</div><div class="review-list"><div class="section-head"><h2>${pair2(errors.length ? "Review these answers" : "Review your answers", errors.length ? "راجع هذه الإجابات" : "راجع إجاباتك")}</h2></div>${rows}</div></section>`;
     main.focus({ preventScroll: true });
   }
@@ -55429,7 +55227,7 @@ ${String(question).trim()}`;
     }
   }
   function playLessonExplainer(button) {
-    var _a12, _b, _c;
+    var _a10, _b, _c;
     const module = lessonModules.find((item) => item.module_id === currentLessonId), lesson = module == null ? void 0 : module.lessons[currentLessonIndex];
     if (!lesson) return;
     const scene = button.closest(".lesson-animation");
@@ -55441,7 +55239,7 @@ ${String(question).trim()}`;
     }
     setLessonExplainerStep(0);
     setLessonExplainerPlaybackState(scene, "playing");
-    const stages = ((_a12 = lesson.visual_script) == null ? void 0 : _a12.stages) || [];
+    const stages = ((_a10 = lesson.visual_script) == null ? void 0 : _a10.stages) || [];
     const intros = ["Idea principale:", "Esempio:", "Attenzione all’errore comune:"];
     const fallback = [lesson.core_it || lesson.body_it, lesson.example_it, ((_c = (_b = lesson.common_mistakes) == null ? void 0 : _b[0]) == null ? void 0 : _c.mistake_it) || lesson.pitfall_it];
     const visualStageExcerpt = (text2, max = 190) => {
@@ -55451,8 +55249,8 @@ ${String(question).trim()}`;
       return `${value.slice(0, boundary > max * 0.55 ? boundary : max).trim()}…`;
     };
     const segments = Array.from({ length: 3 }, (_, index) => {
-      var _a13;
-      return { text: `${intros[index]} ${visualStageExcerpt(((_a13 = stages[index]) == null ? void 0 : _a13.text_it) || fallback[index] || "")}` };
+      var _a11;
+      return { text: `${intros[index]} ${visualStageExcerpt(((_a11 = stages[index]) == null ? void 0 : _a11.text_it) || fallback[index] || "")}` };
     });
     void speechController.speakSequence(segments, ITALIAN_TTS_LOCALE, button, (index) => setLessonExplainerStep(index)).finally(() => {
       if (button.isConnected && !speechController.isActive(button)) setLessonExplainerPlaybackState(scene, "idle");
@@ -55462,7 +55260,7 @@ ${String(question).trim()}`;
     profileAccountControls: [".account-trigger"],
     profileAppearanceControls: [".text-size-control", "#themeToggle"],
     profileProgressControls: ["#progressBackupButton"],
-    profilePrivacyControls: ["#openSources", "#privacyOptionsButton"],
+    profilePrivacyControls: ["#openSources"],
     profileConnectivityControls: ["#connectivityIndicator"]
   };
   function returnProfileControlsToStore() {
@@ -55504,7 +55302,7 @@ ${String(question).trim()}`;
     return `<section class="simulation-page"><header class="simulation-hero"><div class="eyebrow">${pair2("SIMULAZIONE D’ESAME", "محاكاة الامتحان")}</div><h1>${pair2("Prepare with the standard Patente B simulation", "استعد بمحاكاة امتحان Patente B القياسية")}</h1><p>${pair2("This launches the app’s actual timed exam session using its existing question bank and scoring flow.", "يبدأ هذا جلسة الامتحان المحددة الوقت الفعلية في التطبيق، باستخدام بنك الأسئلة وآلية التقييم الحالية.")}</p><div class="simulation-criteria"><strong>30</strong><span>${pair2("questions", "سؤالًا")}</span><strong>20</strong><span>${pair2("minutes", "دقيقة")}</span><strong>3</strong><span>${pair2("maximum errors", "أخطاء كحد أقصى")}</span></div><div class="simulation-actions"><button class="primary-button" data-action="start-standard-exam">${controlLabel("Start standard simulation", "ابدأ المحاكاة القياسية")}</button><button class="quiet-button" data-action="exam">${controlLabel("Accessibility and study options", "خيارات الإتاحة والتدريب")}</button></div><p class="simulation-recent" role="status">${recentSummary}</p></header></section>`;
   }
   function render(view, options = {}) {
-    var _a12;
+    var _a10;
     returnProfileControlsToStore();
     if (currentView === "quiz" && quiz && view !== "quiz" && view !== "result") saveActiveQuiz();
     stopTimer();
@@ -55532,7 +55330,7 @@ ${String(question).trim()}`;
     else if (view === "search") {
       browsePage = 0;
       main.innerHTML = listPage("bank", options);
-      (_a12 = document.querySelector("#searchInput")) == null ? void 0 : _a12.focus();
+      (_a10 = document.querySelector("#searchInput")) == null ? void 0 : _a10.focus();
     }
     if (view === "profile") mountProfileControls();
     main.focus({ preventScroll: true });
@@ -55540,14 +55338,9 @@ ${String(question).trim()}`;
     updateNavCounts();
   }
   function startLessonReview(key) {
-    var _a12;
     const item = findLesson(key);
     if (!item) {
       showToast("Lezione non trovata.", "لم نعثر على الدرس.");
-      return;
-    }
-    if (!((_a12 = getLessonAccess()) == null ? void 0 : _a12.hasAccess(item.key))) {
-      ensureLessonAccess(item.module.module_id, item.index, () => startLessonReview(key));
       return;
     }
     const pool = item.lesson.source_check ? [item.lesson.source_check] : lessonPool(item.lesson);
@@ -55611,10 +55404,10 @@ ${String(question).trim()}`;
     return html + vocabularyMarkup(value.slice(cursor), cursor);
   }
   function translationOffsetAtPoint(root, x2, y2) {
-    var _a12, _b, _c;
+    var _a10, _b, _c;
     let point = null;
     try {
-      point = ((_a12 = document.caretPositionFromPoint) == null ? void 0 : _a12.call(document, x2, y2)) || ((_b = document.caretRangeFromPoint) == null ? void 0 : _b.call(document, x2, y2));
+      point = ((_a10 = document.caretPositionFromPoint) == null ? void 0 : _a10.call(document, x2, y2)) || ((_b = document.caretRangeFromPoint) == null ? void 0 : _b.call(document, x2, y2));
     } catch {
     }
     const node = (point == null ? void 0 : point.offsetNode) || (point == null ? void 0 : point.startContainer), offset = Number((point == null ? void 0 : point.offset) ?? (point == null ? void 0 : point.startOffset)) || 0;
@@ -55644,7 +55437,7 @@ ${String(question).trim()}`;
     tooltip.style.removeProperty("top");
   }
   function showWordTooltip(node, event, word) {
-    var _a12;
+    var _a10;
     const tooltip = document.querySelector("#wordTranslationTooltip");
     if (!tooltip) return;
     const matched = translateTappedWord(word, []);
@@ -55661,12 +55454,12 @@ ${String(question).trim()}`;
     activeWordTooltipAnchor = node || null;
     activeWordTooltipAnchor == null ? void 0 : activeWordTooltipAnchor.setAttribute("aria-expanded", "true");
     positionWordTooltip(node, event);
-    if ((event == null ? void 0 : event.detail) === 0) (_a12 = document.querySelector("#translationTooltipClose")) == null ? void 0 : _a12.focus({ preventScroll: true });
+    if ((event == null ? void 0 : event.detail) === 0) (_a10 = document.querySelector("#translationTooltipClose")) == null ? void 0 : _a10.focus({ preventScroll: true });
   }
   function openTappedWord(node, event = {}) {
-    var _a12, _b, _c, _d;
+    var _a10, _b, _c, _d;
     closeWordTooltip();
-    const italianNode = ((_a12 = node == null ? void 0 : node.matches) == null ? void 0 : _a12.call(node, '.lesson-it-text,.kp-it,.q-it,.italian-question,.pair-it,[lang="it"]')) ? node : ((_b = node == null ? void 0 : node.closest) == null ? void 0 : _b.call(node, '.lesson-it-text,.kp-it,.q-it,.italian-question,.pair-it,[lang="it"]')) || node;
+    const italianNode = ((_a10 = node == null ? void 0 : node.matches) == null ? void 0 : _a10.call(node, '.lesson-it-text,.kp-it,.q-it,.italian-question,.pair-it,[lang="it"]')) ? node : ((_b = node == null ? void 0 : node.closest) == null ? void 0 : _b.call(node, '.lesson-it-text,.kp-it,.q-it,.italian-question,.pair-it,[lang="it"]')) || node;
     const offset = italianNode && event ? translationOffsetAtPoint(italianNode, event.clientX || 0, event.clientY || 0) : 0;
     const word = ((_c = node == null ? void 0 : node.dataset) == null ? void 0 : _c.term) || wordAtOffset(((_d = italianNode == null ? void 0 : italianNode.dataset) == null ? void 0 : _d.rawText) || (italianNode == null ? void 0 : italianNode.textContent) || (node == null ? void 0 : node.textContent) || "", offset);
     if (word) void loadLocalWordDictionary().then(() => {
@@ -55674,13 +55467,13 @@ ${String(question).trim()}`;
     });
   }
   function showInlineSentenceTranslation(trigger, event) {
-    var _a12, _b, _c;
+    var _a10, _b, _c;
     const italianNode = trigger == null ? void 0 : trigger.closest(".lesson-it-text"), body = italianNode == null ? void 0 : italianNode.closest(".lesson-body-pair"), languagePair = italianNode == null ? void 0 : italianNode.closest(".language-pair"), arabicNode = (body == null ? void 0 : body.querySelector(".lesson-ar-full")) || (languagePair == null ? void 0 : languagePair.querySelector(".pair-ar"));
     if (!italianNode || !arabicNode) return;
     const selectedSentence = trigger.closest(".lesson-sentence[data-sentence-offset]"), specifiedOffset = trigger.dataset.sentenceTranslate ?? (selectedSentence == null ? void 0 : selectedSentence.dataset.sentenceOffset);
     const offset = specifiedOffset !== void 0 ? Number(specifiedOffset) : translationOffsetAtPoint(italianNode, (event == null ? void 0 : event.clientX) || 0, (event == null ? void 0 : event.clientY) || 0), rawText = italianNode.dataset.rawText || italianNode.textContent || "", matched = translateLessonSentence(rawText, arabicNode.textContent || "", offset);
     const placement = selectedSentence || [...italianNode.querySelectorAll(".lesson-sentence[data-sentence-offset]")].find((sentence) => Number(sentence.dataset.sentenceOffset) === offset) || italianNode;
-    (_a12 = body == null ? void 0 : body.querySelector(".inline-sentence-translation")) == null ? void 0 : _a12.remove();
+    (_a10 = body == null ? void 0 : body.querySelector(".inline-sentence-translation")) == null ? void 0 : _a10.remove();
     (_c = (_b = languagePair == null ? void 0 : languagePair.parentElement) == null ? void 0 : _b.querySelector(".inline-sentence-translation")) == null ? void 0 : _c.remove();
     const note = document.createElement("div");
     note.className = "inline-sentence-translation";
@@ -55694,7 +55487,7 @@ ${String(question).trim()}`;
     placement.insertAdjacentElement("afterend", note);
   }
   function enhanceLessonVocabulary() {
-    var _a12;
+    var _a10;
     for (const node of main.querySelectorAll(".lesson-it-text:not([data-vocabulary-ready])")) {
       const text2 = node.textContent || "";
       node.dataset.rawText = text2;
@@ -55706,11 +55499,11 @@ ${String(question).trim()}`;
       node.setAttribute("aria-label", "Testo italiano della lezione. Premi Invio per mostrare la traduzione araba · نص الدرس بالإيطالية؛ اضغط Enter لإظهار ترجمته العربية");
     }
     const heading2 = main.querySelector(".lesson-content-block h2");
-    if (heading2 && !((_a12 = heading2.nextElementSibling) == null ? void 0 : _a12.classList.contains("inline-vocabulary-hint"))) heading2.insertAdjacentHTML("afterend", `<p class="inline-vocabulary-hint">${pair2("Tocca una parola per tradurre", "انقر على الكلمة للترجمة")}</p>`);
+    if (heading2 && !((_a10 = heading2.nextElementSibling) == null ? void 0 : _a10.classList.contains("inline-vocabulary-hint"))) heading2.insertAdjacentHTML("afterend", `<p class="inline-vocabulary-hint">${pair2("Tocca una parola per tradurre", "انقر على الكلمة للترجمة")}</p>`);
   }
   function ensureButtonAccessibleNames(root = main) {
-    var _a12;
-    for (const button of ((_a12 = root == null ? void 0 : root.querySelectorAll) == null ? void 0 : _a12.call(root, "button")) || []) {
+    var _a10;
+    for (const button of ((_a10 = root == null ? void 0 : root.querySelectorAll) == null ? void 0 : _a10.call(root, "button")) || []) {
       if (button.hasAttribute("aria-label") || button.hasAttribute("aria-labelledby")) continue;
       const text2 = (button.textContent || button.title || "").replace(/\s+/gu, " ").trim();
       if (text2) button.setAttribute("aria-label", text2);
@@ -55749,8 +55542,8 @@ ${String(question).trim()}`;
         const title = card.querySelector(":scope > h1"), seal = card.querySelector(".result-seal"), criteria = card.querySelector(".exam-criteria");
         if (title) title.innerHTML = pair2("Study practice completed", "انتهى التدريب");
         if (seal) seal.textContent = `${quiz.answers.filter((value, index) => {
-          var _a12, _b;
-          return value === true && ((_a12 = quiz.questions[index]) == null ? void 0 : _a12.answer) === "VERO" || value === false && ((_b = quiz.questions[index]) == null ? void 0 : _b.answer) === "FALSO";
+          var _a10, _b;
+          return value === true && ((_a10 = quiz.questions[index]) == null ? void 0 : _a10.answer) === "VERO" || value === false && ((_b = quiz.questions[index]) == null ? void 0 : _b.answer) === "FALSO";
         }).length}/${quiz.questions.length}`;
         if (criteria) criteria.innerHTML = pair2("This study session used personal practice settings; it is not an official exam result. Check the official procedure and the arrangements that apply to you.", "هذه جلسة تدريب بإعدادات شخصية وليست نتيجة امتحان رسمية. راجع الإجراءات الرسمية والتسهيلات التي تنطبق على حالتك.");
       }
@@ -55764,14 +55557,14 @@ ${String(question).trim()}`;
     else if (!dialog) startQuiz("exam", questions);
   }
   document.addEventListener("click", (event) => {
-    var _a12, _b, _c, _d;
+    var _a10, _b, _c, _d;
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
     const standard = target.closest("#startStandardExam");
     if (standard) {
       event.preventDefault();
       event.stopImmediatePropagation();
-      (_a12 = document.querySelector("#examSetupDialog")) == null ? void 0 : _a12.close();
+      (_a10 = document.querySelector("#examSetupDialog")) == null ? void 0 : _a10.close();
       startQuiz("exam", questions);
       return;
     }
@@ -55873,7 +55666,7 @@ ${String(question).trim()}`;
     }
   });
   main.addEventListener("click", (event) => {
-    var _a12, _b, _c, _d;
+    var _a10, _b, _c, _d;
     const quickAnswer = event.target.closest("[data-quick-check-answer]");
     if (quickAnswer) {
       const item = quickAnswer.closest("[data-quick-check]");
@@ -56020,7 +55813,7 @@ ${String(question).trim()}`;
     const similarPage = event.target.closest("[data-similar-page]");
     if (similarPage) {
       browsePage = Math.max(0, browsePage + (similarPage.dataset.similarPage === "next" ? 1 : -1));
-      render("similar-groups", { module: ((_a12 = document.querySelector("#similarUnitFilter")) == null ? void 0 : _a12.value) || "", query: ((_b = document.querySelector("#searchInput")) == null ? void 0 : _b.value) || "" });
+      render("similar-groups", { module: ((_a10 = document.querySelector("#similarUnitFilter")) == null ? void 0 : _a10.value) || "", query: ((_b = document.querySelector("#searchInput")) == null ? void 0 : _b.value) || "" });
       return;
     }
     const page = event.target.closest("[data-page]");
@@ -56139,7 +55932,7 @@ ${String(question).trim()}`;
     }
   });
   main.addEventListener("submit", async (event) => {
-    var _a12, _b, _c, _d, _e;
+    var _a10, _b, _c, _d, _e;
     if (event.target.id === "lessonReminderForm") {
       event.preventDefault();
       const form = event.target, checkbox = form.querySelector("#lessonReminderEnabled"), timeInput = form.querySelector("#lessonReminderTime"), status = form.querySelector("#lessonReminderStatus"), button = form.querySelector('button[type="submit"]');
@@ -56160,7 +55953,7 @@ ${String(question).trim()}`;
     }
     if (event.target.id === "customPracticeForm") {
       event.preventDefault();
-      const topic = ((_a12 = document.querySelector("#customTopic")) == null ? void 0 : _a12.value) || "", focus = ((_b = document.querySelector("#customFocus")) == null ? void 0 : _b.value) || "all", count2 = Math.max(1, Math.min(50, Number((_c = document.querySelector("#customCount")) == null ? void 0 : _c.value) || 15));
+      const topic = ((_a10 = document.querySelector("#customTopic")) == null ? void 0 : _a10.value) || "", focus = ((_b = document.querySelector("#customFocus")) == null ? void 0 : _b.value) || "all", count2 = Math.max(1, Math.min(50, Number((_c = document.querySelector("#customCount")) == null ? void 0 : _c.value) || 15));
       let pool = topic ? questions.filter((q) => q.topic === topic) : questions;
       if (focus === "unanswered") pool = pool.filter((q) => !state.solved.has(q.id));
       else if (focus === "mistakes") pool = pool.filter((q) => state.wrong.has(q.id));
@@ -56177,13 +55970,13 @@ ${String(question).trim()}`;
     }
   });
   main.addEventListener("change", (event) => {
-    var _a12, _b, _c;
+    var _a10, _b, _c;
     const variantSelect = event.target.closest("[data-similar-variant]");
     if (variantSelect) {
       const group = similarQuestionGroups.find((item) => item.id === variantSelect.dataset.similarVariant), card = variantSelect.closest("[data-similar-group-card]");
       if (group && card) {
         card.innerHTML = similarComparisonBody(group, variantSelect.value);
-        (_a12 = card.querySelector("[data-similar-variant]")) == null ? void 0 : _a12.focus({ preventScroll: true });
+        (_a10 = card.querySelector("[data-similar-variant]")) == null ? void 0 : _a10.focus({ preventScroll: true });
       }
       return;
     }
@@ -56224,17 +56017,17 @@ ${String(question).trim()}`;
   };
   window.addEventListener("scroll", updateBackToTop, { passive: true });
   backToTopButton == null ? void 0 : backToTopButton.addEventListener("click", () => {
-    var _a12;
-    return window.scrollTo({ top: 0, behavior: ((_a12 = window.matchMedia) == null ? void 0 : _a12.call(window, "(prefers-reduced-motion: reduce)").matches) ? "instant" : "smooth" });
+    var _a10;
+    return window.scrollTo({ top: 0, behavior: ((_a10 = window.matchMedia) == null ? void 0 : _a10.call(window, "(prefers-reduced-motion: reduce)").matches) ? "instant" : "smooth" });
   });
   updateBackToTop();
   document.querySelector("#openSources").addEventListener("click", () => sourceDialog.showModal());
+  var _a5;
+  (_a5 = document.querySelector("#smallerText")) == null ? void 0 : _a5.addEventListener("click", () => adjustFontSize(-2));
+  var _a6;
+  (_a6 = document.querySelector("#largerText")) == null ? void 0 : _a6.addEventListener("click", () => adjustFontSize(2));
   var _a7;
-  (_a7 = document.querySelector("#smallerText")) == null ? void 0 : _a7.addEventListener("click", () => adjustFontSize(-2));
-  var _a8;
-  (_a8 = document.querySelector("#largerText")) == null ? void 0 : _a8.addEventListener("click", () => adjustFontSize(2));
-  var _a9;
-  (_a9 = document.querySelector("#themeToggle")) == null ? void 0 : _a9.addEventListener("click", () => {
+  (_a7 = document.querySelector("#themeToggle")) == null ? void 0 : _a7.addEventListener("click", () => {
     state.themeMode = state.themeMode === "dark" ? "system" : "dark";
     applyThemeMode();
     persistState();
@@ -56245,20 +56038,20 @@ ${String(question).trim()}`;
     if (target.closest('#wordTranslationTooltip,.wt-word[role="button"],.lesson-it-text,.q-it,.italian-question,.pair-it,[lang="it"]')) return;
     closeWordTooltip();
   }, true);
-  var _a10;
-  (_a10 = document.querySelector("#wordTranslationTooltip")) == null ? void 0 : _a10.addEventListener("keydown", (event) => {
+  var _a8;
+  (_a8 = document.querySelector("#wordTranslationTooltip")) == null ? void 0 : _a8.addEventListener("keydown", (event) => {
     if (event.key === "Escape") {
       closeWordTooltip({ restoreFocus: true });
       event.preventDefault();
     }
   });
   window.addEventListener("resize", () => {
-    var _a12;
-    if (!((_a12 = document.querySelector("#wordTranslationTooltip")) == null ? void 0 : _a12.hidden)) positionWordTooltip(activeWordTooltipAnchor);
+    var _a10;
+    if (!((_a10 = document.querySelector("#wordTranslationTooltip")) == null ? void 0 : _a10.hidden)) positionWordTooltip(activeWordTooltipAnchor);
   }, { passive: true });
   window.addEventListener("scroll", () => {
-    var _a12;
-    if (!((_a12 = document.querySelector("#wordTranslationTooltip")) == null ? void 0 : _a12.hidden)) closeWordTooltip();
+    var _a10;
+    if (!((_a10 = document.querySelector("#wordTranslationTooltip")) == null ? void 0 : _a10.hidden)) closeWordTooltip();
   }, { passive: true });
   document.addEventListener("keydown", (event) => {
     const target = event.target instanceof Element ? event.target : null;
@@ -56284,8 +56077,8 @@ ${String(question).trim()}`;
     } else if (event.key === "ArrowLeft" && quiz.mode !== "exam" && quiz.answers[quiz.index] !== null) nextQuestion();
   });
   var welcomeDialog = document.querySelector("#welcomeDialog");
-  var _a11;
-  (_a11 = document.querySelector("#welcomeGuest")) == null ? void 0 : _a11.addEventListener("click", () => {
+  var _a9;
+  (_a9 = document.querySelector("#welcomeGuest")) == null ? void 0 : _a9.addEventListener("click", () => {
     try {
       localStorage.setItem(welcomeKey, "1");
     } catch {
@@ -56299,7 +56092,7 @@ ${String(question).trim()}`;
     }
   });
   async function boot() {
-    var _a12, _b, _c, _d;
+    var _a10, _b, _c, _d;
     applyFontSize();
     try {
       const [bankData, course, labels, similarData] = await loadCourseData();
@@ -56319,7 +56112,7 @@ ${String(question).trim()}`;
       officialSyllabusMeta = course.official_syllabus || {};
       officialSyllabus = officialSyllabusMeta.items || [];
       if (!Array.isArray(questions) || questions.length !== bank.count || questions.some((q) => !q.it || !q.ar || !q.answer || !q.topic)) throw new Error("Question bank incomplete / بنك الأسئلة غير مكتمل");
-      if ((similarData == null ? void 0 : similarData.schema_version) !== 2 || ((_a12 = similarData.method) == null ? void 0 : _a12.clustering) !== "complete-link" || !Number.isFinite(similarData.method.minimum_sequence_similarity) || !Number.isInteger(similarData.method.maximum_changed_tokens) || similarData.question_count !== questions.length || similarData.group_count !== similarQuestionGroups.length) throw new Error("Similar-question index incomplete / فهرس الأسئلة المتقاربة غير مكتمل");
+      if ((similarData == null ? void 0 : similarData.schema_version) !== 2 || ((_a10 = similarData.method) == null ? void 0 : _a10.clustering) !== "complete-link" || !Number.isFinite(similarData.method.minimum_sequence_similarity) || !Number.isInteger(similarData.method.maximum_changed_tokens) || similarData.question_count !== questions.length || similarData.group_count !== similarQuestionGroups.length) throw new Error("Similar-question index incomplete / فهرس الأسئلة المتقاربة غير مكتمل");
       const groupedIds = /* @__PURE__ */ new Set();
       for (const group of similarQuestionGroups) {
         if (!group.id || !topicLabels[group.topic] || !Array.isArray(group.question_ids) || group.question_ids.length < 2 || !group.question_ids.includes(group.representative_id) || !Number.isFinite(group.minimum_pair_similarity) || group.minimum_pair_similarity < similarData.method.minimum_sequence_similarity || !Number.isInteger(group.maximum_changed_tokens) || group.maximum_changed_tokens > similarData.method.maximum_changed_tokens) throw new Error("Invalid similar-question group / توجد مجموعة أسئلة متقاربة غير صالحة");
@@ -56331,22 +56124,22 @@ ${String(question).trim()}`;
       }
       if (groupedIds.size !== similarGroupedQuestionCount) throw new Error("Similar-question group count mismatch / عدد مجموعات الأسئلة غير متطابق");
       if (!lessonModules.length || lessonModules.some((m2) => {
-        var _a13, _b2;
-        return !m2.title_it || !m2.title_ar || !((_a13 = m2.lessons) == null ? void 0 : _a13.length) || !((_b2 = m2.sources) == null ? void 0 : _b2.length);
+        var _a11, _b2;
+        return !m2.title_it || !m2.title_ar || !((_a11 = m2.lessons) == null ? void 0 : _a11.length) || !((_b2 = m2.sources) == null ? void 0 : _b2.length);
       })) throw new Error("Course content incomplete / المنهج غير مكتمل");
       const expectedTopics = new Set(questions.map((q) => q.topic));
       if (expectedTopics.size !== 25 || Object.keys(topicLabels).length !== 25 || [...expectedTopics].some((t2) => !topicLabels[t2])) throw new Error("Topic index incomplete / فهرس الموضوعات غير مكتمل");
       const lessonList = flatLessons(), wordCount = (text2) => (String(text2 || "").match(/[\p{L}\p{M}]+(?:[’'][\p{L}\p{M}]+)*/gu) || []).length;
       if (lessonModules.length !== 11 || lessonList.length !== 50 || lessonList.some((x2) => {
-        var _a13, _b2;
+        var _a11, _b2;
         const l2 = x2.lesson, n2 = wordCount(l2.body_it);
-        return !l2.heading_it || !l2.heading_ar || !l2.body_it || !l2.body_ar || n2 < 80 || n2 > 120 || !l2.core_it || !l2.core_ar || !Array.isArray(l2.key_points) || l2.key_points.length < 4 || l2.key_points.length > 6 || !Array.isArray(l2.trap_words) || l2.trap_words.length > 2 || !Array.isArray(l2.numbers) || l2.numbers.length > 2 || !Array.isArray(l2.common_mistakes) || l2.common_mistakes.length < 2 || l2.common_mistakes.length > 3 || !Array.isArray(l2.quick_check) || l2.quick_check.length !== 3 || !Array.isArray(l2.sources) || !l2.sources.length || !((_a13 = l2.bank_topics) == null ? void 0 : _a13.length) || !l2.visual_src && !l2.visual_question_id || !((_b2 = l2.review_question_ids) == null ? void 0 : _b2.length) && !l2.source_check;
+        return !l2.heading_it || !l2.heading_ar || !l2.body_it || !l2.body_ar || n2 < 80 || n2 > 120 || !l2.core_it || !l2.core_ar || !Array.isArray(l2.key_points) || l2.key_points.length < 4 || l2.key_points.length > 6 || !Array.isArray(l2.trap_words) || l2.trap_words.length > 2 || !Array.isArray(l2.numbers) || l2.numbers.length > 2 || !Array.isArray(l2.common_mistakes) || l2.common_mistakes.length < 2 || l2.common_mistakes.length > 3 || !Array.isArray(l2.quick_check) || l2.quick_check.length !== 3 || !Array.isArray(l2.sources) || !l2.sources.length || !((_a11 = l2.bank_topics) == null ? void 0 : _a11.length) || !l2.visual_src && !l2.visual_question_id || !((_b2 = l2.review_question_ids) == null ? void 0 : _b2.length) && !l2.source_check;
       })) throw new Error("Structured lesson package is incomplete, out of word range, or missing required sections / حزمة الدروس ناقصة أو خارج عدد الكلمات أو ينقصها قسم مطلوب");
       if (glossaryEntries.length !== 200 || new Set(glossaryEntries.map((e2) => e2.it.toLocaleLowerCase())).size !== 200 || ((_b = referenceData.traps) == null ? void 0 : _b.length) !== 20 || ((_c = referenceData.numbers) == null ? void 0 : _c.length) !== 40 || ((_d = referenceData.comparisons) == null ? void 0 : _d.length) !== 15) throw new Error("Verified glossary or reference datasets are incomplete / بيانات القاموس والمراجع غير مكتملة");
       const lessonKeys = new Set(lessonList.map((x2) => x2.key));
       if (officialSyllabus.length !== 25 || officialSyllabus.some((item) => {
-        var _a13;
-        return !item.id || !item.title_it || !item.title_ar || !((_a13 = item.lesson_refs) == null ? void 0 : _a13.length) || item.lesson_refs.some((key) => !lessonKeys.has(key));
+        var _a11;
+        return !item.id || !item.title_it || !item.title_ar || !((_a11 = item.lesson_refs) == null ? void 0 : _a11.length) || item.lesson_refs.some((key) => !lessonKeys.has(key));
       })) throw new Error("Official syllabus index is incomplete / فهرس المنهج الرسمي غير مكتمل");
       void loadVideoManifest().then((overrides) => {
         videoUrlOverrides = overrides;
@@ -56362,15 +56155,15 @@ ${String(question).trim()}`;
         applyThemeMode();
         return persistState();
       }, getContext: () => ({ questionIds: new Set(questions.map((q) => Number(q.id))), lessonKeys: progressLessonKeys(), sourceCheckIds: new Set(lessonModules.flatMap((m2) => m2.lessons.map((l2) => {
-        var _a13;
-        return (_a13 = l2.source_check) == null ? void 0 : _a13.id;
+        var _a11;
+        return (_a11 = l2.source_check) == null ? void 0 : _a11.id;
       }).filter(Boolean))), topics: new Set(Object.keys(topicLabels)) }), onImported: () => {
         applyLanguageOrder();
         render("home");
       } });
       accountService = createAccountService({ firebaseConfig, getState: () => state, replaceState: applySyncedProgress, getContext: () => ({ questionIds: new Set(questions.map((q) => Number(q.id))), lessonKeys: progressLessonKeys(), sourceCheckIds: new Set(lessonModules.flatMap((m2) => m2.lessons.map((l2) => {
-        var _a13;
-        return (_a13 = l2.source_check) == null ? void 0 : _a13.id;
+        var _a11;
+        return (_a11 = l2.source_check) == null ? void 0 : _a11.id;
       }).filter(Boolean))), topics: new Set(Object.keys(topicLabels)) }), onOwnerChanged: setStudyOwner, getGuestState: () => loadState(stateKey), onAccountDeleted: (uid) => {
         const key = `patente-ar-account-v1:${uid}`;
         if (activeStateKey === key) setStudyOwner(null, { discardCurrent: true });

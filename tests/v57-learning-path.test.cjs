@@ -144,7 +144,7 @@ test('quick-check mistakes return tomorrow and a first correct answer returns in
   assert.equal(review.quickCheckId('bad-id', 0), '');
 });
 
-test('home page uses a vertical path with current, complete, and locked states; it stores quick-check reviews', () => {
+test('home page uses a vertical path with available, current, and complete lessons; it stores quick-check reviews', () => {
   const app = read('src/app.js');
   const start = app.indexOf('function homePage(){');
   const end = app.indexOf('function quickCheckDate(', start);
@@ -153,11 +153,13 @@ test('home page uses a vertical path with current, complete, and locked states; 
   assert.match(home, /<ol class="lesson-path">/u);
   assert.match(home, /is-current/u);
   assert.match(home, /is-complete/u);
-  assert.match(home, /is-locked/u);
+  assert.match(home, /is-available/u);
+  assert.doesNotMatch(home, /is-locked|Bloccata|مقفل|annuncio/u);
+  assert.doesNotMatch(app, /ensureLessonAccess|getLessonAccess/u);
   assert.match(home, /data-action="quick-error-review"/u);
   assert.match(css, /\.lesson-path\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/u);
   assert.match(css, /\.lesson-path-node\.is-complete[\s\S]*?background:\s*#1f754f/u);
-  assert.match(css, /\.lesson-path-node\.is-locked[\s\S]*?background:\s*#202a31/u);
+  assert.doesNotMatch(css, /is-locked/u);
   assert.match(css, /#main \.wt-word\s*\{(?=[^}]*user-select:\s*none)(?=[^}]*cursor:\s*pointer)[^}]*\}/u);
   assert.match(app, /wrongAnswers:Array\.isArray\(raw\.wrongAnswers\)/u);
   assert.match(app, /quickCheckSchedule:raw\.quickCheckSchedule/u);

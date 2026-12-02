@@ -30,11 +30,6 @@
 #main .lesson-path-node.is-current::before { background: linear-gradient(#47cbb3,#37505b); }
 #main .lesson-path-node.is-complete .lesson-path-marker { border-color: #63d7a9; background: #1f754f; color: #e7f4ee; font-size: 1rem; }
 #main .lesson-path-node.is-complete::before { background: #41856f; }
-#main .lesson-path-node.is-locked .lesson-path-step { border-color: #46515a; background: #202a31; }
-#main .lesson-path-node.is-locked .lesson-path-marker { border-color: #68717a; background: #3a4249; color: #bdc5c9; }
-#main .lesson-path-node.is-locked .lesson-path-copy strong,
-#main .lesson-path-node.is-locked .lesson-path-copy>span[lang="ar"],
-#main .lesson-path-node.is-locked .lesson-path-copy small { color: #aab3b9 !important; }
 #main .quick-check-section { margin: 22px 0; padding: 16px; border: 1px solid #3a5d66; border-radius: 18px; background: linear-gradient(145deg,#172f3b,#132832); }
 #main .quick-check-section>h2 { margin: 0 0 6px; }
 #main .quick-check-section>p { margin: 0 0 14px; }

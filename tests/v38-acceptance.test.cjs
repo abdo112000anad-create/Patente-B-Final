@@ -209,9 +209,9 @@ test('Firebase Web and Android configs match the v84 project and package', () =>
   assert.match(account, /initializeApp\(firebaseConfig,appName\)/u);
 });
 
-test('Android sample ads remain and Firebase Services selects the registered v29 package', () => {
+test('Android contains no sample ad ID and Firebase Services selects the registered v29 package', () => {
   const native = read('android/app/src/main/AndroidManifest.xml');
-  assert.match(native, /ca-app-pub-3940256099942544/iu);
+  assert.doesNotMatch(native, /ca-app-pub-3940256099942544|MobileAds|google\.android\.gms\.ads/iu);
   const config = json('android/app/google-services.json');
   assert.equal(config.project_info.project_id, 'patente-b-arabic');
   assert.ok(config.client.some(client => client.client_info?.android_client_info?.package_name === 'it.patenteb.sideload.v29'));

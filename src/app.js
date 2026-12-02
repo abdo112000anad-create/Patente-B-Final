@@ -12,9 +12,6 @@ main.addEventListener('error',event=>{
   }
 },true);
 const sourceDialog=document.querySelector('#sourceDialog');
-const lessonUnlockDialog=document.querySelector('#lessonUnlockDialog');
-const watchRewardedLessonButton=document.querySelector('#watchRewardedLesson');
-const privacyOptionsButton=document.querySelector('#privacyOptionsButton');
 import {initializeProgressBackup} from './progress-backup.mjs';
 import {restoreActiveQuiz} from './session-recovery.mjs';
 import {loadCourseData} from './startup.mjs';
@@ -30,7 +27,6 @@ import {lessonVideoDestination,loadVideoManifest} from './video-links.mjs';
 import {loadLocalWordDictionary,lookupOfflineWord, splitSentences, translateLessonSentence, translateTappedWord, wordAtOffset} from './lesson-translation.mjs';
 import {dueQuestionPool, scheduleQuestionReview} from './spaced-repetition.mjs';
 import {isQuickCheckDue, quickCheckId, scheduleQuickCheckAnswer} from './quick-check-review.mjs';
-import {createLessonAccess, FREE_LESSON_COUNT} from './lesson-access.mjs';
 import {createAccountService} from './firebase-account.mjs';
 import {initializeAccountUI} from './account-ui.mjs';
 import {initializeWelcomeAccount} from './welcome-account.mjs';
@@ -43,7 +39,6 @@ import {initializeLegalAssistantUI} from './legal-assistant-ui.mjs';
 import {createLegalAssistantService} from './legal-assistant.mjs';
 import {buildLegalAssistantLessonContext} from './legal-assistant-context.mjs';
 import {createDeferredAction,createLessonReminderService} from './lesson-reminders.mjs';
-import {ADS_ENABLED_FOR_THIS_RELEASE,runAdsActionForRelease} from './ads-release-policy.mjs';
 const LegalAssistantIO=registerPlugin('LegalAssistantIO');
 const NativeTts=registerPlugin('NativeTts');
 const legalAssistantService=createLegalAssistantService({firebaseConfig,firebaseAppCheck:FirebaseAppCheck,isNativeApp:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android',officialSourceProvider:(articleNumbers,{signal}={})=>{
@@ -66,7 +61,6 @@ const legalAssistantUI=initializeLegalAssistantUI({
   getLessonContext:()=>buildLegalAssistantLessonContext(lessonModules,currentLessonId,currentLessonIndex),
   isAvailable:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android'
 });
-const NativeRewardedAds=registerPlugin('RewardedAds');
 const examSourcePage='https://www.ilportaledellautomobilista.it/web/portale-automobilista/-/quiz-per-le-patenti-am-b-superiori-e-cqc';
 const stateKey='patente-ar-state-v1';
 const welcomeKey='patente-b-welcome-dismissed-v37';
@@ -79,10 +73,9 @@ let timerHandle=null,toastHandle=null;
 let offlineCacheState='checking',offlineCacheStats=null;
 let lastQuizDefinition=null;
 let progressStorageAvailable=true;
-let lessonAccess=null,pendingLessonRequest=null,adConsentPromise=Promise.resolve();
 function openNextAvailableLesson(){
-  const all=flatLessons(),access=getLessonAccess(),suggested=nextCourseLesson();
-  const target=[...(suggested?[suggested]:[]),...all].find(item=>!state.completedLessons.has(item.key)&&access?.hasAccess(item.key));
+  const all=flatLessons(),suggested=nextCourseLesson();
+  const target=[...(suggested?[suggested]:[]),...all].find(item=>!state.completedLessons.has(item.key));
   if(!target){render('home');showToast('Hai completato tutte le lezioni disponibili.','أكملت جميع الدروس المتاحة.');return;}
   openLesson(target.module.module_id,target.index);
 }
@@ -199,35 +192,6 @@ applyLanguageOrder();
 function flatLessons(){return lessonModules.flatMap(m=>m.lessons.map((lesson,index)=>({module:m,lesson,index,key:lessonKey(m.module_id,index)})));}
 function findLesson(key){return flatLessons().find(x=>x.key===key)||null;}
 function progressLessonKeys(){return new Set(flatLessons().flatMap(item=>[item.key,item.lesson.id]));}
-function getLessonAccess(){if(!lessonAccess&&lessonModules.length)lessonAccess=createLessonAccess(flatLessons().map(item=>item.key),FREE_LESSON_COUNT);return lessonAccess;}
-function setLessonUnlockStatus(it,ar){const node=document.querySelector('#lessonUnlockStatus');if(!node)return;const italian=node.querySelector('[lang="it"]'),arabic=node.querySelector('[lang="ar"]');if(italian)italian.textContent=it;if(arabic)arabic.textContent=ar;}
-function updatePrivacyOptionsButton(status){const button=document.querySelector('#privacyOptionsButton');if(button)button.hidden=!ADS_ENABLED_FOR_THIS_RELEASE||!Capacitor.isNativePlatform()||status?.privacyOptionsRequired!==true;}
-function ensureLessonAccess(moduleId,index,continueAfterUnlock){
-  const key=lessonKey(moduleId,index),access=getLessonAccess();
-  if(access?.hasAccess(key))return true;
-  const item=findLesson(key);
-  if(!item){showToast('Lezione non trovata.','لم نعثر على الدرس.');return false;}
-  pendingLessonRequest={key,continueAfterUnlock};
-  const italian=document.querySelector('#lessonUnlockLesson'),arabic=document.querySelector('#lessonUnlockLessonArabic');
-  if(italian)italian.textContent=item.lesson.heading_it;
-  if(arabic)arabic.textContent=item.lesson.heading_ar;
-  const native=Capacitor.isNativePlatform(),button=document.querySelector('#watchRewardedLesson');
-  if(button){button.hidden=!ADS_ENABLED_FOR_THIS_RELEASE||!native;button.disabled=false;}
-  setLessonUnlockStatus(
-    ADS_ENABLED_FOR_THIS_RELEASE?(native?'A Google test ad can unlock only this lesson for the current session.':'The test ad runs only in the Android test build.'):'Ads are disabled in v86; this lesson remains locked.',
-    ADS_ENABLED_FOR_THIS_RELEASE?(native?'إعلان Google الاختباري يفتح هذا الدرس وحده لهذه الجلسة.':'إعلانات الاختبار تعمل فقط في نسخة Android التجريبية.'):'الإعلانات متوقفة في الإصدار 86؛ يظل هذا الدرس مقفلًا.'
-  );
-  if(lessonUnlockDialog&&!lessonUnlockDialog.open)lessonUnlockDialog.showModal();
-  return false;
-}
-async function attemptRewardedLessonUnlock(){const request=pendingLessonRequest,button=document.querySelector('#watchRewardedLesson');if(!request)return;if(!ADS_ENABLED_FOR_THIS_RELEASE){setLessonUnlockStatus('Ads are disabled in v86; this lesson remains locked.','الإعلانات متوقفة في الإصدار 86؛ يظل هذا الدرس مقفلًا.');return;}if(!Capacitor.isNativePlatform()||typeof NativeRewardedAds.showRewarded!=='function'){setLessonUnlockStatus('A rewarded test ad is unavailable here; no lesson was unlocked.','إعلان المكافأة الاختباري غير متاح هنا؛ لم يُفتح أي درس.');return;}if(button)button.disabled=true;setLessonUnlockStatus('Checking privacy choices and preparing the Google test ad…','جارٍ التحقق من خيارات الخصوصية وتجهيز إعلان Google الاختباري…');try{const consent=await adConsentPromise;if(consent?.canRequestAds===false){setLessonUnlockStatus('Google reports that an ad cannot be requested now. No lesson was unlocked.','تفيد Google بأنه لا يمكن طلب إعلان الآن؛ لم يُفتح أي درس.');return;}const result=await runAdsActionForRelease(()=>NativeRewardedAds.showRewarded(),{rewarded:false,reason:'ads_disabled_in_this_release'});if(pendingLessonRequest!==request)return;const access=getLessonAccess();if(!access?.grantRewardedUnlock(request.key,result,Capacitor.isNativePlatform())){setLessonUnlockStatus('The ad did not complete with a verified reward. This lesson remains locked.','لم يكتمل الإعلان بمكافأة متحققة؛ يظل هذا الدرس مقفلًا.');return;}pendingLessonRequest=null;if(lessonUnlockDialog?.open)lessonUnlockDialog.close();request.continueAfterUnlock?.();}catch(error){console.warn('Rewarded test ad was unavailable or failed',error);setLessonUnlockStatus('The test ad could not be loaded. Try again later; no lesson was unlocked.','تعذّر تحميل الإعلان الاختباري. أعد المحاولة لاحقًا؛ لم يُفتح أي درس.');}finally{if(button)button.disabled=false;}}
-async function updateAdConsentAtStartup(){if(!ADS_ENABLED_FOR_THIS_RELEASE){updatePrivacyOptionsButton(null);adConsentPromise=Promise.resolve(null);return null;}if(!Capacitor.isNativePlatform()||typeof NativeRewardedAds.updateConsent!=='function'){updatePrivacyOptionsButton(null);adConsentPromise=Promise.resolve(null);return null;}adConsentPromise=Promise.resolve().then(()=>runAdsActionForRelease(()=>NativeRewardedAds.updateConsent(),null)).catch(error=>{console.warn('Google UMP consent update failed',error);return null;});const status=await adConsentPromise;updatePrivacyOptionsButton(status);return status;}
-async function openPrivacyOptions(){if(!ADS_ENABLED_FOR_THIS_RELEASE||!Capacitor.isNativePlatform()||typeof NativeRewardedAds.showPrivacyOptions!=='function')return;try{const status=await runAdsActionForRelease(()=>NativeRewardedAds.showPrivacyOptions(),null);adConsentPromise=Promise.resolve(status);updatePrivacyOptionsButton(status);}catch(error){console.warn('Google UMP privacy options could not be shown',error);showToast('Impostazioni privacy non disponibili.','خيارات الخصوصية غير متاحة الآن.');}}
-async function showExamInterstitial(){if(!ADS_ENABLED_FOR_THIS_RELEASE||!Capacitor.isNativePlatform()||typeof NativeRewardedAds.showInterstitial!=='function')return;try{const consent=await adConsentPromise;if(consent?.canRequestAds!==true)return;const result=await runAdsActionForRelease(()=>NativeRewardedAds.showInterstitial(),{shown:false,reason:'ads_disabled_in_this_release'});if(result?.shown!==true)console.info('Test interstitial not shown:',result?.reason||'not_available');}catch(error){console.warn('Test interstitial could not be shown',error);}}
-document.querySelector('#watchRewardedLesson')?.addEventListener('click',()=>{void attemptRewardedLessonUnlock();});
-document.querySelector('#privacyOptionsButton')?.addEventListener('click',()=>{void openPrivacyOptions();});
-lessonUnlockDialog?.addEventListener('close',()=>{pendingLessonRequest=null;const button=document.querySelector('#watchRewardedLesson');if(button)button.disabled=false;});
-window.addEventListener('patente:ready',()=>{void updateAdConsentAtStartup();},{once:true});
 function orderedTopics(){const found=[];const seen=new Set();for(const m of lessonModules)for(const l of m.lessons)for(const t of l.bank_topics||[])if(!seen.has(t)){seen.add(t);found.push(t);}return found;}
 function topicLabel(topic){return topicLabels[topic]||{it:topic,ar:'موضوع من بنك الوزارة'};}
 function sourceLabel(source){
@@ -264,7 +228,7 @@ function lessonReviewCount(lesson){return lesson.source_check?1:lessonPool(lesso
 function lessonReviewVisualMarkup(lesson,compact=false){return renderLessonVisualSection(lesson,{compact});}
 function courseProgress(){const all=flatLessons();const complete=all.filter(x=>state.completedLessons.has(x.key)).length;return {all,complete,pct:all.length?Math.round(100*complete/all.length):0};}
 function nextCourseLesson(){const all=flatLessons();if(state.lastLessonKey){const last=findLesson(state.lastLessonKey);if(last&&!state.completedLessons.has(last.key))return last;const i=all.findIndex(x=>x.key===state.lastLessonKey);if(i>=0&&i+1<all.length)return all[i+1];}return all.find(x=>!state.completedLessons.has(x.key))||all[0]||null;}
-function openLesson(moduleId,index){if(!ensureLessonAccess(moduleId,index,()=>openLesson(moduleId,index)))return;currentLessonId=moduleId;currentLessonIndex=index;const key=lessonKey(moduleId,index);state.lastLessonKey=key;markStudyDay();persistState();render('lesson',{moduleId,index});}
+function openLesson(moduleId,index){currentLessonId=moduleId;currentLessonIndex=index;const key=lessonKey(moduleId,index);state.lastLessonKey=key;markStudyDay();persistState();render('lesson',{moduleId,index});}
 function courseUnitIllustration(module){
   const paths={
     'road-basics':'<path d="M5 21 9 3h6l4 18M12 4v3m0 4v4m0 4v2"/>',
@@ -284,14 +248,14 @@ function courseUnitIllustration(module){
   return `<span class="course-unit-art"><svg viewBox="0 0 24 24" role="img" aria-label="${label}" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[module.module_id]||fallback}</svg></span>`;
 }
 function homePage(){
-  const all=flatLessons(),access=getLessonAccess(),suggested=nextCourseLesson();
-  const current=suggested&&!state.completedLessons.has(suggested.key)&&access?.hasAccess(suggested.key)?suggested.key:(all.find(item=>!state.completedLessons.has(item.key)&&access?.hasAccess(item.key))?.key||null);
+  const all=flatLessons(),suggested=nextCourseLesson();
+  const current=suggested&&!state.completedLessons.has(suggested.key)?suggested.key:(all.find(item=>!state.completedLessons.has(item.key))?.key||null);
   const path=all.map((item,index)=>{
-    const key=item.key,done=state.completedLessons.has(key),accessible=access?.hasAccess(key)===true,isCurrent=!done&&accessible&&key===current;
-    const status=done?'is-complete':isCurrent?'is-current':!accessible?'is-locked':'is-available';
+    const key=item.key,done=state.completedLessons.has(key),isCurrent=!done&&key===current;
+    const status=done?'is-complete':isCurrent?'is-current':'is-available';
     const mark=done?'✔':isCurrent?'●':String(index+1).padStart(2,'0');
-    const statusIt=done?'Completata':isCurrent?'Lezione attuale':!accessible?'Bloccata':'Disponibile';
-    const statusAr=done?'مكتمل':isCurrent?'الدرس الحالي':!accessible?'مقفل':'متاح';
+    const statusIt=done?'Completata':isCurrent?'Lezione attuale':'Disponibile';
+    const statusAr=done?'مكتمل':isCurrent?'الدرس الحالي':'متاح';
     const moduleFirst=item.index===0;
     const moduleLabel=moduleFirst?`<small class="lesson-path-unit">${esc(item.module.title_it)} · ${esc(item.module.title_ar)}</small>`:'';
     return `<li class="lesson-path-node ${status}" data-path-status="${status}">${moduleLabel}<button class="lesson-path-step" type="button" data-open-lesson="${esc(item.module.module_id)}" data-lesson-index="${item.index}" aria-current="${isCurrent?'step':'false'}"><span class="lesson-path-marker" aria-hidden="true">${mark}</span><span class="lesson-path-copy"><strong>${esc(item.lesson.titleIt)}</strong><span lang="ar" dir="rtl">${esc(item.lesson.titleAr)}</span><small>${pair(statusIt,statusAr)}</small></span><span class="lesson-path-arrow" aria-hidden="true">›</span></button></li>`;
@@ -349,8 +313,8 @@ function reviewIndexPage(){
     const marker=check?(stored?.correct?'✓':stored?'!':''):(reviewed?'✓':'');
     const countText=check?pair('Punto di verifica ministeriale; separato dal gruppo di quiz collegati.','نقطة تحقق من مصدر الوزارة؛ مستقلة عن مجموعة الأسئلة المرتبطة.'):
       pair(`${count.toLocaleString('it-IT')} domande del PDF ufficiale selezionate dagli argomenti collegati`,`${count.toLocaleString('ar')} سؤالًا من ملف الوزارة مختارًا من الموضوعات المرتبطة`);
-    const access=getLessonAccess(),accessible=access?.hasAccess(key)===true,reviewLabel=accessible?controlLabel(reviewed?'Ripeti la revisione':'Avvia la revisione',reviewed?'أعد المراجعة':'ابدأ المراجعة'):controlLabel('Sblocca con annuncio di prova','افتح بإعلان اختباري');
-    return `<article class="review-lesson ${reviewed?'reviewed':''} ${accessible?'':'is-locked'}">${lessonReviewVisualMarkup(lesson,true)}<div class="review-lesson-copy">${pair(lesson.heading_it,lesson.heading_ar,'review-heading')}<small>${countText}</small></div><span class="review-mark" aria-label="${check&&stored&&!stored.correct?'Da rivedere · تحتاج إلى مراجعة':''}">${marker}</span><button class="primary-button" data-review-lesson="${esc(key)}">${reviewLabel}</button></article>`;
+    const reviewLabel=controlLabel(reviewed?'Ripeti la revisione':'Avvia la revisione',reviewed?'أعد المراجعة':'ابدأ المراجعة');
+    return `<article class="review-lesson ${reviewed?'reviewed':''}">${lessonReviewVisualMarkup(lesson,true)}<div class="review-lesson-copy">${pair(lesson.heading_it,lesson.heading_ar,'review-heading')}<small>${countText}</small></div><span class="review-mark" aria-label="${check&&stored&&!stored.correct?'Da rivedere · تحتاج إلى مراجعة':''}">${marker}</span><button class="primary-button" data-review-lesson="${esc(key)}">${reviewLabel}</button></article>`;
   }).join('')}</section>`).join('');
   return `<div class="page-heading"><div>${pair('RIPASSO · UNA LEZIONE ALLA VOLTA','المراجعة · درس مستقل في كل مرة','eyebrow-pair')}<h1>${pair('Verifica la tua comprensione','تحقق مما فهمته')}</h1><p>${pair('Scegli una lezione, rispondi ai quiz collegati agli argomenti del Ministero e consulta le correzioni. La lezione sugli aggiornamenti del 2024 include un controllo ministeriale separato.','اختر درسًا وأجب عن الأسئلة المرتبطة بموضوعات الوزارة، ثم راجع التصحيح. يتضمن درس تحديثات 2024 نقطة تحقق مستقلة من مصدر الوزارة.')}</p></div><span class="lesson-progress-label">${pair(`${state.reviewedLessons.size} lezioni ripassate`,`راجعت ${state.reviewedLessons.size.toLocaleString('ar')} درسًا`)}</span></div><div class="review-module-list">${modules}</div><div class="notice-banner">${pair('Le revisioni basate sulla banca usano le affermazioni italiane del PDF e le risposte Vero/Falso registrate. Il controllo ministeriale sulla legge del 2024 è un’attività distinta: non certifica la data di rilascio della banca né l’eventuale recepimento delle modifiche successive.','تعتمد المراجعات المأخوذة من البنك على العبارات الإيطالية الرسمية وإجاباتها المسجلة. أما نقطة التحقق المستندة إلى الوزارة بشأن قانون 2024 فهي تدريب مستقل؛ ولا تثبت تاريخ إصدار بنك الأسئلة أو مدى تغطيته للتعديلات اللاحقة.')}</div>`;
 }
@@ -469,7 +433,6 @@ function quizRecoveryContext(){
 }
 function resumeActiveQuiz(){
   const saved=state.activeQuiz;
-  if(saved?.mode==='lesson-review'&&saved.lessonKey&&!getLessonAccess()?.hasAccess(saved.lessonKey)){const item=findLesson(saved.lessonKey);if(item){ensureLessonAccess(item.module.module_id,item.index,()=>resumeActiveQuiz());return;}}
   const restored=restoreActiveQuiz(saved,quizRecoveryContext());
   if(!restored){clearActiveQuiz();showToast('La sessione salvata non è valida o non è più disponibile. Il resto dei progressi è stato mantenuto.','الجلسة المحفوظة تالفة أو لم تعد متاحة. احتفظنا ببقية تقدمك.');return;}
   let remaining=restored.remaining;
@@ -485,7 +448,6 @@ function startExamTimer(){
 function advanceQuiz(){if(!quiz)return;if(quiz.index<quiz.questions.length-1){quiz.index++;saveActiveQuiz();renderQuiz();return;}if(quiz.mode==='exam')finishExam(false);else finishPractice();}
 function advanceExam(){if(!quiz)return;if(quiz.index===quiz.questions.length-1){quiz.reviewing=true;saveActiveQuiz();renderQuiz();}else{quiz.index++;saveActiveQuiz();renderQuiz();}}
 function startQuiz(mode='practice',pool=null,meta={}){
-  if(mode==='lesson-review'&&meta.lessonKey&&!getLessonAccess()?.hasAccess(meta.lessonKey)){const item=findLesson(meta.lessonKey);if(item){ensureLessonAccess(item.module.module_id,item.index,()=>startQuiz(mode,pool,meta));return;}}
   stopTimer();stopSpeech();let candidates=pool||questions;
   if(mode==='mistakes')candidates=questions.filter(q=>state.wrong.has(q.id));
   if(mode==='favorites')candidates=questions.filter(q=>state.favorites.has(q.id));
@@ -570,7 +532,6 @@ function finishExam(byTime=false,explicitSubmit=false,endedByFourthError=false){
   if(!quiz)return;const session=quiz;stopTimer();let right=0,wrong=0,answered=0;
   const results=session.questions.map((q,i)=>{const chosen=session.answers[i];if(chosen===null)return {q,chosen,correct:false,skipped:true};answered++;const correct=chosen===(q.answer==='VERO');if(correct)right++;else wrong++;recordExamAnswer(q,correct);return {q,chosen,correct};});
   state.activeQuiz=null;persistState();showResult({isExam:true,byTime,endedByFourthError,total:session.questions.length,answered,right,wrong,results,returnView:session.returnView,studyAdjusted:!!session.studyAdjusted,timerMinutes:session.timerMinutes||20});
-  if(explicitSubmit&&!byTime&&!session.studyAdjusted)void showExamInterstitial();
   quiz=null;
 }
 function recordExamAnswer(q,correct){
@@ -630,7 +591,7 @@ const profileControlGroups={
   profileAccountControls:['.account-trigger'],
   profileAppearanceControls:['.text-size-control','#themeToggle'],
   profileProgressControls:['#progressBackupButton'],
-  profilePrivacyControls:['#openSources','#privacyOptionsButton'],
+  profilePrivacyControls:['#openSources'],
   profileConnectivityControls:['#connectivityIndicator']
 };
 function returnProfileControlsToStore(){
@@ -696,7 +657,6 @@ function render(view,options={}){
 function startLessonReview(key){
   const item=findLesson(key);
   if(!item){showToast('Lezione non trovata.','لم نعثر على الدرس.');return;}
-  if(!getLessonAccess()?.hasAccess(item.key)){ensureLessonAccess(item.module.module_id,item.index,()=>startLessonReview(key));return;}
   const pool=item.lesson.source_check?[item.lesson.source_check]:lessonPool(item.lesson);
   if(!pool.length){showToast('Nessun quiz collegato a questa lezione.','لا توجد أسئلة مرتبطة بهذا الدرس.');return;}
   startQuiz('lesson-review',pool,{lessonKey:item.key,title:item.lesson.heading_it});
