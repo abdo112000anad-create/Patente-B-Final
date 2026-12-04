@@ -1,12 +1,12 @@
 # مسودة سياسة الخصوصية — Patente B بالعربي (Android v86)
 
-> **هذه مسودة غير منشورة للمراجعة فقط، وليست نهائية.** أُعدّت وفق الشيفرة والإعدادات التي فُحصت لإصدار `86.0.0` بتاريخ 2 ديسمبر 2026. لا تُنشر قبل ملء بيانات الناشر والاتصال، والتحقق من مزودي الخدمات والمنطقة والاحتفاظ والحذف. لا تمثل هذه المسودة استشارة قانونية.
+> **هذه مسودة غير منشورة للمراجعة فقط، وليست نهائية.** أُعدّت وفق الشيفرة والإعدادات التي فُحصت لإصدار `86.0.0` بتاريخ 2 ديسمبر 2026. لا تُنشر قبل التحقق من بيانات الناشر وبريد الاتصال المثبتين هنا وإضافة أي عنوان أو بيانات اتصال قانونية لازمة، والتحقق من مزودي الخدمات والمنطقة والاحتفاظ والحذف. لا تمثل هذه المسودة استشارة قانونية.
 
 ## العربية
 
 ### من المسؤول؟
 
-الناشر/المتحكم بالبيانات: **ABDELRAHMAN AHMED ABDELHAMID EID**. بريد الخصوصية: **abdo112000anad@gmail.com**. قبل النشر يجب إدخال الاسم والعنوان ووسيلة الاتصال القانونية، وتحديد الأساس القانوني لكل معالجة، ومراجعة متطلبات GDPR وقواعد المتاجر في البلدان التي يتوفر فيها التطبيق. هذه البيانات غير موجودة في الشيفرة التي فُحصت، لذلك لا يجوز استبدال الحقول بعناوين مفترضة.
+الناشر/المتحكم بالبيانات: **ABDELRAHMAN AHMED ABDELHAMID EID**. بريد الخصوصية: **abdo112000anad@gmail.com**. الاسم القانوني وبريد الخصوصية أعلاه أكدهما المالك لهذه المسودة؛ يجب التحقق منهما وتحديد عنوان المتحكم وأي بيانات اتصال قانونية لازمة قبل النشر. كما يجب تحديد الأساس القانوني لكل معالجة ومراجعة متطلبات GDPR وقواعد المتاجر في البلدان التي يتوفر فيها التطبيق. لا تخمّن العنوان أو البيانات غير المؤكدة.
 
 تخص هذه المسودة تطبيق Android `Patente B بالعربي` الإصدار 86.0.0، بما في ذلك مساعد الأسئلة. قد تختلف معالجة الموقع أو النسخ الأخرى من التطبيق.
 
@@ -18,7 +18,7 @@
 - **الأسئلة النصية للمساعد:** يُرسل نص السؤال وحده إلى واجهة Pollinations.ai Free API Classic عبر HTTPS باستخدام طلب GET؛ يظهر نص السؤال داخل مسار عنوان URL. لا يرسل التطبيق إلى Pollinations سياق الدرس أو المرفقات أو مقتطفات ACI. يوجد حد نقل تقني يبلغ 7000 بايت للرابط؛ وتُرفض الأسئلة التي تتجاوزه برسالة واضحة دون اقتطاعها. يحاول التطبيق حجب مؤشرات شائعة لبعض البيانات الشخصية في النص، لكن هذا فحص آلي غير كامل ولا يضمن اكتشاف كل اسم أو معلومة حساسة.
 - **المرفقات:** الصور وPDF وTXT والملفات الصوتية التي يختارها المستخدم أو يسجلها تُرسل إلى Firebase AI Logic لاستخدام نموذج Gemini. هذا المسار منفصل عن Pollinations؛ لا يمرر التطبيق الملفات أو الصوت المسجل إلى Pollinations. لا يوجد فحص موثوق لمحتوى الملف لاكتشاف البيانات الشخصية؛ لا ترفق مستندات تحتوي بيانات حساسة.
 - **الإملاء:** في Android يستخدم التطبيق واجهة التعرف على الكلام في النظام، ويستقبل النص المتعرف عليه فقط ثم يرسله إلى مزود الإجابة عند إرسال المستخدم. قد يعالج تطبيق/مزود التعرف الصوت نفسه وفق شروطه. في بعض المتصفحات قد يُستخدم مزود التعرف المدمج في المتصفح. أما الصوت الذي يسجله المستخدم أو يرفقه عمدًا فيُرسل كملف إلى Firebase AI Logic.
-- **الإعلانات:** لم يُعثر على تكامل Google Mobile Ads/AdMob أو UMP في نقطة أساس Git أو المصدر وManifest أو اعتماديات releaseRuntimeClasspath أو APK Release غير الموقّعة؛ كان غائبًا أصلًا ولم تُحذف شيفرة أو اعتماديات إعلانية في هذا العمل. جميع الدروس الخمسين متاحة دون إعلانات. يظل جمع Firebase Analytics معطّلًا في إعداد Manifest. لم يُجر اختبار حركة شبكة على جهاز، ولم تُبنَ AAB موقّعة؛ لذا يلزم فحص الحزمة النهائية وبقية SDKs والخدمات قبل النشر.
+- **الإعلانات:** لم يُعثر على تكامل Google Mobile Ads/AdMob أو UMP في نقطة أساس Git أو المصدر وManifest أو اعتماديات releaseRuntimeClasspath أو ملفات الحزمة المفحوصة؛ كان غائبًا أصلًا ولم تُحذف شيفرة أو اعتماديات إعلانية في هذا العمل. جميع الدروس الخمسين متاحة دون إعلانات. يظل جمع Firebase Analytics معطّلًا في إعداد Manifest. بُنيت AAB موقّعة، وتحققنا من توقيعها وسلامة ZIP وبصمة شهادة الإصدار؛ ولم يُظهر فحص استهدافي لمحتويات AAB مؤشرات AdMob/UMP المحددة في الأرشيف أو Manifest أو DEX. هذا ليس مراجعة شاملة لكل SDK أو التقاطًا لحركة الشبكة على جهاز، لذلك يجب مراجعة بقية الاتصالات والخدمات قبل النشر.
 - **بيانات تقنية:** تتلقى الخدمات السحابية عنوان IP وبيانات الطلب اللازمة للاتصال. تذكر سياسة Pollinations تسجيل بيانات مثل وقت الطلب ونقطته وحالته وIP/البلد وبيانات الإحالة/التطبيق. لا يطلب التطبيق موقع GPS ولا إذن الموقع. قد تستنتج بعض الخدمات بلدًا تقريبيًا من IP.
 
 ### مع من تُشارك البيانات؟
@@ -43,7 +43,7 @@
 
 ### حقوق المستخدم والاتصال
 
-قد تشمل حقوق المستخدم بموجب قوانين الخصوصية الوصول إلى البيانات وتصحيحها ومحوها وتقييدها والاعتراض عليها ونقلها، وتقديم شكوى إلى جهة حماية البيانات المختصة. تُرسل الطلبات إلى **abdo112000anad@gmail.com**. لا تنشر السياسة قبل تعيين المتحكم وبيانات الاتصال، وتأكيد الأساس القانوني ومدد الاحتفاظ والمناطق والمتلقين وآلية حذف الحساب الخارجية.
+قد تشمل حقوق المستخدم بموجب قوانين الخصوصية الوصول إلى البيانات وتصحيحها ومحوها وتقييدها والاعتراض عليها ونقلها، وتقديم شكوى إلى جهة حماية البيانات المختصة. تُرسل الطلبات إلى **abdo112000anad@gmail.com**. لا تنشر السياسة قبل التحقق من أن هذا هو المتحكم القانوني وتوفير عنوانه وأي بيانات اتصال قانونية لازمة، وتأكيد الأساس القانوني ومدد الاحتفاظ والمناطق والمتلقين وآلية حذف الحساب الخارجية.
 
 ### القاصرون والتحديثات
 
@@ -55,7 +55,7 @@
 
 ### Who is responsible?
 
-Publisher/data controller: **ABDELRAHMAN AHMED ABDELHAMID EID**. Privacy contact: **abdo112000anad@gmail.com**. Before publication, the publisher must provide its legal identity and contact details, determine the lawful basis for each processing activity, and review GDPR and store requirements in every country where the app is offered. These details are not present in the inspected source, so they must not be guessed.
+Publisher/data controller: **ABDELRAHMAN AHMED ABDELHAMID EID**. Privacy contact: **abdo112000anad@gmail.com**. The legal name and privacy email in this draft were supplied by the publisher and still require verification; any legally required postal address or additional contact details must be added without guessing them. Before publication, determine the lawful basis for each processing activity and review GDPR and store requirements in every country where the app is offered.
 
 This draft covers the Android application `Patente B بالعربي`, version 86.0.0, including its question assistant. Other platforms or builds may process data differently.
 
@@ -67,7 +67,7 @@ This draft covers the Android application `Patente B بالعربي`, version 86
 - **Text questions:** The question text alone is sent over HTTPS to Pollinations.ai Free API Classic using a GET request; the text appears in the URL path. Lesson context, attachments and ACI excerpts are not sent to Pollinations. The app applies a technical 7,000-byte URL ceiling and rejects an overlong question with a visible message instead of silently truncating it. A heuristic blocks common indicators of personal data in typed text, but it cannot reliably detect every name or sensitive detail.
 - **Attachments:** Images, PDFs, text files and audio files that a user selects or records are sent to Firebase AI Logic for Gemini processing. This is separate from the text route; files and recorded audio are not forwarded to Pollinations. The app does not reliably scan attachment contents for personal data; do not upload sensitive documents.
 - **Dictation:** On Android, the app invokes the operating-system speech-recognition interface and receives recognized text, which is sent to the chosen AI service when submitted. The selected Android/browser recognition provider may process the audio under its own terms. Audio deliberately recorded or attached in the assistant is uploaded as a file to Firebase AI Logic.
-- **Advertising:** No Google Mobile Ads/AdMob or UMP integration was found in the inspected Git baseline, source/manifest, release runtime dependencies or unsigned Release APK; it was already absent, and no advertising code or dependency was removed in this task. All 50 lessons are available without ads. Firebase Analytics collection remains disabled in the manifest. No on-device network capture or signed AAB build was performed, so the final package and other SDK/service traffic still require review before release.
+- **Advertising:** No Google Mobile Ads/AdMob or UMP integration was found in the inspected Git baseline, source/manifest, release runtime dependencies or package files; it was already absent, and no advertising code or dependency was removed in this task. All 50 lessons are available without ads. Firebase Analytics collection remains disabled in the manifest. A signed AAB was built and its signature, ZIP integrity and signer fingerprint were checked; a targeted scan found no specified AdMob/UMP markers in the archive, manifest or DEX. This is not a full SDK review or on-device network capture, so other SDK/service traffic still requires review before release.
 - **Technical data:** Cloud services receive IP address and request metadata needed to provide connectivity. Pollinations’ privacy policy describes request logs such as timestamps, endpoints, status, IP/country and referrer/app information. The app does not request GPS or location permission. Some services may infer an approximate country from IP.
 
 ### Who receives the information?
@@ -92,7 +92,7 @@ The direct network connections inspected use HTTPS/TLS. Android system backup is
 
 ### User rights and contact
 
-Depending on applicable privacy law, users may have rights to access, correct, erase, restrict, object to or receive a copy of their data, and to complain to a competent data-protection authority. Requests should be sent to **abdo112000anad@gmail.com**. Do not publish this policy until the controller and contact details, lawful bases, retention periods, processing regions, recipients and an external account-deletion route have been confirmed.
+Depending on applicable privacy law, users may have rights to access, correct, erase, restrict, object to or receive a copy of their data, and to complain to a competent data-protection authority. Requests should be sent to **abdo112000anad@gmail.com**. Do not publish this policy until the controller identity has been confirmed and any legally required address/contact details, lawful bases, retention periods, processing regions, recipients and an external account-deletion route have been confirmed.
 
 ### Children and updates
 
