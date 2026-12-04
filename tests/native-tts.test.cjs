@@ -6,7 +6,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('Android Native TTS is the sole production playback backend and is fully registered', () => {
+test('Android Native TTS is the primary playback backend and browser TTS is gated by availability', () => {
   const app = read('src/app.js');
   const speech = read('src/speech.mjs');
   const index = read('index.html');
@@ -20,7 +20,9 @@ test('Android Native TTS is the sole production playback backend and is fully re
   assert.match(java, /@CapacitorPlugin\(name = "NativeTts"\)/u);
   assert.match(manifest, /android\.intent\.action\.TTS_SERVICE/u);
   assert.match(java, /TextToSpeech\(context,/u);
-  assert.doesNotMatch(`${app}\n${speech}\n${index}`, /speechSynthesis|SpeechSynthesisUtterance|web speech/iu);
+  assert.match(app, /from '\.\/audio-availability\.mjs'/u);
+  assert.match(app, /checkAudioAvailability/iu);
+  assert.doesNotMatch(`${speech}\n${index}`, /speechSynthesis|SpeechSynthesisUtterance|web speech/iu);
 });
 
 test('Native controller requests Italian system TTS at rate 0.8 and pitch 1.0', async () => {

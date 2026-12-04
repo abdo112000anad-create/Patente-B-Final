@@ -1,6 +1,6 @@
 import {SYSTEM_PROMPT} from './legal-assistant-system-prompt.mjs';
 import {analyzeMultimodalFiles, createFirebaseAIModelProvider, MULTIMODAL_ERROR_MESSAGE, validateMultimodalFiles} from './legal-assistant-firebase-ai.mjs';
-import {findLocalLegalAnswer} from './local-legal-search.mjs';
+import {findLocalLegalAnswer, LOCAL_LEGAL_DATABASE} from './local-legal-search.mjs';
 import {StrictLegalGatekeeper} from './local-legal-gatekeeper.mjs';
 
 export {SYSTEM_PROMPT};
@@ -12,6 +12,8 @@ const MAX_SOURCE_COUNT = 3;
 const DEFAULT_PROVIDER_TIMEOUT_MS = 8_000;
 const DEFAULT_QUOTA_CHECK_TIMEOUT_MS = 8_000;
 const INVALID_MESSAGE = 'اكتب سؤالًا واضحًا. · Scrivi una domanda chiara.';
+export const LIMITED_KNOWLEDGE_WARNING = '⚠️ قاعدة معرفة محدودة. راجع المصدر الرسمي.';
+export const UNKNOWN_ARTICLE_WARNING = '⚠️ قد تكون هذه المادة غير دقيقة.';
 const URL_TOO_LONG_MESSAGE = 'السؤال أطول من الحد الآمن لرابط النقل إلى Pollinations؛ اختصره كي لا يُرفض أو يُقطع. · La domanda supera il limite sicuro dell’URL Pollinations; accorciala per evitare errori o troncamenti.';
 const SENSITIVE_DATA_MESSAGE = 'لم يُرسل السؤال: يبدو أنه يتضمن بيانات شخصية أو حساسة. احذف الأسماء وأرقام الهاتف والبريد والعناوين وأرقام الهوية أو اللوحات ثم أعد المحاولة. · Domanda non inviata: sembra contenere dati personali o sensibili. Rimuovi nomi, telefono, email, indirizzi, documenti o targhe.';
 const POTENTIAL_PERSONAL_DATA = /(?:[\w.+-]+@[\w.-]+\.[a-z]{2,})|(?:\b[A-Z]{6}\d{2}[A-EHLMPR-T]\d{2}[A-Z]\d{3}[A-Z]\b)|(?:\bIT\d{2}(?:[ ]?[A-Z])?(?:[ ]?\d{3,4}){4,5}\b)|(?:\+?\d[\d .()/-]{7,}\d)|(?:\b(?:mi\s+chiamo|il\s+mio\s+nome\s+[eè]|sono\s+(?:il\s+)?signor(?:e)?|codice\s+fiscale|indirizzo|numero\s+(?:di\s+)?patente|targa|passaporto|carta\s+d'identit[aà]|password|iban)\b)|(?:اسمي|أنا\s+اسمي|عنوان\s*(?:المنزل|السكن|بيتي)|رقم\s*(?:الهاتف|الجوال|الهوية|جواز|البطاقة|اللوحة|الرخصة)|البريد\s*(?:الإلكتروني)?|جواز\s*السفر|الباسبور|كلمة\s*المرور|الرقم\s*الضريبي)/iu;
@@ -21,6 +23,21 @@ const ARTICLE_PATH = /^\/codice-della-strada\/art-(\d{1,3}(?:-bis)?)\/$/iu;
 const localLegalGatekeeper = new StrictLegalGatekeeper();
 function isArabic(text) {
   return /[\u0600-\u06ff]/u.test(text);
+}
+
+const KNOWN_LOCAL_ARTICLES = new Set(LOCAL_LEGAL_DATABASE.flatMap(entry => {
+  const references = [entry.article, ...(entry.sources || []).map(source => source.reference)];
+  return references.flatMap(value => [...String(value || '').matchAll(/\bArt(?:icolo)?\.?\s*(\d{1,3}(?:-bis)?)\b/giu)].map(match => match[1].toLowerCase()));
+}));
+
+export function verifyCloudAnswer(answer) {
+  const text = String(answer || '');
+  const citations = [...text.matchAll(/(?:\bArt(?:icolo)?\.?\s*(\d{1,3}(?:-bis)?)\b|المادة\s*(\d{1,3}(?:-bis)?))/giu)]
+    .map(match => String(match[1] || match[2]).toLowerCase());
+  const unknown = [...new Set(citations.filter(number => !KNOWN_LOCAL_ARTICLES.has(number)))];
+  return unknown.length && !text.startsWith(UNKNOWN_ARTICLE_WARNING)
+    ? `${UNKNOWN_ARTICLE_WARNING}\n${text}`
+    : text;
 }
 
 function localFallbackResult(question, {quota, sources = []} = {}) {
@@ -446,7 +463,7 @@ export function createLegalAssistantService({
     return true;
   }
 
-  async function askLegalAssistant(userQuestion, {signal, lessonContext = {}, attachments = []} = {}) {
+  async function askLegalAssistantInternal(userQuestion, {signal, lessonContext = {}, attachments = []} = {}) {
     const question = typeof userQuestion === 'string' ? userQuestion.trim() : '';
     const attachmentValidation = validateMultimodalFiles(attachments);
     if ((!question && !attachmentValidation.files.length) || !attachmentValidation.ok) {
@@ -606,6 +623,19 @@ export function createLegalAssistantService({
       if (timer) clearTimeout(timer);
       if (onExternalAbort && typeof signal?.removeEventListener === 'function') signal.removeEventListener('abort', onExternalAbort);
     }
+  }
+
+  async function askLegalAssistant(userQuestion, options = {}) {
+    const result = await askLegalAssistantInternal(userQuestion, options);
+    if (!result || typeof result !== 'object' || typeof result.answer !== 'string') return result;
+    const answer = result.kind === 'ai' ? verifyCloudAnswer(result.answer) : result.answer;
+    const trimmed = answer.trimStart();
+    return {
+      ...result,
+      answer: trimmed.startsWith(LIMITED_KNOWLEDGE_WARNING)
+        ? trimmed
+        : `${LIMITED_KNOWLEDGE_WARNING}\n${trimmed}`
+    };
   }
 
   return {initLegalAssistant, askLegalAssistant, checkAndUpdateQuota, getQuotaStatus, getLastQuotaStatus: () => lastQuotaStatus, getLastFailure: () => lastFailure, getLastQuotaErrorCode: () => lastQuotaErrorCode};

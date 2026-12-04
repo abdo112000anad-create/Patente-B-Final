@@ -19,6 +19,7 @@ import {Capacitor, registerPlugin} from '@capacitor/core';
 import {LocalNotifications} from '@capacitor/local-notifications';
 import {FirebaseAppCheck} from '@capacitor-firebase/app-check';
 import {createSpeechController,buildLessonSpeechTexts,ITALIAN_TTS_LOCALE} from './speech.mjs';
+import {checkAudioAvailability as checkSpeechAudioAvailability} from './audio-availability.mjs';
 import {normalizeSearchText as norm, matchesSearchText, findRelevantQuestions} from './search.mjs';
 import {questionFigureMarkup} from './question-figures.mjs';
 import {glossaryEntries, glossaryCategories} from './glossary.mjs';
@@ -41,6 +42,9 @@ import {buildLegalAssistantLessonContext} from './legal-assistant-context.mjs';
 import {createDeferredAction,createLessonReminderService} from './lesson-reminders.mjs';
 const LegalAssistantIO=registerPlugin('LegalAssistantIO');
 const NativeTts=registerPlugin('NativeTts');
+async function checkAudioAvailability(locale=ITALIAN_TTS_LOCALE){
+  return checkSpeechAudioAvailability({locale,nativeTts:NativeTts,isAndroidNative:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android',speechSynthesis:globalThis.window?.speechSynthesis,nativeTimeoutMs:16000,browserTimeoutMs:1500});
+}
 const legalAssistantService=createLegalAssistantService({firebaseConfig,firebaseAppCheck:FirebaseAppCheck,isNativeApp:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android',officialSourceProvider:(articleNumbers,{signal}={})=>{
   if(signal?.aborted)throw new Error('cancelled');
   const requestId=`la-${Date.now()}-${Math.random().toString(36).slice(2,12)}`;
@@ -59,7 +63,8 @@ void legalAssistantService.initLegalAssistant();
 const legalAssistantUI=initializeLegalAssistantUI({
   assistant:{initLegalAssistant:legalAssistantService.initLegalAssistant,askLegalAssistant:legalAssistantService.askLegalAssistant,dictate:()=>LegalAssistantIO.dictate(),speakArabic:async text=>{if(!Capacitor.isNativePlatform()||Capacitor.getPlatform()!=='android')return null;return speechController.speakAssistantArabic(text);},stopSpeech:async()=>{if(Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android')return speechController.stop();return null;}},
   getLessonContext:()=>buildLegalAssistantLessonContext(lessonModules,currentLessonId,currentLessonIndex),
-  isAvailable:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android'
+  isAvailable:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android',
+  checkAudioAvailability
 });
 const examSourcePage='https://www.ilportaledellautomobilista.it/web/portale-automobilista/-/quiz-per-le-patenti-am-b-superiori-e-cqc';
 const stateKey='patente-ar-state-v1';
@@ -560,7 +565,7 @@ function showResult(result){
   main.innerHTML=`<section class="result-card"><div class="eyebrow"><span lang="it">${result.isExam?'ESITO DELLA SIMULAZIONE':'SESSIONE DI STUDIO'}</span><small lang="ar">${result.isExam?'نتيجة المحاكاة':'نتيجة جلسة الدراسة'}</small></div><div class="result-seal ${result.isExam&&!passed?'fail':''}">${result.isExam?(passed?'✓':'×'):`${result.right}/${result.total}`}</div><h1>${pair(result.isExam?examTitle:'Sessione completata',result.isExam?examTitleAr:'انتهت الجلسة')}</h1><p>${pair(result.isExam?'Simulazione didattica; l’esame ufficiale si svolge in italiano.':'Rivedi le risposte e continua con calma.',result.isExam?(result.endedByFourthError?'توقفت المحاكاة فور تسجيل الخطأ الرابع.':'هذه محاكاة تعليمية؛ الامتحان الرسمي باللغة الإيطالية.'):'راجع الإجابات وواصل التعلّم بهدوء.')}</p>${result.isExam?`<div class="result-score"><div>${pair('Correct','صحيحة')}<strong>${result.right}</strong></div><div>${pair('Wrong','خاطئة')}<strong>${result.wrong}</strong></div><div>${pair('Blank','بلا إجابة')}<strong>${result.total-result.answered}</strong></div></div><p class="exam-criteria">${pair(result.answered<result.total?'Answer every question to complete the simulation.':result.wrong<=3?'Within the published threshold: no more than three errors.':'More than three errors; review and try again.',result.answered<result.total?'المحاكاة غير مكتملة: أجب عن جميع الأسئلة.':result.wrong<=3?'ضمن الحد المنشور: ثلاثة أخطاء كحد أقصى.':'تجاوزت ثلاثة أخطاء؛ راجع الأسئلة وأعد المحاولة.')}</p>`:''}${result.label?`<p>${pair('Lesson review','مراجعة الدرس')}: ${pair(result.label,lessonLabel?.heading_ar||result.label)}</p>`:''}<div class="hero-actions" style="justify-content:center"><button class="primary-button" data-action="practice">${controlLabel('New practice','تدريب جديد')}</button>${result.isExam?`<button class="quiet-button" data-view="bank">${controlLabel('Back to the bank','العودة إلى البنك')}</button>`:`<button class="quiet-button" data-view="review">${controlLabel('Review another lesson','راجع درسًا آخر')}</button>`}</div><div class="review-list"><div class="section-head"><h2>${pair(errors.length?'Review these answers':'Review your answers',errors.length?'راجع هذه الإجابات':'راجع إجاباتك')}</h2></div>${rows}</div></section>`;
   main.focus({preventScroll:true});
 }
-function speak(text,locale,button){const value=String(text||'').trim();if(!value)return Promise.resolve(false);return speechController.speak(value,locale,button);}
+async function speak(text,locale,button){const value=String(text||'').trim();if(!value)return false;if(!await checkAudioAvailability(locale)){showToast('Audio voice is unavailable; check the device speech engine.','الصوت غير متاح؛ تحقق من محرك تحويل النص إلى كلام في الجهاز.');return false;}return speechController.speak(value,locale,button);}
 function setLessonExplainerStep(index){
   const section=main.querySelector('.lesson-animation');if(!section)return;
   const step=Math.max(0,Math.min(2,Number(index)||0));section.dataset.step=String(step);
@@ -574,10 +579,12 @@ function setLessonExplainerPlaybackState(scene,status){
   const motion=scene.querySelector('[data-toggle-motion]');if(motion){motion.setAttribute('aria-pressed',String(paused));motion.innerHTML=paused?'<span lang="it">Riprendi il movimento</span><small lang="ar" dir="rtl">استأنف الحركة</small>':'<span lang="it">Sospendi il movimento</span><small lang="ar" dir="rtl">أوقف الحركة</small>';}
   const play=scene.querySelector('[data-play-explainer]');if(play){const label=playing?{it:'Pausa',ar:'إيقاف مؤقت'}:paused?{it:'Riprendi',ar:'استئناف'}:{it:'Avvia la spiegazione',ar:'شغّل الشرح المرئي'};const icon=playing?'<path d="M7 5h4v14H7zM15 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>';play.dataset.playbackState=status;play.setAttribute('aria-label',`${label.it} · ${label.ar}`);play.innerHTML=`<span class="lesson-animation-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${icon}</svg></span><span class="lesson-animation-play-label"><span lang="it">${label.it}</span><small lang="ar" dir="rtl">${label.ar}</small></span>`;}
 }
-function playLessonExplainer(button){
+async function playLessonExplainer(button){
   const module=lessonModules.find(item=>item.module_id===currentLessonId),lesson=module?.lessons[currentLessonIndex];if(!lesson)return;
   const scene=button.closest('.lesson-animation');
   if(speechController.isActive(button)){const wasPaused=speechController.state==='paused';speechController.toggle();setLessonExplainerPlaybackState(scene,wasPaused?'playing':'paused');return;}
+  if(!await checkAudioAvailability(ITALIAN_TTS_LOCALE)){setLessonExplainerPlaybackState(scene,'idle');showToast('Italian audio is unavailable; check the it-IT system voice.','الصوت الإيطالي غير متاح؛ تحقق من تثبيت صوت it-IT في الهاتف.');return;}
+  if(!button.isConnected)return;
   setLessonExplainerStep(0);
   setLessonExplainerPlaybackState(scene,'playing');
   const stages=lesson.visual_script?.stages||[];

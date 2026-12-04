@@ -10,8 +10,10 @@ const ATTACHMENT_ONLY_PROMPT = 'حلّل المرفق واشرحه بالعرب�
 const SPEECH_UNAVAILABLE_MESSAGE = 'تشغيل الصوت غير متاح في هذا الجهاز.';
 const RECORDING_UNAVAILABLE_MESSAGE = 'تسجيل الصوت غير متاح؛ يمكنك إرفاق مقطع صوتي من ملفات الجهاز.';
 const ALLOWED_ACI_HOST = 'aci.gov.it';
+const ALLOWED_LEGACY_ACI_HOST = 'www.aci.it';
 const ALLOWED_NORMATTIVA_HOST = 'www.normattiva.it';
 const ACI_ARTICLE_PATH = /^\/codice-della-strada\/art-\d{1,3}(?:-bis)?\/$/iu;
+const ACI_LEGACY_ARTICLE_157_PATH = '/fileadmin/cds/art-157.php';
 const NORMATTIVA_ROAD_ARTICLE_QUERY = /^\?urn:nir:stato:decreto\.legislativo:1992-04-30;285~art\d+(?:!vig=)?$/u;
 
 export function speakText(text, windowRef = globalThis.window, {onStart = () => {}, onEnd = () => {}} = {}) {
@@ -37,6 +39,7 @@ function safeSourceUrl(value, {allowBundledNormattiva = false} = {}) {
     const url = new URL(value);
     if (url.protocol !== 'https:' || url.hash) return null;
     if (url.hostname.toLowerCase() === ALLOWED_ACI_HOST && !url.search && ACI_ARTICLE_PATH.test(url.pathname)) return url.href;
+    if (url.hostname.toLowerCase() === ALLOWED_LEGACY_ACI_HOST && !url.search && url.pathname === ACI_LEGACY_ARTICLE_157_PATH) return url.href;
     if (allowBundledNormattiva && url.hostname.toLowerCase() === ALLOWED_NORMATTIVA_HOST && url.pathname === '/uri-res/N2Ls' && NORMATTIVA_ROAD_ARTICLE_QUERY.test(url.search)) return url.href;
     return null;
   } catch {
@@ -49,7 +52,8 @@ export function initializeLegalAssistantUI({
   windowRef = globalThis.window,
   assistant = {initLegalAssistant, askLegalAssistant},
   getLessonContext = () => ({}),
-  isAvailable = () => true
+  isAvailable = () => true,
+  checkAudioAvailability = null
 } = {}) {
   const fab = documentRef?.querySelector('#legalAssistantFab');
   const dialog = documentRef?.querySelector('#legalAssistantDialog');
@@ -151,6 +155,17 @@ export function initializeLegalAssistantUI({
         activeSpeechButton = speakButton;
         speakButton.setAttribute('aria-pressed', 'true');
         if (status) status.textContent = 'جارٍ تشغيل الرد بالعربية…';
+        if (typeof checkAudioAvailability === 'function') {
+          let audioAvailable = false;
+          try { audioAvailable = await checkAudioAvailability('ar-EG') === true; } catch {}
+          if (speechId !== speechGeneration) return;
+          if (!audioAvailable) {
+            activeSpeechButton = null;
+            speakButton.setAttribute('aria-pressed', 'false');
+            if (status) status.textContent = `${SPEECH_UNAVAILABLE_MESSAGE} يمكنك متابعة الكتابة والإرسال نصيًا.`;
+            return;
+          }
+        }
         let nativeSpoken = false;
         if (typeof assistant.speakArabic === 'function') {
           try { nativeSpoken = await assistant.speakArabic(text) === true; } catch {}

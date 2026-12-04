@@ -3,11 +3,11 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 async function load() {
-  const [{createLegalAssistantService}, {findLocalLegalAnswer}] = await Promise.all([
+  const [{createLegalAssistantService, LIMITED_KNOWLEDGE_WARNING}, {findLocalLegalAnswer}] = await Promise.all([
     import('../src/legal-assistant.mjs'),
     import('../src/local-legal-search.mjs')
   ]);
-  return {createLegalAssistantService, findLocalLegalAnswer};
+  return {createLegalAssistantService, findLocalLegalAnswer, LIMITED_KNOWLEDGE_WARNING};
 }
 
 const matchingQuestion = 'ما الحد الأقصى للسرعة على الطريق السريع؟';
@@ -17,7 +17,7 @@ function textResponse(text = 'إجابة سحابية تعليمية.', {status 
 }
 
 test('network failures and timeouts use only a matching gatekeeper-approved local answer', async () => {
-  const {createLegalAssistantService, findLocalLegalAnswer} = await load();
+  const {createLegalAssistantService, findLocalLegalAnswer, LIMITED_KNOWLEDGE_WARNING} = await load();
   const localRecord = findLocalLegalAnswer(matchingQuestion);
   assert.ok(localRecord);
   const failures = [
@@ -28,7 +28,7 @@ test('network failures and timeouts use only a matching gatekeeper-approved loca
   for (const failure of failures) {
     const result = await createLegalAssistantService(failure).askLegalAssistant(matchingQuestion);
     assert.equal(result.kind, 'local', failure.name);
-    assert.equal(result.answer, localRecord.answer_ar, failure.name);
+    assert.equal(result.answer, `${LIMITED_KNOWLEDGE_WARNING}\n${localRecord.answer_ar}`, failure.name);
     assert.equal(result.recordId, localRecord.id, failure.name);
     assert.equal(result.verified, false, failure.name);
     assert.equal(result.provider, 'Bundled local legal reference', failure.name);
@@ -87,9 +87,9 @@ test('road-parts matching is narrow, bilingual, and rejects unrelated or negated
 });
 
 test('cloud success takes precedence; cancellation, invalid input and media quota stay separate', async () => {
-  const {createLegalAssistantService} = await load();
+  const {createLegalAssistantService, LIMITED_KNOWLEDGE_WARNING} = await load();
   const cloud = await createLegalAssistantService({fetchImpl: async () => textResponse('Cloud response.')}).askLegalAssistant('اريد شرح اجزاء الطريق');
-  assert.equal(cloud.kind, 'ai'); assert.equal(cloud.answer, 'Cloud response.');
+  assert.equal(cloud.kind, 'ai'); assert.equal(cloud.answer, `${LIMITED_KNOWLEDGE_WARNING}\nCloud response.`);
   const controller = new AbortController(); controller.abort();
   const cancelled = await createLegalAssistantService({fetchImpl: async () => { throw new Error('must not call'); }}).askLegalAssistant('اريد شرح اجزاء الطريق', {signal: controller.signal});
   assert.equal(cancelled.kind, 'cancelled');

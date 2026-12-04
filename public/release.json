@@ -1,10 +1,10 @@
 {
   "version": 86,
   "entry": "/app.bundle.js?v=86",
-  "bundleSha256": "f941426fff8bb03f538e903c6caee0bd4e22cbce8e7657d0ffda6c0d90f63c75",
+  "bundleSha256": "8c8f2f70bef6b9a6c6bb5201a91503d3120d918b16efd359a5296539186a9017",
   "lessonsSha256": "9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8",
   "lessonSupportSha256": "8d4246875ece7151bfb1ae712f837e130ec2cfa80fb014864be210ef58941748",
   "questionBankSha256": "6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26",
   "dictionarySha256": "613cab0f206b14634eeb3744141586e79412b6a8546e34fee1262958bcf514ec",
-  "localLegalDatabaseSha256": "0f6bfa53fb7a5d631be03f2fdbc3e9887e8c47935c23b4dd509f059d55c4756b"
+  "localLegalDatabaseSha256": "b79ab96b836eda51b5040337cba23e7f49af0086eecc838b904580538f48dee0"
 }

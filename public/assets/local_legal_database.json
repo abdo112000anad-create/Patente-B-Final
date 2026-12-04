@@ -66,7 +66,14 @@
         "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art117!vig=",
         "reference": "Art. 117, comma 2"
       }
-    ]
+    ],
+    "topic": "السرعة / Velocità",
+    "article": "Art. 142, comma 1; Art. 117, comma 2",
+    "textIt": "La velocità massima generale è 130 km/h in autostrada, 110 sulle strade extraurbane principali, 90 sulle extraurbane secondarie e locali e 50 nei centri abitati; in caso di precipitazioni si applicano limiti ridotti sulle autostrade e sulle extraurbane principali.",
+    "textAr": "الحد الأقصى العام للسرعة هو 130 كم/س على الطرق السريعة، و110 على الطرق الرئيسية خارج المدن، و90 على الطرق الثانوية والمحلية خارج المدن، و50 داخل المناطق السكنية؛ وعند هطول الأمطار تنخفض الحدود على الطرق السريعة والطرق الرئيسية خارج المدن.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 142, comma 1; quadro sintetico basato sulla pagina ufficiale ACI.",
+    "caveat": "ملخص لا يغطي كل الاستثناءات وفئات المركبات والقيود المحلية؛ الترجمة العربية مسودة آلية."
   },
   {
     "id": 2,
@@ -137,7 +144,14 @@
         "url": "https://aci.gov.it/codice-della-strada/art-145/",
         "reference": "Art. 145, comma 2"
       }
-    ]
+    ],
+    "topic": "الأولوية عند التقاطعات / Precedenza",
+    "article": "Art. 145, comma 2",
+    "textIt": "Quando due veicoli stanno per impegnare un’intersezione o le loro traiettorie stanno per incrociarsi, si dà precedenza a chi proviene da destra, salvo diversa segnalazione.",
+    "textAr": "عندما توشك مركبتان على دخول تقاطع أو تتقاطع مساراتهما، تُمنح الأولوية للقادم من اليمين ما لم تدل إشارة على خلاف ذلك.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 145, comma 2; pagina ACI consultata indicata come aggiornata il 24 novembre 2026.",
+    "caveat": "إعادة صياغة موجزة؛ الترجمة العربية مسودة آلية وليست مراجعة قانونية."
   },
   {
     "id": 3,
@@ -186,6 +200,712 @@
         "name": "ACI — Codice della strada, Art. 3, Definizioni stradali e di traffico",
         "url": "https://aci.gov.it/codice-della-strada/art-3/",
         "reference": "Art. 3, nn. 4, 7, 12 e definizione di marciapiede"
+      }
+    ],
+    "topic": "أجزاء الطريق / Definizioni stradali",
+    "article": "Art. 3",
+    "textIt": "L’art. 3 definisce, tra gli altri elementi, banchina, carreggiata, corsia e marciapiede; non tutti questi elementi sono necessariamente presenti in ogni strada.",
+    "textAr": "تعرّف المادة 3، من بين عناصر الطريق، البانكينا (banchina) والجزء المخصص لسير المركبات (carreggiata) وحارة السير (corsia) والرصيف (marciapiede)، ولا يلزم أن توجد كلها في كل طريق.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 3, definizioni stradali e di traffico.",
+    "caveat": "ملخص تعليمي؛ تُراجع التعريفات الرسمية الكاملة عند الحاجة."
+  },
+  {
+    "id": 4,
+    "topic": "الكحول أثناء القيادة / Alcol alla guida",
+    "article": "Art. 186, comma 1",
+    "textIt": "È vietato guidare in stato di ebbrezza derivante dall’assunzione di bevande alcoliche.",
+    "textAr": "يُحظر القيادة في حالة سُكر ناتجة عن تناول المشروبات الكحولية.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 186, comma 1; il comma 6 precisa che per le sanzioni del comma 2 rileva un tasso alcolemico superiore a 0,5 g/l.",
+    "caveat": "صياغة موجزة مستندة إلى صفحة ACI الرسمية؛ ليست استشارة قانونية. راجع النص الكامل والتعديلات النافذة عند الحاجة.",
+    "keywords": [
+      "alcol",
+      "alcool",
+      "ebbrezza",
+      "bevande alcoliche",
+      "guida in stato di ebbrezza",
+      "الكحول",
+      "الخمر",
+      "السكر",
+      "قيادة",
+      "القيادة تحت تأثير الكحول"
+    ],
+    "required_signal_groups": [
+      [
+        "alcol",
+        "alcool",
+        "ebbrezza",
+        "bevande alcoliche",
+        "الكحول",
+        "السكر"
+      ],
+      [
+        "guida",
+        "guidare",
+        "conducente",
+        "القيادة",
+        "قيادة",
+        "السائق"
+      ]
+    ],
+    "question_it": "Qual è la regola sulla guida in stato di ebbrezza da alcol?",
+    "question_ar": "ما القاعدة بشأن القيادة تحت تأثير الكحول؟",
+    "answer_it": "È vietato guidare in stato di ebbrezza derivante dall’assunzione di bevande alcoliche (art. 186, comma 1).",
+    "answer_ar": "يُحظر القيادة في حالة سُكر ناتجة عن تناول المشروبات الكحولية (المادة 186، الفقرة 1).",
+    "category": "alcol",
+    "sources": [
+      {
+        "name": "ACI — Art. 186, Guida sotto l’influenza dell’alcool",
+        "url": "https://aci.gov.it/codice-della-strada/art-186/",
+        "reference": "Art. 186, comma 1"
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "topic": "الإشارات المرورية / Segnaletica stradale",
+    "article": "Art. 38, commi 2 e 3",
+    "textIt": "Gli utenti devono rispettare le prescrizioni della segnaletica anche quando divergono da altre regole; in caso di contrasto, si applicano le priorità previste tra segnali degli agenti, semafori e segnali verticali.",
+    "textAr": "يجب على مستخدمي الطريق اتباع تعليمات الإشارات حتى إن خالفت قواعد السير الأخرى. وعند التعارض، تسود إشارات رجال المرور، كما تسري أولوية إشارات المرور الضوئية والإشارات الرأسية وفق القواعد المحددة.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 38, commi 2 e 3 (testo ACI consultato; pagina indicata come aggiornata il 21 ottobre 2026).",
+    "caveat": "إعادة صياغة موجزة وليست اقتباسًا أو استشارة قانونية؛ يُرجى مراجعة النص الكامل.",
+    "keywords": [
+      "segnaletica",
+      "segnali stradali",
+      "segnali",
+      "semaforo",
+      "semafori",
+      "segnali verticali",
+      "إشارات",
+      "الإشارات",
+      "الإشارات المرورية",
+      "إشارة المرور",
+      "ضوء المرور",
+      "تعليمات الإشارات"
+    ],
+    "required_signal_groups": [
+      [
+        "segnaletica",
+        "segnali",
+        "semaforo",
+        "إشارات",
+        "الإشارات",
+        "إشارة المرور"
+      ],
+      [
+        "stradale",
+        "stradali",
+        "semaforo",
+        "agenti",
+        "تعليمات",
+        "مرورية",
+        "رجال المرور",
+        "المرور"
+      ]
+    ],
+    "question_it": "Quali prescrizioni devono seguire gli utenti in presenza di segnaletica?",
+    "question_ar": "ما تعليمات الإشارات المرورية التي يجب على مستخدمي الطريق اتباعها؟",
+    "answer_it": "Gli utenti devono rispettare le prescrizioni indicate dalla segnaletica; in caso di contrasto valgono le priorità previste dalla legge (art. 38, commi 2 e 3).",
+    "answer_ar": "يجب على مستخدمي الطريق اتباع تعليمات الإشارات؛ وعند التعارض تُطبّق الأولويات التي يحددها القانون (المادة 38، الفقرتان 2 و3).",
+    "category": "segnaletica",
+    "sources": [
+      {
+        "name": "ACI — Art. 38, Segnaletica stradale",
+        "url": "https://aci.gov.it/codice-della-strada/art-38/",
+        "reference": "Art. 38, commi 2 e 3"
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "topic": "التجاوز / Sorpasso",
+    "article": "Art. 148, commi 2–3",
+    "textIt": "Prima di sorpassare, il conducente deve verificare visibilità, sicurezza e spazio sufficiente e che nessun altro abbia già iniziato la manovra. Deve segnalare, sorpassare a sinistra mantenendo un’adeguata distanza laterale e rientrare a destra appena possibile senza creare pericolo o intralcio.",
+    "textAr": "قبل التجاوز، على السائق التحقق من وضوح الرؤية والأمان وكفاية المساحة، ومن عدم بدء سائق آخر التجاوز. وعليه التنبيه، والتجاوز من اليسار مع ترك مسافة جانبية مناسبة، ثم العودة إلى اليمين متى أمكن دون خطر أو إعاقة.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 148, commi 2 e 3.",
+    "caveat": "إعادة صياغة موجزة للمادة الرسمية وليست استشارة قانونية؛ لا ينبغي اعتبارها تأكيدًا مطلقًا.",
+    "keywords": [
+      "sorpasso",
+      "sorpassare",
+      "sorpassa",
+      "sorpasso a sinistra",
+      "superare veicolo",
+      "التجاوز",
+      "تجاوز",
+      "تخطي",
+      "تجاوز مركبة"
+    ],
+    "required_signal_groups": [
+      [
+        "sorpasso",
+        "sorpassare",
+        "superare",
+        "التجاوز",
+        "تجاوز",
+        "تخطي"
+      ],
+      [
+        "visibilità",
+        "sicurezza",
+        "sinistra",
+        "distanza",
+        "الرؤية",
+        "الأمان",
+        "اليسار",
+        "مسافة"
+      ]
+    ],
+    "question_it": "Quali verifiche e cautele servono prima e durante un sorpasso?",
+    "question_ar": "ما الاحتياطات اللازمة قبل التجاوز وأثناءه؟",
+    "answer_it": "Prima di sorpassare occorre verificare visibilità, sicurezza, spazio e che nessun altro abbia iniziato; la manovra si segnala e si esegue a sinistra, rientrando senza pericolo o intralcio (art. 148, commi 2 e 3).",
+    "answer_ar": "قبل التجاوز يجب التحقق من الرؤية والأمان والمساحة ومن عدم بدء سائق آخر المناورة؛ ويكون التجاوز من اليسار مع التنبيه والعودة دون خطر أو إعاقة (المادة 148، الفقرتان 2 و3).",
+    "category": "sorpasso",
+    "sources": [
+      {
+        "name": "ACI — Art. 148, Sorpasso",
+        "url": "https://aci.gov.it/codice-della-strada/art-148/",
+        "reference": "Art. 148, commi 2 e 3"
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "topic": "الوقوف والتوقف / Fermata e sosta",
+    "article": "Art. 157, commi 1, lettere b) e c), e 2",
+    "textIt": "La fermata è una sospensione temporanea per far salire o scendere persone o per esigenze brevissime: il conducente resta presente e pronto a ripartire senza intralciare. La sosta è protratta nel tempo e consente al conducente di allontanarsi; salvo diversa segnalazione, il veicolo si colloca vicino al margine destro, parallelamente e nel senso di marcia.",
+    "textAr": "التوقف المؤقت هو تعليق السير لفترة وجيزة لصعود الأشخاص أو نزولهم أو لحاجة قصيرة جدًا؛ ويجب أن يبقى السائق حاضرًا ومستعدًا للانطلاق دون إعاقة المرور. أما الوقوف فهو تعليق السير مدة أطول مع إمكان ابتعاد السائق؛ وما لم توجد إشارة مخالفة، توضع المركبة قرب الحافة اليمنى وموازية لها وفي اتجاه السير.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 157, comma 1, lettere b) e c), e comma 2; pagina ACI consultata indica contenuto aggiornato al 30/9/2023.",
+    "caveat": "الصفحة المفتوحة تعرض تحديثًا حتى 30/9/2023؛ لم يُتحقق من وجود تعديل لاحق، وليست هذه مشورة قانونية.",
+    "keywords": [
+      "fermata",
+      "sosta",
+      "parcheggio",
+      "fermare veicolo",
+      "sosta veicoli",
+      "التوقف",
+      "الوقوف",
+      "الركن",
+      "إيقاف السيارة",
+      "موقف السيارة"
+    ],
+    "required_signal_groups": [
+      [
+        "fermata",
+        "sosta",
+        "parcheggio",
+        "التوقف",
+        "الوقوف",
+        "الركن"
+      ],
+      [
+        "veicolo",
+        "conducente",
+        "margine destro",
+        "السيارة",
+        "المركبة",
+        "السائق",
+        "الحافة"
+      ]
+    ],
+    "question_it": "Qual è la differenza tra fermata e sosta e come si colloca il veicolo?",
+    "question_ar": "ما الفرق بين التوقف والوقوف وكيف توضع المركبة؟",
+    "answer_it": "La fermata è breve e richiede che il conducente resti presente; la sosta è protratta e consente di allontanarsi. Salvo diversa segnalazione, il veicolo si colloca vicino al margine destro, parallelo e nel senso di marcia (art. 157, comma 1, lettere b) e c), e comma 2).",
+    "answer_ar": "التوقف مؤقت وقصير، ويبقى السائق حاضرًا؛ أما الوقوف فيستمر مدة أطول وقد يبتعد السائق. وما لم توجد إشارة مخالفة، توضع المركبة قرب الحافة اليمنى وموازية لها وفي اتجاه السير (المادة 157، الفقرتان 1 و2).",
+    "category": "fermata-sosta",
+    "sources": [
+      {
+        "name": "ACI — Art. 157, Arresto, fermata e sosta dei veicoli",
+        "url": "https://www.aci.it/fileadmin/cds/art-157.php",
+        "reference": "Art. 157, comma 1, lettere b) e c), e comma 2"
+      }
+    ]
+  },
+  {
+    "id": 8,
+    "topic": "أضواء المركبة / Dispositivi di illuminazione",
+    "article": "Art. 153, comma 1",
+    "textIt": "Durante la marcia, da mezz’ora dopo il tramonto a mezz’ora prima dell’alba, nonché di giorno in galleria o in condizioni di scarsa visibilità, devono essere accese luci di posizione e targa e, sui veicoli a motore, gli anabbaglianti. Gli abbaglianti sono ammessi fuori dai centri abitati se l’illuminazione è assente o insufficiente.",
+    "textAr": "أثناء السير، من نصف ساعة بعد الغروب حتى نصف ساعة قبل الشروق، وكذلك نهارًا في الأنفاق أو عند ضعف الرؤية، يجب تشغيل أضواء الموضع ولوحة التسجيل، والمصابيح المنخفضة في المركبات الآلية؛ ويجوز استخدام العالية خارج المناطق العمرانية عند غياب الإنارة أو عدم كفايتها.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 153, comma 1; pagina ACI aggiornata il 18 ottobre 2026.",
+    "caveat": "إعادة صياغة مختصرة للمادة؛ راجع النص الرسمي الكامل للاستثناءات والتفاصيل.",
+    "keywords": [
+      "luci",
+      "fari",
+      "anabbaglianti",
+      "abbaglianti",
+      "illuminazione",
+      "luci veicolo",
+      "أضواء",
+      "أنوار",
+      "مصابيح",
+      "الأنوار",
+      "أضواء السيارة",
+      "مصابيح السيارة"
+    ],
+    "required_signal_groups": [
+      [
+        "luci",
+        "fari",
+        "illuminazione",
+        "أضواء",
+        "أنوار",
+        "مصابيح"
+      ],
+      [
+        "notte",
+        "tramonto",
+        "galleria",
+        "visibilità",
+        "ليل",
+        "الغروب",
+        "نفق",
+        "الرؤية"
+      ]
+    ],
+    "question_it": "Quando devono essere accese le luci del veicolo durante la marcia?",
+    "question_ar": "متى يجب تشغيل أضواء المركبة أثناء السير؟",
+    "answer_it": "Durante la marcia le luci previste vanno accese tra tramonto e alba e di giorno in galleria o con scarsa visibilità; gli abbaglianti sono ammessi fuori dai centri abitati se l’illuminazione è insufficiente (art. 153, comma 1).",
+    "answer_ar": "أثناء السير تُشغّل الأضواء المقررة من بعد الغروب إلى ما قبل الشروق، وكذلك نهارًا في النفق أو عند ضعف الرؤية؛ وتُسمح العالية خارج المناطق العمرانية عند غياب الإنارة أو ضعفها (المادة 153، الفقرة 1).",
+    "category": "illuminazione",
+    "sources": [
+      {
+        "name": "ACI — Art. 153, Dispositivi di illuminazione",
+        "url": "https://aci.gov.it/codice-della-strada/art-153/",
+        "reference": "Art. 153, comma 1"
+      }
+    ]
+  },
+  {
+    "id": 9,
+    "topic": "حمولة المركبة / Sistemazione del carico",
+    "article": "Art. 164, commi 1 e 9",
+    "textIt": "Il carico deve essere sistemato per evitarne la caduta o dispersione, senza ridurre la visibilità del conducente, ostacolarne i movimenti, compromettere la stabilità del veicolo o coprire luci, targhe e segnali. Il veicolo non può proseguire finché il carico non è sistemato correttamente.",
+    "textAr": "يجب ترتيب الحمولة بما يمنع سقوطها أو تناثرها، وألا تحجب رؤية السائق أو تعوق حركته أو تخل بثبات المركبة أو تغطي أضواءها أو لوحاتها أو إشاراتها. ولا يجوز للمركبة متابعة السير قبل تصحيح وضع الحمولة.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 164, commi 1 e 9; pagina ACI aggiornata il 18 ottobre 2026.",
+    "caveat": "إعادة صياغة موجزة وليست استشارة قانونية؛ تحقق من انطباق الأحكام على الحالة المحددة.",
+    "keywords": [
+      "carico",
+      "sistemazione del carico",
+      "bagagli",
+      "trasporto oggetti",
+      "carico veicolo",
+      "الحمولة",
+      "حمولة",
+      "تحميل السيارة",
+      "الأمتعة",
+      "البضائع"
+    ],
+    "required_signal_groups": [
+      [
+        "carico",
+        "bagagli",
+        "oggetti",
+        "الحمولة",
+        "حمولة",
+        "الأمتعة",
+        "البضائع"
+      ],
+      [
+        "veicolo",
+        "conducente",
+        "caduta",
+        "stabilità",
+        "المركبة",
+        "السيارة",
+        "السائق",
+        "السقوط",
+        "الثبات"
+      ]
+    ],
+    "question_it": "Come deve essere sistemato il carico sul veicolo?",
+    "question_ar": "كيف يجب ترتيب الحمولة على المركبة؟",
+    "answer_it": "Il carico va sistemato per evitare cadute o dispersioni e senza ostacolare visibilità, movimenti, stabilità o coprire luci e targhe; non si prosegue finché la sistemazione non è corretta (art. 164, commi 1 e 9).",
+    "answer_ar": "يجب تثبيت الحمولة لمنع سقوطها أو تناثرها، وألا تحجب الرؤية أو تعوق الحركة أو تخل بثبات المركبة أو تغطي الأضواء واللوحات؛ ولا تتابع المركبة السير قبل تصحيحها (المادة 164، الفقرتان 1 و9).",
+    "category": "carico",
+    "sources": [
+      {
+        "name": "ACI — Art. 164, Sistemazione del carico",
+        "url": "https://aci.gov.it/codice-della-strada/art-164/",
+        "reference": "Art. 164, commi 1 e 9"
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "topic": "المقطورات والجر / Rimorchi e traino",
+    "article": "Art. 56, commi 1 e 2",
+    "textIt": "I rimorchi sono veicoli destinati a essere trainati dagli autoveicoli indicati dall’art. 54, comma 1, e dai filoveicoli, con le esclusioni di legge. Comprendono categorie per persone, cose, trasporti specifici, uso speciale, caravan e attrezzature turistiche o sportive.",
+    "textAr": "المقطورات مركبات تُسحب بواسطة المركبات الآلية المحددة في المادة 54، الفقرة 1، وبواسطة مركبات الترولي، مع الاستثناءات التي ينص عليها القانون. وتشمل فئاتها مقطورات لنقل الأشخاص أو الأشياء، وللنقل الخاص أو الاستخدام الخاص، والكرفانات ومقطورات المعدات السياحية أو الرياضية.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 56, commi 1 e 2; pagina ACI aggiornata il 18 ottobre 2026.",
+    "caveat": "إعادة صياغة موجزة للنص المنشور رسميًا؛ ليست استشارة قانونية أو مراجعة مستقلة لكل تعديل.",
+    "keywords": [
+      "rimorchio",
+      "rimorchi",
+      "traino",
+      "caravan",
+      "rimorchio auto",
+      "المقطورة",
+      "مقطورة",
+      "المقطورات",
+      "الجر",
+      "سحب المقطورة",
+      "كرفان"
+    ],
+    "required_signal_groups": [
+      [
+        "rimorchio",
+        "rimorchi",
+        "caravan",
+        "المقطورة",
+        "المقطورات",
+        "كرفان"
+      ],
+      [
+        "traino",
+        "trainare",
+        "veicolo",
+        "السحب",
+        "الجر",
+        "مركبة",
+        "السيارة"
+      ]
+    ],
+    "question_it": "Che cosa sono i rimorchi e quali categorie principali comprendono?",
+    "question_ar": "ما المقصود بالمقطورات وما فئاتها الرئيسية؟",
+    "answer_it": "I rimorchi sono veicoli destinati al traino da parte dei veicoli indicati dalla legge e comprendono più categorie, tra cui trasporto di persone o cose, uso speciale e caravan (art. 56, commi 1 e 2).",
+    "answer_ar": "المقطورات مركبات معدّة للسحب بواسطة أنواع المركبات المحددة قانونًا، وتشمل فئات متعددة مثل نقل الأشخاص أو الأشياء والاستخدام الخاص والكرفانات (المادة 56، الفقرتان 1 و2).",
+    "category": "rimorchi",
+    "sources": [
+      {
+        "name": "ACI — Art. 56, Rimorchi",
+        "url": "https://aci.gov.it/codice-della-strada/art-56/",
+        "reference": "Art. 56, commi 1 e 2"
+      }
+    ]
+  },
+  {
+    "id": 11,
+    "topic": "أحزمة الأمان ومقاعد الأطفال / Cinture e sistemi di ritenuta",
+    "article": "Art. 172, commi 1 e 1-bis",
+    "textIt": "Durante la marcia, conducente e passeggeri devono usare le cinture quando il veicolo ne è munito. I bambini sotto 1,50 m devono essere assicurati con un sistema omologato e adeguato al peso; per i minori di quattro anni è previsto anche un dispositivo antiabbandono.",
+    "textAr": "أثناء السير، يجب على السائق والركاب استخدام أحزمة الأمان إذا كانت المركبة مجهزة بها. ويجب تثبيت الأطفال الذين يقل طولهم عن 1.50 م بنظام معتمد ومناسب لوزنهم؛ وللأطفال دون الرابعة يلزم أيضًا جهاز إنذار لمنع تركهم في المركبة.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 172, commi 1 e 1-bis.",
+    "caveat": "إعادة صياغة موجزة من الصفحة الرسمية؛ ليست مشورة قانونية أو تأكيدًا مطلقًا لانطباقها على حالة بعينها.",
+    "keywords": [
+      "cinture",
+      "cintura di sicurezza",
+      "seggiolino",
+      "bambini in auto",
+      "sistema di ritenuta",
+      "حزام الأمان",
+      "أحزمة الأمان",
+      "مقعد الطفل",
+      "مقاعد الأطفال",
+      "تثبيت الأطفال",
+      "سلامة الأطفال"
+    ],
+    "required_signal_groups": [
+      [
+        "cinture",
+        "seggiolino",
+        "ritenuta",
+        "حزام",
+        "أحزمة",
+        "مقعد",
+        "الأطفال"
+      ],
+      [
+        "bambini",
+        "sicurezza",
+        "veicolo",
+        "أطفال",
+        "سلامة",
+        "المركبة",
+        "السيارة"
+      ]
+    ],
+    "question_it": "Quali regole valgono per cinture e sistemi di ritenuta dei bambini?",
+    "question_ar": "ما القواعد المتعلقة بأحزمة الأمان وأنظمة تثبيت الأطفال؟",
+    "answer_it": "Durante la marcia si usano le cinture se presenti; i bambini sotto 1,50 m viaggiano con un sistema omologato adeguato e per i minori di quattro anni è previsto anche un dispositivo antiabbandono (art. 172, commi 1 e 1-bis).",
+    "answer_ar": "أثناء السير تُستخدم الأحزمة إذا كانت المركبة مجهزة بها؛ ويُثبّت الأطفال دون 1.50 م بنظام معتمد مناسب، ولمن هم دون الرابعة جهاز مضاد لترك الطفل في المركبة (المادة 172، الفقرتان 1 و1 مكرر).",
+    "category": "sicurezza",
+    "sources": [
+      {
+        "name": "ACI — Art. 172, Cinture e sistemi di ritenuta",
+        "url": "https://aci.gov.it/codice-della-strada/art-172/",
+        "reference": "Art. 172, commi 1 e 1-bis"
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "topic": "وثائق القيادة والسير / Documenti di guida e circolazione",
+    "article": "Art. 180, commi 1 e 5",
+    "textIt": "Per circolare con veicoli a motore, il conducente deve avere con sé i documenti previsti per il veicolo e una patente valida per la relativa categoria; quando prescritti, anche i certificati professionali o di idoneità richiesti.",
+    "textAr": "للسير بمركبة آلية، يجب أن يحمل السائق وثائق المركبة ورخصة قيادة سارية للفئة المناسبة؛ كما يحمل، عند اشتراطها، الشهادات المهنية أو شهادات الصلاحية المطلوبة.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 180, comma 1, lettere a)–d), e comma 5; pagina ACI aggiornata il 18 ottobre 2026.",
+    "caveat": "إعادة صياغة موجزة؛ توجد حالات واستثناءات بحسب المركبة والاستخدام، وليست فتوى قانونية.",
+    "keywords": [
+      "documenti",
+      "documenti di circolazione",
+      "patente",
+      "documenti di guida",
+      "carta di circolazione",
+      "الوثائق",
+      "المستندات",
+      "رخصة القيادة",
+      "وثائق المركبة",
+      "أوراق السيارة"
+    ],
+    "required_signal_groups": [
+      [
+        "documenti",
+        "patente",
+        "carta di circolazione",
+        "الوثائق",
+        "المستندات",
+        "الرخصة"
+      ],
+      [
+        "circolazione",
+        "conducente",
+        "veicolo",
+        "السير",
+        "السائق",
+        "المركبة",
+        "السيارة"
+      ]
+    ],
+    "question_it": "Quali documenti deve avere con sé il conducente?",
+    "question_ar": "ما الوثائق التي يجب أن يحملها السائق؟",
+    "answer_it": "Il conducente deve avere i documenti previsti per il veicolo e una patente valida per la categoria; quando richiesti, deve portare anche i certificati professionali o di idoneità (art. 180, commi 1 e 5).",
+    "answer_ar": "يجب على السائق حمل الوثائق المطلوبة للمركبة ورخصة قيادة سارية للفئة المناسبة، والشهادات المهنية أو شهادات الصلاحية عند اشتراطها (المادة 180، الفقرتان 1 و5).",
+    "category": "documenti",
+    "sources": [
+      {
+        "name": "ACI — Art. 180, Documenti di circolazione e guida",
+        "url": "https://aci.gov.it/codice-della-strada/art-180/",
+        "reference": "Art. 180, commi 1 e 5"
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "topic": "التأمين الإلزامي / Assicurazione RC",
+    "article": "Art. 193, commi 1 e 2",
+    "textIt": "I veicoli soggetti all’obbligo non possono circolare su strada senza copertura assicurativa per la responsabilità civile verso terzi; la circolazione senza copertura comporta una sanzione amministrativa.",
+    "textAr": "لا يجوز للمركبات الخاضعة للالتزام السير على الطريق من دون تغطية تأمينية للمسؤولية المدنية تجاه الغير. ويُعرّض السير بلا تغطية صاحبه لعقوبة إدارية.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 193, commi 1 e 2.",
+    "caveat": "ملخص غير حرفي من صفحة ACI الرسمية؛ أحكام الالتزام لها استثناءات ولا يحدد الملخص انطباقها على حالة بعينها.",
+    "keywords": [
+      "assicurazione",
+      "assicurazione auto",
+      "responsabilità civile",
+      "rc auto",
+      "senza assicurazione",
+      "التأمين",
+      "التأمين الإلزامي",
+      "تأمين السيارة",
+      "المسؤولية المدنية",
+      "تأمين المركبات"
+    ],
+    "required_signal_groups": [
+      [
+        "assicurazione",
+        "copertura assicurativa",
+        "rc auto",
+        "التأمين",
+        "تأمين",
+        "المسؤولية المدنية"
+      ],
+      [
+        "veicolo",
+        "circolare",
+        "strada",
+        "المركبة",
+        "السيارة",
+        "السير",
+        "الطريق"
+      ]
+    ],
+    "question_it": "È obbligatoria l’assicurazione RC per i veicoli che circolano?",
+    "question_ar": "هل التأمين على المسؤولية المدنية إلزامي للمركبات التي تسير؟",
+    "answer_it": "I veicoli soggetti all’obbligo non possono circolare su strada senza copertura assicurativa per la responsabilità civile verso terzi; la violazione comporta una sanzione amministrativa (art. 193, commi 1 e 2).",
+    "answer_ar": "لا يجوز للمركبات الخاضعة للالتزام السير على الطريق دون تغطية للمسؤولية المدنية تجاه الغير، ويترتب على المخالفة جزاء إداري (المادة 193، الفقرتان 1 و2).",
+    "category": "assicurazione",
+    "sources": [
+      {
+        "name": "ACI — Art. 193, Obbligo dell’assicurazione RC",
+        "url": "https://aci.gov.it/codice-della-strada/art-193/",
+        "reference": "Art. 193, commi 1 e 2"
+      }
+    ]
+  },
+  {
+    "id": 14,
+    "topic": "التصرف عند الحوادث / Comportamento in caso di incidente",
+    "article": "Art. 189, commi 1 e 2",
+    "textIt": "Se l’incidente è riconducibile al proprio comportamento, l’utente deve fermarsi e prestare l’assistenza necessaria agli eventuali feriti. Le persone coinvolte devono adottare misure per la sicurezza della circolazione e, per quanto possibile, preservare luoghi e tracce utili.",
+    "textAr": "إذا كان الحادث مرتبطًا بسلوك مستخدم الطريق، فعليه التوقف وتقديم المساعدة اللازمة للمصابين. وعلى المشاركين اتخاذ ما يلزم لسلامة المرور، والحفاظ قدر الإمكان على مكان الحادث وآثاره المفيدة لتحديد المسؤولية.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 189, commi 1 e 2; pagina ACI aggiornata il 17 ottobre 2026.",
+    "caveat": "إعادة صياغة موجزة وليست اقتباسًا أو استشارة قانونية؛ راجع النص الرسمي الكامل للتفاصيل.",
+    "keywords": [
+      "incidente",
+      "incidente stradale",
+      "sinistro",
+      "ferito",
+      "comportamento incidente",
+      "حادث",
+      "الحادث",
+      "حادث سير",
+      "إصابة",
+      "مساعدة المصابين",
+      "التصرف عند الحادث"
+    ],
+    "required_signal_groups": [
+      [
+        "incidente",
+        "sinistro",
+        "حادث",
+        "الحادث",
+        "حادث سير"
+      ],
+      [
+        "ferito",
+        "assistenza",
+        "fermarsi",
+        "مصاب",
+        "المصابين",
+        "مساعدة",
+        "التوقف"
+      ]
+    ],
+    "question_it": "Come bisogna comportarsi in caso di incidente stradale?",
+    "question_ar": "كيف يجب التصرف عند وقوع حادث سير؟",
+    "answer_it": "Se l’incidente è riconducibile al proprio comportamento occorre fermarsi e prestare assistenza ai feriti; i coinvolti devono tutelare la sicurezza e, per quanto possibile, preservare luoghi e tracce utili (art. 189, commi 1 e 2).",
+    "answer_ar": "إذا ارتبط الحادث بسلوك المستخدم فعليه التوقف ومساعدة المصابين؛ وعلى المشاركين حماية سلامة المرور والحفاظ قدر الإمكان على المكان والآثار المفيدة (المادة 189، الفقرتان 1 و2).",
+    "category": "incidenti",
+    "sources": [
+      {
+        "name": "ACI — Art. 189, Comportamento in caso di incidente",
+        "url": "https://aci.gov.it/codice-della-strada/art-189/",
+        "reference": "Art. 189, commi 1 e 2"
+      }
+    ]
+  },
+  {
+    "id": 15,
+    "topic": "البيئة والانبعاثات / Ambiente ed emissioni",
+    "article": "Art. 79, commi 1 e 2",
+    "textIt": "Durante la circolazione, veicoli a motore e rimorchi devono essere mantenuti efficienti per garantire la sicurezza e contenere rumore e inquinamento entro i limiti previsti; il regolamento stabilisce requisiti tecnici, anche per limitare le emissioni.",
+    "textAr": "أثناء السير، يجب إبقاء المركبات ذات المحرك ومقطوراتها بحالة كفاءة تضمن السلامة وتُبقي الضوضاء والتلوث ضمن الحدود المقررة. وتحدد اللائحة المتطلبات الفنية، ومنها ما يتعلق بالحد من الانبعاثات الملوِّثة.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 79, commi 1 e 2.",
+    "caveat": "صياغة موجزة من صفحة ACI الرسمية؛ لا تغطي القيود المحلية على دخول المركبات أو كل الأحكام البيئية.",
+    "keywords": [
+      "ambiente",
+      "inquinamento",
+      "emissioni",
+      "rumore veicolo",
+      "efficienza veicolo",
+      "البيئة",
+      "التلوث",
+      "الانبعاثات",
+      "انبعاثات المركبات",
+      "ضوضاء السيارة",
+      "الكفاءة الفنية"
+    ],
+    "required_signal_groups": [
+      [
+        "ambiente",
+        "inquinamento",
+        "emissioni",
+        "التلوث",
+        "البيئة",
+        "الانبعاثات"
+      ],
+      [
+        "veicolo",
+        "efficienza",
+        "rumore",
+        "المركبات",
+        "المركبة",
+        "الكفاءة",
+        "الضوضاء"
+      ]
+    ],
+    "question_it": "Quali obblighi generali riguardano efficienza, rumore e inquinamento del veicolo?",
+    "question_ar": "ما الالتزامات العامة بشأن كفاءة المركبة والضوضاء والتلوث؟",
+    "answer_it": "Veicoli a motore e rimorchi devono essere mantenuti efficienti per la sicurezza e per contenere rumore e inquinamento nei limiti previsti; i requisiti tecnici comprendono la limitazione delle emissioni (art. 79, commi 1 e 2).",
+    "answer_ar": "يجب إبقاء المركبات الآلية ومقطوراتها بحالة كفاءة تحقق السلامة وتحد الضوضاء والتلوث ضمن الحدود المقررة؛ وتشمل المتطلبات الفنية الحد من الانبعاثات (المادة 79، الفقرتان 1 و2).",
+    "category": "ambiente",
+    "sources": [
+      {
+        "name": "ACI — Art. 79, Efficienza dei veicoli",
+        "url": "https://aci.gov.it/codice-della-strada/art-79/",
+        "reference": "Art. 79, commi 1 e 2"
+      }
+    ]
+  },
+  {
+    "id": 16,
+    "topic": "مسافة الأمان / Distanza di sicurezza",
+    "article": "Art. 149, comma 1",
+    "textIt": "Durante la marcia, i veicoli devono mantenere dal veicolo che precede una distanza sufficiente a consentire l’arresto tempestivo e a evitare collisioni.",
+    "textAr": "أثناء السير، يجب أن تترك المركبات بينها وبين المركبة التي أمامها مسافة كافية تتيح التوقف في الوقت المناسب وتجنب الاصطدام.",
+    "translationStatus": "مسودة ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 149, comma 1; pagina ACI consultata indicata come aggiornata il 1 dicembre 2026.",
+    "caveat": "إعادة صياغة موجزة للفقرة 1 وليست اقتباسًا حرفيًا أو استشارة قانونية.",
+    "keywords": [
+      "distanza di sicurezza",
+      "distanza dal veicolo davanti",
+      "distanza tra veicoli",
+      "seguire da vicino",
+      "مسافة الأمان",
+      "مسافة آمنة",
+      "المسافة بين السيارات",
+      "المركبة الأمامية",
+      "الاصطدام"
+    ],
+    "required_signal_groups": [
+      [
+        "distanza",
+        "distanza di sicurezza",
+        "مسافة",
+        "مسافة الأمان",
+        "المسافة"
+      ],
+      [
+        "veicolo",
+        "precede",
+        "collisioni",
+        "المركبة",
+        "أمام",
+        "الاصطدام",
+        "السيارات"
+      ]
+    ],
+    "question_it": "Quale distanza di sicurezza bisogna mantenere dal veicolo che precede?",
+    "question_ar": "ما مسافة الأمان الواجب تركها عن المركبة التي أمامك؟",
+    "answer_it": "Durante la marcia occorre mantenere dal veicolo che precede una distanza sufficiente per arrestarsi in tempo ed evitare collisioni (art. 149, comma 1).",
+    "answer_ar": "أثناء السير يجب ترك مسافة كافية عن المركبة التي أمامك تتيح التوقف في الوقت المناسب وتجنب الاصطدام (المادة 149، الفقرة 1).",
+    "category": "distanza-sicurezza",
+    "sources": [
+      {
+        "name": "ACI — Art. 149, Distanza di sicurezza",
+        "url": "https://aci.gov.it/codice-della-strada/art-149/",
+        "reference": "Art. 149, comma 1"
       }
     ]
   }

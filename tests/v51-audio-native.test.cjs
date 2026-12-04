@@ -6,16 +6,23 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 
-test('lesson audio stays Italian while the shared Android Native TTS controller honors requested locales', () => {
+test('lesson audio stays Italian and routes availability checks through the native/browser audio helper', () => {
   const app = read('src/app.js');
   const speech = read('src/speech.mjs');
+  const availability = read('src/audio-availability.mjs');
+  const assistantUi = read('src/legal-assistant-ui.mjs');
+  assert.match(app, /import \{checkAudioAvailability as checkSpeechAudioAvailability\} from '\.\/audio-availability\.mjs'/u);
+  assert.match(app, /checkSpeechAudioAvailability\(\{locale,nativeTts:NativeTts/u);
+  assert.match(assistantUi, /checkAudioAvailability\('ar-EG'\)/u);
+  assert.match(availability, /removeEventListener\('voiceschanged'/u);
+  assert.match(availability, /getVoices\(\)/u);
   assert.match(app, /registerPlugin\('NativeTts'\)/u);
   assert.match(app, /nativeTts:NativeTts/u);
   assert.match(app, /Capacitor\.getPlatform\(\)==='android'/u);
   assert.match(app, /speak\(lessonItalianAudio\.dataset\.lessonTtsText\|\|''\s*,\s*ITALIAN_TTS_LOCALE\s*,\s*lessonItalianAudio\)/u);
   assert.match(app, /speakSequence\(segments,ITALIAN_TTS_LOCALE/u);
   assert.match(speech, /nativeTts\.speak\(\{text, locale: task\.locale, rate: rateFor\(\), pitch: ITALIAN_TTS_PITCH\}\)/u);
-  assert.doesNotMatch(`${app}\n${speech}`, /speechSynthesis|SpeechSynthesisUtterance/iu);
+  assert.doesNotMatch(speech, /speechSynthesis|SpeechSynthesisUtterance/iu);
 });
 
 test('Italian lesson interface retains playback and the visual explainer speaks staged Italian text', () => {

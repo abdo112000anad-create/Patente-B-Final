@@ -47561,6 +47561,96 @@ This typically indicates that your device does not have a healthy Internet conne
     };
   }
 
+  // src/audio-availability.mjs
+  function hasMatchingVoice(speechSynthesis, locale) {
+    try {
+      const language = String(locale || "").toLowerCase().split("-")[0];
+      if (!language || typeof (speechSynthesis == null ? void 0 : speechSynthesis.getVoices) !== "function") return false;
+      return speechSynthesis.getVoices().some(
+        (voice) => String((voice == null ? void 0 : voice.lang) || "").toLowerCase().split("-")[0] === language
+      );
+    } catch {
+      return false;
+    }
+  }
+  function waitForBrowserVoice(speechSynthesis, locale, timeoutMs) {
+    if (!speechSynthesis || typeof speechSynthesis.getVoices !== "function") return Promise.resolve(false);
+    if (hasMatchingVoice(speechSynthesis, locale)) return Promise.resolve(true);
+    const timeout = Math.max(0, Number(timeoutMs) || 0);
+    if (!timeout) return Promise.resolve(false);
+    return new Promise((resolve) => {
+      let settled = false;
+      let timer;
+      let previousHandler = null;
+      let installedHandler = null;
+      const cleanup = () => {
+        if (timer) clearTimeout(timer);
+        if (typeof speechSynthesis.removeEventListener === "function") {
+          speechSynthesis.removeEventListener("voiceschanged", onVoicesChanged);
+        } else if (speechSynthesis.onvoiceschanged === installedHandler) {
+          speechSynthesis.onvoiceschanged = previousHandler || null;
+        }
+      };
+      const finish = (result) => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        resolve(Boolean(result));
+      };
+      const onVoicesChanged = () => {
+        if (hasMatchingVoice(speechSynthesis, locale)) finish(true);
+      };
+      if (typeof speechSynthesis.addEventListener === "function") {
+        speechSynthesis.addEventListener("voiceschanged", onVoicesChanged);
+      } else {
+        previousHandler = speechSynthesis.onvoiceschanged;
+        installedHandler = (event) => {
+          try {
+            previousHandler == null ? void 0 : previousHandler.call(speechSynthesis, event);
+          } catch {
+          }
+          onVoicesChanged();
+        };
+        speechSynthesis.onvoiceschanged = installedHandler;
+      }
+      timer = setTimeout(() => finish(hasMatchingVoice(speechSynthesis, locale)), timeout);
+      onVoicesChanged();
+    });
+  }
+  function withTimeout2(promise, timeoutMs) {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error("audio-availability-timeout")), Math.max(1, Number(timeoutMs) || 1));
+    });
+    return Promise.race([Promise.resolve(promise), timeout]).finally(() => clearTimeout(timer));
+  }
+  async function checkAudioAvailability({
+    locale = "it-IT",
+    nativeTts = null,
+    isAndroidNative = () => false,
+    speechSynthesis = globalThis.speechSynthesis,
+    nativeTimeoutMs = 6e3,
+    browserTimeoutMs = 1500
+  } = {}) {
+    const requestedLocale = String(locale || "").trim();
+    if (!requestedLocale) return false;
+    try {
+      if (typeof isAndroidNative === "function" && isAndroidNative() && typeof (nativeTts == null ? void 0 : nativeTts.initialize) === "function") {
+        try {
+          const result = await withTimeout2(
+            Promise.resolve().then(() => nativeTts.initialize({ locale: requestedLocale })),
+            nativeTimeoutMs
+          );
+          if ((result == null ? void 0 : result.ready) === true && (result == null ? void 0 : result.languageAvailable) !== false) return true;
+        } catch {
+        }
+      }
+      return await waitForBrowserVoice(speechSynthesis, requestedLocale, browserTimeoutMs);
+    } catch {
+      return false;
+    }
+  }
+
   // src/search.mjs
   var ARABIC_MARKS = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/g;
   var LATIN_DIGITS = "0123456789";
@@ -52485,7 +52575,14 @@ REGOLE DI RISPOSTA:
           url: "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285~art117!vig=",
           reference: "Art. 117, comma 2"
         }
-      ]
+      ],
+      topic: "السرعة / Velocità",
+      article: "Art. 142, comma 1; Art. 117, comma 2",
+      textIt: "La velocità massima generale è 130 km/h in autostrada, 110 sulle strade extraurbane principali, 90 sulle extraurbane secondarie e locali e 50 nei centri abitati; in caso di precipitazioni si applicano limiti ridotti sulle autostrade e sulle extraurbane principali.",
+      textAr: "الحد الأقصى العام للسرعة هو 130 كم/س على الطرق السريعة، و110 على الطرق الرئيسية خارج المدن، و90 على الطرق الثانوية والمحلية خارج المدن، و50 داخل المناطق السكنية؛ وعند هطول الأمطار تنخفض الحدود على الطرق السريعة والطرق الرئيسية خارج المدن.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 142, comma 1; quadro sintetico basato sulla pagina ufficiale ACI.",
+      caveat: "ملخص لا يغطي كل الاستثناءات وفئات المركبات والقيود المحلية؛ الترجمة العربية مسودة آلية."
     },
     {
       id: 2,
@@ -52556,7 +52653,14 @@ REGOLE DI RISPOSTA:
           url: "https://aci.gov.it/codice-della-strada/art-145/",
           reference: "Art. 145, comma 2"
         }
-      ]
+      ],
+      topic: "الأولوية عند التقاطعات / Precedenza",
+      article: "Art. 145, comma 2",
+      textIt: "Quando due veicoli stanno per impegnare un’intersezione o le loro traiettorie stanno per incrociarsi, si dà precedenza a chi proviene da destra, salvo diversa segnalazione.",
+      textAr: "عندما توشك مركبتان على دخول تقاطع أو تتقاطع مساراتهما، تُمنح الأولوية للقادم من اليمين ما لم تدل إشارة على خلاف ذلك.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 145, comma 2; pagina ACI consultata indicata come aggiornata il 24 novembre 2026.",
+      caveat: "إعادة صياغة موجزة؛ الترجمة العربية مسودة آلية وليست مراجعة قانونية."
     },
     {
       id: 3,
@@ -52606,12 +52710,719 @@ REGOLE DI RISPOSTA:
           url: "https://aci.gov.it/codice-della-strada/art-3/",
           reference: "Art. 3, nn. 4, 7, 12 e definizione di marciapiede"
         }
+      ],
+      topic: "أجزاء الطريق / Definizioni stradali",
+      article: "Art. 3",
+      textIt: "L’art. 3 definisce, tra gli altri elementi, banchina, carreggiata, corsia e marciapiede; non tutti questi elementi sono necessariamente presenti in ogni strada.",
+      textAr: "تعرّف المادة 3، من بين عناصر الطريق، البانكينا (banchina) والجزء المخصص لسير المركبات (carreggiata) وحارة السير (corsia) والرصيف (marciapiede)، ولا يلزم أن توجد كلها في كل طريق.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 3, definizioni stradali e di traffico.",
+      caveat: "ملخص تعليمي؛ تُراجع التعريفات الرسمية الكاملة عند الحاجة."
+    },
+    {
+      id: 4,
+      topic: "الكحول أثناء القيادة / Alcol alla guida",
+      article: "Art. 186, comma 1",
+      textIt: "È vietato guidare in stato di ebbrezza derivante dall’assunzione di bevande alcoliche.",
+      textAr: "يُحظر القيادة في حالة سُكر ناتجة عن تناول المشروبات الكحولية.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 186, comma 1; il comma 6 precisa che per le sanzioni del comma 2 rileva un tasso alcolemico superiore a 0,5 g/l.",
+      caveat: "صياغة موجزة مستندة إلى صفحة ACI الرسمية؛ ليست استشارة قانونية. راجع النص الكامل والتعديلات النافذة عند الحاجة.",
+      keywords: [
+        "alcol",
+        "alcool",
+        "ebbrezza",
+        "bevande alcoliche",
+        "guida in stato di ebbrezza",
+        "الكحول",
+        "الخمر",
+        "السكر",
+        "قيادة",
+        "القيادة تحت تأثير الكحول"
+      ],
+      required_signal_groups: [
+        [
+          "alcol",
+          "alcool",
+          "ebbrezza",
+          "bevande alcoliche",
+          "الكحول",
+          "السكر"
+        ],
+        [
+          "guida",
+          "guidare",
+          "conducente",
+          "القيادة",
+          "قيادة",
+          "السائق"
+        ]
+      ],
+      question_it: "Qual è la regola sulla guida in stato di ebbrezza da alcol?",
+      question_ar: "ما القاعدة بشأن القيادة تحت تأثير الكحول؟",
+      answer_it: "È vietato guidare in stato di ebbrezza derivante dall’assunzione di bevande alcoliche (art. 186, comma 1).",
+      answer_ar: "يُحظر القيادة في حالة سُكر ناتجة عن تناول المشروبات الكحولية (المادة 186، الفقرة 1).",
+      category: "alcol",
+      sources: [
+        {
+          name: "ACI — Art. 186, Guida sotto l’influenza dell’alcool",
+          url: "https://aci.gov.it/codice-della-strada/art-186/",
+          reference: "Art. 186, comma 1"
+        }
+      ]
+    },
+    {
+      id: 5,
+      topic: "الإشارات المرورية / Segnaletica stradale",
+      article: "Art. 38, commi 2 e 3",
+      textIt: "Gli utenti devono rispettare le prescrizioni della segnaletica anche quando divergono da altre regole; in caso di contrasto, si applicano le priorità previste tra segnali degli agenti, semafori e segnali verticali.",
+      textAr: "يجب على مستخدمي الطريق اتباع تعليمات الإشارات حتى إن خالفت قواعد السير الأخرى. وعند التعارض، تسود إشارات رجال المرور، كما تسري أولوية إشارات المرور الضوئية والإشارات الرأسية وفق القواعد المحددة.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 38, commi 2 e 3 (testo ACI consultato; pagina indicata come aggiornata il 21 ottobre 2026).",
+      caveat: "إعادة صياغة موجزة وليست اقتباسًا أو استشارة قانونية؛ يُرجى مراجعة النص الكامل.",
+      keywords: [
+        "segnaletica",
+        "segnali stradali",
+        "segnali",
+        "semaforo",
+        "semafori",
+        "segnali verticali",
+        "إشارات",
+        "الإشارات",
+        "الإشارات المرورية",
+        "إشارة المرور",
+        "ضوء المرور",
+        "تعليمات الإشارات"
+      ],
+      required_signal_groups: [
+        [
+          "segnaletica",
+          "segnali",
+          "semaforo",
+          "إشارات",
+          "الإشارات",
+          "إشارة المرور"
+        ],
+        [
+          "stradale",
+          "stradali",
+          "semaforo",
+          "agenti",
+          "تعليمات",
+          "مرورية",
+          "رجال المرور",
+          "المرور"
+        ]
+      ],
+      question_it: "Quali prescrizioni devono seguire gli utenti in presenza di segnaletica?",
+      question_ar: "ما تعليمات الإشارات المرورية التي يجب على مستخدمي الطريق اتباعها؟",
+      answer_it: "Gli utenti devono rispettare le prescrizioni indicate dalla segnaletica; in caso di contrasto valgono le priorità previste dalla legge (art. 38, commi 2 e 3).",
+      answer_ar: "يجب على مستخدمي الطريق اتباع تعليمات الإشارات؛ وعند التعارض تُطبّق الأولويات التي يحددها القانون (المادة 38، الفقرتان 2 و3).",
+      category: "segnaletica",
+      sources: [
+        {
+          name: "ACI — Art. 38, Segnaletica stradale",
+          url: "https://aci.gov.it/codice-della-strada/art-38/",
+          reference: "Art. 38, commi 2 e 3"
+        }
+      ]
+    },
+    {
+      id: 6,
+      topic: "التجاوز / Sorpasso",
+      article: "Art. 148, commi 2–3",
+      textIt: "Prima di sorpassare, il conducente deve verificare visibilità, sicurezza e spazio sufficiente e che nessun altro abbia già iniziato la manovra. Deve segnalare, sorpassare a sinistra mantenendo un’adeguata distanza laterale e rientrare a destra appena possibile senza creare pericolo o intralcio.",
+      textAr: "قبل التجاوز، على السائق التحقق من وضوح الرؤية والأمان وكفاية المساحة، ومن عدم بدء سائق آخر التجاوز. وعليه التنبيه، والتجاوز من اليسار مع ترك مسافة جانبية مناسبة، ثم العودة إلى اليمين متى أمكن دون خطر أو إعاقة.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 148, commi 2 e 3.",
+      caveat: "إعادة صياغة موجزة للمادة الرسمية وليست استشارة قانونية؛ لا ينبغي اعتبارها تأكيدًا مطلقًا.",
+      keywords: [
+        "sorpasso",
+        "sorpassare",
+        "sorpassa",
+        "sorpasso a sinistra",
+        "superare veicolo",
+        "التجاوز",
+        "تجاوز",
+        "تخطي",
+        "تجاوز مركبة"
+      ],
+      required_signal_groups: [
+        [
+          "sorpasso",
+          "sorpassare",
+          "superare",
+          "التجاوز",
+          "تجاوز",
+          "تخطي"
+        ],
+        [
+          "visibilità",
+          "sicurezza",
+          "sinistra",
+          "distanza",
+          "الرؤية",
+          "الأمان",
+          "اليسار",
+          "مسافة"
+        ]
+      ],
+      question_it: "Quali verifiche e cautele servono prima e durante un sorpasso?",
+      question_ar: "ما الاحتياطات اللازمة قبل التجاوز وأثناءه؟",
+      answer_it: "Prima di sorpassare occorre verificare visibilità, sicurezza, spazio e che nessun altro abbia iniziato; la manovra si segnala e si esegue a sinistra, rientrando senza pericolo o intralcio (art. 148, commi 2 e 3).",
+      answer_ar: "قبل التجاوز يجب التحقق من الرؤية والأمان والمساحة ومن عدم بدء سائق آخر المناورة؛ ويكون التجاوز من اليسار مع التنبيه والعودة دون خطر أو إعاقة (المادة 148، الفقرتان 2 و3).",
+      category: "sorpasso",
+      sources: [
+        {
+          name: "ACI — Art. 148, Sorpasso",
+          url: "https://aci.gov.it/codice-della-strada/art-148/",
+          reference: "Art. 148, commi 2 e 3"
+        }
+      ]
+    },
+    {
+      id: 7,
+      topic: "الوقوف والتوقف / Fermata e sosta",
+      article: "Art. 157, commi 1, lettere b) e c), e 2",
+      textIt: "La fermata è una sospensione temporanea per far salire o scendere persone o per esigenze brevissime: il conducente resta presente e pronto a ripartire senza intralciare. La sosta è protratta nel tempo e consente al conducente di allontanarsi; salvo diversa segnalazione, il veicolo si colloca vicino al margine destro, parallelamente e nel senso di marcia.",
+      textAr: "التوقف المؤقت هو تعليق السير لفترة وجيزة لصعود الأشخاص أو نزولهم أو لحاجة قصيرة جدًا؛ ويجب أن يبقى السائق حاضرًا ومستعدًا للانطلاق دون إعاقة المرور. أما الوقوف فهو تعليق السير مدة أطول مع إمكان ابتعاد السائق؛ وما لم توجد إشارة مخالفة، توضع المركبة قرب الحافة اليمنى وموازية لها وفي اتجاه السير.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 157, comma 1, lettere b) e c), e comma 2; pagina ACI consultata indica contenuto aggiornato al 30/9/2023.",
+      caveat: "الصفحة المفتوحة تعرض تحديثًا حتى 30/9/2023؛ لم يُتحقق من وجود تعديل لاحق، وليست هذه مشورة قانونية.",
+      keywords: [
+        "fermata",
+        "sosta",
+        "parcheggio",
+        "fermare veicolo",
+        "sosta veicoli",
+        "التوقف",
+        "الوقوف",
+        "الركن",
+        "إيقاف السيارة",
+        "موقف السيارة"
+      ],
+      required_signal_groups: [
+        [
+          "fermata",
+          "sosta",
+          "parcheggio",
+          "التوقف",
+          "الوقوف",
+          "الركن"
+        ],
+        [
+          "veicolo",
+          "conducente",
+          "margine destro",
+          "السيارة",
+          "المركبة",
+          "السائق",
+          "الحافة"
+        ]
+      ],
+      question_it: "Qual è la differenza tra fermata e sosta e come si colloca il veicolo?",
+      question_ar: "ما الفرق بين التوقف والوقوف وكيف توضع المركبة؟",
+      answer_it: "La fermata è breve e richiede che il conducente resti presente; la sosta è protratta e consente di allontanarsi. Salvo diversa segnalazione, il veicolo si colloca vicino al margine destro, parallelo e nel senso di marcia (art. 157, comma 1, lettere b) e c), e comma 2).",
+      answer_ar: "التوقف مؤقت وقصير، ويبقى السائق حاضرًا؛ أما الوقوف فيستمر مدة أطول وقد يبتعد السائق. وما لم توجد إشارة مخالفة، توضع المركبة قرب الحافة اليمنى وموازية لها وفي اتجاه السير (المادة 157، الفقرتان 1 و2).",
+      category: "fermata-sosta",
+      sources: [
+        {
+          name: "ACI — Art. 157, Arresto, fermata e sosta dei veicoli",
+          url: "https://www.aci.it/fileadmin/cds/art-157.php",
+          reference: "Art. 157, comma 1, lettere b) e c), e comma 2"
+        }
+      ]
+    },
+    {
+      id: 8,
+      topic: "أضواء المركبة / Dispositivi di illuminazione",
+      article: "Art. 153, comma 1",
+      textIt: "Durante la marcia, da mezz’ora dopo il tramonto a mezz’ora prima dell’alba, nonché di giorno in galleria o in condizioni di scarsa visibilità, devono essere accese luci di posizione e targa e, sui veicoli a motore, gli anabbaglianti. Gli abbaglianti sono ammessi fuori dai centri abitati se l’illuminazione è assente o insufficiente.",
+      textAr: "أثناء السير، من نصف ساعة بعد الغروب حتى نصف ساعة قبل الشروق، وكذلك نهارًا في الأنفاق أو عند ضعف الرؤية، يجب تشغيل أضواء الموضع ولوحة التسجيل، والمصابيح المنخفضة في المركبات الآلية؛ ويجوز استخدام العالية خارج المناطق العمرانية عند غياب الإنارة أو عدم كفايتها.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 153, comma 1; pagina ACI aggiornata il 18 ottobre 2026.",
+      caveat: "إعادة صياغة مختصرة للمادة؛ راجع النص الرسمي الكامل للاستثناءات والتفاصيل.",
+      keywords: [
+        "luci",
+        "fari",
+        "anabbaglianti",
+        "abbaglianti",
+        "illuminazione",
+        "luci veicolo",
+        "أضواء",
+        "أنوار",
+        "مصابيح",
+        "الأنوار",
+        "أضواء السيارة",
+        "مصابيح السيارة"
+      ],
+      required_signal_groups: [
+        [
+          "luci",
+          "fari",
+          "illuminazione",
+          "أضواء",
+          "أنوار",
+          "مصابيح"
+        ],
+        [
+          "notte",
+          "tramonto",
+          "galleria",
+          "visibilità",
+          "ليل",
+          "الغروب",
+          "نفق",
+          "الرؤية"
+        ]
+      ],
+      question_it: "Quando devono essere accese le luci del veicolo durante la marcia?",
+      question_ar: "متى يجب تشغيل أضواء المركبة أثناء السير؟",
+      answer_it: "Durante la marcia le luci previste vanno accese tra tramonto e alba e di giorno in galleria o con scarsa visibilità; gli abbaglianti sono ammessi fuori dai centri abitati se l’illuminazione è insufficiente (art. 153, comma 1).",
+      answer_ar: "أثناء السير تُشغّل الأضواء المقررة من بعد الغروب إلى ما قبل الشروق، وكذلك نهارًا في النفق أو عند ضعف الرؤية؛ وتُسمح العالية خارج المناطق العمرانية عند غياب الإنارة أو ضعفها (المادة 153، الفقرة 1).",
+      category: "illuminazione",
+      sources: [
+        {
+          name: "ACI — Art. 153, Dispositivi di illuminazione",
+          url: "https://aci.gov.it/codice-della-strada/art-153/",
+          reference: "Art. 153, comma 1"
+        }
+      ]
+    },
+    {
+      id: 9,
+      topic: "حمولة المركبة / Sistemazione del carico",
+      article: "Art. 164, commi 1 e 9",
+      textIt: "Il carico deve essere sistemato per evitarne la caduta o dispersione, senza ridurre la visibilità del conducente, ostacolarne i movimenti, compromettere la stabilità del veicolo o coprire luci, targhe e segnali. Il veicolo non può proseguire finché il carico non è sistemato correttamente.",
+      textAr: "يجب ترتيب الحمولة بما يمنع سقوطها أو تناثرها، وألا تحجب رؤية السائق أو تعوق حركته أو تخل بثبات المركبة أو تغطي أضواءها أو لوحاتها أو إشاراتها. ولا يجوز للمركبة متابعة السير قبل تصحيح وضع الحمولة.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 164, commi 1 e 9; pagina ACI aggiornata il 18 ottobre 2026.",
+      caveat: "إعادة صياغة موجزة وليست استشارة قانونية؛ تحقق من انطباق الأحكام على الحالة المحددة.",
+      keywords: [
+        "carico",
+        "sistemazione del carico",
+        "bagagli",
+        "trasporto oggetti",
+        "carico veicolo",
+        "الحمولة",
+        "حمولة",
+        "تحميل السيارة",
+        "الأمتعة",
+        "البضائع"
+      ],
+      required_signal_groups: [
+        [
+          "carico",
+          "bagagli",
+          "oggetti",
+          "الحمولة",
+          "حمولة",
+          "الأمتعة",
+          "البضائع"
+        ],
+        [
+          "veicolo",
+          "conducente",
+          "caduta",
+          "stabilità",
+          "المركبة",
+          "السيارة",
+          "السائق",
+          "السقوط",
+          "الثبات"
+        ]
+      ],
+      question_it: "Come deve essere sistemato il carico sul veicolo?",
+      question_ar: "كيف يجب ترتيب الحمولة على المركبة؟",
+      answer_it: "Il carico va sistemato per evitare cadute o dispersioni e senza ostacolare visibilità, movimenti, stabilità o coprire luci e targhe; non si prosegue finché la sistemazione non è corretta (art. 164, commi 1 e 9).",
+      answer_ar: "يجب تثبيت الحمولة لمنع سقوطها أو تناثرها، وألا تحجب الرؤية أو تعوق الحركة أو تخل بثبات المركبة أو تغطي الأضواء واللوحات؛ ولا تتابع المركبة السير قبل تصحيحها (المادة 164، الفقرتان 1 و9).",
+      category: "carico",
+      sources: [
+        {
+          name: "ACI — Art. 164, Sistemazione del carico",
+          url: "https://aci.gov.it/codice-della-strada/art-164/",
+          reference: "Art. 164, commi 1 e 9"
+        }
+      ]
+    },
+    {
+      id: 10,
+      topic: "المقطورات والجر / Rimorchi e traino",
+      article: "Art. 56, commi 1 e 2",
+      textIt: "I rimorchi sono veicoli destinati a essere trainati dagli autoveicoli indicati dall’art. 54, comma 1, e dai filoveicoli, con le esclusioni di legge. Comprendono categorie per persone, cose, trasporti specifici, uso speciale, caravan e attrezzature turistiche o sportive.",
+      textAr: "المقطورات مركبات تُسحب بواسطة المركبات الآلية المحددة في المادة 54، الفقرة 1، وبواسطة مركبات الترولي، مع الاستثناءات التي ينص عليها القانون. وتشمل فئاتها مقطورات لنقل الأشخاص أو الأشياء، وللنقل الخاص أو الاستخدام الخاص، والكرفانات ومقطورات المعدات السياحية أو الرياضية.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 56, commi 1 e 2; pagina ACI aggiornata il 18 ottobre 2026.",
+      caveat: "إعادة صياغة موجزة للنص المنشور رسميًا؛ ليست استشارة قانونية أو مراجعة مستقلة لكل تعديل.",
+      keywords: [
+        "rimorchio",
+        "rimorchi",
+        "traino",
+        "caravan",
+        "rimorchio auto",
+        "المقطورة",
+        "مقطورة",
+        "المقطورات",
+        "الجر",
+        "سحب المقطورة",
+        "كرفان"
+      ],
+      required_signal_groups: [
+        [
+          "rimorchio",
+          "rimorchi",
+          "caravan",
+          "المقطورة",
+          "المقطورات",
+          "كرفان"
+        ],
+        [
+          "traino",
+          "trainare",
+          "veicolo",
+          "السحب",
+          "الجر",
+          "مركبة",
+          "السيارة"
+        ]
+      ],
+      question_it: "Che cosa sono i rimorchi e quali categorie principali comprendono?",
+      question_ar: "ما المقصود بالمقطورات وما فئاتها الرئيسية؟",
+      answer_it: "I rimorchi sono veicoli destinati al traino da parte dei veicoli indicati dalla legge e comprendono più categorie, tra cui trasporto di persone o cose, uso speciale e caravan (art. 56, commi 1 e 2).",
+      answer_ar: "المقطورات مركبات معدّة للسحب بواسطة أنواع المركبات المحددة قانونًا، وتشمل فئات متعددة مثل نقل الأشخاص أو الأشياء والاستخدام الخاص والكرفانات (المادة 56، الفقرتان 1 و2).",
+      category: "rimorchi",
+      sources: [
+        {
+          name: "ACI — Art. 56, Rimorchi",
+          url: "https://aci.gov.it/codice-della-strada/art-56/",
+          reference: "Art. 56, commi 1 e 2"
+        }
+      ]
+    },
+    {
+      id: 11,
+      topic: "أحزمة الأمان ومقاعد الأطفال / Cinture e sistemi di ritenuta",
+      article: "Art. 172, commi 1 e 1-bis",
+      textIt: "Durante la marcia, conducente e passeggeri devono usare le cinture quando il veicolo ne è munito. I bambini sotto 1,50 m devono essere assicurati con un sistema omologato e adeguato al peso; per i minori di quattro anni è previsto anche un dispositivo antiabbandono.",
+      textAr: "أثناء السير، يجب على السائق والركاب استخدام أحزمة الأمان إذا كانت المركبة مجهزة بها. ويجب تثبيت الأطفال الذين يقل طولهم عن 1.50 م بنظام معتمد ومناسب لوزنهم؛ وللأطفال دون الرابعة يلزم أيضًا جهاز إنذار لمنع تركهم في المركبة.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 172, commi 1 e 1-bis.",
+      caveat: "إعادة صياغة موجزة من الصفحة الرسمية؛ ليست مشورة قانونية أو تأكيدًا مطلقًا لانطباقها على حالة بعينها.",
+      keywords: [
+        "cinture",
+        "cintura di sicurezza",
+        "seggiolino",
+        "bambini in auto",
+        "sistema di ritenuta",
+        "حزام الأمان",
+        "أحزمة الأمان",
+        "مقعد الطفل",
+        "مقاعد الأطفال",
+        "تثبيت الأطفال",
+        "سلامة الأطفال"
+      ],
+      required_signal_groups: [
+        [
+          "cinture",
+          "seggiolino",
+          "ritenuta",
+          "حزام",
+          "أحزمة",
+          "مقعد",
+          "الأطفال"
+        ],
+        [
+          "bambini",
+          "sicurezza",
+          "veicolo",
+          "أطفال",
+          "سلامة",
+          "المركبة",
+          "السيارة"
+        ]
+      ],
+      question_it: "Quali regole valgono per cinture e sistemi di ritenuta dei bambini?",
+      question_ar: "ما القواعد المتعلقة بأحزمة الأمان وأنظمة تثبيت الأطفال؟",
+      answer_it: "Durante la marcia si usano le cinture se presenti; i bambini sotto 1,50 m viaggiano con un sistema omologato adeguato e per i minori di quattro anni è previsto anche un dispositivo antiabbandono (art. 172, commi 1 e 1-bis).",
+      answer_ar: "أثناء السير تُستخدم الأحزمة إذا كانت المركبة مجهزة بها؛ ويُثبّت الأطفال دون 1.50 م بنظام معتمد مناسب، ولمن هم دون الرابعة جهاز مضاد لترك الطفل في المركبة (المادة 172، الفقرتان 1 و1 مكرر).",
+      category: "sicurezza",
+      sources: [
+        {
+          name: "ACI — Art. 172, Cinture e sistemi di ritenuta",
+          url: "https://aci.gov.it/codice-della-strada/art-172/",
+          reference: "Art. 172, commi 1 e 1-bis"
+        }
+      ]
+    },
+    {
+      id: 12,
+      topic: "وثائق القيادة والسير / Documenti di guida e circolazione",
+      article: "Art. 180, commi 1 e 5",
+      textIt: "Per circolare con veicoli a motore, il conducente deve avere con sé i documenti previsti per il veicolo e una patente valida per la relativa categoria; quando prescritti, anche i certificati professionali o di idoneità richiesti.",
+      textAr: "للسير بمركبة آلية، يجب أن يحمل السائق وثائق المركبة ورخصة قيادة سارية للفئة المناسبة؛ كما يحمل، عند اشتراطها، الشهادات المهنية أو شهادات الصلاحية المطلوبة.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 180, comma 1, lettere a)–d), e comma 5; pagina ACI aggiornata il 18 ottobre 2026.",
+      caveat: "إعادة صياغة موجزة؛ توجد حالات واستثناءات بحسب المركبة والاستخدام، وليست فتوى قانونية.",
+      keywords: [
+        "documenti",
+        "documenti di circolazione",
+        "patente",
+        "documenti di guida",
+        "carta di circolazione",
+        "الوثائق",
+        "المستندات",
+        "رخصة القيادة",
+        "وثائق المركبة",
+        "أوراق السيارة"
+      ],
+      required_signal_groups: [
+        [
+          "documenti",
+          "patente",
+          "carta di circolazione",
+          "الوثائق",
+          "المستندات",
+          "الرخصة"
+        ],
+        [
+          "circolazione",
+          "conducente",
+          "veicolo",
+          "السير",
+          "السائق",
+          "المركبة",
+          "السيارة"
+        ]
+      ],
+      question_it: "Quali documenti deve avere con sé il conducente?",
+      question_ar: "ما الوثائق التي يجب أن يحملها السائق؟",
+      answer_it: "Il conducente deve avere i documenti previsti per il veicolo e una patente valida per la categoria; quando richiesti, deve portare anche i certificati professionali o di idoneità (art. 180, commi 1 e 5).",
+      answer_ar: "يجب على السائق حمل الوثائق المطلوبة للمركبة ورخصة قيادة سارية للفئة المناسبة، والشهادات المهنية أو شهادات الصلاحية عند اشتراطها (المادة 180، الفقرتان 1 و5).",
+      category: "documenti",
+      sources: [
+        {
+          name: "ACI — Art. 180, Documenti di circolazione e guida",
+          url: "https://aci.gov.it/codice-della-strada/art-180/",
+          reference: "Art. 180, commi 1 e 5"
+        }
+      ]
+    },
+    {
+      id: 13,
+      topic: "التأمين الإلزامي / Assicurazione RC",
+      article: "Art. 193, commi 1 e 2",
+      textIt: "I veicoli soggetti all’obbligo non possono circolare su strada senza copertura assicurativa per la responsabilità civile verso terzi; la circolazione senza copertura comporta una sanzione amministrativa.",
+      textAr: "لا يجوز للمركبات الخاضعة للالتزام السير على الطريق من دون تغطية تأمينية للمسؤولية المدنية تجاه الغير. ويُعرّض السير بلا تغطية صاحبه لعقوبة إدارية.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 193, commi 1 e 2.",
+      caveat: "ملخص غير حرفي من صفحة ACI الرسمية؛ أحكام الالتزام لها استثناءات ولا يحدد الملخص انطباقها على حالة بعينها.",
+      keywords: [
+        "assicurazione",
+        "assicurazione auto",
+        "responsabilità civile",
+        "rc auto",
+        "senza assicurazione",
+        "التأمين",
+        "التأمين الإلزامي",
+        "تأمين السيارة",
+        "المسؤولية المدنية",
+        "تأمين المركبات"
+      ],
+      required_signal_groups: [
+        [
+          "assicurazione",
+          "copertura assicurativa",
+          "rc auto",
+          "التأمين",
+          "تأمين",
+          "المسؤولية المدنية"
+        ],
+        [
+          "veicolo",
+          "circolare",
+          "strada",
+          "المركبة",
+          "السيارة",
+          "السير",
+          "الطريق"
+        ]
+      ],
+      question_it: "È obbligatoria l’assicurazione RC per i veicoli che circolano?",
+      question_ar: "هل التأمين على المسؤولية المدنية إلزامي للمركبات التي تسير؟",
+      answer_it: "I veicoli soggetti all’obbligo non possono circolare su strada senza copertura assicurativa per la responsabilità civile verso terzi; la violazione comporta una sanzione amministrativa (art. 193, commi 1 e 2).",
+      answer_ar: "لا يجوز للمركبات الخاضعة للالتزام السير على الطريق دون تغطية للمسؤولية المدنية تجاه الغير، ويترتب على المخالفة جزاء إداري (المادة 193، الفقرتان 1 و2).",
+      category: "assicurazione",
+      sources: [
+        {
+          name: "ACI — Art. 193, Obbligo dell’assicurazione RC",
+          url: "https://aci.gov.it/codice-della-strada/art-193/",
+          reference: "Art. 193, commi 1 e 2"
+        }
+      ]
+    },
+    {
+      id: 14,
+      topic: "التصرف عند الحوادث / Comportamento in caso di incidente",
+      article: "Art. 189, commi 1 e 2",
+      textIt: "Se l’incidente è riconducibile al proprio comportamento, l’utente deve fermarsi e prestare l’assistenza necessaria agli eventuali feriti. Le persone coinvolte devono adottare misure per la sicurezza della circolazione e, per quanto possibile, preservare luoghi e tracce utili.",
+      textAr: "إذا كان الحادث مرتبطًا بسلوك مستخدم الطريق، فعليه التوقف وتقديم المساعدة اللازمة للمصابين. وعلى المشاركين اتخاذ ما يلزم لسلامة المرور، والحفاظ قدر الإمكان على مكان الحادث وآثاره المفيدة لتحديد المسؤولية.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 189, commi 1 e 2; pagina ACI aggiornata il 17 ottobre 2026.",
+      caveat: "إعادة صياغة موجزة وليست اقتباسًا أو استشارة قانونية؛ راجع النص الرسمي الكامل للتفاصيل.",
+      keywords: [
+        "incidente",
+        "incidente stradale",
+        "sinistro",
+        "ferito",
+        "comportamento incidente",
+        "حادث",
+        "الحادث",
+        "حادث سير",
+        "إصابة",
+        "مساعدة المصابين",
+        "التصرف عند الحادث"
+      ],
+      required_signal_groups: [
+        [
+          "incidente",
+          "sinistro",
+          "حادث",
+          "الحادث",
+          "حادث سير"
+        ],
+        [
+          "ferito",
+          "assistenza",
+          "fermarsi",
+          "مصاب",
+          "المصابين",
+          "مساعدة",
+          "التوقف"
+        ]
+      ],
+      question_it: "Come bisogna comportarsi in caso di incidente stradale?",
+      question_ar: "كيف يجب التصرف عند وقوع حادث سير؟",
+      answer_it: "Se l’incidente è riconducibile al proprio comportamento occorre fermarsi e prestare assistenza ai feriti; i coinvolti devono tutelare la sicurezza e, per quanto possibile, preservare luoghi e tracce utili (art. 189, commi 1 e 2).",
+      answer_ar: "إذا ارتبط الحادث بسلوك المستخدم فعليه التوقف ومساعدة المصابين؛ وعلى المشاركين حماية سلامة المرور والحفاظ قدر الإمكان على المكان والآثار المفيدة (المادة 189، الفقرتان 1 و2).",
+      category: "incidenti",
+      sources: [
+        {
+          name: "ACI — Art. 189, Comportamento in caso di incidente",
+          url: "https://aci.gov.it/codice-della-strada/art-189/",
+          reference: "Art. 189, commi 1 e 2"
+        }
+      ]
+    },
+    {
+      id: 15,
+      topic: "البيئة والانبعاثات / Ambiente ed emissioni",
+      article: "Art. 79, commi 1 e 2",
+      textIt: "Durante la circolazione, veicoli a motore e rimorchi devono essere mantenuti efficienti per garantire la sicurezza e contenere rumore e inquinamento entro i limiti previsti; il regolamento stabilisce requisiti tecnici, anche per limitare le emissioni.",
+      textAr: "أثناء السير، يجب إبقاء المركبات ذات المحرك ومقطوراتها بحالة كفاءة تضمن السلامة وتُبقي الضوضاء والتلوث ضمن الحدود المقررة. وتحدد اللائحة المتطلبات الفنية، ومنها ما يتعلق بالحد من الانبعاثات الملوِّثة.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 79, commi 1 e 2.",
+      caveat: "صياغة موجزة من صفحة ACI الرسمية؛ لا تغطي القيود المحلية على دخول المركبات أو كل الأحكام البيئية.",
+      keywords: [
+        "ambiente",
+        "inquinamento",
+        "emissioni",
+        "rumore veicolo",
+        "efficienza veicolo",
+        "البيئة",
+        "التلوث",
+        "الانبعاثات",
+        "انبعاثات المركبات",
+        "ضوضاء السيارة",
+        "الكفاءة الفنية"
+      ],
+      required_signal_groups: [
+        [
+          "ambiente",
+          "inquinamento",
+          "emissioni",
+          "التلوث",
+          "البيئة",
+          "الانبعاثات"
+        ],
+        [
+          "veicolo",
+          "efficienza",
+          "rumore",
+          "المركبات",
+          "المركبة",
+          "الكفاءة",
+          "الضوضاء"
+        ]
+      ],
+      question_it: "Quali obblighi generali riguardano efficienza, rumore e inquinamento del veicolo?",
+      question_ar: "ما الالتزامات العامة بشأن كفاءة المركبة والضوضاء والتلوث؟",
+      answer_it: "Veicoli a motore e rimorchi devono essere mantenuti efficienti per la sicurezza e per contenere rumore e inquinamento nei limiti previsti; i requisiti tecnici comprendono la limitazione delle emissioni (art. 79, commi 1 e 2).",
+      answer_ar: "يجب إبقاء المركبات الآلية ومقطوراتها بحالة كفاءة تحقق السلامة وتحد الضوضاء والتلوث ضمن الحدود المقررة؛ وتشمل المتطلبات الفنية الحد من الانبعاثات (المادة 79، الفقرتان 1 و2).",
+      category: "ambiente",
+      sources: [
+        {
+          name: "ACI — Art. 79, Efficienza dei veicoli",
+          url: "https://aci.gov.it/codice-della-strada/art-79/",
+          reference: "Art. 79, commi 1 e 2"
+        }
+      ]
+    },
+    {
+      id: 16,
+      topic: "مسافة الأمان / Distanza di sicurezza",
+      article: "Art. 149, comma 1",
+      textIt: "Durante la marcia, i veicoli devono mantenere dal veicolo che precede una distanza sufficiente a consentire l’arresto tempestivo e a evitare collisioni.",
+      textAr: "أثناء السير، يجب أن تترك المركبات بينها وبين المركبة التي أمامها مسافة كافية تتيح التوقف في الوقت المناسب وتجنب الاصطدام.",
+      translationStatus: "مسودة ترجمة آلية غير مراجعة بشريًا",
+      sourceReference: "Art. 149, comma 1; pagina ACI consultata indicata come aggiornata il 1 dicembre 2026.",
+      caveat: "إعادة صياغة موجزة للفقرة 1 وليست اقتباسًا حرفيًا أو استشارة قانونية.",
+      keywords: [
+        "distanza di sicurezza",
+        "distanza dal veicolo davanti",
+        "distanza tra veicoli",
+        "seguire da vicino",
+        "مسافة الأمان",
+        "مسافة آمنة",
+        "المسافة بين السيارات",
+        "المركبة الأمامية",
+        "الاصطدام"
+      ],
+      required_signal_groups: [
+        [
+          "distanza",
+          "distanza di sicurezza",
+          "مسافة",
+          "مسافة الأمان",
+          "المسافة"
+        ],
+        [
+          "veicolo",
+          "precede",
+          "collisioni",
+          "المركبة",
+          "أمام",
+          "الاصطدام",
+          "السيارات"
+        ]
+      ],
+      question_it: "Quale distanza di sicurezza bisogna mantenere dal veicolo che precede?",
+      question_ar: "ما مسافة الأمان الواجب تركها عن المركبة التي أمامك؟",
+      answer_it: "Durante la marcia occorre mantenere dal veicolo che precede una distanza sufficiente per arrestarsi in tempo ed evitare collisioni (art. 149, comma 1).",
+      answer_ar: "أثناء السير يجب ترك مسافة كافية عن المركبة التي أمامك تتيح التوقف في الوقت المناسب وتجنب الاصطدام (المادة 149، الفقرة 1).",
+      category: "distanza-sicurezza",
+      sources: [
+        {
+          name: "ACI — Art. 149, Distanza di sicurezza",
+          url: "https://aci.gov.it/codice-della-strada/art-149/",
+          reference: "Art. 149, comma 1"
+        }
       ]
     }
   ];
 
   // src/local-legal-search.mjs
   var LOCAL_LEGAL_DATABASE = local_legal_database_default;
+  var MINIMUM_QUERY_COVERAGE = 0.6;
   var ARABIC_MARKS2 = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/gu;
   var ARABIC_WORD = /^[\u0621-\u064a]+$/u;
   var STOP_WORDS = /* @__PURE__ */ new Set([
@@ -52674,15 +53485,17 @@ REGOLE DI RISPOSTA:
     "uno"
   ]);
   var REQUIRED_STRINGS = ["question_it", "question_ar", "answer_it", "answer_ar", "category"];
+  var REQUIRED_TOPIC_FIELDS = ["topic", "article", "textIt", "textAr", "translationStatus"];
   function isValidEntry(entry, ids2) {
     if (!entry || !Number.isSafeInteger(entry.id) || entry.id < 1 || ids2.has(entry.id)) return false;
     if (!Array.isArray(entry.keywords) || !entry.keywords.length || entry.keywords.some((value) => typeof value !== "string" || !value.trim())) return false;
     if (REQUIRED_STRINGS.some((key) => typeof entry[key] !== "string" || !entry[key].trim())) return false;
+    if (REQUIRED_TOPIC_FIELDS.some((key) => typeof entry[key] !== "string" || !entry[key].trim())) return false;
     if (!Array.isArray(entry.required_signal_groups) || entry.required_signal_groups.length < 2 || entry.required_signal_groups.some(
       (group) => !Array.isArray(group) || !group.length || group.some((value) => typeof value !== "string" || !value.trim())
     )) return false;
     if (!Array.isArray(entry.sources) || !entry.sources.length || entry.sources.some(
-      (source) => !source || typeof source.name !== "string" || !source.name.trim() || typeof source.reference !== "string" || !source.reference.trim() || typeof source.url !== "string" || !/^https:\/\/(?:www\.normattiva\.it|aci\.gov\.it)\//u.test(source.url)
+      (source) => !source || typeof source.name !== "string" || !source.name.trim() || typeof source.reference !== "string" || !source.reference.trim() || typeof source.url !== "string" || !/^https:\/\/(?:www\.normattiva\.it|aci\.gov\.it)\//u.test(source.url) && source.url !== "https://www.aci.it/fileadmin/cds/art-157.php"
     )) return false;
     ids2.add(entry.id);
     return true;
@@ -52702,35 +53515,76 @@ REGOLE DI RISPOSTA:
     if (typeof value !== "string") return [];
     return [...new Set(value.normalize("NFKC").toLowerCase().replace(ARABIC_MARKS2, "").replace(/[’‘]/gu, "'").split(/[^\p{L}\p{N}]+/u).map(normalizeWord).filter((word) => word && !STOP_WORDS.has(word)))];
   }
+  function levenshteinDistance(left, right) {
+    const a = String(left ?? "");
+    const b2 = String(right ?? "");
+    if (a === b2) return 0;
+    if (!a.length) return b2.length;
+    if (!b2.length) return a.length;
+    let previous = Array.from({ length: b2.length + 1 }, (_, index) => index);
+    for (let i2 = 1; i2 <= a.length; i2 += 1) {
+      const current = [i2];
+      for (let j = 1; j <= b2.length; j += 1) {
+        current[j] = Math.min(
+          previous[j] + 1,
+          current[j - 1] + 1,
+          previous[j - 1] + (a[i2 - 1] === b2[j - 1] ? 0 : 1)
+        );
+      }
+      previous = current;
+    }
+    return previous[b2.length];
+  }
+  function tokenMatchQuality(queryToken, candidateToken) {
+    if (queryToken === candidateToken) return 1;
+    const longest = Math.max(queryToken.length, candidateToken.length);
+    if (longest < 4 || Math.abs(queryToken.length - candidateToken.length) > 2) return 0;
+    const distance = levenshteinDistance(queryToken, candidateToken);
+    const allowedDistance = Math.max(1, Math.floor(longest * 0.25));
+    return distance <= allowedDistance ? 1 - distance / longest : 0;
+  }
+  function bestTokenMatch(queryToken, candidates) {
+    let best = 0;
+    for (const candidate of candidates) {
+      best = Math.max(best, tokenMatchQuality(queryToken, candidate));
+      if (best === 1) break;
+    }
+    return best;
+  }
   function searchableTokens(entry) {
     return {
       keywords: new Set(entry.keywords.flatMap(normalizeLegalQuery)),
-      question: new Set(normalizeLegalQuery(`${entry.question_ar} ${entry.question_it}`))
+      question: new Set(normalizeLegalQuery(`${entry.question_ar} ${entry.question_it}`)),
+      signals: entry.required_signal_groups.map((group) => new Set(group.flatMap(normalizeLegalQuery)))
     };
   }
-  function satisfiesRequiredSignals(entry, terms) {
-    const query2 = new Set(terms);
-    return entry.required_signal_groups.every(
-      (group) => group.flatMap(normalizeLegalQuery).some((term) => query2.has(term))
-    );
+  function satisfiesRequiredSignals(signals, terms) {
+    return signals.every((group) => terms.some((queryToken) => bestTokenMatch(queryToken, group) > 0));
   }
   var INDEX = LOCAL_LEGAL_DATABASE.map((entry) => ({ entry, ...searchableTokens(entry) }));
   function searchLocalLegal(query2) {
     const terms = normalizeLegalQuery(query2);
     if (!terms.length) return [];
-    return INDEX.map(({ entry, keywords, question }) => {
+    return INDEX.map(({ entry, keywords, question, signals }) => {
       let score = 0;
       let keywordMatches = 0;
+      let coveredTerms = 0;
       for (const term of terms) {
-        if (keywords.has(term)) {
+        const keywordQuality = bestTokenMatch(term, keywords);
+        const questionQuality = bestTokenMatch(term, question);
+        if (Math.max(keywordQuality, questionQuality) > 0) coveredTerms += 1;
+        if (keywordQuality === 1) {
           score += 5;
           keywordMatches += 1;
-        } else if (question.has(term)) {
-          score += 1;
+        } else if (keywordQuality > 0) {
+          score += 3 * keywordQuality;
+          keywordMatches += 1;
         }
+        if (questionQuality > 0) score += questionQuality;
       }
-      return { entry, score, keywordMatches };
-    }).filter((result) => result.score > 0 && satisfiesRequiredSignals(result.entry, terms)).sort((left, right) => right.score - left.score || left.entry.id - right.entry.id);
+      const queryCoverage = coveredTerms / terms.length;
+      return { entry, score, keywordMatches, queryCoverage, signals };
+    }).filter((result) => result.score > 0 && result.queryCoverage >= MINIMUM_QUERY_COVERAGE && satisfiesRequiredSignals(result.signals, terms)).sort((left, right) => right.score - left.score || left.entry.id - right.entry.id);
   }
   function findLocalLegalAnswer(query2) {
     const matches = searchLocalLegal(query2);
@@ -52863,6 +53717,8 @@ REGOLE DI RISPOSTA:
   var DEFAULT_PROVIDER_TIMEOUT_MS = 8e3;
   var DEFAULT_QUOTA_CHECK_TIMEOUT_MS = 8e3;
   var INVALID_MESSAGE = "اكتب سؤالًا واضحًا. · Scrivi una domanda chiara.";
+  var LIMITED_KNOWLEDGE_WARNING = "⚠️ قاعدة معرفة محدودة. راجع المصدر الرسمي.";
+  var UNKNOWN_ARTICLE_WARNING = "⚠️ قد تكون هذه المادة غير دقيقة.";
   var URL_TOO_LONG_MESSAGE = "السؤال أطول من الحد الآمن لرابط النقل إلى Pollinations؛ اختصره كي لا يُرفض أو يُقطع. · La domanda supera il limite sicuro dell’URL Pollinations; accorciala per evitare errori o troncamenti.";
   var SENSITIVE_DATA_MESSAGE = "لم يُرسل السؤال: يبدو أنه يتضمن بيانات شخصية أو حساسة. احذف الأسماء وأرقام الهاتف والبريد والعناوين وأرقام الهوية أو اللوحات ثم أعد المحاولة. · Domanda non inviata: sembra contenere dati personali o sensibili. Rimuovi nomi, telefono, email, indirizzi, documenti o targhe.";
   var POTENTIAL_PERSONAL_DATA = /(?:[\w.+-]+@[\w.-]+\.[a-z]{2,})|(?:\b[A-Z]{6}\d{2}[A-EHLMPR-T]\d{2}[A-Z]\d{3}[A-Z]\b)|(?:\bIT\d{2}(?:[ ]?[A-Z])?(?:[ ]?\d{3,4}){4,5}\b)|(?:\+?\d[\d .()/-]{7,}\d)|(?:\b(?:mi\s+chiamo|il\s+mio\s+nome\s+[eè]|sono\s+(?:il\s+)?signor(?:e)?|codice\s+fiscale|indirizzo|numero\s+(?:di\s+)?patente|targa|passaporto|carta\s+d'identit[aà]|password|iban)\b)|(?:اسمي|أنا\s+اسمي|عنوان\s*(?:المنزل|السكن|بيتي)|رقم\s*(?:الهاتف|الجوال|الهوية|جواز|البطاقة|اللوحة|الرخصة)|البريد\s*(?:الإلكتروني)?|جواز\s*السفر|الباسبور|كلمة\s*المرور|الرقم\s*الضريبي)/iu;
@@ -52872,6 +53728,17 @@ REGOLE DI RISPOSTA:
   var localLegalGatekeeper = new StrictLegalGatekeeper();
   function isArabic(text2) {
     return /[\u0600-\u06ff]/u.test(text2);
+  }
+  var KNOWN_LOCAL_ARTICLES = new Set(LOCAL_LEGAL_DATABASE.flatMap((entry) => {
+    const references = [entry.article, ...(entry.sources || []).map((source) => source.reference)];
+    return references.flatMap((value) => [...String(value || "").matchAll(/\bArt(?:icolo)?\.?\s*(\d{1,3}(?:-bis)?)\b/giu)].map((match) => match[1].toLowerCase()));
+  }));
+  function verifyCloudAnswer(answer) {
+    const text2 = String(answer || "");
+    const citations = [...text2.matchAll(/(?:\bArt(?:icolo)?\.?\s*(\d{1,3}(?:-bis)?)\b|المادة\s*(\d{1,3}(?:-bis)?))/giu)].map((match) => String(match[1] || match[2]).toLowerCase());
+    const unknown = [...new Set(citations.filter((number) => !KNOWN_LOCAL_ARTICLES.has(number)))];
+    return unknown.length && !text2.startsWith(UNKNOWN_ARTICLE_WARNING) ? `${UNKNOWN_ARTICLE_WARNING}
+${text2}` : text2;
   }
   function localFallbackResult(question, { quota, sources = [] } = {}) {
     const entry = findLocalLegalAnswer(question);
@@ -53274,7 +54141,7 @@ ${String(question).trim()}`;
       await appCheckInitialization;
       return true;
     }
-    async function askLegalAssistant2(userQuestion, { signal, lessonContext = {}, attachments = [] } = {}) {
+    async function askLegalAssistantInternal(userQuestion, { signal, lessonContext = {}, attachments = [] } = {}) {
       const question = typeof userQuestion === "string" ? userQuestion.trim() : "";
       const attachmentValidation = validateMultimodalFiles(attachments);
       if (!question && !attachmentValidation.files.length || !attachmentValidation.ok) {
@@ -53437,6 +54304,17 @@ ${String(question).trim()}`;
         if (onExternalAbort && typeof (signal == null ? void 0 : signal.removeEventListener) === "function") signal.removeEventListener("abort", onExternalAbort);
       }
     }
+    async function askLegalAssistant2(userQuestion, options = {}) {
+      const result = await askLegalAssistantInternal(userQuestion, options);
+      if (!result || typeof result !== "object" || typeof result.answer !== "string") return result;
+      const answer = result.kind === "ai" ? verifyCloudAnswer(result.answer) : result.answer;
+      const trimmed = answer.trimStart();
+      return {
+        ...result,
+        answer: trimmed.startsWith(LIMITED_KNOWLEDGE_WARNING) ? trimmed : `${LIMITED_KNOWLEDGE_WARNING}
+${trimmed}`
+      };
+    }
     return { initLegalAssistant: initLegalAssistant2, askLegalAssistant: askLegalAssistant2, checkAndUpdateQuota, getQuotaStatus, getLastQuotaStatus: () => lastQuotaStatus, getLastFailure: () => lastFailure, getLastQuotaErrorCode: () => lastQuotaErrorCode };
   }
   var legalAssistantService = createLegalAssistantService();
@@ -53452,8 +54330,10 @@ ${String(question).trim()}`;
   var SPEECH_UNAVAILABLE_MESSAGE = "تشغيل الصوت غير متاح في هذا الجهاز.";
   var RECORDING_UNAVAILABLE_MESSAGE = "تسجيل الصوت غير متاح؛ يمكنك إرفاق مقطع صوتي من ملفات الجهاز.";
   var ALLOWED_ACI_HOST2 = "aci.gov.it";
+  var ALLOWED_LEGACY_ACI_HOST = "www.aci.it";
   var ALLOWED_NORMATTIVA_HOST = "www.normattiva.it";
   var ACI_ARTICLE_PATH = /^\/codice-della-strada\/art-\d{1,3}(?:-bis)?\/$/iu;
+  var ACI_LEGACY_ARTICLE_157_PATH = "/fileadmin/cds/art-157.php";
   var NORMATTIVA_ROAD_ARTICLE_QUERY = /^\?urn:nir:stato:decreto\.legislativo:1992-04-30;285~art\d+(?:!vig=)?$/u;
   function speakText(text2, windowRef = globalThis.window, { onStart = () => {
   }, onEnd = () => {
@@ -53493,6 +54373,7 @@ ${String(question).trim()}`;
       const url = new URL(value);
       if (url.protocol !== "https:" || url.hash) return null;
       if (url.hostname.toLowerCase() === ALLOWED_ACI_HOST2 && !url.search && ACI_ARTICLE_PATH.test(url.pathname)) return url.href;
+      if (url.hostname.toLowerCase() === ALLOWED_LEGACY_ACI_HOST && !url.search && url.pathname === ACI_LEGACY_ARTICLE_157_PATH) return url.href;
       if (allowBundledNormattiva && url.hostname.toLowerCase() === ALLOWED_NORMATTIVA_HOST && url.pathname === "/uri-res/N2Ls" && NORMATTIVA_ROAD_ARTICLE_QUERY.test(url.search)) return url.href;
       return null;
     } catch {
@@ -53504,7 +54385,8 @@ ${String(question).trim()}`;
     windowRef = globalThis.window,
     assistant = { initLegalAssistant, askLegalAssistant },
     getLessonContext = () => ({}),
-    isAvailable = () => true
+    isAvailable = () => true,
+    checkAudioAvailability: checkAudioAvailability3 = null
   } = {}) {
     const fab = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantFab");
     const dialog = documentRef == null ? void 0 : documentRef.querySelector("#legalAssistantDialog");
@@ -53601,6 +54483,20 @@ ${String(question).trim()}`;
           activeSpeechButton = speakButton;
           speakButton.setAttribute("aria-pressed", "true");
           if (status) status.textContent = "جارٍ تشغيل الرد بالعربية…";
+          if (typeof checkAudioAvailability3 === "function") {
+            let audioAvailable = false;
+            try {
+              audioAvailable = await checkAudioAvailability3("ar-EG") === true;
+            } catch {
+            }
+            if (speechId !== speechGeneration) return;
+            if (!audioAvailable) {
+              activeSpeechButton = null;
+              speakButton.setAttribute("aria-pressed", "false");
+              if (status) status.textContent = `${SPEECH_UNAVAILABLE_MESSAGE} يمكنك متابعة الكتابة والإرسال نصيًا.`;
+              return;
+            }
+          }
           let nativeSpoken = false;
           if (typeof assistant.speakArabic === "function") {
             try {
@@ -54307,6 +55203,10 @@ ${String(question).trim()}`;
   var sourceDialog = document.querySelector("#sourceDialog");
   var LegalAssistantIO = registerPlugin("LegalAssistantIO");
   var NativeTts = registerPlugin("NativeTts");
+  async function checkAudioAvailability2(locale = ITALIAN_TTS_LOCALE) {
+    var _a10;
+    return checkAudioAvailability({ locale, nativeTts: NativeTts, isAndroidNative: () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android", speechSynthesis: (_a10 = globalThis.window) == null ? void 0 : _a10.speechSynthesis, nativeTimeoutMs: 16e3, browserTimeoutMs: 1500 });
+  }
   var legalAssistantService2 = createLegalAssistantService({ firebaseConfig, firebaseAppCheck: FirebaseAppCheck, isNativeApp: () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android", officialSourceProvider: (articleNumbers2, { signal } = {}) => {
     if (signal == null ? void 0 : signal.aborted) throw new Error("cancelled");
     const requestId = `la-${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
@@ -54334,7 +55234,8 @@ ${String(question).trim()}`;
       return null;
     } },
     getLessonContext: () => buildLegalAssistantLessonContext(lessonModules, currentLessonId, currentLessonIndex),
-    isAvailable: () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android"
+    isAvailable: () => Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android",
+    checkAudioAvailability: checkAudioAvailability2
   });
   var stateKey = "patente-ar-state-v1";
   var welcomeKey = "patente-b-welcome-dismissed-v37";
@@ -55239,9 +56140,13 @@ ${String(question).trim()}`;
     main.innerHTML = `<section class="result-card"><div class="eyebrow"><span lang="it">${result.isExam ? "ESITO DELLA SIMULAZIONE" : "SESSIONE DI STUDIO"}</span><small lang="ar">${result.isExam ? "نتيجة المحاكاة" : "نتيجة جلسة الدراسة"}</small></div><div class="result-seal ${result.isExam && !passed ? "fail" : ""}">${result.isExam ? passed ? "✓" : "×" : `${result.right}/${result.total}`}</div><h1>${pair2(result.isExam ? examTitle : "Sessione completata", result.isExam ? examTitleAr : "انتهت الجلسة")}</h1><p>${pair2(result.isExam ? "Simulazione didattica; l’esame ufficiale si svolge in italiano." : "Rivedi le risposte e continua con calma.", result.isExam ? result.endedByFourthError ? "توقفت المحاكاة فور تسجيل الخطأ الرابع." : "هذه محاكاة تعليمية؛ الامتحان الرسمي باللغة الإيطالية." : "راجع الإجابات وواصل التعلّم بهدوء.")}</p>${result.isExam ? `<div class="result-score"><div>${pair2("Correct", "صحيحة")}<strong>${result.right}</strong></div><div>${pair2("Wrong", "خاطئة")}<strong>${result.wrong}</strong></div><div>${pair2("Blank", "بلا إجابة")}<strong>${result.total - result.answered}</strong></div></div><p class="exam-criteria">${pair2(result.answered < result.total ? "Answer every question to complete the simulation." : result.wrong <= 3 ? "Within the published threshold: no more than three errors." : "More than three errors; review and try again.", result.answered < result.total ? "المحاكاة غير مكتملة: أجب عن جميع الأسئلة." : result.wrong <= 3 ? "ضمن الحد المنشور: ثلاثة أخطاء كحد أقصى." : "تجاوزت ثلاثة أخطاء؛ راجع الأسئلة وأعد المحاولة.")}</p>` : ""}${result.label ? `<p>${pair2("Lesson review", "مراجعة الدرس")}: ${pair2(result.label, (lessonLabel == null ? void 0 : lessonLabel.heading_ar) || result.label)}</p>` : ""}<div class="hero-actions" style="justify-content:center"><button class="primary-button" data-action="practice">${controlLabel("New practice", "تدريب جديد")}</button>${result.isExam ? `<button class="quiet-button" data-view="bank">${controlLabel("Back to the bank", "العودة إلى البنك")}</button>` : `<button class="quiet-button" data-view="review">${controlLabel("Review another lesson", "راجع درسًا آخر")}</button>`}</div><div class="review-list"><div class="section-head"><h2>${pair2(errors.length ? "Review these answers" : "Review your answers", errors.length ? "راجع هذه الإجابات" : "راجع إجاباتك")}</h2></div>${rows}</div></section>`;
     main.focus({ preventScroll: true });
   }
-  function speak(text2, locale, button) {
+  async function speak(text2, locale, button) {
     const value = String(text2 || "").trim();
-    if (!value) return Promise.resolve(false);
+    if (!value) return false;
+    if (!await checkAudioAvailability2(locale)) {
+      showToast("Audio voice is unavailable; check the device speech engine.", "الصوت غير متاح؛ تحقق من محرك تحويل النص إلى كلام في الجهاز.");
+      return false;
+    }
     return speechController.speak(value, locale, button);
   }
   function setLessonExplainerStep(index) {
@@ -55279,7 +56184,7 @@ ${String(question).trim()}`;
       play.innerHTML = `<span class="lesson-animation-play-icon" aria-hidden="true"><svg viewBox="0 0 24 24">${icon}</svg></span><span class="lesson-animation-play-label"><span lang="it">${label2.it}</span><small lang="ar" dir="rtl">${label2.ar}</small></span>`;
     }
   }
-  function playLessonExplainer(button) {
+  async function playLessonExplainer(button) {
     var _a10, _b, _c;
     const module = lessonModules.find((item) => item.module_id === currentLessonId), lesson = module == null ? void 0 : module.lessons[currentLessonIndex];
     if (!lesson) return;
@@ -55290,6 +56195,12 @@ ${String(question).trim()}`;
       setLessonExplainerPlaybackState(scene, wasPaused ? "playing" : "paused");
       return;
     }
+    if (!await checkAudioAvailability2(ITALIAN_TTS_LOCALE)) {
+      setLessonExplainerPlaybackState(scene, "idle");
+      showToast("Italian audio is unavailable; check the it-IT system voice.", "الصوت الإيطالي غير متاح؛ تحقق من تثبيت صوت it-IT في الهاتف.");
+      return;
+    }
+    if (!button.isConnected) return;
     setLessonExplainerStep(0);
     setLessonExplainerPlaybackState(scene, "playing");
     const stages = ((_a10 = lesson.visual_script) == null ? void 0 : _a10.stages) || [];

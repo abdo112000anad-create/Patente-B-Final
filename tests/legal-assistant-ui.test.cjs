@@ -27,7 +27,7 @@ function fakeElement() {
   };
 }
 
-async function createHarness(assistant, lessonContext = {titleAr: 'درس تجريبي'}, windowRef = globalThis.window) {
+async function createHarness(assistant, lessonContext = {titleAr: 'درس تجريبي'}, windowRef = globalThis.window, checkAudioAvailability = null) {
   const {initializeLegalAssistantUI} = await import('../src/legal-assistant-ui.mjs');
   const selectors = [
     '#legalAssistantFab', '#legalAssistantDialog', '#legalAssistantClose', '#legalAssistantForm',
@@ -41,7 +41,7 @@ async function createHarness(assistant, lessonContext = {titleAr: 'درس تجر
     querySelector: selector => elements.get(selector) || null,
     createElement: tagName => Object.assign(fakeElement(), {tagName: String(tagName).toUpperCase()})
   };
-  initializeLegalAssistantUI({documentRef, windowRef, assistant, getLessonContext: () => lessonContext, isAvailable: () => true});
+  initializeLegalAssistantUI({documentRef, windowRef, assistant, getLessonContext: () => lessonContext, isAvailable: () => true, checkAudioAvailability});
   return {elements, documentRef};
 }
 
@@ -96,6 +96,7 @@ test('text submission displays exactly the user question then the cloud answer a
         kind: 'ai', answer: 'شرح تعليمي واضح ومفصل.', verified: false,
         sources: [
           {name: 'ACI', number: '145', url: 'https://aci.gov.it/codice-della-strada/art-145/', retrieved: true},
+          {name: 'ACI storico', number: '157', url: 'https://www.aci.it/fileadmin/cds/art-157.php', retrieved: true},
           {name: 'Fake', number: '999', url: 'https://example.org/fake', retrieved: true},
           {name: 'Not retrieved', number: '40', url: 'https://aci.gov.it/codice-della-strada/art-40/', retrieved: false}
         ]
@@ -114,8 +115,9 @@ test('text submission displays exactly the user question then the cloud answer a
   assert.equal(answer.dataset.state, 'complete');
   assert.match(textOf(answer), /شرح تعليمي واضح ومفصل/u);
   const links = answer.querySelector('.legal-assistant-message-text').children.filter(child => child.tagName === 'A');
-  assert.equal(links.length, 1);
+  assert.equal(links.length, 2);
   assert.equal(links[0].href, 'https://aci.gov.it/codice-della-strada/art-145/');
+  assert.equal(links[1].href, 'https://www.aci.it/fileadmin/cds/art-157.php');
   assert.equal(links[0].rel, 'noopener noreferrer');
   assert.equal(calls.length, 1);
   assert.equal(calls[0].question, 'اشرح درس الأولوية عند التقاطعات');
@@ -399,6 +401,26 @@ test('assistant reply speaker prefers native Arabic TTS and falls back to browse
   assert.equal(speakText('إجابة عربية', speechWindow), true);
   assert.equal(utterance.lang, 'ar-EG');
   assert.equal(utterance.rate, 0.9);
+});
+
+test('speech unavailability is reported without disabling typed questions or sending', async () => {
+  let nativeSpeechCalls = 0;
+  const assistant = {
+    initLegalAssistant: async () => true,
+    askLegalAssistant: async () => ({kind: 'ai', answer: 'إجابة اختبارية.', sources: []}),
+    speakArabic: async () => { nativeSpeechCalls++; return true; }
+  };
+  const harness = await createHarness(assistant, {}, globalThis.window, async locale => locale !== 'ar-EG');
+  open(harness);
+  await submit(harness, 'سؤال نصي يبقى متاحًا');
+  const speakButton = get(harness, '#legalAssistantHistory').children.at(-1).children.at(-1);
+  await speakButton.dispatch('click');
+  assert.equal(nativeSpeechCalls, 0);
+  assert.match(get(harness, '#legalAssistantStatus').textContent, /تشغيل الصوت غير متاح/u);
+  assert.equal(get(harness, '#legalAssistantInput').disabled, false);
+  get(harness, '#legalAssistantInput').value = 'سؤال آخر';
+  get(harness, '#legalAssistantInput').dispatch('input');
+  assert.equal(get(harness, '#legalAssistantSend').disabled, false);
 });
 
 test('quota strip keeps text available and shows only the remaining attachment allowance', async () => {

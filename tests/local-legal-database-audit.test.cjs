@@ -11,8 +11,8 @@ const arabicArticles = /المادة\s*(\d+)(?!\d)/gu;
 const sourceArticle = /\bArt\.\s*(\d+)\b/iu;
 const uniqueSorted = values => [...new Set(values)].sort((a, b) => Number(a) - Number(b));
 
-test('local legal JSON has exactly three records with unique positive integer IDs', () => {
-  assert.equal(records.length, 3);
+test('local legal JSON has 16 records with unique positive integer IDs', () => {
+  assert.equal(records.length, 16);
   const seenIds = new Set();
   for (const item of records) {
     assert.ok(Number.isSafeInteger(item.id) && item.id > 0, `invalid record ID: ${item.id}`);

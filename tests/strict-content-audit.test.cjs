@@ -26,7 +26,7 @@ test('strict content audit passes the actual legal database, all 50 lessons, and
     'question bank: Arabic translations have not been reviewed by a human; structural checks do not establish semantic translation accuracy.'
   ]);
   assert.deepEqual(result.summary, {
-    databaseRecords: 3,
+    databaseRecords: 16,
     questionBankQuestions: 7020,
     questionBankTopics: 25,
     modules: 11,

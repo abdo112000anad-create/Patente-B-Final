@@ -36,7 +36,7 @@ test('strict content gate rejects truncated or visibly corrupted bilingual text'
 });
 
 test('active assistant calls Pollinations directly for valid questions; local references are not auto-substituted', async () => {
-  const {searchModule: {findLocalLegalAnswer}, assistantModule: {createLegalAssistantService}} = await loadModules();
+  const {searchModule: {findLocalLegalAnswer}, assistantModule: {createLegalAssistantService, LIMITED_KNOWLEDGE_WARNING}} = await loadModules();
   const requests = [];
   let modelCalls = 0;
   const service = createLegalAssistantService({
@@ -58,7 +58,7 @@ test('active assistant calls Pollinations directly for valid questions; local re
     assert.equal(response.kind, 'ai', question);
     assert.equal(response.recordId, undefined);
     assert.equal(response.verified, false);
-    assert.equal(response.answer, 'Risposta Pollinations didattica.');
+    assert.equal(response.answer, `${LIMITED_KNOWLEDGE_WARNING}\nRisposta Pollinations didattica.`);
     assert.equal(response.provider, 'Pollinations.ai Free API Classic');
   }
   assert.equal(requests.length, questions.length);

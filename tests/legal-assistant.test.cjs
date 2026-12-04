@@ -137,7 +137,7 @@ test('only allowlisted HTTPS ACI article URLs are eligible for source selection'
 });
 
 test('network errors, service failures and timeouts may use only a matching gatekeeper-approved local record', async () => {
-  const {createLegalAssistantService} = await loadService();
+  const {createLegalAssistantService, LIMITED_KNOWLEDGE_WARNING} = await loadService();
   const {findLocalLegalAnswer} = await import('../src/local-legal-search.mjs');
   const question = 'ما الحد الأقصى للسرعة على الطريق السريع؟';
   const local = findLocalLegalAnswer(question);
@@ -150,7 +150,7 @@ test('network errors, service failures and timeouts may use only a matching gate
     const service = createLegalAssistantService(failure);
     const result = await service.askLegalAssistant(question);
     assert.equal(result.kind, 'local', failure.name);
-    assert.equal(result.answer, local.answer_ar, failure.name);
+    assert.equal(result.answer, `${LIMITED_KNOWLEDGE_WARNING}\n${local.answer_ar}`, failure.name);
     assert.equal(result.recordId, local.id, failure.name);
     assert.equal(result.provider, 'Bundled local legal reference', failure.name);
     assert.equal(result.verified, false, failure.name);
@@ -178,7 +178,7 @@ test('no suitable local answer or an invalid cloud response returns unavailable 
 });
 
 test('attachment analysis uses Firebase AI Logic and never calls the Pollinations text endpoint', async () => {
-  const {createLegalAssistantService} = await loadService();
+  const {createLegalAssistantService, LIMITED_KNOWLEDGE_WARNING} = await loadService();
   let textCalls = 0;
   let modelCalls = 0;
   let readFile = null;
@@ -205,7 +205,7 @@ test('attachment analysis uses Firebase AI Logic and never calls the Pollination
   assert.equal(result.kind, 'ai');
   assert.equal(result.provider, 'Firebase AI Logic — gemini-3.8-flash');
   assert.equal(result.verified, false);
-  assert.equal(result.answer, 'شرح عربي للصورة.');
+  assert.equal(result.answer, `${LIMITED_KNOWLEDGE_WARNING}\nشرح عربي للصورة.`);
   assert.equal(readFile, image);
   assert.equal(modelCalls, 1);
   assert.equal(textCalls, 0);
@@ -362,7 +362,7 @@ test('Firestore tracks text counts best-effort without applying a text quota and
 });
 
 test('media quota denial is enforced while text tracking rejection is not a quota decision', async () => {
-  const {createLegalAssistantService, DAILY_USAGE_LIMITS, QUOTA_EXCEEDED_MESSAGE} = await loadService();
+  const {createLegalAssistantService, DAILY_USAGE_LIMITS, QUOTA_EXCEEDED_MESSAGE, LIMITED_KNOWLEDGE_WARNING} = await loadService();
   assert.deepEqual(DAILY_USAGE_LIMITS, {media: 1_500});
   const checkedTypes = [];
   let pollinationsCalls = 0;
@@ -381,7 +381,7 @@ test('media quota denial is enforced while text tracking rejection is not a quot
   const mediaResult = await service.askLegalAssistant('حلّل هذه الصورة', {attachments: [{name: 'road.png', type: 'image/png', size: 10}]});
   assert.equal(textResult.kind, 'ai');
   assert.equal(mediaResult.kind, 'quota-exceeded');
-  assert.equal(mediaResult.answer, QUOTA_EXCEEDED_MESSAGE);
+  assert.equal(mediaResult.answer, `${LIMITED_KNOWLEDGE_WARNING}\n${QUOTA_EXCEEDED_MESSAGE}`);
   assert.deepEqual(checkedTypes, ['text', 'media']);
   assert.equal(pollinationsCalls, 1);
   assert.equal(modelCalls, 0);

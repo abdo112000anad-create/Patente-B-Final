@@ -164,7 +164,10 @@ function validJsonPayload(pathname, data) {
           !Array.isArray(entry.sources) || !entry.sources.length || entry.sources.some(source =>
             !source || typeof source.name !== 'string' || !source.name.trim() ||
             typeof source.reference !== 'string' || !source.reference.trim() ||
-            typeof source.url !== 'string' || !/^https:\/\/(?:www\.normattiva\.it|normattiva\.it|aci\.gov\.it)\//.test(source.url)
+            typeof source.url !== 'string' || (
+              !/^https:\/\/(?:www\.normattiva\.it|normattiva\.it|aci\.gov\.it)\//.test(source.url) &&
+              !/^https:\/\/www\.aci\.it\/fileadmin\/cds\/art-157\.php$/u.test(source.url)
+            )
           )) return false;
       ids.add(entry.id);
       return true;
