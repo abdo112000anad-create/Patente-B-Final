@@ -20,7 +20,7 @@ test('assistant CSP allows Pollinations only on its fixed HTTPS origin and exclu
   const connect = connectSource(headers['content-security-policy']);
   assert.match(connect, /(?:^|\s)https:\/\/text\.pollinations\.ai(?:\s|$)/u);
   assert.doesNotMatch(connect, /workers\.dev|https:\s/u);
-  assert.equal(headers['x-app-version'], '89');
+  assert.equal(headers['x-app-version'], '90');
   assert.doesNotMatch(read('public/runtime-config.js'), /legalAssistantWorkerEndpoint/u);
 });
 
