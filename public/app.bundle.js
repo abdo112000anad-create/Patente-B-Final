@@ -50894,11 +50894,14 @@ This typically indicates that your device does not have a healthy Internet conne
     unverified: "يرجى توثيق بريدك الإلكتروني قبل مزامنة التقدم.",
     generic: "تعذر إكمال العملية. تحقق من الاتصال وحاول مجددًا.",
     recent: "لأمانك، سجّل الدخول مجددًا قبل حذف الحساب.",
-    delete: "تعذر حذف الحساب من الخادم؛ بقيت بياناتك المحلية كما هي.",
-    partialDelete: "حُذفت بيانات الحساب من الخادم، لكن تعذر حذف تسجيل الدخول. بياناتك المحلية ما زالت سليمة؛ سجّل الدخول مجددًا ثم أعد محاولة الحذف.",
+    delete: "تعذر إكمال حذف الحساب؛ بقي تقدمك المحلي كما هو. قد تكون عملية سحابية بدأت، لذا أعد محاولة الحذف قبل استئناف المزامنة.",
+    partialDelete: "حُذفت بيانات الحساب السحابية، لكن تعذر حذف تسجيل الدخول. بقي تقدمك المحلي، وأوقفت مزامنته لمنع إنشاء البيانات المحذوفة مجددًا. أعد تسجيل الدخول ثم أعد محاولة الحذف.",
+    localDelete: "حُذف الحساب وبياناته السحابية، لكن تعذر إزالة نسخة التقدم المحلية من هذا الجهاز. امسح بيانات التطبيق من إعدادات الجهاز.",
+    pendingDelete: "هذا الحساب لديه طلب حذف غير مكتمل؛ أعد محاولة الحذف قبل مزامنة التقدم.",
     quota: "بلغت خدمة الحساب حد الاستخدام أو الحصة المتاحة. يمكنك متابعة الدراسة محليًا والمحاولة لاحقًا.",
     permission: "لا تسمح صلاحيات الحساب بإتمام هذه العملية. تحقق من تسجيل الدخول أو تواصل مع الدعم."
   };
+  var MAX_USAGE_DELETE_DAYS_PER_TRANSACTION = 200;
   var errCode = (e2) => String((e2 == null ? void 0 : e2.code) || "");
   function safeError(e2, action = "") {
     const code = errCode(e2);
@@ -50921,7 +50924,7 @@ This typically indicates that your device does not have a healthy Internet conne
   }, deps = null }) {
     if (typeof getState !== "function" || typeof replaceState !== "function" || typeof getContext !== "function") throw new TypeError("getState, replaceState and getContext are required");
     const configured = !!(deps || firebaseConfig2 && typeof firebaseConfig2 === "object" && firebaseConfig2.apiKey && firebaseConfig2.projectId && firebaseConfig2.appId);
-    let auth, db, sdk, nativeAuth, user = null, phase = "guest", message = "", lastSyncedAt = null, epoch = 0, timer = null, lastAuto = 0, syncing = null, deletingUid = null, deletionPromise = null;
+    let auth, db, sdk, nativeAuth, user = null, phase = "guest", message = "", lastSyncedAt = null, epoch = 0, timer = null, lastAuto = 0, syncing = null, deletingUid = null, deletionBlockedUid = null, deletionPromise = null;
     const listeners = /* @__PURE__ */ new Set();
     let onlineHandler, visibilityHandler;
     let initialized = Promise.resolve();
@@ -50945,7 +50948,32 @@ This typically indicates that your device does not have a healthy Internet conne
       return !!((_b = (_a10 = globalThis.Capacitor) == null ? void 0 : _a10.isNativePlatform) == null ? void 0 : _b.call(_a10));
     };
     const live = (u2, n2 = epoch) => n2 === epoch && ((user == null ? void 0 : user.uid) || null) === ((u2 == null ? void 0 : u2.uid) || null);
-    const canSync = (u2, n2 = epoch) => live(u2, n2) && deletingUid !== (u2 == null ? void 0 : u2.uid);
+    const canSync = (u2, n2 = epoch) => live(u2, n2) && deletingUid !== (u2 == null ? void 0 : u2.uid) && deletionBlockedUid !== (u2 == null ? void 0 : u2.uid);
+    const pendingDeleteKey = (uid) => `patente-b-pending-account-deletion:${uid}`;
+    function hasPendingDelete(uid) {
+      var _a10;
+      try {
+        return ((_a10 = globalThis.localStorage) == null ? void 0 : _a10.getItem(pendingDeleteKey(uid))) === "1";
+      } catch {
+        return false;
+      }
+    }
+    function setPendingDelete(uid) {
+      try {
+        if (!globalThis.localStorage) return false;
+        globalThis.localStorage.setItem(pendingDeleteKey(uid), "1");
+        return true;
+      } catch {
+        return false;
+      }
+    }
+    function clearPendingDelete(uid) {
+      var _a10;
+      try {
+        (_a10 = globalThis.localStorage) == null ? void 0 : _a10.removeItem(pendingDeleteKey(uid));
+      } catch {
+      }
+    }
     async function init() {
       var _a10, _b, _c;
       if (!configured) return;
@@ -50985,6 +51013,7 @@ This typically indicates that your device does not have a healthy Internet conne
           var _a11, _b2, _c2;
           const uid = (next == null ? void 0 : next.uid) || null;
           if (((user == null ? void 0 : user.uid) || null) !== uid) {
+            deletionBlockedUid = uid && hasPendingDelete(uid) ? uid : null;
             ++epoch;
             clearTimeout(timer);
             timer = null;
@@ -50994,9 +51023,12 @@ This typically indicates that your device does not have a healthy Internet conne
             lastSyncedAt = null;
           } else user = next;
           if (user) {
-            set("ready");
-            if (((_a11 = globalThis.navigator) == null ? void 0 : _a11.onLine) === false) set("offline", safeMessages.offline);
-            else void syncNow();
+            if (deletionBlockedUid === user.uid) set("error", safeMessages.pendingDelete);
+            else {
+              set("ready");
+              if (((_a11 = globalThis.navigator) == null ? void 0 : _a11.onLine) === false) set("offline", safeMessages.offline);
+              else void syncNow();
+            }
           } else set(((_b2 = globalThis.navigator) == null ? void 0 : _b2.onLine) === false ? "offline" : "guest", ((_c2 = globalThis.navigator) == null ? void 0 : _c2.onLine) === false ? safeMessages.offline : "");
         });
         onlineHandler = () => {
@@ -51016,6 +51048,12 @@ This typically indicates that your device does not have a healthy Internet conne
     function docRef(uid) {
       return sdk.doc(db, "users", uid, "progress", "state");
     }
+    function usageRef(uid) {
+      return sdk.doc(db, "usage", uid);
+    }
+    function usageDailyRef(day) {
+      return sdk.doc(db, "usage_daily", day);
+    }
     function parseRemote(snapshot2) {
       var _a10;
       return snapshot2.exists() ? (_a10 = snapshot2.data()) == null ? void 0 : _a10.payload : null;
@@ -51024,7 +51062,7 @@ This typically indicates that your device does not have a healthy Internet conne
       var _a10;
       await initialized;
       const who = user, token = epoch;
-      if (!who || deletingUid === who.uid) return;
+      if (!who || deletingUid === who.uid || deletionBlockedUid === who.uid) return;
       if (((_a10 = globalThis.navigator) == null ? void 0 : _a10.onLine) === false) {
         set("offline", safeMessages.offline);
         return;
@@ -51180,14 +51218,14 @@ This typically indicates that your device does not have a healthy Internet conne
       await syncNow();
     }
     function notifyLocalChange() {
-      if (!user || !user.emailVerified || deletingUid === user.uid) return;
+      if (!user || !user.emailVerified || deletingUid === user.uid || deletionBlockedUid === user.uid) return;
       clearTimeout(timer);
       const expected = epoch;
       const schedule = () => {
-        if (expected !== epoch || !user || deletingUid === user.uid) return;
+        if (expected !== epoch || !user || deletingUid === user.uid || deletionBlockedUid === user.uid) return;
         const wait = Math.max(0, 6e4 - (Date.now() - lastAuto));
         timer = setTimeout(() => {
-          if (expected !== epoch || !user || deletingUid === user.uid) return;
+          if (expected !== epoch || !user || deletingUid === user.uid || deletionBlockedUid === user.uid) return;
           lastAuto = Date.now();
           void syncNow();
         }, Math.max(15e3, wait));
@@ -51202,9 +51240,11 @@ This typically indicates that your device does not have a healthy Internet conne
       if (deletingUid) return;
       const token = epoch;
       deletingUid = who.uid;
+      deletionBlockedUid = who.uid;
       clearTimeout(timer);
       timer = null;
       const task = (async () => {
+        let pendingMarkerWritten = false;
         try {
           const pendingSync = syncing;
           if (pendingSync) await pendingSync;
@@ -51217,10 +51257,49 @@ This typically indicates that your device does not have a healthy Internet conne
             throw e2;
           }
           if (!live(who, token) || deletingUid !== who.uid) return;
-          const batch = sdk.writeBatch(db);
-          batch.delete(docRef(who.uid));
-          batch.delete(sdk.doc(db, "usage", who.uid));
-          await batch.commit();
+          if (!setPendingDelete(who.uid)) throw Object.assign(new Error("pending deletion marker unavailable"), { code: "account/pending-delete-storage" });
+          pendingMarkerWritten = true;
+          const now = /* @__PURE__ */ new Date(), today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+          const quotaRef = usageRef(who.uid);
+          await sdk.runTransaction(db, async (transaction) => {
+            const quotaSnapshot = await transaction.get(quotaRef);
+            const quota = quotaSnapshot.exists() ? quotaSnapshot.data() || {} : {};
+            const ledger = quota.dailyContributions && typeof quota.dailyContributions === "object" && !Array.isArray(quota.dailyContributions) ? { ...quota.dailyContributions } : {};
+            if (!Object.prototype.hasOwnProperty.call(ledger, today) && quota.lastReset === today) ledger[today] = { textCount: quota.textCount, mediaCount: quota.mediaCount, active: true };
+            transaction.set(quotaRef, { ...quota, userId: quota.userId || who.uid, accountDeletionState: "deleting", dailyContributions: ledger });
+          });
+          const nonNegative = (value) => Math.max(0, Number(value) || 0);
+          while (true) {
+            const processed = await sdk.runTransaction(db, async (transaction) => {
+              const quotaSnapshot = await transaction.get(quotaRef);
+              if (!quotaSnapshot.exists()) return false;
+              const quota = quotaSnapshot.data() || {};
+              const ledger = quota.dailyContributions && typeof quota.dailyContributions === "object" && !Array.isArray(quota.dailyContributions) ? quota.dailyContributions : {};
+              const entries = Object.entries(ledger).filter(([day, value]) => /^\d{4}-\d{2}-\d{2}$/.test(day) && value && typeof value === "object" && value.removed !== true).slice(0, MAX_USAGE_DELETE_DAYS_PER_TRANSACTION);
+              if (!entries.length) return false;
+              const refs = entries.map(([day]) => usageDailyRef(day));
+              const snapshots = [];
+              for (const ref of refs) snapshots.push(await transaction.get(ref));
+              const nextLedger = { ...ledger };
+              for (let index = 0; index < entries.length; index++) {
+                const [day, contribution] = entries[index], snapshot2 = snapshots[index];
+                nextLedger[day] = { ...contribution, removed: true };
+                if (!snapshot2.exists()) continue;
+                const totals = snapshot2.data() || {};
+                const textCount = Math.max(0, nonNegative(totals.textCount) - nonNegative(contribution.textCount));
+                const mediaCount = Math.max(0, nonNegative(totals.mediaCount) - nonNegative(contribution.mediaCount));
+                const activeUserCount = Math.max(0, nonNegative(totals.activeUserCount) - (contribution.active === true ? 1 : 0));
+                transaction.set(refs[index], { ...totals, textCount, mediaCount, activeUserCount });
+              }
+              transaction.set(quotaRef, { ...quota, accountDeletionState: "deleting", dailyContributions: nextLedger });
+              return true;
+            });
+            if (!processed) break;
+          }
+          await sdk.runTransaction(db, async (transaction) => {
+            transaction.delete(docRef(who.uid));
+            transaction.delete(quotaRef);
+          });
           try {
             await sdk.deleteUser(who);
           } catch (e2) {
@@ -51228,8 +51307,20 @@ This typically indicates that your device does not have a healthy Internet conne
             error.code = "account/partial-delete";
             throw error;
           }
-          onAccountDeleted(who.uid);
+          let localDeleted = true;
+          try {
+            localDeleted = await onAccountDeleted(who.uid) !== false;
+          } catch {
+            localDeleted = false;
+          }
+          clearPendingDelete(who.uid);
+          pendingMarkerWritten = false;
+          deletionBlockedUid = null;
+          if (!localDeleted) set("error", safeMessages.localDelete);
+          else set("guest", "");
         } catch (e2) {
+          if (pendingMarkerWritten) deletionBlockedUid = who.uid;
+          else if (deletionBlockedUid === who.uid) deletionBlockedUid = null;
           const message2 = (e2 == null ? void 0 : e2.code) === "account/partial-delete" ? safeMessages.partialDelete : safeError(e2, "delete");
           if (live(who, token)) set("error", message2);
           throw new Error(message2);
@@ -54012,9 +54103,13 @@ ${String(question).trim()}`;
       return servicesPromise;
     }
     async function readOrUpdate(userId, type, consume) {
+      var _a10;
       if (type !== void 0 && !["text", "media"].includes(type)) throw new TypeError("quota-type-must-be-text-or-media");
       const { storeSdk, db, uid } = await services();
       if (userId && userId !== uid) throw new Error("quota-user-mismatch");
+      if (((_a10 = globalThis.localStorage) == null ? void 0 : _a10.getItem(`patente-b-pending-account-deletion:${uid}`)) === "1") {
+        throw Object.assign(new Error("account-deletion-in-progress"), { code: "account-deletion-in-progress" });
+      }
       const today = getToday();
       const userRef = storeSdk.doc(db, "usage", uid);
       const totalsRef = storeSdk.doc(db, "usage_daily", today);
@@ -54022,10 +54117,15 @@ ${String(question).trim()}`;
         const [userSnapshot, totalsSnapshot] = await Promise.all([transaction.get(userRef), transaction.get(totalsRef)]);
         const oldUser = userSnapshot.exists() ? userSnapshot.data() || {} : {};
         const oldTotals = totalsSnapshot.exists() ? totalsSnapshot.data() || {} : {};
+        if (oldUser.accountDeletionState === "deleting") throw new Error("account-deletion-in-progress");
         const userIsActiveToday = userSnapshot.exists() && oldUser.lastReset === today;
         const totalsAreCurrent = totalsSnapshot.exists() && oldTotals.lastReset === today;
         let textCount = userIsActiveToday ? Math.max(0, Number(oldUser.textCount) || 0) : 0;
         let mediaCount = userIsActiveToday ? Math.max(0, Number(oldUser.mediaCount) || 0) : 0;
+        const dailyContributions = oldUser.dailyContributions && typeof oldUser.dailyContributions === "object" && !Array.isArray(oldUser.dailyContributions) ? { ...oldUser.dailyContributions } : {};
+        const oldTodayContribution = dailyContributions[today];
+        let contributedText = oldTodayContribution && oldTodayContribution.removed !== true ? Math.max(0, Number(oldTodayContribution.textCount) || 0) : userIsActiveToday ? textCount : 0;
+        let contributedMedia = oldTodayContribution && oldTodayContribution.removed !== true ? Math.max(0, Number(oldTodayContribution.mediaCount) || 0) : userIsActiveToday ? mediaCount : 0;
         let totalTextCount = totalsAreCurrent ? Math.max(0, Number(oldTotals.textCount) || 0) : 0;
         let totalMediaCount = totalsAreCurrent ? Math.max(0, Number(oldTotals.mediaCount) || 0) : 0;
         let activeUserCount = totalsAreCurrent ? Math.max(0, Number(oldTotals.activeUserCount) || 0) : 0;
@@ -54040,12 +54140,15 @@ ${String(question).trim()}`;
         if (consume && allowed) {
           if (type === "text") {
             textCount += 1;
+            contributedText += 1;
             totalTextCount += 1;
           } else if (type === "media") {
             mediaCount += 1;
+            contributedMedia += 1;
             totalMediaCount += 1;
           }
         }
+        dailyContributions[today] = { textCount: contributedText, mediaCount: contributedMedia, active: true };
         transaction.set(userRef, {
           userId: uid,
           textCount,
@@ -54053,7 +54156,8 @@ ${String(question).trim()}`;
           lastReset: today,
           textQuota: null,
           mediaQuota,
-          allocationActiveUsers: activeUserCount
+          allocationActiveUsers: activeUserCount,
+          dailyContributions
         });
         transaction.set(totalsRef, {
           textCount: totalTextCount,
@@ -57133,7 +57237,9 @@ ${trimmed}`
         if (activeStateKey === key) setStudyOwner(null, { discardCurrent: true });
         try {
           localStorage.removeItem(key);
+          return localStorage.getItem(key) === null;
         } catch {
+          return false;
         }
       } });
       initializeAccountUI({ service: accountService });

@@ -2,7 +2,7 @@ const CACHE_NAME = 'patente-ar-v86-native-tts-1-local-legal-1';
 const FETCH_TIMEOUT_MS = 10000;
 const SHELL = [
   '/',
-  '/index.html','/runtime-config.js',
+  '/index.html','/delete-account.html','/runtime-config.js',
   '/src/app.js',
   '/src/progress-backup.mjs',
   '/src/session-recovery.mjs',
@@ -47,7 +47,7 @@ const OFFLINE_DATA = [
 ];
 const NETWORK_FIRST = new Set([
   '/',
-  '/index.html','/runtime-config.js',
+  '/index.html','/delete-account.html','/runtime-config.js',
   '/src/app.js',
   '/src/progress-backup.mjs',
   '/src/session-recovery.mjs',
@@ -127,7 +127,7 @@ async function safeToCache(response, pathname) {
   const expectsScript = /\.(?:m?js)$/.test(pathname);
   const expectsJson = /\.json$/.test(pathname);
   const expectsCss = /\.css$/.test(pathname);
-  const expectsHtml = pathname === '/' || pathname === '/index.html';
+  const expectsHtml = pathname === '/' || pathname === '/index.html' || pathname === '/delete-account.html';
   const expectsImage = /\.(?:avif|gif|jpe?g|png|svg|webp)$/i.test(pathname);
   if (expectsScript && contentType && !/(?:javascript|ecmascript)/.test(contentType)) return false;
   if (expectsJson && contentType && !/(?:json|\+json)/.test(contentType)) return false;
@@ -371,7 +371,7 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
-  const cacheable = url.pathname === '/' || url.pathname === '/index.html' ||
+  const cacheable = url.pathname === '/' || url.pathname === '/index.html' || url.pathname === '/delete-account.html' ||
     url.pathname.startsWith('/data/') || url.pathname.startsWith('/src/') ||
     url.pathname.startsWith('/assets/') || url.pathname.startsWith('/quiz-images/') || url.pathname.startsWith('/lessons/') ||
     url.pathname.startsWith('/app-icon-') || url.pathname.startsWith('/fonts/') || url.pathname.endsWith('.webmanifest') ||

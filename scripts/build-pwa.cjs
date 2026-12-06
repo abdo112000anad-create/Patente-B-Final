@@ -41,6 +41,7 @@ index = index.replace('<head>', `<head>\n  <meta http-equiv="Content-Security-Po
 const headerText = '/*\n' + Object.entries(headers).map(([k,v]) => `  ${k}: ${v}`).join('\n') + '\n  cache-control: no-cache\n\n' +
   '/manifest.webmanifest\n  content-type: application/manifest+json; charset=utf-8\n\n' +
   '/app.bundle.js\n  content-type: text/javascript; charset=utf-8\n\n' +
+  '/delete-account.html\n  content-type: text/html; charset=utf-8\n\n' +
   '/sw.js\n  content-type: text/javascript; charset=utf-8\n  service-worker-allowed: /\n';
 fs.writeFileSync(path.join(publicDir, '_headers'), headerText);
 const swPath = path.join(publicDir, 'sw.js');
@@ -51,6 +52,7 @@ fs.writeFileSync(swPath, swSource.replace(cacheNamePattern, (_, suffix) => `cons
 const release = {version, entry: `/app.bundle.js?v=${version}`, bundleSha256: sha256(path.join(publicDir, 'app.bundle.js')), lessonsSha256: sha256(canonicalLessonsPath), lessonSupportSha256: sha256(path.join(root, 'data/lesson-support.json')), questionBankSha256: sha256(path.join(root, 'data/questions.json')), dictionarySha256: sha256(path.join(root, 'data/italian_arabic_dictionary_lookup.json'))};
 release.localLegalDatabaseSha256 = sha256(path.join(publicDir, 'assets/local_legal_database.json'));
 fs.writeFileSync(path.join(publicDir, 'release.json'), JSON.stringify(release, null, 2) + '\n');
+fs.copyFileSync(path.join(root, 'delete-account.html'), path.join(publicDir, 'delete-account.html'));
 fs.rmSync(dist, {recursive: true, force: true});
 fs.mkdirSync(dist);
 fs.cpSync(publicDir, dist, {recursive: true});

@@ -338,6 +338,9 @@ export function createFirestoreQuotaProvider({firebaseConfig, getToday = localDa
     if (type !== undefined && !['text', 'media'].includes(type)) throw new TypeError('quota-type-must-be-text-or-media');
     const {storeSdk, db, uid} = await services();
     if (userId && userId !== uid) throw new Error('quota-user-mismatch');
+    if (globalThis.localStorage?.getItem(`patente-b-pending-account-deletion:${uid}`) === '1') {
+      throw Object.assign(new Error('account-deletion-in-progress'), {code: 'account-deletion-in-progress'});
+    }
     const today = getToday();
     const userRef = storeSdk.doc(db, 'usage', uid);
     const totalsRef = storeSdk.doc(db, 'usage_daily', today);
@@ -345,10 +348,21 @@ export function createFirestoreQuotaProvider({firebaseConfig, getToday = localDa
       const [userSnapshot, totalsSnapshot] = await Promise.all([transaction.get(userRef), transaction.get(totalsRef)]);
       const oldUser = userSnapshot.exists() ? userSnapshot.data() || {} : {};
       const oldTotals = totalsSnapshot.exists() ? totalsSnapshot.data() || {} : {};
+      if (oldUser.accountDeletionState === 'deleting') throw new Error('account-deletion-in-progress');
       const userIsActiveToday = userSnapshot.exists() && oldUser.lastReset === today;
       const totalsAreCurrent = totalsSnapshot.exists() && oldTotals.lastReset === today;
       let textCount = userIsActiveToday ? Math.max(0, Number(oldUser.textCount) || 0) : 0;
       let mediaCount = userIsActiveToday ? Math.max(0, Number(oldUser.mediaCount) || 0) : 0;
+      const dailyContributions = oldUser.dailyContributions && typeof oldUser.dailyContributions === 'object' && !Array.isArray(oldUser.dailyContributions)
+        ? {...oldUser.dailyContributions}
+        : {};
+      const oldTodayContribution = dailyContributions[today];
+      let contributedText = oldTodayContribution && oldTodayContribution.removed !== true
+        ? Math.max(0, Number(oldTodayContribution.textCount) || 0)
+        : userIsActiveToday ? textCount : 0;
+      let contributedMedia = oldTodayContribution && oldTodayContribution.removed !== true
+        ? Math.max(0, Number(oldTodayContribution.mediaCount) || 0)
+        : userIsActiveToday ? mediaCount : 0;
       let totalTextCount = totalsAreCurrent ? Math.max(0, Number(oldTotals.textCount) || 0) : 0;
       let totalMediaCount = totalsAreCurrent ? Math.max(0, Number(oldTotals.mediaCount) || 0) : 0;
       let activeUserCount = totalsAreCurrent ? Math.max(0, Number(oldTotals.activeUserCount) || 0) : 0;
@@ -362,9 +376,10 @@ export function createFirestoreQuotaProvider({firebaseConfig, getToday = localDa
       const globalUsed = type === 'media' ? totalMediaCount : null;
       const allowed = type !== 'media' || !consume || (selectedCount < selectedQuota && globalUsed < DAILY_USAGE_LIMITS.media);
       if (consume && allowed) {
-        if (type === 'text') { textCount += 1; totalTextCount += 1; }
-        else if (type === 'media') { mediaCount += 1; totalMediaCount += 1; }
+        if (type === 'text') { textCount += 1; contributedText += 1; totalTextCount += 1; }
+        else if (type === 'media') { mediaCount += 1; contributedMedia += 1; totalMediaCount += 1; }
       }
+      dailyContributions[today] = {textCount: contributedText, mediaCount: contributedMedia, active: true};
       transaction.set(userRef, {
         userId: uid,
         textCount,
@@ -372,7 +387,8 @@ export function createFirestoreQuotaProvider({firebaseConfig, getToday = localDa
         lastReset: today,
         textQuota: null,
         mediaQuota,
-        allocationActiveUsers: activeUserCount
+        allocationActiveUsers: activeUserCount,
+        dailyContributions
       });
       transaction.set(totalsRef, {
         textCount: totalTextCount,

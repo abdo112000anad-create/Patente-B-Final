@@ -361,6 +361,31 @@ test('Firestore tracks text counts best-effort without applying a text quota and
   assert.equal(records.get('usage/anon-guest').lastReset, day);
 });
 
+test('Firestore quota updates stop while a local account-deletion marker is pending', async () => {
+  const {createFirestoreQuotaProvider} = await loadService();
+  const originalStorage = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {configurable: true, value: {getItem: key => key === 'patente-b-pending-account-deletion:user-a' ? '1' : null}});
+  let transactions = 0;
+  const appSdk = {getApps: () => [], initializeApp: () => ({name: 'patenteb-arabic-v28'})};
+  const authSdk = {getAuth: () => ({currentUser: {uid: 'user-a'}, async authStateReady() {}})};
+  const storeSdk = {
+    getFirestore: () => ({}),
+    doc: (_db, collection, id) => ({path: `${collection}/${id}`}),
+    async runTransaction() { transactions++; throw new Error('transaction should not start'); }
+  };
+  try {
+    const provider = createFirestoreQuotaProvider({
+      firebaseConfig: {apiKey: 'test-key', projectId: 'test-project', appId: 'test-app'},
+      loadSdk: async () => [appSdk, authSdk, storeSdk]
+    });
+    await assert.rejects(provider.getQuotaStatus(), error => error.code === 'account-deletion-in-progress');
+    assert.equal(transactions, 0);
+  } finally {
+    if (originalStorage) Object.defineProperty(globalThis, 'localStorage', originalStorage);
+    else delete globalThis.localStorage;
+  }
+});
+
 test('media quota denial is enforced while text tracking rejection is not a quota decision', async () => {
   const {createLegalAssistantService, DAILY_USAGE_LIMITS, QUOTA_EXCEEDED_MESSAGE, LIMITED_KNOWLEDGE_WARNING} = await loadService();
   assert.deepEqual(DAILY_USAGE_LIMITS, {media: 1_500});

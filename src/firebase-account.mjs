@@ -6,11 +6,14 @@ const safeMessages = {
   unverified: 'يرجى توثيق بريدك الإلكتروني قبل مزامنة التقدم.',
   generic: 'تعذر إكمال العملية. تحقق من الاتصال وحاول مجددًا.',
   recent: 'لأمانك، سجّل الدخول مجددًا قبل حذف الحساب.',
-  delete: 'تعذر حذف الحساب من الخادم؛ بقيت بياناتك المحلية كما هي.',
-  partialDelete: 'حُذفت بيانات الحساب من الخادم، لكن تعذر حذف تسجيل الدخول. بياناتك المحلية ما زالت سليمة؛ سجّل الدخول مجددًا ثم أعد محاولة الحذف.',
+  delete: 'تعذر إكمال حذف الحساب؛ بقي تقدمك المحلي كما هو. قد تكون عملية سحابية بدأت، لذا أعد محاولة الحذف قبل استئناف المزامنة.',
+  partialDelete: 'حُذفت بيانات الحساب السحابية، لكن تعذر حذف تسجيل الدخول. بقي تقدمك المحلي، وأوقفت مزامنته لمنع إنشاء البيانات المحذوفة مجددًا. أعد تسجيل الدخول ثم أعد محاولة الحذف.',
+  localDelete: 'حُذف الحساب وبياناته السحابية، لكن تعذر إزالة نسخة التقدم المحلية من هذا الجهاز. امسح بيانات التطبيق من إعدادات الجهاز.',
+  pendingDelete: 'هذا الحساب لديه طلب حذف غير مكتمل؛ أعد محاولة الحذف قبل مزامنة التقدم.',
   quota: 'بلغت خدمة الحساب حد الاستخدام أو الحصة المتاحة. يمكنك متابعة الدراسة محليًا والمحاولة لاحقًا.',
   permission: 'لا تسمح صلاحيات الحساب بإتمام هذه العملية. تحقق من تسجيل الدخول أو تواصل مع الدعم.'
 };
+const MAX_USAGE_DELETE_DAYS_PER_TRANSACTION = 200;
 const errCode = e => String(e?.code || '');
 function safeError(e, action = '') {
   const code = errCode(e);
@@ -33,7 +36,7 @@ const stable = value => JSON.stringify(value, (_k,v) => v instanceof Set ? [...v
 export function createAccountService({ firebaseConfig, getState, replaceState, getContext, onOwnerChanged = () => {}, getGuestState = () => null, onAccountDeleted = () => {}, deps = null }) {
   if (typeof getState !== 'function' || typeof replaceState !== 'function' || typeof getContext !== 'function') throw new TypeError('getState, replaceState and getContext are required');
   const configured = !!(deps || (firebaseConfig && typeof firebaseConfig === 'object' && firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId));
-  let auth, db, sdk, nativeAuth, user = null, phase = 'guest', message = '', lastSyncedAt = null, epoch = 0, timer = null, lastAuto = 0, syncing = null, deletingUid = null, deletionPromise = null;
+  let auth, db, sdk, nativeAuth, user = null, phase = 'guest', message = '', lastSyncedAt = null, epoch = 0, timer = null, lastAuto = 0, syncing = null, deletingUid = null, deletionBlockedUid = null, deletionPromise = null;
   const listeners = new Set();
   let onlineHandler, visibilityHandler;
   let initialized = Promise.resolve();
@@ -42,7 +45,11 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
   const set = (p,m='') => { phase=p; message=m; emit(); };
   const isNative = () => !!globalThis.Capacitor?.isNativePlatform?.();
   const live = (u, n=epoch) => n === epoch && (user?.uid || null) === (u?.uid || null);
-  const canSync = (u, n=epoch) => live(u,n) && deletingUid !== u?.uid;
+  const canSync = (u, n=epoch) => live(u,n) && deletingUid !== u?.uid && deletionBlockedUid !== u?.uid;
+  const pendingDeleteKey = uid => `patente-b-pending-account-deletion:${uid}`;
+  function hasPendingDelete(uid) { try { return globalThis.localStorage?.getItem(pendingDeleteKey(uid)) === '1'; } catch { return false; } }
+  function setPendingDelete(uid) { try { if (!globalThis.localStorage) return false; globalThis.localStorage.setItem(pendingDeleteKey(uid),'1'); return true; } catch { return false; } }
+  function clearPendingDelete(uid) { try { globalThis.localStorage?.removeItem(pendingDeleteKey(uid)); } catch {} }
   async function init() {
     if (!configured) return;
     try {
@@ -64,10 +71,11 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
       sdk.onAuthStateChanged(auth, async next => {
         const uid=next?.uid || null;
         if ((user?.uid || null) !== uid) {
+          deletionBlockedUid=uid && hasPendingDelete(uid) ? uid : null;
           ++epoch; clearTimeout(timer); timer=null; syncing=null;
           user=next; onOwnerChanged(uid); lastSyncedAt=null;
         } else user=next;
-        if (user) { set('ready'); if (globalThis.navigator?.onLine === false) set('offline',safeMessages.offline); else void syncNow(); }
+        if (user) { if (deletionBlockedUid===user.uid) set('error',safeMessages.pendingDelete); else { set('ready'); if (globalThis.navigator?.onLine === false) set('offline',safeMessages.offline); else void syncNow(); } }
         else set(globalThis.navigator?.onLine === false ? 'offline':'guest', globalThis.navigator?.onLine === false ? safeMessages.offline : '');
       });
       onlineHandler=()=>{ if(user) void syncNow(); };
@@ -78,11 +86,13 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
   }
   initialized = Promise.resolve().then(init);
   function docRef(uid) { return sdk.doc(db,'users',uid,'progress','state'); }
+  function usageRef(uid) { return sdk.doc(db,'usage',uid); }
+  function usageDailyRef(day) { return sdk.doc(db,'usage_daily',day); }
   function parseRemote(snapshot) { return snapshot.exists() ? snapshot.data()?.payload : null; }
   async function syncNow() {
     await initialized;
     const who=user, token=epoch;
-    if (!who || deletingUid === who.uid) return;
+    if (!who || deletingUid === who.uid || deletionBlockedUid === who.uid) return;
     if (globalThis.navigator?.onLine === false) { set('offline',safeMessages.offline); return; }
     if (syncing) return syncing;
     const activeSync=(async()=>{
@@ -153,10 +163,10 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
     replaceState(merged); await syncNow();
   }
   function notifyLocalChange() {
-    if(!user || !user.emailVerified || deletingUid === user.uid) return;
+    if(!user || !user.emailVerified || deletingUid === user.uid || deletionBlockedUid === user.uid) return;
     clearTimeout(timer); const expected=epoch;
-    const schedule=()=>{ if(expected!==epoch || !user || deletingUid === user.uid) return; const wait=Math.max(0,60_000-(Date.now()-lastAuto));
-      timer=setTimeout(()=>{ if(expected!==epoch || !user || deletingUid === user.uid) return; lastAuto=Date.now(); void syncNow(); },Math.max(15_000,wait)); };
+    const schedule=()=>{ if(expected!==epoch || !user || deletingUid === user.uid || deletionBlockedUid === user.uid) return; const wait=Math.max(0,60_000-(Date.now()-lastAuto));
+      timer=setTimeout(()=>{ if(expected!==epoch || !user || deletingUid === user.uid || deletionBlockedUid === user.uid) return; lastAuto=Date.now(); void syncNow(); },Math.max(15_000,wait)); };
     schedule();
   }
   async function deleteAccount() {
@@ -165,8 +175,10 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
     if (deletingUid) return;
     const token=epoch;
     deletingUid=who.uid;
+    deletionBlockedUid=who.uid;
     clearTimeout(timer); timer=null;
     const task=(async()=>{
+      let pendingMarkerWritten=false;
       try {
         const pendingSync=syncing;
         if (pendingSync) await pendingSync;
@@ -174,14 +186,61 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
         const tokenResult=await sdk.getIdTokenResult(who,true); const authTime=Date.parse(tokenResult.authTime || '');
         if(!Number.isFinite(authTime) || authTime>Date.now()+60_000 || Date.now()-authTime>5*60_000) { const e=new Error(); e.code='auth/requires-recent-login'; throw e; }
         if (!live(who,token) || deletingUid !== who.uid) return;
-        const batch=sdk.writeBatch(db);
-        batch.delete(docRef(who.uid));
-        batch.delete(sdk.doc(db,'usage',who.uid));
-        await batch.commit();
+        if (!setPendingDelete(who.uid)) throw Object.assign(new Error('pending deletion marker unavailable'),{code:'account/pending-delete-storage'});
+        pendingMarkerWritten=true;
+        const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+        const quotaRef=usageRef(who.uid);
+        // Lock quota writes first, so a concurrent request cannot add counters while deletion is in progress.
+        await sdk.runTransaction(db,async transaction=>{
+          const quotaSnapshot=await transaction.get(quotaRef);
+          const quota=quotaSnapshot.exists()?quotaSnapshot.data()||{}:{};
+          const ledger=quota.dailyContributions&&typeof quota.dailyContributions==='object'&&!Array.isArray(quota.dailyContributions)?{...quota.dailyContributions}:{};
+          // Migrate only the current day's legacy counters; older unattributed totals cannot be split safely.
+          if (!Object.prototype.hasOwnProperty.call(ledger,today)&&quota.lastReset===today) ledger[today]={textCount:quota.textCount,mediaCount:quota.mediaCount,active:true};
+          transaction.set(quotaRef,{...quota,userId:quota.userId||who.uid,accountDeletionState:'deleting',dailyContributions:ledger});
+        });
+        const nonNegative=value=>Math.max(0,Number(value)||0);
+        while (true) {
+          const processed=await sdk.runTransaction(db,async transaction=>{
+            const quotaSnapshot=await transaction.get(quotaRef);
+            if (!quotaSnapshot.exists()) return false;
+            const quota=quotaSnapshot.data()||{};
+            const ledger=quota.dailyContributions&&typeof quota.dailyContributions==='object'&&!Array.isArray(quota.dailyContributions)?quota.dailyContributions:{};
+            const entries=Object.entries(ledger).filter(([day,value])=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&value&&typeof value==='object'&&value.removed!==true).slice(0,MAX_USAGE_DELETE_DAYS_PER_TRANSACTION);
+            if (!entries.length) return false;
+            const refs=entries.map(([day])=>usageDailyRef(day));
+            const snapshots=[];
+            for (const ref of refs) snapshots.push(await transaction.get(ref));
+            const nextLedger={...ledger};
+            for (let index=0;index<entries.length;index++) {
+              const [day,contribution]=entries[index],snapshot=snapshots[index];
+              nextLedger[day]={...contribution,removed:true};
+              if (!snapshot.exists()) continue;
+              const totals=snapshot.data()||{};
+              const textCount=Math.max(0,nonNegative(totals.textCount)-nonNegative(contribution.textCount));
+              const mediaCount=Math.max(0,nonNegative(totals.mediaCount)-nonNegative(contribution.mediaCount));
+              const activeUserCount=Math.max(0,nonNegative(totals.activeUserCount)-(contribution.active===true?1:0));
+              transaction.set(refs[index],{...totals,textCount,mediaCount,activeUserCount});
+            }
+            transaction.set(quotaRef,{...quota,accountDeletionState:'deleting',dailyContributions:nextLedger});
+            return true;
+          });
+          if (!processed) break;
+        }
+        await sdk.runTransaction(db,async transaction=>{
+          transaction.delete(docRef(who.uid));
+          transaction.delete(quotaRef);
+        });
         try { await sdk.deleteUser(who); }
         catch(e) { const error=new Error(safeMessages.partialDelete); error.code='account/partial-delete'; throw error; }
-        onAccountDeleted(who.uid);
+        let localDeleted=true;
+        try { localDeleted=await onAccountDeleted(who.uid)!==false; } catch { localDeleted=false; }
+        clearPendingDelete(who.uid); pendingMarkerWritten=false; deletionBlockedUid=null;
+        if(!localDeleted) set('error',safeMessages.localDelete);
+        else set('guest','');
       } catch(e) {
+        if (pendingMarkerWritten) deletionBlockedUid=who.uid;
+        else if (deletionBlockedUid===who.uid) deletionBlockedUid=null;
         const message=e?.code==='account/partial-delete'?safeMessages.partialDelete:safeError(e,'delete');
         if(live(who,token)) set('error',message);
         throw new Error(message);
