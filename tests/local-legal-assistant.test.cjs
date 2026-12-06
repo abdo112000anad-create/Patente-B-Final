@@ -18,19 +18,20 @@ async function loadLocalModules() {
 test('bundled local reference database has bilingual records and official-source URLs', async () => {
   const {search: {LOCAL_LEGAL_DATABASE}} = await loadLocalModules();
   const sourceFile = JSON.parse(read('public/assets/local_legal_database.json'));
-  assert.equal(LOCAL_LEGAL_DATABASE.length, 16);
+  assert.equal(LOCAL_LEGAL_DATABASE.length, 36);
   assert.deepEqual(LOCAL_LEGAL_DATABASE, sourceFile);
-  assert.deepEqual(LOCAL_LEGAL_DATABASE.map(entry => entry.id), Array.from({length: 16}, (_, index) => index + 1));
-  assert.equal(new Set(LOCAL_LEGAL_DATABASE.map(entry => entry.topic)).size, 16);
+  assert.deepEqual(LOCAL_LEGAL_DATABASE.map(entry => entry.id), Array.from({length: 36}, (_, index) => index + 1));
+  assert.equal(new Set(LOCAL_LEGAL_DATABASE.map(entry => entry.topic)).size, 33);
   const topics = LOCAL_LEGAL_DATABASE.map(entry => entry.topic.toLocaleLowerCase('it'));
   for (const required of ['alcol', 'segnaletica', 'precedenza', 'sorpasso', 'fermata', 'illuminazione', 'carico', 'rimorchi', 'cinture', 'documenti', 'assicurazione', 'incidente', 'ambiente', 'velocità', 'distanza']) {
     assert.ok(topics.some(topic => topic.includes(required)), `missing required topic: ${required}`);
   }
   for (const entry of LOCAL_LEGAL_DATABASE) {
     assert.ok(entry.question_it && entry.question_ar && entry.answer_it && entry.answer_ar);
-    assert.equal(entry.translationStatus, 'مسودة ترجمة آلية غير مراجعة بشريًا');
+    assert.ok(['مسودة ترجمة آلية غير مراجعة بشريًا', 'ترجمة آلية غير مراجعة بشريًا'].includes(entry.translationStatus));
+    assert.match(entry.translationStatus, /ترجمة آلية غير مراجعة بشريًا/u);
     assert.ok(entry.sources.length >= 1);
-    assert.ok(entry.sources.every(source => /^https:\/\/(?:www\.normattiva\.it|aci\.gov\.it)\//u.test(source.url) || /^https:\/\/www\.aci\.it\/fileadmin\/cds\/art-\d+\.php$/u.test(source.url)));
+    assert.ok(entry.sources.every(source => /^https:\/\/(?:www\.)?(?:normattiva\.it|aci\.gov\.it|aci\.it|gazzettaufficiale\.it|mit\.gov\.it)\//u.test(source.url)));
   }
   assert.match(LOCAL_LEGAL_DATABASE[1].answer_it, /da destra.*salvo diversa segnalazione/u);
 });
@@ -97,6 +98,7 @@ test('cloud citation verification warns only for article numbers absent from the
   assert.equal(verifyCloudAnswer('L’art. 142 disciplina i limiti.'), 'L’art. 142 disciplina i limiti.');
   assert.equal(verifyCloudAnswer('Art. 999 stabilisce una regola.'), `${UNKNOWN_ARTICLE_WARNING}\nArt. 999 stabilisce una regola.`);
   assert.equal(verifyCloudAnswer('المادة 999 تنص على ذلك.'), `${UNKNOWN_ARTICLE_WARNING}\nالمادة 999 تنص على ذلك.`);
+  assert.equal(verifyCloudAnswer('للمادة 2054 أثر قانوني.'), 'للمادة 2054 أثر قانوني.');
   assert.equal(verifyCloudAnswer('La norma è utile.'), 'La norma è utile.');
   const service = createLegalAssistantService({fetchImpl: async () => new Response('Art. 999 stabilisce una regola.', {headers: {'content-type': 'text/plain; charset=utf-8'}})});
   const result = await service.askLegalAssistant('Domanda generale');

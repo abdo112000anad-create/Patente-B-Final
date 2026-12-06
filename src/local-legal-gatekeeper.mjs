@@ -2,9 +2,10 @@ import {normalizeLegalQuery} from './local-legal-search.mjs';
 
 const ITALIAN_ARTICLE_REFERENCE = /\bArt\.\s*(\d+)\b/iu;
 const ITALIAN_ARTICLE_REFERENCES = /\bArt\.\s*(\d+)\b/giu;
-const ARABIC_ARTICLE_REFERENCES = /المادة\s*(\d+)(?!\d)/gu;
-const ARABIC_ARTICLE_CITATION = /(?:\(?\s*)المادة\s*\d+(?:\s+من\s+قانون\s+(?:المرور|السير))?\s*\)?/gu;
+const ARABIC_ARTICLE_REFERENCES = /(?:للمادة|المادة)\s*(\d+)(?!\d)/gu;
+const ARABIC_ARTICLE_CITATION = /(?:\(?\s*)(?:للمادة|المادة)\s*\d+(?:\s+من\s+قانون\s+(?:المرور|السير))?\s*\)?/gu;
 const SOURCE_ARTICLE_REFERENCE = /\bArt\.\s*(\d+)\b/iu;
+const MIT_HISTORICAL_GUIDANCE_URL = 'https://www.mit.gov.it/comunicazione/news/linee-guida-per-il-trasporto-scolastico-dedicato-scuolabus';
 const CORRUPTED_TEXT = /(?:\uFFFD|Ã[\u0080-\u00BF]|Â[\u0080-\u00BF]|â€|ï¿½)/u;
 const ARABIC_SCRIPT = /\p{Script=Arabic}/u;
 const LATIN_SCRIPT = /\p{Script=Latin}/u;
@@ -50,6 +51,16 @@ function expectedArticleNumbers(record) {
   return [...new Set(numbers)];
 }
 
+function isHistoricalMitGuidance(record) {
+  return record?.id === 36 &&
+    record.researchStatus === 'verified_historical_guidance_only' &&
+    Array.isArray(record.sources) &&
+    record.sources.some(source => source?.url === MIT_HISTORICAL_GUIDANCE_URL &&
+      typeof source.reference === 'string' && /2020/u.test(source.reference) && /MIT/iu.test(source.reference)) &&
+    typeof record.answer_it === 'string' && /fonte storica/iu.test(record.answer_it) &&
+    typeof record.answer_ar === 'string' && /مصدر تاريخي/u.test(record.answer_ar);
+}
+
 function textIsValid(record, field, minimumLength) {
   const value = record[field];
   return typeof value === 'string' &&
@@ -83,16 +94,19 @@ export class StrictLegalGatekeeper {
   enforceLegalIntegrity(userQuery, record) {
     if (!record) return rejected('no-record');
 
+    const historicalGuidance = isHistoricalMitGuidance(record);
     const sourceArticleNumbers = expectedArticleNumbers(record);
-    if (!sourceArticleNumbers) return rejected('missing-or-conflicting-source-reference');
+    if (!sourceArticleNumbers && !historicalGuidance) return rejected('missing-or-conflicting-source-reference');
 
-    const italianReferences = articleNumbers(record.answer_it, ITALIAN_ARTICLE_REFERENCES);
-    if (italianReferences.length === 0) return rejected('missing-italian-legal-reference');
-    if (!sameArticleSet(italianReferences, sourceArticleNumbers)) return rejected('italian-legal-reference-mismatch');
+    if (!historicalGuidance) {
+      const italianReferences = articleNumbers(record.answer_it, ITALIAN_ARTICLE_REFERENCES);
+      if (italianReferences.length === 0) return rejected('missing-italian-legal-reference');
+      if (!sameArticleSet(italianReferences, sourceArticleNumbers)) return rejected('italian-legal-reference-mismatch');
 
-    const arabicReferences = articleNumbers(record.answer_ar, ARABIC_ARTICLE_REFERENCES);
-    if (arabicReferences.length === 0) return rejected('missing-arabic-legal-reference');
-    if (!sameArticleSet(arabicReferences, sourceArticleNumbers)) return rejected('arabic-legal-reference-mismatch');
+      const arabicReferences = articleNumbers(record.answer_ar, ARABIC_ARTICLE_REFERENCES);
+      if (arabicReferences.length === 0) return rejected('missing-arabic-legal-reference');
+      if (!sameArticleSet(arabicReferences, sourceArticleNumbers)) return rejected('arabic-legal-reference-mismatch');
+    }
 
     if (Object.entries(MINIMUM_LENGTHS).some(([field, minimum]) =>
       !textIsValid(record, field, minimum)

@@ -13,6 +13,7 @@ const STOP_WORDS = new Set([
 ]);
 const REQUIRED_STRINGS = ['question_it', 'question_ar', 'answer_it', 'answer_ar', 'category'];
 const REQUIRED_TOPIC_FIELDS = ['topic', 'article', 'textIt', 'textAr', 'translationStatus'];
+const OFFICIAL_SOURCE_URL = /^https:\/\/(?:www\.)?(?:normattiva\.it|aci\.gov\.it|aci\.it|gazzettaufficiale\.it|mit\.gov\.it)\//u;
 
 function isValidEntry(entry, ids) {
   if (!entry || !Number.isSafeInteger(entry.id) || entry.id < 1 || ids.has(entry.id)) return false;
@@ -25,10 +26,7 @@ function isValidEntry(entry, ids) {
   if (!Array.isArray(entry.sources) || !entry.sources.length || entry.sources.some(source =>
     !source || typeof source.name !== 'string' || !source.name.trim() ||
     typeof source.reference !== 'string' || !source.reference.trim() ||
-    typeof source.url !== 'string' || (
-      !/^https:\/\/(?:www\.normattiva\.it|aci\.gov\.it)\//u.test(source.url) &&
-      source.url !== 'https://www.aci.it/fileadmin/cds/art-157.php'
-    )
+    typeof source.url !== 'string' || !OFFICIAL_SOURCE_URL.test(source.url)
   )) return false;
   ids.add(entry.id);
   return true;

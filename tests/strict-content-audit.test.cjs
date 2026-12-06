@@ -26,7 +26,7 @@ test('strict content audit passes the actual legal database, all 50 lessons, and
     'question bank: Arabic translations have not been reviewed by a human; structural checks do not establish semantic translation accuracy.'
   ]);
   assert.deepEqual(result.summary, {
-    databaseRecords: 16,
+    databaseRecords: 36,
     questionBankQuestions: 7020,
     questionBankTopics: 25,
     modules: 11,
@@ -133,6 +133,32 @@ test('strict content audit accepts an official source for each article explicitl
 
   const result = auditProjectData(data);
   assert.deepEqual(result.errors, []);
+});
+
+test('strict content audit recognizes Arabic article citations joined to the preposition lam', () => {
+  const data = cloneData();
+  const record = data.database.find(item => item.id === 17);
+  record.answer_ar = 'وفقًا للمادة 2054، يلتزم السائق بالتعويض.';
+
+  const result = auditProjectData(data);
+  assert.ok(!result.errors.some(error => error.includes('database record 17.answer_ar: missing المادة citation')));
+  assert.ok(!result.errors.some(error => error.includes('database record 17.answer_ar: المادة 2054 has no matching source')));
+});
+
+test('strict content audit permits the exact official MIT historical guidance source without inventing an Art. citation', () => {
+  const data = cloneData();
+  const historical = data.database.find(item => item.id === 36);
+  assert.equal(historical.researchStatus, 'verified_historical_guidance_only');
+  assert.match(historical.sources[0].url, /mit\.gov\.it/u);
+  assert.doesNotMatch(historical.answer_it, /\bArt\./u);
+  assert.doesNotMatch(historical.answer_ar, /المادة\s*\d/u);
+  assert.deepEqual(auditProjectData(data).errors, []);
+
+  const unapproved = cloneData();
+  unapproved.database.find(item => item.id === 36).sources[0].url = 'https://example.com/mit-copy';
+  const rejected = auditProjectData(unapproved);
+  assert.ok(rejected.errors.some(error => error.includes('database record 36.answer_it: missing official Art. citation')));
+  assert.ok(rejected.errors.some(error => error.includes('database record 36.sources[0].reference: missing Art. number')));
 });
 
 test('strict content audit rejects incomplete bilingual lesson checks', () => {

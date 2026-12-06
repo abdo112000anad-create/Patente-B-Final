@@ -908,5 +908,910 @@
         "reference": "Art. 149, comma 1"
       }
     ]
+  },
+  {
+    "id": 17,
+    "topic": "التعويض عند وقوع حادث / Risarcimento in caso di incidente",
+    "article": "المادة 2054، الفقرة الأولى من القانون المدني الإيطالي (Codice civile)",
+    "textIt": "Il conducente di un veicolo senza guida di rotaie è obbligato a risarcire il danno prodotto a persone o a cose dalla circolazione del veicolo, se non prova di aver fatto tutto il possibile per evitare il danno.",
+    "textAr": "يلتزم سائق مركبة غير موجهة على قضبان بتعويض الضرر الذي تسببه حركة المركبة للأشخاص أو الأشياء، ما لم يثبت أنه بذل كل ما في وسعه لتجنب الضرر.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Codice civile, art. 2054, comma 1",
+    "caveat": "النص يقرر قاعدة مسؤولية السائق عن أضرار تداول المركبة والاستثناء الإثباتي الوارد في الفقرة الأولى فقط؛ ولا يتناول إجراءات مطالبة التأمين أو مقدار التعويض أو تفاصيل مثل الوسائد الهوائية. وهو من القانون المدني، وليس حكمًا تفصيليًا في Codice della Strada.",
+    "keywords": [
+      "risarcimento danni",
+      "incidente stradale",
+      "conducente",
+      "circolazione veicoli",
+      "تعويض الأضرار",
+      "حادث مروري"
+    ],
+    "required_signal_groups": [
+      [
+        "risarcire il danno",
+        "danno prodotto a persone o a cose"
+      ],
+      [
+        "حادث مروري",
+        "التعويض عن الضرر"
+      ]
+    ],
+    "question_it": "Quando è tenuto al risarcimento il conducente coinvolto in un incidente?",
+    "question_ar": "متى يلتزم السائق المتسبب في حادث بالتعويض؟",
+    "answer_it": "Secondo l’art. 2054, primo comma, il conducente è tenuto a risarcire i danni causati dalla circolazione del veicolo a persone o cose, salvo che provi di aver fatto tutto il possibile per evitarli.",
+    "answer_ar": "وفقًا للمادة 2054، الفقرة الأولى، يلتزم السائق بتعويض الأضرار التي تسببها حركة المركبة للأشخاص أو الأشياء، ما لم يثبت أنه فعل كل ما في وسعه لتجنبها.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Gazzetta Ufficiale della Repubblica Italiana",
+        "url": "https://www.gazzettaufficiale.it/atto/serie_generale/caricaArticolo?art.progressivo=0&art.idArticolo=2054&art.versione=2&art.codiceRedazionale=042U0262&art.dataPubblicazioneGazzetta=1942-04-04&art.idGruppo=258&art.idSottoArticolo1=10&art.idSottoArticolo=1&art.flagTipoArticolo=2",
+        "reference": "Codice civile, art. 2054, comma 1"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 18,
+    "topic": "نظام النقاط في رخصة القيادة / Patente a punti",
+    "article": "Art. 126-bis, comma 1, Codice della strada",
+    "textIt": "All'atto del rilascio della patente viene attribuito un punteggio di venti punti.",
+    "textAr": "عند إصدار رخصة القيادة، تُمنح عشرون نقطة.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 126-bis, comma 1, Codice della strada; pagina ACI aggiornata il 23 ottobre 2026",
+    "caveat": "تحققت الصفحة الرسمية لـACI مباشرة من منح 20 نقطة عند إصدار الرخصة. الإجابة تقتصر على الفقرة الأولى ولا تلخص آليات الخصم أو استعادة النقاط. الترجمة العربية آلية وغير مراجعة بشريًا.",
+    "keywords": [
+      "patente a punti",
+      "venti punti",
+      "rilascio patente",
+      "رخصة القيادة",
+      "نظام النقاط"
+    ],
+    "required_signal_groups": [
+      [
+        "patente",
+        "punti",
+        "rilascio"
+      ],
+      [
+        "رخصة القيادة",
+        "النقاط",
+        "إصدار"
+      ]
+    ],
+    "question_it": "Qual è il punteggio iniziale della patente?",
+    "question_ar": "ما عدد النقاط الممنوحة عند إصدار رخصة القيادة؟",
+    "answer_it": "Ai sensi dell’art. 126-bis, comma 1, al rilascio della patente vengono attribuiti venti punti.",
+    "answer_ar": "وفقًا للمادة 126-bis، الفقرة 1، تُمنح عشرون نقطة عند إصدار رخصة القيادة.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-126-bis/",
+        "reference": "Art. 126-bis, comma 1, Codice della strada; pagina ACI aggiornata il 23 ottobre 2026"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 19,
+    "topic": "الفحص الدوري للمركبة / Revisione del veicolo",
+    "article": "Art. 80, comma 3",
+    "textIt": "Per le autovetture, per gli autoveicoli adibiti al trasporto di cose o ad uso speciale di massa complessiva a pieno carico non superiore a 3,5 t e per gli autoveicoli per trasporto promiscuo la revisione deve essere disposta entro quattro anni dalla data di prima immatricolazione e successivamente ogni due anni, nel rispetto delle specifiche decorrenze previste dalle direttive comunitarie vigenti in materia.",
+    "textAr": "بالنسبة إلى سيارات الركوب والمركبات المخصصة لنقل البضائع أو للاستعمال الخاص التي لا تتجاوز كتلتها الإجمالية القصوى المحمّلة 3.5 أطنان، وكذلك المركبات المخصصة للنقل المشترك، يجب إجراء الفحص خلال أربع سنوات من تاريخ أول تسجيل، ثم كل سنتين، مع مراعاة المواعيد المحددة في توجيهات الجماعة الأوروبية النافذة في هذا الشأن.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 80, comma 3, Codice della strada",
+    "caveat": "ينطبق النص المذكور على فئات المركبات المحددة في الفقرة 3 فقط؛ لا يقرر هنا مواعيد الفحص لجميع أنواع المركبات. الترجمة العربية غير معتمدة بشريًا.",
+    "keywords": [
+      "revisione veicolo",
+      "autovetture",
+      "prima immatricolazione",
+      "quattro anni",
+      "ogni due anni",
+      "الفحص الدوري",
+      "سيارات الركوب"
+    ],
+    "required_signal_groups": [
+      [
+        "revisione",
+        "autovetture",
+        "prima immatricolazione"
+      ],
+      [
+        "الفحص الدوري",
+        "سيارات الركوب",
+        "أول تسجيل"
+      ]
+    ],
+    "question_it": "Quando va effettuata la revisione periodica delle autovetture?",
+    "question_ar": "متى يجب إجراء الفحص الدوري لسيارات الركوب؟",
+    "answer_it": "L’art. 80, comma 3, prevede per le categorie indicate una revisione entro quattro anni dalla prima immatricolazione e poi ogni due anni, fatte salve le specifiche decorrenze previste dalle direttive UE vigenti.",
+    "answer_ar": "للفئات المحددة في المادة 80، الفقرة 3، يُجرى الفحص خلال أربع سنوات من أول تسجيل ثم كل سنتين، مع مراعاة المواعيد الخاصة المنصوص عليها في توجيهات الاتحاد الأوروبي النافذة.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-80/",
+        "reference": "Art. 80, comma 3, Codice della strada"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 20,
+    "topic": "التأمين الإلزامي / Assicurazione obbligatoria",
+    "article": "Art. 193, comma 1, Codice della strada",
+    "textIt": "I veicoli di cui all'articolo 1, comma 1, lettera rrr), del decreto legislativo 7 settembre 2005, n. 209, non possono essere posti in circolazione sulla strada senza la copertura assicurativa a norma delle vigenti disposizioni di legge sulla responsabilità civile verso terzi.",
+    "textAr": "لا يجوز وضع المركبات المشار إليها في المادة 1، الفقرة 1، الحرف rrr)، من المرسوم التشريعي رقم 209 الصادر في 7 سبتمبر 2005، في السير على الطريق من دون التغطية التأمينية وفقًا للأحكام القانونية النافذة بشأن المسؤولية المدنية تجاه الغير.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 193, comma 1, Codice della strada",
+    "caveat": "النص يثبت حظر تسيير المركبات المشمولة دون تغطية المسؤولية المدنية تجاه الغير، ولا يحدد هنا تفاصيل الاستثناءات أو العقوبات، ولا يمتد إلى موضوعات أخرى غير منصوص عليها في هذه الفقرة.",
+    "keywords": [
+      "assicurazione obbligatoria",
+      "responsabilità civile",
+      "copertura assicurativa",
+      "veicoli",
+      "التأمين الإلزامي",
+      "المسؤولية المدنية",
+      "التغطية التأمينية"
+    ],
+    "required_signal_groups": [
+      [
+        "assicurazione obbligatoria",
+        "copertura assicurativa",
+        "responsabilità civile verso terzi"
+      ],
+      [
+        "التأمين الإلزامي",
+        "التغطية التأمينية",
+        "المسؤولية المدنية تجاه الغير"
+      ]
+    ],
+    "question_it": "Quale copertura è necessaria per mettere in circolazione i veicoli indicati dalla legge?",
+    "question_ar": "ما التغطية اللازمة لتسيير المركبات المشمولة بالنص؟",
+    "answer_it": "L'art. 193, comma 1, vieta di mettere in circolazione sulla strada i veicoli indicati senza copertura assicurativa per la responsabilità civile verso terzi.",
+    "answer_ar": "تحظر المادة 193، الفقرة 1، تسيير المركبات المشمولة على الطريق من دون تغطية تأمينية للمسؤولية المدنية تجاه الغير.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-193/",
+        "reference": "Art. 193, comma 1, Codice della strada"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 21,
+    "topic": "الوثائق الواجب حملها أثناء القيادة / Documenti da tenere durante la guida",
+    "article": "Art. 180, comma 1, lettere a)-d), Codice della strada",
+    "textIt": "Per poter circolare con veicoli a motore il conducente deve avere con se’ i seguenti documenti: a) la carta di circolazione, il certificato di idoneita’ tecnica alla circolazione o il certificato di circolazione, a seconda del tipo di veicolo condotto; b) la patente di guida valida per la corrispondente categoria del veicolo, nonche’ lo specifico attestato sui requisiti fisici e psichici, qualora ricorrano le ipotesi di cui all’articolo 115, comma 2; c) l’autorizzazione per l’esercitazione alla guida per la corrispondente categoria del veicolo in luogo della patente di guida di cui alla lettera b), nonche’ un documento personale di riconoscimento; d) il certificato di assicurazione obbligatoria.",
+    "textAr": "للسير بالمركبات ذات المحرك، يجب على السائق أن تكون بحوزته الوثائق الآتية: أ) وثيقة تسجيل المركبة، أو شهادة صلاحيتها الفنية للسير، أو شهادة السير، بحسب نوع المركبة؛ ب) رخصة قيادة سارية للفئة المقابلة للمركبة، وكذلك الشهادة الخاصة بالمتطلبات البدنية والنفسية عند انطباق الحالات المذكورة في المادة 115، الفقرة 2؛ ج) تصريح التدريب على القيادة للفئة المقابلة بدلًا من رخصة القيادة المشار إليها في البند ب، وكذلك وثيقة إثبات شخصية؛ د) شهادة التأمين الإلزامي.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 180, comma 1, lettere a)-d), Codice della strada",
+    "caveat": "Il testo citato e la risposta si limitano all’art. 180, comma 1; non trattano altri obblighi o situazioni non espressamente indicate. L’articolo non disciplina qui dispositivi come l’airbag. الترجمة العربية آلية وغير مراجعة بشريًا.",
+    "keywords": [
+      "documenti di guida",
+      "وثائق القيادة",
+      "patente di guida",
+      "رخصة القيادة",
+      "carta di circolazione",
+      "وثيقة تسجيل المركبة",
+      "assicurazione obbligatoria",
+      "التأمين الإلزامي"
+    ],
+    "required_signal_groups": [
+      [
+        "Art. 180",
+        "comma 1",
+        "documenti",
+        "conducente",
+        "veicoli a motore"
+      ],
+      [
+        "patente di guida",
+        "carta di circolazione",
+        "certificato di assicurazione obbligatoria",
+        "autorizzazione per l’esercitazione"
+      ]
+    ],
+    "question_it": "Quali documenti deve avere con sé il conducente di un veicolo a motore?",
+    "question_ar": "ما الوثائق التي يجب أن تكون بحوزة سائق المركبة ذات المحرك؟",
+    "answer_it": "L’art. 180, comma 1, elenca la documentazione da avere con sé: documento di circolazione previsto per il veicolo, patente valida per la categoria o, durante l’esercitazione, l’autorizzazione e un documento personale; indica inoltre il certificato di assicurazione obbligatoria. Le ulteriori condizioni sono quelle indicate dalla norma.",
+    "answer_ar": "تسرد المادة 180، الفقرة 1، الوثائق الواجب أن تكون بحوزة السائق: وثيقة السير المناسبة للمركبة، ورخصة قيادة سارية للفئة المناسبة؛ أو، أثناء التدريب، تصريح التدريب ووثيقة شخصية. كما تذكر شهادة التأمين الإلزامي، مع مراعاة الشروط الواردة في النص.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d'Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-180/",
+        "reference": "Art. 180, comma 1, lettere a)-d), Codice della strada"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 22,
+    "topic": "العلامات الأفقية على الطريق / Segnaletica orizzontale",
+    "article": "المادة 40، الفقرة 8",
+    "textIt": "Le strisce longitudinali continue non devono essere oltrepassate; le discontinue possono essere oltrepassate sempre che siano rispettate tutte le altre norme di circolazione.",
+    "textAr": "لا يجوز تجاوز الخطوط الطولية المتصلة؛ ويجوز تجاوز الخطوط المتقطعة ما دامت جميع قواعد السير الأخرى محترمة.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Codice della Strada, art. 40, comma 8",
+    "caveat": "Il testo consultato disciplina le strisce longitudinali. La risposta si limita alla regola e all’eccezione espressamente riportate nell’art. 40, comma 8; non estende la disciplina a casi o obblighi non menzionati.",
+    "keywords": [
+      "segnaletica orizzontale",
+      "strisce longitudinali",
+      "linea continua",
+      "linea discontinua",
+      "العلامات الأفقية",
+      "الخط المتصل",
+      "الخط المتقطع"
+    ],
+    "required_signal_groups": [
+      [
+        "segnaletica orizzontale",
+        "strisce longitudinali"
+      ],
+      [
+        "الخطوط المتصلة",
+        "الخطوط المتقطعة"
+      ]
+    ],
+    "question_it": "Quando si possono oltrepassare le strisce longitudinali?",
+    "question_ar": "متى يجوز تجاوز الخطوط الطولية؟",
+    "answer_it": "L’art. 40, comma 8, vieta di oltrepassare le strisce continue; quelle discontinue possono essere oltrepassate rispettando tutte le altre norme di circolazione. La disposizione contempla inoltre il superamento di una continua dal lato eventualmente affiancato da una discontinua.",
+    "answer_ar": "تحظر المادة 40، الفقرة 8، تجاوز الخطوط المتصلة؛ ويجوز تجاوز الخطوط المتقطعة مع احترام سائر قواعد السير. وتجيز القاعدة أيضًا تجاوز الخط المتصل من الجهة التي يجاوره فيها خط متقطع.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-40/",
+        "reference": "Codice della Strada, art. 40, comma 8"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 23,
+    "topic": "مسافة الأمان / Distanza di sicurezza",
+    "article": "المادة 149، الفقرة 1 / Art. 149, comma 1",
+    "textIt": "Durante la marcia i veicoli devono tenere, rispetto al veicolo che precede, una distanza di sicurezza tale che sia garantito in ogni caso l'arresto tempestivo e siano evitate collisioni con i veicoli che precedono.",
+    "textAr": "أثناء السير، يجب على المركبات أن تحافظ، بالنسبة إلى المركبة التي تسير أمامها، على مسافة أمان تضمن في جميع الأحوال التوقف في الوقت المناسب وتجنب الاصطدام بالمركبات التي أمامها.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Codice della Strada, Art. 149, comma 1",
+    "caveat": "النص المتحقق منه ينظم المسافة المطلوبة من المركبة التي تسير أمامك ومعيارها العام؛ لا يحدد هنا عددًا ثابتًا عامًا بالأمتار. الإجابة ترجمة/صياغة تعليمية وليست نصًا قانونيًا. لا تتناول المادة ولا نقرر هنا أحكامًا خاصة بأمور غير واردة في النص، مثل الوسائد الهوائية.",
+    "keywords": [
+      "distanza di sicurezza",
+      "veicolo che precede",
+      "arresto tempestivo",
+      "مسافة الأمان",
+      "المركبة السابقة"
+    ],
+    "required_signal_groups": [
+      [
+        "distanza di sicurezza",
+        "veicoli",
+        "veicolo che precede"
+      ],
+      [
+        "مسافة الأمان",
+        "المركبات",
+        "المركبة التي تسير أمامها"
+      ]
+    ],
+    "question_it": "Che cosa deve garantire la distanza di sicurezza?",
+    "question_ar": "ما الذي يجب أن تضمنه مسافة الأمان؟",
+    "answer_it": "L’art. 149, comma 1, richiede una distanza di sicurezza che consenta l’arresto tempestivo ed eviti collisioni con i veicoli che precedono.",
+    "answer_ar": "تُلزم المادة 149، الفقرة 1، بمسافة أمان تتيح التوقف في الوقت المناسب وتجنب الاصطدام بالمركبات التي تسير أمام المركبة.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-149/",
+        "reference": "Codice della Strada, Art. 149, comma 1"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 24,
+    "topic": "التجاوز / Sorpasso",
+    "article": "Art. 148, comma 2, lettera a)",
+    "textIt": "che la visibilita' sia tale da consentire la manovra e che la stessa possa compiersi senza costituire pericolo o intralcio;",
+    "textAr": "أن تكون الرؤية كافية لإتاحة تنفيذ المناورة، وأن يمكن إتمامها من دون التسبب في خطر أو عرقلة.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 148, comma 2, lettera a); pagina ACI aggiornata il 17 ottobre 2026",
+    "caveat": "النص المفتوح لدى ACI يثبت شروط المناورة المذكورة في المادة 148، الفقرة 2، الحرف أ، ولا يثبت أحكامًا مستقلة بشأن الوسائد الهوائية (airbag)؛ لذلك لا تُستنتج هنا أي قاعدة عنها. الصفحة تذكر أن محتواها محدّث حتى 30/9/2023.",
+    "keywords": [
+      "sorpasso",
+      "visibilità",
+      "pericolo",
+      "intralcio",
+      "التجاوز",
+      "الرؤية",
+      "الخطر"
+    ],
+    "required_signal_groups": [
+      [
+        "sorpasso",
+        "manovra",
+        "sorpassare"
+      ],
+      [
+        "visibilità",
+        "pericolo",
+        "intralcio"
+      ]
+    ],
+    "question_it": "Quali condizioni deve verificare il conducente prima di sorpassare?",
+    "question_ar": "ما الشروط التي يجب على السائق التحقق منها قبل التجاوز؟",
+    "answer_it": "Secondo l’art. 148, comma 2, lettera a, prima di sorpassare il conducente deve verificare che la visibilità consenta la manovra e che possa svolgersi senza pericolo o intralcio. Il comma 2 elenca anche altre verifiche preventive.",
+    "answer_ar": "وفقًا للمادة 148، الفقرة 2، الحرف a، يجب التحقق قبل التجاوز من أن الرؤية تسمح بالمناورة ومن إمكان إتمامها دون خطر أو عرقلة. وتورد الفقرة شروطًا تمهيدية أخرى.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-148/",
+        "reference": "Art. 148, comma 2, lettera a); pagina ACI aggiornata il 17 ottobre 2026"
+      }
+    ],
+    "researchStatus": "verified",
+    "limitations": "undefined"
+  },
+  {
+    "id": 25,
+    "topic": "حدود السرعة / Limiti di velocità",
+    "article": "المادة 142، الفقرة 1",
+    "textIt": "Ai fini della sicurezza della circolazione e della tutela della vita umana la velocità massima non puo' superare i 130 km/h per le autostrade, i 110 km/h per le strade extraurbane principali, i 90 km/h per le strade extraurbane secondarie e per le strade extraurbane locali, ed i 50 km/h per le strade nei centri abitati, con la possibilita' di elevare tale limite fino ad un massimo di 70 km/h per le strade urbane le cui caratteristiche costruttive e funzionali lo consentano, previa installazione degli appositi segnali.",
+    "textAr": "لأغراض سلامة حركة المرور وحماية الحياة البشرية، لا يجوز أن تتجاوز السرعة القصوى 130 كم/ساعة على الطرق السريعة، و110 كم/ساعة على الطرق الرئيسية خارج المناطق الحضرية، و90 كم/ساعة على الطرق الثانوية والمحلية خارج المناطق الحضرية، و50 كم/ساعة على الطرق داخل المناطق المأهولة. ويمكن رفع الحد إلى 70 كم/ساعة كحد أقصى في الطرق الحضرية التي تسمح خصائصها الإنشائية والوظيفية بذلك، بعد تركيب الإشارات المناسبة.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 142, comma 1, Codice della Strada",
+    "caveat": "النص المنقول يثبت الحدود العامة الواردة في الفقرة 1 فقط؛ وقد توجد حدود مختلفة مقررة لطرق أو مقاطع محددة بموجب أحكام المادة. الترجمة العربية تعليمية وغير مراجعة بشريًا.",
+    "keywords": [
+      "limiti di velocità",
+      "autostrada",
+      "strade extraurbane",
+      "centri abitati",
+      "حدود السرعة",
+      "الطرق السريعة",
+      "المناطق المأهولة"
+    ],
+    "required_signal_groups": [
+      [
+        "limiti di velocità",
+        "velocità massima",
+        "حدود السرعة"
+      ],
+      [
+        "art. 142",
+        "comma 1",
+        "130 km/h",
+        "110 km/h",
+        "90 km/h",
+        "50 km/h"
+      ]
+    ],
+    "question_it": "Quali sono i limiti massimi generali di velocità previsti dall'articolo 142, comma 1?",
+    "question_ar": "ما حدود السرعة القصوى العامة الواردة في المادة 142، الفقرة 1؟",
+    "answer_it": "L’art. 142, comma 1, indica in via generale 130 km/h in autostrada, 110 sulle strade extraurbane principali, 90 sulle extraurbane secondarie e locali e 50 nei centri abitati. Sulle strade urbane idonee il limite può essere elevato fino a 70 km/h previa installazione degli appositi segnali.",
+    "answer_ar": "تحدد المادة 142، الفقرة 1، الحدود العامة بـ130 كم/ساعة على الطرق السريعة، و110 على الطرق الرئيسية خارج المناطق الحضرية، و90 على الطرق الثانوية والمحلية خارجها، و50 داخل المناطق المأهولة. ويمكن رفع الحد إلى 70 على الطرق الحضرية الملائمة بعد وضع الإشارات المناسبة.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-142/",
+        "reference": "Art. 142, comma 1, Codice della Strada"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 26,
+    "topic": "الكحول أثناء القيادة / Alcol alla guida",
+    "article": "Art. 186, comma 1, Codice della Strada",
+    "textIt": "E' vietato guidare in stato di ebbrezza in conseguenza dell'uso di bevande alcoliche.",
+    "textAr": "يُحظر القيادة في حالة سُكر نتيجة تناول المشروبات الكحولية.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 186, comma 1, Codice della Strada",
+    "caveat": "Il comma 1 vieta la guida in stato di ebbrezza conseguente all'uso di bevande alcoliche; questa risposta non riassume le soglie né le sanzioni previste dagli altri commi. La traduzione araba è automatica e non revisionata da un essere umano.",
+    "keywords": [
+      "alcol alla guida",
+      "stato di ebbrezza",
+      "bevande alcoliche",
+      "الكحول أثناء القيادة",
+      "حالة السكر",
+      "قانون المرور"
+    ],
+    "required_signal_groups": [
+      [
+        "alcol",
+        "alcool",
+        "bevande alcoliche"
+      ],
+      [
+        "guida",
+        "guidare",
+        "stato di ebbrezza"
+      ],
+      [
+        "الكحول",
+        "المشروبات الكحولية"
+      ],
+      [
+        "القيادة",
+        "حالة سكر"
+      ]
+    ],
+    "question_it": "È vietato guidare dopo aver consumato bevande alcoliche?",
+    "question_ar": "هل تُحظر القيادة بعد تناول المشروبات الكحولية؟",
+    "answer_it": "Sì. L’art. 186, comma 1, vieta di guidare in stato di ebbrezza conseguente all’uso di bevande alcoliche.",
+    "answer_ar": "نعم. تحظر المادة 186، الفقرة 1، القيادة في حالة سُكر ناتجة عن تناول المشروبات الكحولية.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-186/",
+        "reference": "Art. 186, comma 1, Codice della Strada"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 27,
+    "topic": "المخدرات أثناء القيادة / Sostanze stupefacenti alla guida",
+    "article": "Art. 187, comma 1, Codice della strada",
+    "textIt": "Chiunque guida ((…)) dopo aver assunto sostanze stupefacenti o psicotrope e’ punito con l’ammenda da euro 1.500 a euro 6.000 e l’arresto da sei mesi ad un anno.",
+    "textAr": "كل من يقود بعد تناول مواد مخدرة أو مؤثرة نفسيًا يُعاقب بغرامة من 1,500 إلى 6,000 يورو وبالحبس من ستة أشهر إلى سنة.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Codice della strada, art. 187, comma 1",
+    "caveat": "المصدر المفتوح هو صفحة ACI التي تنشر نص المادة. الإجابة مقتصرة على المادة 187، الفقرة 1؛ لم أستنتج أحكامًا إضافية بشأن القيادة أو المركبة تتجاوز النص المذكور.",
+    "keywords": [
+      "guida",
+      "sostanze stupefacenti",
+      "sostanze psicotrope",
+      "articolo 187",
+      "المخدرات",
+      "المواد المؤثرة نفسيًا"
+    ],
+    "required_signal_groups": [
+      [
+        "guida dopo aver assunto",
+        "sostanze stupefacenti"
+      ],
+      [
+        "sostanze psicotrope",
+        "ammenda",
+        "arresto"
+      ]
+    ],
+    "question_it": "Quali conseguenze prevede l’art. 187 per chi guida dopo aver assunto sostanze stupefacenti o psicotrope?",
+    "question_ar": "ما العواقب التي تقررها المادة 187 لمن يقود بعد تناول مواد مخدرة أو مؤثرة نفسيًا؟",
+    "answer_it": "L’art. 187, comma 1, prevede l’ammenda e l’arresto indicati nel testo citato e, in ogni caso, la sospensione della patente da uno a due anni. Questa risposta riassume il comma e non sostituisce il testo normativo.",
+    "answer_ar": "تقرر المادة 187، الفقرة 1، الغرامة والحبس المذكورين في النص، وكذلك تعليق رخصة القيادة من سنة إلى سنتين. هذا تلخيص تعليمي للفقرة ولا يحل محل النص القانوني.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-187/",
+        "reference": "Codice della strada, art. 187, comma 1"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 28,
+    "topic": "استخدام الهاتف أثناء القيادة / Uso del cellulare alla guida",
+    "article": "Art. 173, comma 2",
+    "textIt": "E’ vietato al conducente di far uso durante la marcia di apparecchi radiotelefonici, smartphone, computer portatili, notebook, tablet e dispositivi analoghi che comportino anche solo temporaneamente l’allontanamento delle mani dal volante. E’ consentito l’uso di apparecchi a viva voce o dotati di auricolare purché il conducente abbia adeguate capacità uditive ad entrambe le orecchie e tali dispositivi non richiedano per il loro funzionamento l’uso delle mani.",
+    "textAr": "يُحظر على السائق أثناء سير المركبة استخدام أجهزة الهاتف اللاسلكي والهواتف الذكية والحواسيب المحمولة والأجهزة اللوحية وما يماثلها إذا استلزم ذلك، ولو مؤقتًا، إبعاد اليدين عن عجلة القيادة. ويُسمح باستخدام أجهزة التحدث الحر أو الأجهزة المزودة بسماعة أذن، بشرط توافر قدرة سمعية مناسبة في كلتا الأذنين وألا يتطلب تشغيلها استعمال اليدين.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Codice della Strada, art. 173, comma 2",
+    "caveat": "الاقتباس والترجمة يقتصران على المادة 173، الفقرة 2؛ الترجمة العربية غير مراجعة بشريًا. لا تستنتج المادة المذكورة حكمًا بشأن الوسائد الهوائية.",
+    "keywords": [
+      "cellulare",
+      "smartphone",
+      "guida",
+      "volante",
+      "vivavoce",
+      "الهاتف",
+      "القيادة",
+      "عجلة القيادة"
+    ],
+    "required_signal_groups": [
+      [
+        "uso durante la marcia",
+        "apparecchi radiotelefonici",
+        "smartphone"
+      ],
+      [
+        "allontanamento delle mani dal volante",
+        "viva voce",
+        "auricolare"
+      ],
+      [
+        "استخدام الهاتف أثناء القيادة",
+        "الهاتف الذكي",
+        "إبعاد اليدين عن عجلة القيادة"
+      ]
+    ],
+    "question_it": "Quale uso del cellulare è vietato durante la guida?",
+    "question_ar": "ما استخدام الهاتف المحظور أثناء القيادة؟",
+    "answer_it": "L’art. 173, comma 2, vieta durante la marcia l’uso dei dispositivi elencati quando comporta anche temporaneamente di staccare le mani dal volante. Consente dispositivi vivavoce o con auricolare che non richiedano l’uso delle mani, se il conducente ha adeguate capacità uditive in entrambe le orecchie. La norma citata non disciplina specificamente gli airbag.",
+    "answer_ar": "تحظر المادة 173، الفقرة 2، أثناء سير المركبة استخدام الأجهزة المذكورة إذا استلزم ذلك إبعاد اليدين عن عجلة القيادة ولو مؤقتًا. وتجيز استخدام أجهزة التحدث الحر أو سماعة الأذن التي لا تتطلب استعمال اليدين، بشرط توافر قدرة سمعية مناسبة في كلتا الأذنين. ولا تنظم المادة المذكورة الوسائد الهوائية على وجه التحديد.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI)",
+        "url": "https://aci.gov.it/codice-della-strada/art-173/",
+        "reference": "Codice della Strada, art. 173, comma 2"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 29,
+    "topic": "أحزمة الأمان / Cinture di sicurezza",
+    "article": "المادة 172، الفقرة 1",
+    "textIt": "Il conducente e i passeggeri dei veicoli della categoria L6e, dotati di carrozzeria chiusa, di cui all'articolo 4, paragrafo 2, lettera f), del regolamento (UE) n. 168/2013 del Parlamento europeo e del Consiglio, del 15 gennaio 2013, e dei veicoli delle categorie M1, N1, N2 e N3, di cui all'articolo 47, comma 2, del presente codice, muniti di cintura di sicurezza, hanno l'obbligo di utilizzarle in qualsiasi situazione di marcia.",
+    "textAr": "يلتزم سائقو وركاب مركبات الفئة L6e ذات الهيكل المغلق، المشار إليها في المادة 4، الفقرة 2، الحرف (و) من اللائحة (الاتحاد الأوروبي) رقم 168/2013، ومركبات الفئات M1 وN1 وN2 وN3 المشار إليها في المادة 47، الفقرة 2، من هذا القانون، متى كانت مزودة بحزام أمان، باستخدامه في كل حالة سير.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 172, comma 1, Codice della Strada",
+    "caveat": "النص المقتبس والملخص يقتصران على التزام استخدام الأحزمة للمركبات والفئات المذكورة صراحة في الفقرة الأولى. لا تتناول هذه الإجابة أحكام الوسائد الهوائية أو أي متطلبات أخرى غير واردة في هذه الفقرة.",
+    "keywords": [
+      "cinture di sicurezza",
+      "obbligo di utilizzo",
+      "conducente",
+      "passeggeri",
+      "أحزمة الأمان",
+      "واجب الاستخدام"
+    ],
+    "required_signal_groups": [
+      [
+        "cinture di sicurezza",
+        "utilizzarle",
+        "obbligo"
+      ],
+      [
+        "أحزمة الأمان",
+        "استخدامها",
+        "واجب"
+      ]
+    ],
+    "question_it": "Chi deve usare le cinture di sicurezza durante la marcia?",
+    "question_ar": "من يجب عليه استخدام أحزمة الأمان أثناء السير؟",
+    "answer_it": "Ai sensi dell’art. 172, comma 1, conducente e passeggeri dei veicoli e delle categorie indicati devono usare le cinture quando il veicolo ne è munito, in qualsiasi situazione di marcia.",
+    "answer_ar": "وفقًا للمادة 172، الفقرة 1، يجب على السائق والركاب في المركبات والفئات المحددة استخدام أحزمة الأمان متى كانت المركبة مزودة بها، في أي حالة سير.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-172/",
+        "reference": "Art. 172, comma 1, Codice della Strada"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 30,
+    "topic": "الوسادة الهوائية وأنظمة التثبيت / Airbag e sistemi di ritenuta",
+    "article": "المادة 172، الفقرة 5",
+    "textIt": "I bambini non possono essere trasportati utilizzando un seggiolino di sicurezza rivolto all'indietro su un sedile passeggeri protetto da airbag frontale, a meno che l'airbag medesimo non sia stato disattivato anche in maniera automatica adeguata.",
+    "textAr": "لا يجوز نقل الأطفال باستخدام مقعد أمان موجّه إلى الخلف على مقعد راكب محمي بوسادة هوائية أمامية، إلا إذا كانت الوسادة الهوائية نفسها قد عُطّلت، بما في ذلك بطريقة آلية مناسبة.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 172, comma 5, Codice della Strada",
+    "caveat": "Il comma 5 disciplina specificamente il seggiolino rivolto all'indietro su un sedile passeggeri protetto da airbag frontale. L'articolo non stabilisce qui un obbligo generale di installare airbag né un divieto generale relativo agli airbag; la risposta è limitata al caso espressamente previsto.",
+    "keywords": [
+      "airbag frontale",
+      "seggiolino rivolto all'indietro",
+      "sistemi di ritenuta",
+      "وسادة هوائية أمامية",
+      "مقعد طفل خلفي الاتجاه"
+    ],
+    "required_signal_groups": [
+      [
+        "art. 172",
+        "comma 5",
+        "seggiolino di sicurezza rivolto all'indietro"
+      ],
+      [
+        "airbag frontale",
+        "disattivato",
+        "sistemi di ritenuta"
+      ]
+    ],
+    "question_it": "Quando si può usare un seggiolino rivolto all'indietro davanti a un airbag frontale?",
+    "question_ar": "متى يجوز استخدام مقعد طفل موجّه إلى الخلف أمام وسادة هوائية أمامية؟",
+    "answer_it": "L’art. 172, comma 5, consente l’uso del seggiolino rivolto all’indietro davanti a un airbag frontale soltanto se l’airbag è stato disattivato, anche automaticamente in modo adeguato.",
+    "answer_ar": "تجيز المادة 172، الفقرة 5، ذلك فقط إذا عُطّلت الوسادة الهوائية الأمامية، بما في ذلك التعطيل الآلي المناسب.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-172/",
+        "reference": "Art. 172, comma 5, Codice della Strada"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 31,
+    "topic": "تثبيت الأطفال ووسادة الهواء / Sistemi di ritenuta per bambini e airbag",
+    "article": "Art. 172, commi 1 e 5 / المادة 172، الفقرتان 1 و5",
+    "textIt": "I bambini di statura inferiore a 1,50 m devono essere assicurati al sedile con un sistema di ritenuta per bambini, adeguato al loro peso, di tipo omologato secondo le normative stabilite dal Ministero delle infrastrutture e dei trasporti, conformemente ai regolamenti della Commissione economica per l’Europa delle Nazioni Unite o alle equivalenti direttive comunitarie. I bambini non possono essere trasportati utilizzando un seggiolino di sicurezza rivolto all’indietro su un sedile passeggeri protetto da airbag frontale, a meno che l’airbag medesimo non sia stato disattivato anche in maniera automatica adeguata.",
+    "textAr": "يجب تثبيت الأطفال الذين يقل طولهم عن 1.50 متر على المقعد باستخدام نظام تقييد للأطفال ملائم لوزنهم ومعتمد، وفقًا للقواعد التي وضعتها وزارة البنية التحتية والنقل وبما يتوافق مع لوائح لجنة الأمم المتحدة الاقتصادية لأوروبا أو التوجيهات الأوروبية المكافئة. ولا يجوز نقل الأطفال بمقعد أمان موجّه إلى الخلف على مقعد راكب تحميه وسادة هوائية أمامية، إلا إذا عُطّلت الوسادة نفسها، بما في ذلك بطريقة آلية مناسبة.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Codice della Strada, art. 172, commi 1 e 5 (pagina ACI aggiornata il 15 novembre 2026)",
+    "caveat": "Il testo disciplina l'obbligo del sistema di ritenuta per i bambini sotto 1,50 m e il caso specifico del seggiolino rivolto all'indietro davanti all'airbag frontale. Non stabilisce qui un divieto generale di trasporto sul sedile anteriore né regole ulteriori specifiche per i neonati; non si estende la regola sull'airbag oltre quanto espresso dal comma 5. La traduzione araba è automatica e non revisionata da un professionista.",
+    "keywords": [
+      "bambini",
+      "seggiolino",
+      "sistema di ritenuta",
+      "airbag frontale",
+      "مقعد أطفال",
+      "وسادة هوائية"
+    ],
+    "required_signal_groups": [
+      [
+        "bambini di statura inferiore a 1,50 m",
+        "sistema di ritenuta per bambini"
+      ],
+      [
+        "seggiolino rivolto all’indietro",
+        "airbag frontale",
+        "disattivato"
+      ]
+    ],
+    "question_it": "Quale sistema di ritenuta è richiesto per i bambini sotto 1,50 m e quando è ammesso un seggiolino rivolto all’indietro davanti all’airbag?",
+    "question_ar": "ما نظام التثبيت المطلوب للأطفال دون 1.50 متر، ومتى يُسمح بمقعد مواجه للخلف أمام الوسادة الهوائية؟",
+    "answer_it": "L’art. 172, comma 1, richiede per i bambini sotto 1,50 m un sistema di ritenuta omologato e adeguato al peso. Il comma 5 vieta il seggiolino rivolto all’indietro davanti a un airbag frontale attivo, salvo che l’airbag sia disattivato, anche automaticamente in modo adeguato.",
+    "answer_ar": "تشترط المادة 172، الفقرة 1، للأطفال دون 1.50 متر نظام تقييد معتمدًا وملائمًا للوزن. وتحظر الفقرة 5 استخدام مقعد موجّه للخلف أمام وسادة هوائية أمامية مفعّلة، إلا إذا عُطّلت الوسادة، بما في ذلك التعطيل التلقائي الملائم.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-172/",
+        "reference": "Codice della Strada, art. 172, commi 1 e 5 (pagina ACI aggiornata il 15 novembre 2026)"
+      }
+    ],
+    "researchStatus": "verified",
+    "limitations": "Il testo disciplina i sistemi di ritenuta per i bambini sotto 1,50 m e il caso specifico del seggiolino rivolto all’indietro davanti a un airbag frontale. Non stabilisce qui un divieto generale di trasporto sul sedile anteriore né regole ulteriori specifiche per i neonati. La traduzione araba è automatica e non revisionata da un professionista."
+  },
+  {
+    "id": 32,
+    "topic": "نقل الحيوانات / Trasporto di animali",
+    "article": "Art. 169, comma 6",
+    "textIt": "Sui veicoli diversi da quelli autorizzati a norma dell’art. 38 del decreto del Presidente della Repubblica 8 febbraio 1954, n. 320, è vietato il trasporto di animali domestici in numero superiore a uno e comunque in condizioni da costituire impedimento o pericolo per la guida. È consentito il trasporto di soli animali domestici, anche in numero superiore, purché custoditi in apposita gabbia o contenitore o nel vano posteriore al posto di guida appositamente diviso da rete od altro analogo mezzo idoneo che, se installati in via permanente, devono essere autorizzati dal competente ufficio del Dipartimento per i trasporti terrestri.",
+    "textAr": "في المركبات غير المصرح بها بموجب المادة 38 من المرسوم الرئاسي رقم 320 الصادر في 8 فبراير 1954، يُحظر نقل أكثر من حيوان أليف واحد، وكذلك نقل الحيوانات في ظروف تشكل عائقًا أو خطرًا على القيادة. ويُسمح بنقل الحيوانات الأليفة وحدها، حتى بأعداد أكبر، بشرط وضعها في قفص أو حاوية مناسبة، أو في الحيز الخلفي المفصول عن مقعد القيادة بشبكة أو وسيلة مماثلة ملائمة. وإذا رُكّبت وسيلة الفصل بصورة دائمة، فيجب أن يوافق عليها المكتب المختص في إدارة النقل البري.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 169, comma 6",
+    "caveat": "النص الرسمي يتناول عدد الحيوانات الأليفة وشروط احتوائها أو فصلها وخطرها على القيادة. لا ينص صراحةً على الوسائد الهوائية ولا يثبت بذاته حظرًا أو واجبًا متعلقًا بها.",
+    "keywords": [
+      "animali domestici",
+      "trasporto",
+      "gabbia",
+      "contenitore",
+      "rete divisoria",
+      "الحيوانات الأليفة",
+      "النقل",
+      "قفص"
+    ],
+    "required_signal_groups": [
+      [
+        "animali domestici",
+        "trasporto di animali"
+      ],
+      [
+        "gabbia",
+        "contenitore",
+        "vano posteriore",
+        "rete"
+      ],
+      [
+        "حيوان أليف",
+        "نقل الحيوانات"
+      ],
+      [
+        "قفص",
+        "حاوية",
+        "شبكة فاصلة"
+      ]
+    ],
+    "question_it": "Come si possono trasportare più animali domestici in auto?",
+    "question_ar": "كيف يمكن نقل أكثر من حيوان أليف في السيارة؟",
+    "answer_it": "L’art. 169, comma 6, per i veicoli diversi da quelli autorizzati ai sensi del DPR 320/1954, consente di trasportare più animali domestici solo se custoditi in una gabbia o contenitore apposito oppure nel vano posteriore separato dal posto di guida con rete o mezzo analogo idoneo. Il trasporto non deve ostacolare o mettere in pericolo la guida; un divisorio installato in modo permanente richiede l’autorizzazione dell’ufficio competente. La norma non disciplina espressamente gli airbag.",
+    "answer_ar": "تجيز المادة 169، الفقرة 6، في المركبات غير المصرح بها بموجب المرسوم الرئاسي رقم 320/1954، نقل أكثر من حيوان أليف فقط إذا وُضع في قفص أو حاوية مناسبة، أو في الحيز الخلفي المفصول عن مقعد القيادة بشبكة أو وسيلة مماثلة ملائمة. ويجب ألا يشكل النقل عائقًا أو خطرًا على القيادة؛ وإذا ثُبّت الفاصل بصورة دائمة، فيلزم اعتماد المكتب المختص. ولا تنظم المادة الوسائد الهوائية صراحةً.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI), Codice della strada",
+        "url": "https://aci.gov.it/codice-della-strada/art-169/",
+        "reference": "Art. 169, comma 6"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 33,
+    "topic": "المركبات الكهربائية والشحن على الطريق / Veicoli elettrici e ricarica stradale",
+    "article": "المادة 158، الفقرة 1، الحرف h-ter",
+    "textIt": "negli spazi riservati alla ricarica dei veicoli elettrici. Tale divieto e' previsto anche per i veicoli elettrici che non effettuano l'operazione di ricarica o che permangono nello spazio di ricarica oltre un'ora dopo il completamento della fase di ricarica.",
+    "textAr": "في المساحات المخصصة لشحن المركبات الكهربائية. ويسري هذا الحظر أيضًا على المركبات الكهربائية التي لا تقوم بعملية الشحن أو التي تبقى في مساحة الشحن لأكثر من ساعة بعد اكتمال مرحلة الشحن.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Codice della Strada, art. 158, comma 1, lettera h-ter",
+    "caveat": "النص المفتوح ينظم الوقوف في المساحات المخصصة للشحن، ولا يقرر هنا قواعد عامة أخرى عن المركبات الكهربائية أو الشحن خارج هذه المساحات. والاستثناء الليلي لا يشمل نقاط الشحن عالية القدرة المشار إليها في المادة. لا تتناول هذه المادة موضوع الوسائد الهوائية (airbag)، ولا يصح استنتاج حظر أو واجب بشأنها منها.",
+    "keywords": [
+      "veicoli elettrici",
+      "ricarica",
+      "sosta",
+      "spazi riservati",
+      "المركبات الكهربائية",
+      "الشحن",
+      "الوقوف"
+    ],
+    "required_signal_groups": [
+      [
+        "veicoli elettrici",
+        "ricarica",
+        "spazi riservati alla ricarica"
+      ],
+      [
+        "مركبات كهربائية",
+        "الشحن",
+        "مساحات مخصصة للشحن"
+      ]
+    ],
+    "question_it": "Quando è vietato sostare negli spazi di ricarica?",
+    "question_ar": "متى يُحظر الوقوف في مساحات الشحن؟",
+    "answer_it": "L’art. 158, comma 1, lettera h-ter, vieta la sosta negli spazi riservati alla ricarica; il divieto comprende anche i veicoli elettrici non in ricarica e quelli che vi restano oltre un’ora dal completamento della ricarica. La norma prevede un’eccezione oraria notturna, con esclusione dei punti di ricarica di potenza elevata.",
+    "answer_ar": "تحظر المادة 158، الفقرة 1، الحرف h-ter، الوقوف في المساحات المخصصة للشحن، ويشمل الحظر المركبات الكهربائية التي لا تشحن أو التي تبقى هناك أكثر من ساعة بعد اكتمال الشحن. وينص النص على استثناء زمني ليلي، عدا نقاط الشحن عالية القدرة.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-158/",
+        "reference": "Codice della Strada, art. 158, comma 1, lettera h-ter"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 34,
+    "topic": "سير راكبي الدراجات / Circolazione dei ciclisti",
+    "article": "المادة 182، الفقرة 1",
+    "textIt": "I ciclisti devono procedere su unica fila in tutti i casi in cui le condizioni della circolazione lo richiedano e, comunque, mai affiancati in numero superiore a due.",
+    "textAr": "يجب على راكبي الدراجات السير في صف واحد كلما اقتضت ظروف المرور ذلك، وفي جميع الأحوال لا يجوز أن يسيروا متجاورين بأكثر من اثنين.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Codice della Strada, art. 182, comma 1",
+    "caveat": "Questo estratto riguarda la circolazione in fila; non disciplina airbags. La formulazione è verificata nella pagina ACI, aggiornata al 30/09/2023 secondo la pagina, e non implica obblighi o divieti ulteriori.",
+    "keywords": [
+      "ciclisti",
+      "velocipedi",
+      "fila unica",
+      "fuori dai centri abitati",
+      "راكبو الدراجات",
+      "دراجات",
+      "صف واحد"
+    ],
+    "required_signal_groups": [
+      [
+        "ciclisti",
+        "velocipedi",
+        "circolazione dei ciclisti"
+      ],
+      [
+        "fila unica",
+        "affiancati",
+        "fuori dai centri abitati"
+      ]
+    ],
+    "question_it": "Come devono procedere i ciclisti?",
+    "question_ar": "كيف يجب أن يسير راكبو الدراجات؟",
+    "answer_it": "L’art. 182, comma 1, dispone che i ciclisti procedano in fila unica quando lo richiedono le condizioni della circolazione e non possano mai essere affiancati in più di due. Fuori dai centri abitati devono procedere sempre in fila unica, salvo l’eccezione prevista per un minore di dieci anni che proceda a destra dell’altro.",
+    "answer_ar": "تنص المادة 182، الفقرة 1، على أن يسير راكبو الدراجات في صف واحد عندما تقتضي ظروف المرور ذلك، وألا يسير أكثر من اثنين جنبًا إلى جنب. وخارج المراكز السكنية يجب عليهم السير دائمًا في صف واحد، باستثناء الحالة المنصوص عليها لطفل دون العاشرة يسير إلى يمين الآخر.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d’Italia (ACI Gov)",
+        "url": "https://aci.gov.it/codice-della-strada/art-182/",
+        "reference": "Codice della Strada, art. 182, comma 1"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 35,
+    "topic": "سلوك المشاة / Comportamento dei pedoni",
+    "article": "Art. 190, comma 2",
+    "textIt": "I pedoni, per attraversare la carreggiata, devono servirsi degli attraversamenti pedonali, dei sottopassaggi e dei soprapassaggi. Quando questi non esistono, o distano più di cento metri dal punto di attraversamento, i pedoni possono attraversare la carreggiata solo in senso perpendicolare, con l’attenzione necessaria ad evitare situazioni di pericolo per sé o per altri.",
+    "textAr": "على المشاة، عند عبور الطريق، استخدام ممرات المشاة والأنفاق والجسور المخصصة. وإذا لم توجد هذه المرافق، أو كانت تبعد أكثر من مئة متر عن موضع العبور، فيجوز للمشاة العبور فقط في اتجاه عمودي، مع الانتباه اللازم لتجنب حالات الخطر على أنفسهم أو على الآخرين.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Art. 190, comma 2, Codice della strada",
+    "caveat": "النص يحدد مواضع العبور والشرط المذكور عند غيابها أو ابتعادها؛ لا يستند هذا الجواب إلى أي حكم متعلق بموضوعات أخرى غير منصوص عليها هنا. الترجمة العربية آلية وغير مراجعة بشريًا.",
+    "keywords": [
+      "pedoni",
+      "attraversamento pedonale",
+      "carreggiata",
+      "مشاة",
+      "عبور الطريق",
+      "ممر مشاة"
+    ],
+    "required_signal_groups": [
+      [
+        "comportamento dei pedoni",
+        "Comportamento dei pedoni",
+        "سلوك المشاة"
+      ],
+      [
+        "attraversamenti pedonali",
+        "attraversamento della carreggiata",
+        "عبور الطريق"
+      ]
+    ],
+    "question_it": "Dove devono attraversare i pedoni?",
+    "question_ar": "أين ينبغي للمشاة عبور الطريق؟",
+    "answer_it": "Secondo l’art. 190, comma 2, i pedoni devono usare attraversamenti pedonali, sottopassaggi o soprapassaggi. Se questi non esistono o distano più di cento metri dal punto di attraversamento, possono attraversare solo perpendicolarmente e con l’attenzione necessaria a evitare pericoli per sé o per altri.",
+    "answer_ar": "وفقًا للمادة 190، الفقرة 2، يجب على المشاة استخدام ممرات المشاة أو الأنفاق أو الجسور المخصصة. وإذا لم توجد أو كانت تبعد أكثر من مئة متر، فيجوز العبور عموديًا فقط، مع الانتباه اللازم لتجنب الخطر على النفس أو الآخرين.",
+    "category": "Sicurezza stradale",
+    "sources": [
+      {
+        "name": "Automobile Club d'Italia (ACI)",
+        "url": "https://aci.gov.it/codice-della-strada/art-190/",
+        "reference": "Art. 190, comma 2, Codice della strada"
+      }
+    ],
+    "researchStatus": "verified"
+  },
+  {
+    "id": 36,
+    "topic": "حافلة مدرسية — إرشادات تاريخية مؤقتة (2020) / Scuolabus — linee guida storiche (2020)",
+    "article": "Linee guida MIT pubblicate il 25 agosto 2020, collegate al DPCM 7 agosto 2020 (fonte storica, non norma vigente verificata)",
+    "textIt": "Le linee guida contenute nel DPCM del 7 agosto definiscono le misure omogenee di sicurezza per il trasporto degli alunni che frequentano fino alla scuola secondaria di primo grado. Igienizzazione, sanificazione e disinfezione dei mezzi di trasporto almeno una volta al giorno. Aerazione, possibilmente naturale e continua, dei mezzi di trasporto. Distanziamento di un metro alla salita degli alunni alle fermate. Obbligo per gli alunni trasportati di indossare la mascherina per la protezione del naso e della bocca; la disposizione non si applica agli alunni di età inferiore ai sei anni né agli studenti con forme di disabilità non compatibili con l’uso continuativo dei dispositivi di protezione delle vie aeree. Linee guida pubblicate dal MIT il 25 agosto 2020.",
+    "textAr": "تحدد الإرشادات الواردة في مرسوم 7 أغسطس تدابير موحدة لسلامة نقل الطلاب حتى المرحلة الإعدادية. وشملت تنظيف وسائل النقل وتعقيمها وتطهيرها مرة واحدة يوميًا على الأقل؛ وتهويتها، ويفضل أن تكون طبيعية ومستمرة؛ والتباعد مترًا عند صعود الطلاب في المحطات. كما أوجبت على الطلاب ارتداء الكمامة لحماية الأنف والفم، مع استثناء من هم دون السادسة والطلاب ذوي الإعاقات التي لا تتوافق مع الاستخدام المستمر لأجهزة حماية مجرى التنفس. نُشرت الإرشادات من وزارة النقل الإيطالية في 25 أغسطس 2020، وهي مرجع تاريخي لا يثبت القواعد النافذة حاليًا.",
+    "translationStatus": "ترجمة آلية غير مراجعة بشريًا",
+    "sourceReference": "Pagina MIT «Linee guida per il trasporto scolastico dedicato “scuolabus”», pubblicata il 25 agosto 2020; richiama DPCM 7 agosto 2020",
+    "caveat": "تُعرض هذه المادة بوصفها إرشادات تاريخية مؤرخة في 25 أغسطس 2020، وليست بيانًا للقانون النافذ حاليًا. وتتضمن الصفحة استثناء الكمامة لمن هم دون السادسة ولذوي الإعاقات غير المتوافقة مع الاستخدام المستمر، وتهوية يُفضّل أن تكون طبيعية ومستمرة.",
+    "keywords": [
+      "scuolabus",
+      "trasporto scolastico",
+      "linee guida MIT",
+      "DPCM 7 agosto 2020",
+      "حافلة مدرسية",
+      "النقل المدرسي",
+      "إرشادات 2020"
+    ],
+    "required_signal_groups": [
+      [
+        "scuolabus",
+        "trasporto scolastico",
+        "alunni",
+        "حافلة مدرسية",
+        "النقل المدرسي"
+      ],
+      [
+        "linee guida",
+        "sanificazione",
+        "aerazione",
+        "distanziamento",
+        "mascherina",
+        "إرشادات",
+        "تعقيم",
+        "تهوية",
+        "تباعد",
+        "كمامة"
+      ]
+    ],
+    "question_it": "Quali misure riportavano le linee guida MIT sullo scuolabus pubblicate nel 2020?",
+    "question_ar": "ما التدابير التي ذكرتها إرشادات وزارة النقل الإيطالية لحافلات المدارس المنشورة عام 2020؟",
+    "answer_it": "La pagina MIT del 25 agosto 2020 descrive misure sanitarie temporanee legate alla ripresa scolastica del 2020: sanificazione almeno quotidiana, aerazione possibilmente naturale e continua, distanziamento alla salita e mascherine. L’obbligo di mascherina per gli alunni non si applicava ai minori di sei anni né agli studenti con disabilità incompatibili con l’uso continuativo. È una fonte storica e non conferma le regole vigenti oggi.",
+    "answer_ar": "تصف صفحة وزارة النقل الإيطالية المنشورة في 25 أغسطس 2020 تدابير صحية مؤقتة مرتبطة باستئناف الدراسة في 2020: التعقيم اليومي على الأقل، والتهوية التي يُفضّل أن تكون طبيعية ومستمرة، والتباعد عند الصعود، والكمامات. لم ينطبق إلزام الكمامة على من هم دون السادسة أو على الطلاب ذوي الإعاقات غير المتوافقة مع استخدامها المستمر. هذا مصدر تاريخي ولا يؤكد القواعد النافذة اليوم.",
+    "category": "Trasporto scolastico storico",
+    "sources": [
+      {
+        "name": "Ministero delle Infrastrutture e dei Trasporti (MIT)",
+        "url": "https://www.mit.gov.it/comunicazione/news/linee-guida-per-il-trasporto-scolastico-dedicato-scuolabus",
+        "reference": "Pagina MIT «Linee guida per il trasporto scolastico dedicato “scuolabus”», pubblicata il 25 agosto 2020; richiama DPCM 7 agosto 2020"
+      }
+    ],
+    "researchStatus": "verified_historical_guidance_only",
+    "limitations": "La fonte MIT è una pagina storica pubblicata il 25 agosto 2020 e richiama il DPCM 7 agosto 2020. Descrive misure temporanee per il trasporto scolastico nella ripresa delle attività scolastiche del 2020; non dimostra le regole oggi vigenti. La traduzione araba non è stata revisionata da un professionista."
   }
 ]

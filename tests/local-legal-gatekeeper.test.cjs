@@ -18,6 +18,9 @@ test('strict content gate accepts the stored bilingual records only when citatio
     assert.equal(gate.enforceLegalIntegrity(record.question_ar, record).ok, true);
     assert.equal(gate.enforceLegalIntegrity(record.question_it, record).ok, true);
   }
+  const historic = LOCAL_LEGAL_DATABASE.find(record => record.id === 36);
+  const alteredHistoricSource = {...historic, sources: historic.sources.map(source => ({...source, url: 'https://example.com/guide'}))};
+  assert.equal(gate.enforceLegalIntegrity(historic.question_ar, alteredHistoricSource).reason, 'missing-or-conflicting-source-reference');
   const speed = LOCAL_LEGAL_DATABASE[0];
   assert.equal(gate.enforceLegalIntegrity('speed autostrada', null).reason, 'no-record');
   const missingItalian = {...speed, answer_it: speed.answer_it.replace(/art\.\s*\d+/giu, 'norma')};

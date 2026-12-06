@@ -27,12 +27,12 @@ function isArabic(text) {
 
 const KNOWN_LOCAL_ARTICLES = new Set(LOCAL_LEGAL_DATABASE.flatMap(entry => {
   const references = [entry.article, ...(entry.sources || []).map(source => source.reference)];
-  return references.flatMap(value => [...String(value || '').matchAll(/\bArt(?:icolo)?\.?\s*(\d{1,3}(?:-bis)?)\b/giu)].map(match => match[1].toLowerCase()));
+  return references.flatMap(value => [...String(value || '').matchAll(/\bArt(?:icolo)?\.?\s*(\d{1,4}(?:-bis)?)\b/giu)].map(match => match[1].toLowerCase()));
 }));
 
 export function verifyCloudAnswer(answer) {
   const text = String(answer || '');
-  const citations = [...text.matchAll(/(?:\bArt(?:icolo)?\.?\s*(\d{1,3}(?:-bis)?)\b|المادة\s*(\d{1,3}(?:-bis)?))/giu)]
+  const citations = [...text.matchAll(/(?:\bArt(?:icolo)?\.?\s*(\d{1,4}(?:-bis)?)\b|(?:للمادة|المادة)\s*(\d{1,4}(?:-bis)?))/giu)]
     .map(match => String(match[1] || match[2]).toLowerCase());
   const unknown = [...new Set(citations.filter(number => !KNOWN_LOCAL_ARTICLES.has(number)))];
   return unknown.length && !text.startsWith(UNKNOWN_ARTICLE_WARNING)
