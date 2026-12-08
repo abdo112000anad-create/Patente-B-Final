@@ -21,32 +21,28 @@
 <body>
   <main>
     <h1>Patente B — Account deletion request</h1>
-    <article>
+    <article lang="en">
       <h2>Delete from the app</h2>
-      <p>If you can sign in, open the account area in Patente B and choose <strong>Delete account</strong>. The app requires a recent sign-in to protect your account. On success, it deletes the Firebase Authentication account, synced account progress, the UID-scoped usage record, and this device's account-scoped progress. It also subtracts recorded contributions for that UID from shared daily usage totals without deleting other users' totals.</p>
-      <p>For legacy totals with no UID attribution record, only the current day's counters can be attributed safely. Older unassigned aggregate totals are left unchanged. Separate guest progress, copies on other devices, and records or caches held by AI/service providers are not deleted by this app flow.</p>
+      <p>If you can sign in, open the account area in Patente B and choose <strong>Delete account</strong>. The app requires a recent sign-in. The current client flow deletes the account's <code>users/{uid}/progress/state</code> document in Firestore, then attempts to delete the Firebase Authentication account. If that succeeds, it attempts to remove the account progress copy from this device.</p>
+      <p>This process is not atomic and does not guarantee that every deletion step or copy is removed. It does not call usage-deletion functions and does not automatically delete historical <code>usage/{uid}</code> or <code>usage_daily</code> records. Separate guest data and copies on other devices are not deleted by this flow. A local deletion safeguard cannot control another device or guarantee against multi-device restoration.</p>
     </article>
-    <article>
+    <article lang="en">
       <h2>Unable to sign in?</h2>
-      <p>Use the email link below to request help with account deletion. Include the email address used for the account and, if available, its Firebase UID. Do not send your password, payment details, or identity documents. We may need to verify that you control the account before processing a request.</p>
+      <p>Use the email link below to request help with account deletion. Include the email address used for the account and, if available, its Firebase UID. Do not send your password, payment details, or identity documents. The publisher may need to verify that you control the account before handling a request.</p>
       <p><a class="action" href="mailto:abdo112000anad@gmail.com?subject=Patente%20B%20account%20deletion%20request">Email a deletion request</a></p>
       <p>This is a static page: selecting the link opens your email application; the page itself does not submit a form or delete data automatically. No processing deadline is promised here.</p>
-    </article>
-    <article class="notice">
-      <h2>Publication status</h2>
-      <p>This page is publicly available over HTTPS at https://abdo112000anad-create.github.io/Patente-B-Final/delete-account.html. The publisher still needs to add this URL in Google Play Console before release.</p>
     </article>
     <article lang="ar" dir="rtl">
       <h2>طلب حذف حساب Patente B</h2>
       <h3>الحذف من داخل التطبيق</h3>
-      <p>إذا استطعت تسجيل الدخول، افتح صفحة الحساب في تطبيق Patente B واختر <strong>حذف الحساب</strong>. يتطلب التطبيق تسجيل دخول حديثًا لحماية الحساب. عند النجاح، يحذف حساب Firebase Authentication وتقدم الحساب المتزامن وسجل الاستخدام المرتبط بالـUID ونسخة تقدم الحساب على هذا الجهاز. كما يطرح المساهمات المسجلة لذلك المعرّف من مجاميع الاستخدام اليومية المشتركة دون حذف مجاميع المستخدمين الآخرين.</p>
-      <p>بالنسبة إلى المجاميع التاريخية القديمة التي لا تحتوي سجل نسبة إلى UID، لا يمكن تحديد سوى عدادات اليوم الحالي بأمان؛ وتبقى المجاميع التاريخية غير المنسوبة كما هي. لا يحذف هذا المسار بيانات الضيف المنفصلة أو النسخ على أجهزة أخرى أو السجلات والمخابئ التي يحتفظ بها مزودو الذكاء الاصطناعي والخدمات.</p>
+      <p>إذا استطعت تسجيل الدخول، افتح صفحة الحساب في تطبيق Patente B واختر <strong>حذف الحساب</strong>. يتطلب التطبيق تسجيل دخول حديثًا. يحذف مسار العميل الحالي مستند <code>users/{uid}/progress/state</code> من Firestore، ثم يحاول حذف حساب Firebase Authentication. عند نجاح ذلك، يحاول إزالة نسخة تقدم الحساب من هذا الجهاز.</p>
+      <p>هذه العملية ليست ذرية ولا تضمن إتمام كل خطوة أو حذف جميع النسخ. لا تستدعي دوال حذف الاستخدام، ولا تحذف تلقائيًا السجل التاريخي <code>usage/{uid}</code> أو سجلات <code>usage_daily</code>. لا يشمل المسار بيانات الضيف المنفصلة أو النسخ على أجهزة أخرى. الحماية المحلية لا تتحكم بجهاز آخر ولا تضمن منع الاستعادة متعددة الأجهزة.</p>
       <h3>إذا تعذر تسجيل الدخول</h3>
-      <p>استخدم رابط البريد أدناه لطلب المساعدة في حذف الحساب. اذكر البريد المرتبط بالحساب ومعرّف Firebase UID إن كان متاحًا. لا ترسل كلمة المرور أو بيانات الدفع أو وثائق الهوية. قد نحتاج إلى التحقق من أنك تملك الحساب قبل معالجة الطلب.</p>
+      <p>استخدم رابط البريد أدناه لطلب المساعدة في حذف الحساب. اذكر البريد المرتبط بالحساب ومعرّف Firebase UID إن كان متاحًا. لا ترسل كلمة المرور أو بيانات الدفع أو وثائق الهوية. قد يحتاج الناشر إلى التحقق من ملكيتك للحساب قبل معالجة الطلب.</p>
       <p><a class="action" href="mailto:abdo112000anad@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AD%D8%B0%D9%81%20%D8%AD%D8%B3%D8%A7%D8%A8%20Patente%20B">إرسال طلب حذف بالبريد</a></p>
       <p>هذه صفحة ثابتة: يفتح الرابط تطبيق البريد، ولا ترسل الصفحة نموذجًا ولا تحذف البيانات تلقائيًا. لا نعد هنا بمدة زمنية لمعالجة الطلب.</p>
       <h3>حالة النشر</h3>
-      <p>هذه الصفحة منشورة للعامة عبر HTTPS على العنوان https://abdo112000anad-create.github.io/Patente-B-Final/delete-account.html. يجب على الناشر إضافة هذا الرابط إلى Google Play Console قبل الإطلاق.</p>
+      <p>هذه الصفحة ملف محلي في المستودع، ولم تُنشر أو تُحدّث للعامة ضمن هذه المهمة. على الناشر مراجعة محتواها وإجراء معالجة الطلبات قبل نشرها أو إدخال رابطها في Google Play Console.</p>
     </article>
     <footer><p>Privacy contact · بريد الخصوصية: <a href="mailto:abdo112000anad@gmail.com">abdo112000anad@gmail.com</a>.</p></footer>
   </main>

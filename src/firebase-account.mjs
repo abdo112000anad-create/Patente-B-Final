@@ -1,5 +1,5 @@
 import { createCloudProgress, mergeCloudProgress, validateCloudProgress } from './cloud-progress.mjs';
-import {FIREBASE_FUNCTIONS_REGION} from './firebase-config.mjs';
+import { getFirestore, doc, getDoc, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore/lite';
 
 const safeMessages = {
   unavailable: 'خدمة الحساب غير متاحة الآن. يمكنك متابعة الدراسة محليًا.',
@@ -11,14 +11,14 @@ const safeMessages = {
   partialDelete: 'حُذفت بيانات الحساب السحابية، لكن تعذر حذف تسجيل الدخول. بقي تقدمك المحلي، وأوقفت مزامنته لمنع إنشاء البيانات المحذوفة مجددًا. أعد تسجيل الدخول ثم أعد محاولة الحذف.',
   localDelete: 'حُذف الحساب وبياناته السحابية، لكن تعذر إزالة نسخة التقدم المحلية من هذا الجهاز. امسح بيانات التطبيق من إعدادات الجهاز.',
   pendingDelete: 'هذا الحساب لديه طلب حذف غير مكتمل؛ أعد محاولة الحذف قبل مزامنة التقدم.',
-  quota: 'بلغت خدمة الحساب حد الاستخدام أو الحصة المتاحة. يمكنك متابعة الدراسة محليًا والمحاولة لاحقًا.',
+  resourceExhausted: 'الخدمة مشغولة أو وصلت إلى حد الطلبات مؤقتًا. انتظر قليلًا ثم حاول مجددًا.',
   permission: 'لا تسمح صلاحيات الحساب بإتمام هذه العملية. تحقق من تسجيل الدخول أو تواصل مع الدعم.'
 };
 const errCode = e => String(e?.code || '');
 function safeError(e, action = '') {
   const code = errCode(e);
   if (/network-request-failed|unavailable|deadline-exceeded|offline/i.test(code)) return safeMessages.offline;
-  if (/resource-exhausted|quota/i.test(code)) return safeMessages.quota;
+  if (/resource-exhausted/i.test(code)) return safeMessages.resourceExhausted;
   if (/permission-denied/i.test(code)) return safeMessages.permission;
   if (/popup-closed-by-user|cancelled-popup-request|popup-cancelled|popup_closed/i.test(code)) return 'أُلغيت نافذة تسجيل الدخول؛ يمكنك المحاولة مجددًا.';
   if (/requires-recent-login|failed-precondition/i.test(code)) return safeMessages.recent;
@@ -55,8 +55,8 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
     try {
       if (deps) { auth=deps.auth; db=deps.db; sdk=deps.sdk; nativeAuth=deps.nativeAuth; }
       else if (!sdk) {
-        const [appSdk, authSdk, storeSdk] = await Promise.all([import('firebase/app'),import('firebase/auth'),import('firebase/firestore')]);
-        sdk={...appSdk,...authSdk,...storeSdk};
+        const [appSdk, authSdk] = await Promise.all([import('firebase/app'),import('firebase/auth')]);
+        sdk={...appSdk,...authSdk,getFirestore,doc,getDoc,setDoc,deleteDoc,serverTimestamp};
         const appName='patenteb-arabic-v28';
         const app = sdk.getApps().some(a=>a.name===appName) ? sdk.getApp(appName) : sdk.initializeApp(firebaseConfig,appName);
         auth=sdk.getAuth(app); db=sdk.getFirestore(app);
@@ -86,12 +86,7 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
   }
   initialized = Promise.resolve().then(init);
   function docRef(uid) { return sdk.doc(db,'users',uid,'progress','state'); }
-  async function removeCloudUsageContributions() {
-    if (typeof deps?.removeUsageContributions === 'function') return deps.removeUsageContributions(user?.uid);
-    const functionsSdk = await import('firebase/functions');
-    const functions = functionsSdk.getFunctions(auth.app, FIREBASE_FUNCTIONS_REGION);
-    return functionsSdk.httpsCallable(functions, 'removeMyUsageContributions')({});
-  }
+  async function deleteCloudProgress(uid) { return sdk.deleteDoc(docRef(uid)); }
   function parseRemote(snapshot) { return snapshot.exists() ? snapshot.data()?.payload : null; }
   async function syncNow() {
     await initialized;
@@ -111,15 +106,19 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
         // Preserve future/local coordination metadata without adding it to cloud progress.
         for(const key of Object.keys(current)) if(/sync.*set|set.*sync/i.test(key)) captured[key]=structuredClone(current[key]);
         const ref=docRef(who.uid);
-        const result=await sdk.runTransaction(db,async tx=>{
-          const snap=await tx.get(ref); const remote=parseRemote(snap);
-          if (!canSync(who,token)) return {cancelled:true};
-          const merged=remote ? mergeCloudProgress(captured,remote,context) : validateCloudProgress(createCloudProgress(captured),context);
-          const payload=createCloudProgress(merged);
-          if (!remote || digest(remote)!==digest(payload)) tx.set(ref,{payload,updatedAt:sdk.serverTimestamp()});
-          return {state:merged,changed:!remote || digest(remote)!==digest(payload)};
-        });
-        if (result?.cancelled || !canSync(who,token)) return;
+        // Firestore's modular JS SDK has no general compare-and-swap for document writes.
+        // Read/merge/write preserves progress visible at read time, but simultaneous writes
+        // from separate devices can still overwrite one another (last write wins).
+        const snap=await sdk.getDoc(ref); const remote=parseRemote(snap);
+        if (!canSync(who,token)) return;
+        const merged=remote ? mergeCloudProgress(captured,remote,context) : validateCloudProgress(createCloudProgress(captured),context);
+        const payload=createCloudProgress(merged);
+        if (!remote || digest(remote)!==digest(payload)) {
+          if (!canSync(who,token)) return;
+          await sdk.setDoc(ref,{payload,updatedAt:sdk.serverTimestamp()});
+        }
+        const result={state:merged};
+        if (!canSync(who,token)) return;
         const latest=getState();
         const finalState={...mergeCloudProgress(latest,createCloudProgress(result.state),context),activeQuiz:latest.activeQuiz??result.state.activeQuiz??null,fontSize:latest.fontSize??result.state.fontSize};
         for(const key of Object.keys(latest)) if(/sync.*set|set.*sync/i.test(key)) finalState[key]=structuredClone(latest[key]);
@@ -192,7 +191,7 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
         if (!live(who,token) || deletingUid !== who.uid) return;
         if (!setPendingDelete(who.uid)) throw Object.assign(new Error('pending deletion marker unavailable'),{code:'account/pending-delete-storage'});
         pendingMarkerWritten=true;
-        await removeCloudUsageContributions();
+        await deleteCloudProgress(who.uid);
         try { await sdk.deleteUser(who); }
         catch(e) { const error=new Error(safeMessages.partialDelete); error.code='account/partial-delete'; throw error; }
         let localDeleted=true;
