@@ -38,35 +38,22 @@ test('strict content gate rejects truncated or visibly corrupted bilingual text'
   assert.equal(gate.enforceLegalIntegrity('speed autostrada', {...speed, answer_ar: 'The general limit is 130 km/h (المادة 142، المادة 117).'}).reason, 'language-script-mismatch');
 });
 
-test('active assistant calls Pollinations directly for valid questions; local references are not auto-substituted', async () => {
-  const {searchModule: {findLocalLegalAnswer}, assistantModule: {createLegalAssistantService, LIMITED_KNOWLEDGE_WARNING}} = await loadModules();
-  const requests = [];
-  let modelCalls = 0;
-  const service = createLegalAssistantService({
-    fetchImpl: async url => {
-      requests.push(String(url));
-      return new Response('Risposta Pollinations didattica.', {headers: {'content-type': 'text/plain; charset=utf-8'}});
-    },
-    firebaseAIModelProvider: async () => { modelCalls++; throw new Error('text must not use Firebase AI'); }
-  });
-  const questions = [
-    'ما الحد الأقصى للسرعة على الطريق السريع مع رسوم الطريق؟',
-    'ما الحد الأقصى للسرعة على الطريق السريع عند إغلاق الطريق؟',
-    'Qual è il limite di velocità in autostrada e il pedaggio?',
-    'Qual è il limite di velocità in autostrada quando l’autostrada è chiusa?'
-  ];
-  for (const question of questions) {
-    assert.ok(findLocalLegalAnswer(question), `test setup must include a similar local reference: ${question}`);
-    const response = await service.askLegalAssistant(question);
-    assert.equal(response.kind, 'ai', question);
-    assert.equal(response.recordId, undefined);
-    assert.equal(response.verified, false);
-    assert.equal(response.answer, `${LIMITED_KNOWLEDGE_WARNING}\nRisposta Pollinations didattica.`);
-    assert.equal(response.provider, 'Pollinations.ai Free API Classic');
-  }
-  assert.equal(requests.length, questions.length);
-  assert.equal(modelCalls, 0);
-  for (let index = 0; index < requests.length; index++) {
-    assert.ok(decodeURIComponent(new URL(requests[index]).pathname).includes(questions[index]));
-  }
+test('a matched answer is emitted only from a gatekeeper-approved local record', async () => {
+  const {assistantModule: {createLegalAssistantService}, searchModule: {findLocalLegalAnswer}} = await loadModules();
+  const question = 'ما الحد الأقصى للسرعة على الطريق السريع؟';
+  assert.ok(findLocalLegalAnswer(question));
+  const result = await createLegalAssistantService().askLegalAssistant(question);
+  assert.equal(result.kind, 'local');
+  assert.equal(result.recordId, 1);
+  assert.equal(result.provider, 'Local Knowledge Base');
+  assert.equal(result.verified, false);
+});
+
+test('context-mismatched or unrelated questions are not answered by a neighboring record', async () => {
+  const {assistantModule: {createLegalAssistantService, OUT_OF_SCOPE_MESSAGE}} = await loadModules();
+  const service = createLegalAssistantService();
+  const unrelated = await service.askLegalAssistant('كم سعر سيارة مستعملة؟');
+  assert.equal(unrelated.answer, OUT_OF_SCOPE_MESSAGE);
+  const contrast = await service.askLegalAssistant('Non spiegare le parti della strada');
+  assert.equal(contrast.answer, OUT_OF_SCOPE_MESSAGE);
 });

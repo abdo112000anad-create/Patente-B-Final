@@ -1,6 +1,6 @@
-import legalEntries from '../public/assets/local_legal_database.json' with {type: 'json'};
+import LEGAL_KNOWLEDGE_BASE from './legal-knowledge-base.mjs';
 
-export const LOCAL_LEGAL_DATABASE = legalEntries;
+export const LOCAL_LEGAL_DATABASE = LEGAL_KNOWLEDGE_BASE;
 export const MINIMUM_QUERY_COVERAGE = 0.6;
 const ARABIC_MARKS = /[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]/gu;
 const ARABIC_WORD = /^[\u0621-\u064a]+$/u;
@@ -33,7 +33,7 @@ function isValidEntry(entry, ids) {
 }
 
 const ids = new Set();
-if (!Array.isArray(LOCAL_LEGAL_DATABASE) || !LOCAL_LEGAL_DATABASE.length ||
+if (!Array.isArray(LOCAL_LEGAL_DATABASE) || LOCAL_LEGAL_DATABASE.length !== 36 ||
     LOCAL_LEGAL_DATABASE.some(entry => !isValidEntry(entry, ids))) {
   throw new Error('The bundled local legal database failed validation.');
 }
@@ -125,23 +125,17 @@ export function searchLocalLegal(query) {
   if (!terms.length) return [];
   return INDEX.map(({entry, keywords, question, signals}) => {
     let score = 0;
-    let keywordMatches = 0;
     let coveredTerms = 0;
     for (const term of terms) {
       const keywordQuality = bestTokenMatch(term, keywords);
       const questionQuality = bestTokenMatch(term, question);
       if (Math.max(keywordQuality, questionQuality) > 0) coveredTerms += 1;
-      if (keywordQuality === 1) {
-        score += 5;
-        keywordMatches += 1;
-      } else if (keywordQuality > 0) {
-        score += 3 * keywordQuality;
-        keywordMatches += 1;
-      }
+      if (keywordQuality === 1) score += 5;
+      else if (keywordQuality > 0) score += 3 * keywordQuality;
       if (questionQuality > 0) score += questionQuality;
     }
     const queryCoverage = coveredTerms / terms.length;
-    return {entry, score, keywordMatches, queryCoverage, signals};
+    return {entry, score, queryCoverage, signals};
   })
     .filter(result => result.score > 0 && result.queryCoverage >= MINIMUM_QUERY_COVERAGE && satisfiesRequiredSignals(result.signals, terms))
     .sort((left, right) => right.score - left.score || left.entry.id - right.entry.id);

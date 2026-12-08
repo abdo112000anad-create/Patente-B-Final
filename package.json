@@ -1,6 +1,6 @@
 {
   "name": "patente-b-bilingual",
-  "version": "90.0.0",
+  "version": "2.9.2",
   "private": true,
   "scripts": {
     "build": "node scripts/build-pwa.cjs",

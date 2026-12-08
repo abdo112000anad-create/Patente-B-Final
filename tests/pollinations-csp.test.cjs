@@ -15,19 +15,22 @@ function connectSource(csp) {
   return directive;
 }
 
-test('assistant CSP allows Pollinations only on its fixed HTTPS origin and excludes Worker endpoints', () => {
+test('CSP excludes all assistant AI providers and experimental Worker endpoints', () => {
   const headers = makeSecurityHeaders(testIndex());
-  const connect = connectSource(headers['content-security-policy']);
-  assert.match(connect, /(?:^|\s)https:\/\/text\.pollinations\.ai(?:\s|$)/u);
-  assert.doesNotMatch(connect, /workers\.dev|https:\s/u);
-  assert.equal(headers['x-app-version'], '90');
-  assert.doesNotMatch(read('public/runtime-config.js'), /legalAssistantWorkerEndpoint/u);
+  const csp = headers['content-security-policy'];
+  const connect = connectSource(csp);
+  assert.doesNotMatch(connect, /firebasevertexai|pollinations|workers\.dev|groq\.com/u);
+  assert.doesNotMatch(read('public/runtime-config.js'), /legalAssistantWorkerEndpoint|POLLINATIONS|GEMINI_API_KEY/u);
+  assert.equal(headers['x-app-version'], '92');
+  assert.match(headers['permissions-policy'], /microphone=\(\)/u);
 });
 
-test('Content Security Policy keeps scripts, frames, and objects restricted', () => {
+test('Content Security Policy keeps authentication endpoints and browser resources restricted', () => {
   const csp = makeSecurityHeaders(testIndex())['content-security-policy'];
+  assert.match(csp, /connect-src 'self' https:\/\/identitytoolkit\.googleapis\.com/u);
   assert.match(csp, /default-src 'self'/u);
   assert.match(csp, /object-src 'none'/u);
   assert.match(csp, /frame-ancestors 'none'/u);
   assert.match(csp, /frame-src https:\/\/patente-b-arabic\.firebaseapp\.com/u);
+  assert.doesNotMatch(csp, /firebasevertexai\.googleapis\.com/u);
 });

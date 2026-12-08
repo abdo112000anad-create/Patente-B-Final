@@ -7,7 +7,7 @@ function todayKey() {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
 
-async function makeService({commitError = null, deleteError = null, authTime = null, holdTransactionRead = false, holdTransactionCommit = false, localDeleteResult = true, seedProgress = true} = {}) {
+async function makeService({commitError = null, deleteError = null, removeUsageError = null, authTime = null, holdTransactionRead = false, holdTransactionCommit = false, localDeleteResult = true, seedProgress = true} = {}) {
   const today = todayKey();
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
@@ -20,6 +20,7 @@ async function makeService({commitError = null, deleteError = null, authTime = n
   const transactionEvents = [];
   const transactionWrites = [];
   const transactionWriteCounts = [];
+  const usageFunctionCalls = [];
   const docs = new Map([
     ...(seedProgress ? [['users/user-a/progress/state', {payload: {completedLessons: ['u1-l1']}}]] : []),
     ['usage/user-a', {userId: 'user-a', textCount: 2, mediaCount: 1, lastReset: today, dailyContributions: {
@@ -74,16 +75,38 @@ async function makeService({commitError = null, deleteError = null, authTime = n
     },
     deleteUser: async target => { transactionEvents.push('delete-user'); if (deleteError) throw deleteError; deletedUser = target; auth.currentUser = null; authListener?.(null); }
   };
+  const removeUsageContributions = async uid => {
+    usageFunctionCalls.push(uid);
+    transactionEvents.push('remove-usage-function');
+    if (removeUsageError) throw removeUsageError;
+    const quota = docs.get(`usage/${uid}`);
+    const ledger = quota?.dailyContributions && typeof quota.dailyContributions === 'object' ? {...quota.dailyContributions} : {};
+    if (quota?.lastReset && !Object.hasOwn(ledger, quota.lastReset)) ledger[quota.lastReset] = {textCount: quota.textCount, mediaCount: quota.mediaCount, active: true};
+    for (const [day, contribution] of Object.entries(ledger)) {
+      if (!/^\d{4}-\d{2}-\d{2}$/u.test(day) || !contribution || contribution.removed === true) continue;
+      const totals = docs.get(`usage_daily/${day}`);
+      if (totals && totals.lastReset === day) {
+        docs.set(`usage_daily/${day}`, {
+          ...totals,
+          textCount: Math.max(0, (Number(totals.textCount) || 0) - (Number(contribution.textCount) || 0)),
+          mediaCount: Math.max(0, (Number(totals.mediaCount) || 0) - (Number(contribution.mediaCount) || 0)),
+          activeUserCount: Math.max(0, (Number(totals.activeUserCount) || 0) - (contribution.active === true ? 1 : 0))
+        });
+      }
+    }
+    docs.delete(`usage/${uid}`);
+    docs.delete(`users/${uid}/progress/state`);
+  };
   const {createAccountService} = await import('../src/firebase-account.mjs');
   const service = createAccountService({
     firebaseConfig: {}, getState: () => ({}), replaceState: () => {}, getContext: () => ({}),
     onAccountDeleted: () => localDeleteResult,
-    deps: {auth, db: {}, sdk}
+    deps: {auth, db: {}, sdk, removeUsageContributions}
   });
   let latestStatus=null;
   service.subscribe(status=>{latestStatus=status;});
   return {
-    service, user, deletedPaths, transactionEvents, transactionWrites, transactionWriteCounts, docs,
+    service, user, deletedPaths, transactionEvents, transactionWrites, transactionWriteCounts, usageFunctionCalls, docs,
     transactionReadStarted, transactionCommitStarted, releaseTransactionRead, releaseTransactionCommit,
     get deletedUser() { return deletedUser; },
     get latestStatus() { return latestStatus; }
@@ -112,9 +135,7 @@ const withOffline = run => withEnvironment(false, run);
 const withOnline = run => withEnvironment(true, run);
 const nextTurn = () => new Promise(resolve => setImmediate(resolve));
 
-function subtract(value, amount) { return Math.max(0, value - amount); }
-
-test('deletion subtracts UID-attributed daily usage and deletes only account-owned documents', async () => {
+test('deletion delegates shared usage cleanup and progress deletion to the trusted callable', async () => {
   await withOffline(async () => {
     const context = await makeService();
     const today = todayKey();
@@ -125,7 +146,10 @@ test('deletion subtracts UID-attributed daily usage and deletes only account-own
     assert.equal(context.docs.has('usage/user-a'), false);
     assert.deepEqual(context.docs.get(`usage_daily/${today}`), {textCount: 10, mediaCount: 6, activeUserCount: 3, lastReset: today, untouched: 'kept'});
     assert.deepEqual(context.docs.get(`usage_daily/${yesterdayKey}`), {textCount: 7, mediaCount: 4, activeUserCount: 2, lastReset: yesterdayKey, untouched: 'kept'});
-    assert.deepEqual(context.deletedPaths.sort(), ['usage/user-a', 'users/user-a/progress/state']);
+    assert.deepEqual(context.deletedPaths, []);
+    assert.deepEqual(context.usageFunctionCalls, ['user-a']);
+    assert.equal(context.transactionEvents.includes('transaction-read:usage_daily/' + today), false);
+    assert.ok(context.transactionEvents.indexOf('remove-usage-function') < context.transactionEvents.lastIndexOf('delete-user'));
     assert.equal(context.deletedUser, context.user);
   });
 });
@@ -144,7 +168,7 @@ test('legacy migration subtracts only the current-day UID counts and leaves othe
   });
 });
 
-test('deletion processes a long daily ledger in bounded Firestore transactions', async () => {
+test('client delegates long history cleanup and never opens usage_daily transactions', async () => {
   await withOffline(async () => {
     const context = await makeService();
     const ledger = {};
@@ -157,24 +181,25 @@ test('deletion processes a long daily ledger in bounded Firestore transactions',
     context.docs.set('usage/user-a', {userId: 'user-a', lastReset: todayKey(), dailyContributions: ledger});
     await context.service.deleteAccount();
     assert.equal(context.docs.has('usage/user-a'), false);
-    assert.ok(context.transactionWriteCounts.every(count => count <= 201), `writes per transaction: ${context.transactionWriteCounts.join(',')}`);
+    assert.ok(context.transactionWriteCounts.every(count => count <= 2), `writes per transaction: ${context.transactionWriteCounts.join(',')}`);
+    assert.deepEqual(context.usageFunctionCalls, ['user-a']);
+    assert.equal(context.transactionEvents.some(event => event.includes('usage_daily/')), false);
     const dailyDocs = [...context.docs.entries()].filter(([path]) => path.startsWith('usage_daily/'));
     assert.equal(dailyDocs.length, 550);
     for (const [, totals] of dailyDocs) assert.deepEqual(totals, {textCount: 2, mediaCount: 3, activeUserCount: 1, lastReset: totals.lastReset, shared: 'kept'});
   });
 });
 
-test('cloud transaction failure keeps Auth and local progress, and preserves the deletion guard', async () => {
+test('callable failure leaves account records untouched and never falls back to client writes', async () => {
   await withOffline(async () => {
-    const context = await makeService({commitError: Object.assign(new Error('permission denied'), {code: 'permission-denied'})});
+    const context = await makeService({removeUsageError: Object.assign(new Error('server unavailable'), {code: 'permission-denied'})});
     await assert.rejects(context.service.deleteAccount(), /صلاحيات الحساب/u);
     assert.equal(context.docs.has('users/user-a/progress/state'), true);
     assert.equal(context.docs.has('usage/user-a'), true);
-    assert.equal(context.deletedUser, null);
     assert.equal(context.docs.get(`usage_daily/${todayKey()}`).textCount, 12);
-    const writesBefore = context.transactionWrites.length;
-    await context.service.syncNow();
-    assert.equal(context.transactionWrites.length, writesBefore);
+    assert.equal(context.deletedUser, null);
+    assert.equal(context.transactionEvents.some(event => event.startsWith('transaction-')), false);
+    assert.deepEqual(context.usageFunctionCalls, ['user-a']);
   });
 });
 
@@ -197,7 +222,7 @@ test('deletion lock prevents an in-flight sync transaction from writing after de
     context.releaseTransactionRead();
     await deletion;
     assert.equal(context.transactionWrites.filter(path => path === 'users/user-a/progress/state').length, 0);
-    assert.ok(context.transactionEvents.indexOf('transaction-cancelled') < context.transactionEvents.lastIndexOf('delete-user'));
+    assert.ok(context.transactionEvents.indexOf('transaction-cancelled') < context.transactionEvents.indexOf('remove-usage-function'));
   });
 });
 
@@ -211,8 +236,8 @@ test('deletion waits for a sync transaction already submitted before cleaning it
     context.releaseTransactionCommit();
     await deletion;
     const syncWrite = context.transactionEvents.indexOf('transaction-set:users/user-a/progress/state');
-    const deleteWrite = context.transactionEvents.lastIndexOf('transaction-delete:users/user-a/progress/state');
-    assert.ok(syncWrite >= 0 && deleteWrite > syncWrite);
+    const cleanupWrite = context.transactionEvents.indexOf('remove-usage-function');
+    assert.ok(syncWrite >= 0 && cleanupWrite > syncWrite);
     assert.ok(context.transactionEvents.indexOf('transaction-commit') < context.transactionEvents.lastIndexOf('delete-user'));
   });
 });

@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // بيانات التقدم الخاصة: المستخدم الموثق يملك مستنداته ومساراته الفرعية فقط.
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId
+        && !exists(/databases/$(database)/documents/account_deletions/$(userId));
+    }
+
+    // كل المجموعات الأخرى، بما فيها usage وusage_daily وaccount_deletions،
+    // لا يمكن الوصول إليها من عميل Firestore. تديرها Cloud Functions الموثوقة فقط.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

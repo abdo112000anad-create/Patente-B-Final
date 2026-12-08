@@ -228,8 +228,8 @@ test('batch 36 pins dictionary totals and proves source and generated artifact f
   const dictionaryBytes = fs.readFileSync(path.join(ROOT, 'data/italian_arabic_dictionary_lookup.json'));
   const bundleBytes = fs.readFileSync(path.join(ROOT, 'public/app.bundle.js'));
   const release = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/release.json'), 'utf8'));
-  assert.equal(release.version, 90);
-  assert.equal(release.entry, '/app.bundle.js?v=90');
+  assert.equal(release.version, 92);
+  assert.equal(release.entry, '/app.bundle.js?v=92');
   assert.equal(release.dictionarySha256, sha256(dictionaryBytes));
   assert.equal(release.bundleSha256, sha256(bundleBytes));
   assert.equal(release.lessonsSha256, sourceHashes['data/lessons-v2.json']);

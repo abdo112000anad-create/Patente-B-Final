@@ -17,7 +17,6 @@ import {restoreActiveQuiz} from './session-recovery.mjs';
 import {loadCourseData} from './startup.mjs';
 import {Capacitor, registerPlugin} from '@capacitor/core';
 import {LocalNotifications} from '@capacitor/local-notifications';
-import {FirebaseAppCheck} from '@capacitor-firebase/app-check';
 import {createSpeechController,buildLessonSpeechTexts,ITALIAN_TTS_LOCALE} from './speech.mjs';
 import {checkAudioAvailability as checkSpeechAudioAvailability} from './audio-availability.mjs';
 import {normalizeSearchText as norm, matchesSearchText, findRelevantQuestions} from './search.mjs';
@@ -38,33 +37,15 @@ import {renderLessonSections,renderLessonVisualSection} from './lesson-template.
 import {createSetEditTracker} from './progress-set-edits.mjs';
 import {initializeLegalAssistantUI} from './legal-assistant-ui.mjs';
 import {createLegalAssistantService} from './legal-assistant.mjs';
-import {buildLegalAssistantLessonContext} from './legal-assistant-context.mjs';
 import {createDeferredAction,createLessonReminderService} from './lesson-reminders.mjs';
-const LegalAssistantIO=registerPlugin('LegalAssistantIO');
 const NativeTts=registerPlugin('NativeTts');
 async function checkAudioAvailability(locale=ITALIAN_TTS_LOCALE){
   return checkSpeechAudioAvailability({locale,nativeTts:NativeTts,isAndroidNative:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android',speechSynthesis:globalThis.window?.speechSynthesis,nativeTimeoutMs:16000,browserTimeoutMs:1500});
 }
-const legalAssistantService=createLegalAssistantService({firebaseConfig,firebaseAppCheck:FirebaseAppCheck,isNativeApp:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android',officialSourceProvider:(articleNumbers,{signal}={})=>{
-  if(signal?.aborted)throw new Error('cancelled');
-  const requestId=`la-${Date.now()}-${Math.random().toString(36).slice(2,12)}`;
-  const nativeRequest=LegalAssistantIO.getOfficialArticles({requestId,articleNumbers});
-  if(!signal||typeof signal.addEventListener!=='function')return nativeRequest;
-  let abortHandler;
-  const cancelled=new Promise((_,reject)=>{
-    abortHandler=()=>{void LegalAssistantIO.cancelOfficialArticles({requestId}).catch(()=>{});reject(new Error('cancelled'));};
-    signal.addEventListener('abort',abortHandler,{once:true});
-    if(signal.aborted)abortHandler();
-  });
-  return Promise.race([nativeRequest,cancelled]).finally(()=>signal.removeEventListener('abort',abortHandler));
-}});
-// Start native App Check during app boot, before the first Firebase AI request.
-void legalAssistantService.initLegalAssistant();
+const legalAssistantService=createLegalAssistantService();
 const legalAssistantUI=initializeLegalAssistantUI({
-  assistant:{initLegalAssistant:legalAssistantService.initLegalAssistant,askLegalAssistant:legalAssistantService.askLegalAssistant,dictate:()=>LegalAssistantIO.dictate(),speakArabic:async text=>{if(!Capacitor.isNativePlatform()||Capacitor.getPlatform()!=='android')return null;return speechController.speakAssistantArabic(text);},stopSpeech:async()=>{if(Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android')return speechController.stop();return null;}},
-  getLessonContext:()=>buildLegalAssistantLessonContext(lessonModules,currentLessonId,currentLessonIndex),
-  isAvailable:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android',
-  checkAudioAvailability
+  assistant:{initLegalAssistant:legalAssistantService.initLegalAssistant,askLegalAssistant:legalAssistantService.askLegalAssistant},
+  isAvailable:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android'
 });
 const examSourcePage='https://www.ilportaledellautomobilista.it/web/portale-automobilista/-/quiz-per-le-patenti-am-b-superiori-e-cqc';
 const stateKey='patente-ar-state-v1';

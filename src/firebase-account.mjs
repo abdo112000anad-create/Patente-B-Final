@@ -1,4 +1,5 @@
 import { createCloudProgress, mergeCloudProgress, validateCloudProgress } from './cloud-progress.mjs';
+import {FIREBASE_FUNCTIONS_REGION} from './firebase-config.mjs';
 
 const safeMessages = {
   unavailable: 'خدمة الحساب غير متاحة الآن. يمكنك متابعة الدراسة محليًا.',
@@ -13,7 +14,6 @@ const safeMessages = {
   quota: 'بلغت خدمة الحساب حد الاستخدام أو الحصة المتاحة. يمكنك متابعة الدراسة محليًا والمحاولة لاحقًا.',
   permission: 'لا تسمح صلاحيات الحساب بإتمام هذه العملية. تحقق من تسجيل الدخول أو تواصل مع الدعم.'
 };
-const MAX_USAGE_DELETE_DAYS_PER_TRANSACTION = 200;
 const errCode = e => String(e?.code || '');
 function safeError(e, action = '') {
   const code = errCode(e);
@@ -21,7 +21,7 @@ function safeError(e, action = '') {
   if (/resource-exhausted|quota/i.test(code)) return safeMessages.quota;
   if (/permission-denied/i.test(code)) return safeMessages.permission;
   if (/popup-closed-by-user|cancelled-popup-request|popup-cancelled|popup_closed/i.test(code)) return 'أُلغيت نافذة تسجيل الدخول؛ يمكنك المحاولة مجددًا.';
-  if (/requires-recent-login/i.test(code)) return safeMessages.recent;
+  if (/requires-recent-login|failed-precondition/i.test(code)) return safeMessages.recent;
   if (/wrong-password|invalid-credential|user-not-found|email-already-in-use|weak-password|invalid-email|too-many-requests/i.test(code)) {
     const map = { 'auth/wrong-password':'البريد أو كلمة المرور غير صحيحة.','auth/invalid-credential':'بيانات تسجيل الدخول غير صحيحة.','auth/user-not-found':'لا يوجد حساب بهذا البريد.','auth/email-already-in-use':'هذا البريد مرتبط بحساب بالفعل.','auth/weak-password':'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.','auth/invalid-email':'صيغة البريد الإلكتروني غير صحيحة.','auth/too-many-requests':'محاولات كثيرة؛ انتظر قليلًا ثم حاول مجددًا.' };
     return map[code] || safeMessages.generic;
@@ -86,8 +86,12 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
   }
   initialized = Promise.resolve().then(init);
   function docRef(uid) { return sdk.doc(db,'users',uid,'progress','state'); }
-  function usageRef(uid) { return sdk.doc(db,'usage',uid); }
-  function usageDailyRef(day) { return sdk.doc(db,'usage_daily',day); }
+  async function removeCloudUsageContributions() {
+    if (typeof deps?.removeUsageContributions === 'function') return deps.removeUsageContributions(user?.uid);
+    const functionsSdk = await import('firebase/functions');
+    const functions = functionsSdk.getFunctions(auth.app, FIREBASE_FUNCTIONS_REGION);
+    return functionsSdk.httpsCallable(functions, 'removeMyUsageContributions')({});
+  }
   function parseRemote(snapshot) { return snapshot.exists() ? snapshot.data()?.payload : null; }
   async function syncNow() {
     await initialized;
@@ -188,49 +192,7 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
         if (!live(who,token) || deletingUid !== who.uid) return;
         if (!setPendingDelete(who.uid)) throw Object.assign(new Error('pending deletion marker unavailable'),{code:'account/pending-delete-storage'});
         pendingMarkerWritten=true;
-        const now=new Date(),today=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
-        const quotaRef=usageRef(who.uid);
-        // Lock quota writes first, so a concurrent request cannot add counters while deletion is in progress.
-        await sdk.runTransaction(db,async transaction=>{
-          const quotaSnapshot=await transaction.get(quotaRef);
-          const quota=quotaSnapshot.exists()?quotaSnapshot.data()||{}:{};
-          const ledger=quota.dailyContributions&&typeof quota.dailyContributions==='object'&&!Array.isArray(quota.dailyContributions)?{...quota.dailyContributions}:{};
-          // Migrate only the current day's legacy counters; older unattributed totals cannot be split safely.
-          if (!Object.prototype.hasOwnProperty.call(ledger,today)&&quota.lastReset===today) ledger[today]={textCount:quota.textCount,mediaCount:quota.mediaCount,active:true};
-          transaction.set(quotaRef,{...quota,userId:quota.userId||who.uid,accountDeletionState:'deleting',dailyContributions:ledger});
-        });
-        const nonNegative=value=>Math.max(0,Number(value)||0);
-        while (true) {
-          const processed=await sdk.runTransaction(db,async transaction=>{
-            const quotaSnapshot=await transaction.get(quotaRef);
-            if (!quotaSnapshot.exists()) return false;
-            const quota=quotaSnapshot.data()||{};
-            const ledger=quota.dailyContributions&&typeof quota.dailyContributions==='object'&&!Array.isArray(quota.dailyContributions)?quota.dailyContributions:{};
-            const entries=Object.entries(ledger).filter(([day,value])=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&value&&typeof value==='object'&&value.removed!==true).slice(0,MAX_USAGE_DELETE_DAYS_PER_TRANSACTION);
-            if (!entries.length) return false;
-            const refs=entries.map(([day])=>usageDailyRef(day));
-            const snapshots=[];
-            for (const ref of refs) snapshots.push(await transaction.get(ref));
-            const nextLedger={...ledger};
-            for (let index=0;index<entries.length;index++) {
-              const [day,contribution]=entries[index],snapshot=snapshots[index];
-              nextLedger[day]={...contribution,removed:true};
-              if (!snapshot.exists()) continue;
-              const totals=snapshot.data()||{};
-              const textCount=Math.max(0,nonNegative(totals.textCount)-nonNegative(contribution.textCount));
-              const mediaCount=Math.max(0,nonNegative(totals.mediaCount)-nonNegative(contribution.mediaCount));
-              const activeUserCount=Math.max(0,nonNegative(totals.activeUserCount)-(contribution.active===true?1:0));
-              transaction.set(refs[index],{...totals,textCount,mediaCount,activeUserCount});
-            }
-            transaction.set(quotaRef,{...quota,accountDeletionState:'deleting',dailyContributions:nextLedger});
-            return true;
-          });
-          if (!processed) break;
-        }
-        await sdk.runTransaction(db,async transaction=>{
-          transaction.delete(docRef(who.uid));
-          transaction.delete(quotaRef);
-        });
+        await removeCloudUsageContributions();
         try { await sdk.deleteUser(who); }
         catch(e) { const error=new Error(safeMessages.partialDelete); error.code='account/partial-delete'; throw error; }
         let localDeleted=true;
