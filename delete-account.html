@@ -23,7 +23,7 @@
     <article lang="en">
       <h2>Delete from the app</h2>
       <p>If you can sign in, open the account area in Patente B and choose <strong>Delete account</strong>. The app requires a recent sign-in. It attempts, in order, to delete the account's <code>users/{uid}/progress/state</code> document from Firestore, delete the account-specific <code>usage/{uid}</code> document, delete the Firebase Authentication user, and then remove the account-progress copy from the current device.</p>
-      <p>Deletion is not atomic, and an error can leave some steps incomplete. Online deletion of <code>usage/{uid}</code> depends on the Firestore permissions in effect when the request is made; completion is not guaranteed. If a step fails, follow the message in the app and try again as appropriate. This process does not delete shared <code>usage_daily</code> records, separate guest data, exported backups, or copies on other devices.</p>
+      <p>Deletion is not atomic, and an error can leave some steps incomplete. The deployed Firestore rules allow an account to delete its own <code>usage/{uid}</code> document. Any individual step can still fail, and the process is not atomic. If a step fails, follow the message in the app and try again as appropriate. This process does not delete shared <code>usage_daily</code> records, separate guest data, exported backups, or copies on other devices.</p>
     </article>
     <article lang="en">
       <h2>Unable to sign in?</h2>
@@ -35,7 +35,7 @@
       <h2>طلب حذف حساب Patente B</h2>
       <h3>الحذف من داخل التطبيق</h3>
       <p>إذا استطعت تسجيل الدخول، افتح صفحة الحساب في تطبيق Patente B واختر <strong>حذف الحساب</strong>. يتطلب التطبيق تسجيل دخول حديثًا. يحاول التطبيق، بالترتيب، حذف المستند <code>users/{uid}/progress/state</code> من Firestore، ثم مستند الاستخدام الخاص بالحساب <code>usage/{uid}</code>، ثم حذف مستخدم Firebase Authentication، وبعد ذلك إزالة نسخة تقدم الحساب من هذا الجهاز.</p>
-      <p>الحذف غير ذري، وقد يترك الخطأ بعض الخطوات غير مكتملة. يعتمد حذف <code>usage/{uid}</code> عبر الإنترنت على صلاحيات Firestore السارية وقت الطلب، ولا يمكن ضمان إتمامه. إذا تعذرت خطوة، اتبع الرسالة التي يعرضها التطبيق وحاول مجددًا عند الاقتضاء. لا يحذف هذا المسار سجلات <code>usage_daily</code> المشتركة، أو بيانات الضيف المنفصلة، أو النسخ المصدرة، أو النسخ الموجودة على أجهزة أخرى.</p>
+      <p>الحذف غير ذري، وقد يترك الخطأ بعض الخطوات غير مكتملة. تسمح قواعد Firestore المنشورة للحساب بحذف مستند <code>usage/{uid}</code> الخاص به. ومع ذلك، قد تفشل أي خطوة، فالعملية غير ذرية. إذا تعذرت خطوة، اتبع الرسالة التي يعرضها التطبيق وحاول مجددًا عند الاقتضاء. لا يحذف هذا المسار سجلات <code>usage_daily</code> المشتركة، أو بيانات الضيف المنفصلة، أو النسخ المصدرة، أو النسخ الموجودة على أجهزة أخرى.</p>
       <h3>إذا تعذر تسجيل الدخول</h3>
       <p>راسلنا لطلب المساعدة في حذف الحساب. اذكر البريد المستخدم للحساب ومعرّف Firebase UID إن كان متاحًا لتسهيل تحديده. لا ترسل كلمة المرور أو بيانات الدفع أو وثائق الهوية. قد نحتاج إلى التحقق من ملكيتك للحساب قبل معالجة الطلب.</p>
       <p><a class="action" href="mailto:abdo112000anad@gmail.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AD%D8%B0%D9%81%20%D8%AD%D8%B3%D8%A7%D8%A8%20Patente%20B">إرسال طلب حذف بالبريد</a></p>

@@ -9,7 +9,7 @@
 
 Patente B can be used locally without an account. If you register or sign in, Firebase Authentication processes account information such as your email address and Firebase user ID (UID). When you choose Google sign-in, Google may provide your display name and account information needed for sign-in. If you use sync, selected study progress is stored through Firebase Firestore. Firebase may process IP address and user-agent information for authentication, security, and service operation. App-to-Firebase connections use HTTPS.
 
-To delete an account in the app, sign in again recently and choose **Delete account**. The app attempts, in order, to delete `users/{uid}/progress/state`, delete the account-specific `usage/{uid}` document, delete the Firebase Authentication user, and then remove the account-progress copy from the current device. These steps are not atomic and may fail partway through. The online deletion of `usage/{uid}` depends on the applicable Firestore permissions and cannot be represented as guaranteed until those permissions allow it. The flow does not delete shared `usage_daily` records, separate guest progress, exported backups, or copies on other devices. You can email us if you cannot sign in.
+To delete an account in the app, sign in again recently and choose **Delete account**. The app attempts, in order, to delete `users/{uid}/progress/state`, delete the account-specific `usage/{uid}` document, delete the Firebase Authentication user, and then remove the account-progress copy from the current device. These steps are not atomic and may fail partway through. The deployed Firestore rules allow an account to delete its own `usage/{uid}` document. As with the other steps, an individual request can still fail; the overall process is not atomic. The flow does not delete shared `usage_daily` records, separate guest progress, exported backups, or copies on other devices. You can email us if you cannot sign in.
 
 Firebase states that Authentication IP addresses are retained for a few weeks. Other Authentication information is removed from live systems and backups within 180 days after deletion of the Firebase user. These periods apply to Firebase Authentication information, not to every Firestore record, local copy, or backup.
 
@@ -21,7 +21,7 @@ Firebase states that Authentication IP addresses are retained for a few weeks. O
 
 - **بيانات الحساب:** عند إنشاء حساب أو تسجيل الدخول، يعالج Firebase Authentication عنوان البريد الإلكتروني ومعرّف Firebase الفريد (UID). وعند اختيار تسجيل الدخول عبر Google، قد يتلقى التطبيق الاسم الظاهر ومعلومات الحساب اللازمة لتسجيل الدخول.
 - **تقدم الدراسة المتزامن:** إذا استخدمت الحساب والمزامنة، يخزن التطبيق بيانات التقدم اللازمة لاستعادتها ومزامنتها في Firestore، في `users/{uid}/progress/state`. قد تشمل البيانات إجابات أو نتائج وتقدم الدروس والإعدادات أو حالة اختبار محفوظة ضمن التقدم.
-- **سجل الاستخدام الخاص بالحساب:** يحاول مسار حذف الحساب حذف مستند `usage/{uid}` الخاص بالحساب. يعتمد إتمام هذه الخطوة عبر الإنترنت على صلاحيات Firestore السارية وقت الحذف؛ لذلك لا نعد بنجاحها قبل أن تسمح تلك الصلاحيات بذلك.
+- **سجل الاستخدام الخاص بالحساب:** يحاول مسار حذف الحساب حذف مستند `usage/{uid}` الخاص بالحساب. تسمح قواعد Firestore المنشورة للحساب بحذف مستند `usage/{uid}` الخاص به. ومع ذلك، قد يفشل أي طلب منفرد كما قد تفشل الخطوات الأخرى؛ فالعملية ككل غير ذرية.
 - **بيانات الخدمة والأمن:** قد تعالج Firebase معلومات مثل عنوان IP وUser-Agent لتشغيل Authentication وأغراض الأمن والخدمة.
 - **البيانات المحلية والنسخ:** قد يحتفظ الجهاز أو المتصفح بتقدم الدراسة والإعدادات. ويمكنك تصدير نسخة من تقدمك؛ وتبقى النسخة المصدرة تحت سيطرتك. وقد توجد بيانات ضيف منفصلة أو نسخ على أجهزة أخرى.
 
@@ -46,7 +46,7 @@ Firebase states that Authentication IP addresses are retained for a few weeks. O
 3. حذف مستخدم Firebase Authentication.
 4. بعد نجاح حذف مستخدم Authentication، محاولة إزالة نسخة تقدم الحساب من الجهاز الحالي.
 
-الحذف غير ذري ولا يضمن نجاح جميع الخطوات. إذا لم تسمح صلاحيات Firestore بحذف أحد المستندين أو حدث خطأ، قد تتوقف العملية قبل حذف حساب Authentication، وقد يكون أحد المستندين قد حُذف والآخر لم يُحذف. وإذا فشل حذف حساب Authentication بعد حذف مستندات Firestore، قد يبقى الحساب مع تعطيل مزامنته إلى أن تعيد محاولة الحذف. وإذا تعذرت إزالة النسخة المحلية بعد حذف الحساب، فقد تبقى على الجهاز الحالي. يعتمد نجاح حذف `usage/{uid}` عبر الإنترنت على صلاحيات Firestore المنشورة وقت المحاولة؛ لذلك لا ينبغي اعتبار تقديم طلب الحذف تأكيدًا على إتمامه فورًا.
+الحذف غير ذري ولا يضمن نجاح جميع الخطوات. إذا لم تسمح صلاحيات Firestore بحذف أحد المستندين أو حدث خطأ، قد تتوقف العملية قبل حذف حساب Authentication، وقد يكون أحد المستندين قد حُذف والآخر لم يُحذف. وإذا فشل حذف حساب Authentication بعد حذف مستندات Firestore، قد يبقى الحساب مع تعطيل مزامنته إلى أن تعيد محاولة الحذف. وإذا تعذرت إزالة النسخة المحلية بعد حذف الحساب، فقد تبقى على الجهاز الحالي. تسمح قواعد Firestore المنشورة للحساب بحذف مستند `usage/{uid}` الخاص به. ومع ذلك، قد يفشل هذا الطلب أو أي خطوة أخرى؛ لذلك لا يعني بدء الحذف اكتماله فورًا أو نجاح جميع مراحله.
 
 لا يحذف هذا المسار سجلات `usage_daily` المشتركة ولا يعدلها. كما لا يحذف تلقائيًا بيانات الضيف المنفصلة، أو النسخ على أجهزة أخرى، أو الملفات التي صدّرتها. قد تحتاج إلى إزالة النسخ المحلية أو المصدرة كلٌّ على حدة.
 
