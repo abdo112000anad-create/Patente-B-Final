@@ -199,10 +199,9 @@
       "syllabus_items": [],
       "video_script_available": true,
       "youtube_video": {
-        "status": "published",
-        "url": "https://youtu.be/cpzGIxl94x4"
+        "status": "planned"
       },
-      "videoUrl": "https://youtu.be/cpzGIxl94x4",
+      "videoUrl": null,
       "visual_script": {
         "schema_version": 1,
         "renderer": "inline-svg",
@@ -432,10 +431,9 @@
       "syllabus_items": [],
       "video_script_available": true,
       "youtube_video": {
-        "status": "published",
-        "url": "https://youtu.be/3JZWwAcSALQ"
+        "status": "planned"
       },
-      "videoUrl": "https://youtu.be/3JZWwAcSALQ",
+      "videoUrl": null,
       "visual_script": {
         "schema_version": 1,
         "renderer": "inline-svg",

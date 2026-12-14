@@ -102,13 +102,17 @@ test('glossary and reference data remain populated across approved categories', 
   assert.equal(terms.carreggiata, 'الطريق المخصص للمركبات');
 });
 
-test('support retains nullable videoUrl fields and only the two confirmed videos are linked', () => {
+test('support keeps the two lesson videos unlinked while retaining generic video support', () => {
   const lessons = course.modules.flatMap(module => module.lessons);
   assert.equal(lessons.length, 50);
   const legacy = lessons.map(lesson => support.lessons[lesson.id]);
   assert.ok(legacy.every(lesson => Object.hasOwn(lesson, 'videoUrl') && (lesson.videoUrl === null || typeof lesson.videoUrl === 'string')));
-  assert.equal(legacy[0].videoUrl, 'https://youtu.be/cpzGIxl94x4');
-  assert.equal(legacy[1].videoUrl, 'https://youtu.be/3JZWwAcSALQ');
+  assert.equal(legacy[0].videoUrl, null);
+  assert.equal(legacy[1].videoUrl, null);
+  assert.equal(legacy[0].youtube_video.status, 'planned');
+  assert.equal(legacy[1].youtube_video.status, 'planned');
+  assert.ok(legacy.slice(0, 2).every(lesson => !Object.hasOwn(lesson.youtube_video, 'url')));
+  assert.doesNotMatch(JSON.stringify(legacy.slice(0, 2)), /youtu\.be|youtube\.com/u);
   assert.ok(legacy.slice(2).every(lesson => lesson.videoUrl === null));
   assert.match(app, /lesson-video-cta/);
   assert.match(app, /الفيديو قريبًا/);
@@ -192,7 +196,7 @@ test('Firebase Web and Android configs match the registered project and package'
   const gradle = read('android/app/build.gradle');
   const packageName = gradle.match(/^\s*applicationId\s+["']([^"']+)["']/mu)?.[1];
   assert.equal(packageName, 'it.patenteb.sideload.v29');
-  assert.match(gradle, /versionCode\s+92/u);
+  assert.match(gradle, /versionCode\s+93/u);
   assert.equal(config.project_info.project_id, 'patente-b-arabic');
   const matchingClients = config.client.filter(client => client.client_info?.android_client_info?.package_name === packageName);
   assert.equal(matchingClients.length, 1);
@@ -240,8 +244,8 @@ test('offline cache includes local lessons, questions, dictionary, and v50 style
   assert.match(serviceWorker, /v52-dark-overhaul\.css/u);
   assert.match(serviceWorker, /italian_arabic_dictionary_lookup\.json/u);
   assert.match(read('scripts/build-pwa.cjs'), /italian_arabic_dictionary_lookup\.json/u);
-  assert.match(serviceWorker, /patente-ar-v92-native-tts/u);
-  assert.match(index, /data-app-version="92"/u);
+  assert.match(serviceWorker, /patente-ar-v93-native-tts/u);
+  assert.match(index, /data-app-version="93"/u);
 });
 
 test('v62 home contains the vertical 50-lesson learning path and no legacy dashboard sections', () => {
@@ -261,7 +265,7 @@ test('Glossary controls fit the single-column mobile layout', () => {
   assert.match(css, /\.glossary-controls > label \{ min-width: 0; \}/u);
 });
 
-test('Android build script remains debug-only and uses v92 metadata', () => {
+test('Android build script remains debug-only and uses v93 metadata', () => {
   const build = read('scripts/build-android.sh');
   const gradleCommand = build.match(/^\.\/gradlew .*$/mu)?.[0] || '';
   assert.match(gradleCommand, /\bclean\b/u);
@@ -269,11 +273,11 @@ test('Android build script remains debug-only and uses v92 metadata', () => {
   assert.match(gradleCommand, /:app:testDebugUnitTest/u);
   assert.doesNotMatch(gradleCommand, /assembleRelease|bundleRelease|publish|upload/iu);
   const gradle = read('android/app/build.gradle');
-  assert.match(gradle, /versionCode\s+92/u);
-  assert.match(gradle, /versionName\s+"2\.9\.2"/u);
+  assert.match(gradle, /versionCode\s+93/u);
+  assert.match(gradle, /versionName\s+"2\.9\.3"/u);
   assert.match(gradle, /abiFilters\s+'arm64-v8a',\s*'armeabi-v7a'/u);
   assert.match(read('android/variables.gradle'), /minSdkVersion\s*=\s*24/u);
-  assert.equal(json('package.json').version, '2.9.2');
-  assert.equal(json('package-lock.json').packages[''].version, '2.9.2');
-  assert.equal(json('public/release.json').version, 92);
+  assert.equal(json('package.json').version, '2.9.3');
+  assert.equal(json('package-lock.json').packages[''].version, '2.9.3');
+  assert.equal(json('public/release.json').version, 93);
 });

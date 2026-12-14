@@ -15,7 +15,10 @@ function officialFigureNote(question, sourceMarkup = '') {
   const page = Number(question.page);
   const pageIt = Number.isFinite(page) ? ` (pagina PDF ${page})` : '';
   const pageAr = Number.isFinite(page) ? ` (صفحة ${page.toLocaleString('ar')})` : '';
-  return `<aside class="question-figure-source-note" data-figure-fallback data-question-id="${id}" role="note"><strong lang="it" dir="ltr">Per la figura di questo quesito, consulta il PDF ufficiale.</strong><small lang="it" dir="ltr">Riferimento${pageIt}.</small><strong lang="ar" dir="rtl">لرؤية رسم هذا السؤال، راجع ملف الوزارة الرسمي.</strong><small lang="ar" dir="rtl">المرجع${pageAr}.</small>${sourceMarkup}</aside>`;
+  const arabicNotice = String(question.id) === '24728'
+    ? '⚠️ الصورة غير متوفرة محلياً. راجع صفحة 558 من ملف الوزارة الرسمي.'
+    : 'لرؤية رسم هذا السؤال، راجع ملف الوزارة الرسمي.';
+  return `<aside class="question-figure-source-note" data-figure-fallback data-question-id="${id}" role="note"><strong lang="it" dir="ltr">Per la figura di questo quesito, consulta il PDF ufficiale.</strong><small lang="it" dir="ltr">Riferimento${pageIt}.</small><strong lang="ar" dir="rtl">${arabicNotice}</strong><small lang="ar" dir="rtl">المرجع${pageAr}.</small>${sourceMarkup}</aside>`;
 }
 
 export function questionFigureMarkup(question = {}, {sourceMarkup = ''} = {}) {

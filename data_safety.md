@@ -1,3 +1,3 @@
-# Google Play Data Safety — مرجع النسخة الحالية
+# Google Play Data Safety — مرجع النسخة المحلية
 
-هذا الاسم الجذري محفوظ للتوافق مع الإشارات القديمة. **النسخة المرجعية الوحيدة الحالية** هي [docs/data-safety.md](docs/data-safety.md) — Patente B v92، `versionCode 92` و`versionName 2.9.2`. المسودة توضح أن المساعد محلي، لكنها غير مرسلة أو معتمدة؛ راجع كل SDK وإعدادات Firebase قبل ملء Play Console.
+النسخة المرجعية للمراجعة هي [مسودة Data Safety v93](docs/data-safety.md)، للمصدر المحلي ذي `versionCode 93` و`versionName 2.9.3`. المسودة مبنية على الشيفرة المحلية وتوثيق Firebase/Google Play الرسمي؛ تتضمن فئات مثبتة، بيانات SDK مشروطة، وحدود الحذف والاحتفاظ. **لم تُرسل ولم تُعتمد في Play Console.**

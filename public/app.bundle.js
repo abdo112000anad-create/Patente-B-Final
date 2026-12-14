@@ -13185,7 +13185,8 @@
     const page = Number(question.page);
     const pageIt = Number.isFinite(page) ? ` (pagina PDF ${page})` : "";
     const pageAr = Number.isFinite(page) ? ` (صفحة ${page.toLocaleString("ar")})` : "";
-    return `<aside class="question-figure-source-note" data-figure-fallback data-question-id="${id}" role="note"><strong lang="it" dir="ltr">Per la figura di questo quesito, consulta il PDF ufficiale.</strong><small lang="it" dir="ltr">Riferimento${pageIt}.</small><strong lang="ar" dir="rtl">لرؤية رسم هذا السؤال، راجع ملف الوزارة الرسمي.</strong><small lang="ar" dir="rtl">المرجع${pageAr}.</small>${sourceMarkup}</aside>`;
+    const arabicNotice = String(question.id) === "24728" ? "⚠️ الصورة غير متوفرة محلياً. راجع صفحة 558 من ملف الوزارة الرسمي." : "لرؤية رسم هذا السؤال، راجع ملف الوزارة الرسمي.";
+    return `<aside class="question-figure-source-note" data-figure-fallback data-question-id="${id}" role="note"><strong lang="it" dir="ltr">Per la figura di questo quesito, consulta il PDF ufficiale.</strong><small lang="it" dir="ltr">Riferimento${pageIt}.</small><strong lang="ar" dir="rtl">${arabicNotice}</strong><small lang="ar" dir="rtl">المرجع${pageAr}.</small>${sourceMarkup}</aside>`;
   }
   function questionFigureMarkup(question = {}, { sourceMarkup = "" } = {}) {
     const image = String(question.image ?? "").trim();
@@ -20270,8 +20271,12 @@
     function docRef(uid) {
       return sdk.doc(db, "users", uid, "progress", "state");
     }
-    async function deleteCloudProgress(uid) {
-      return sdk.deleteDoc(docRef(uid));
+    function usageDocRef(uid) {
+      return sdk.doc(db, "usage", uid);
+    }
+    async function deleteCloudAccountData(uid) {
+      await sdk.deleteDoc(docRef(uid));
+      await sdk.deleteDoc(usageDocRef(uid));
     }
     function parseRemote(snapshot2) {
       var _a10;
@@ -20479,7 +20484,11 @@
           if (!live(who, token) || deletingUid !== who.uid) return;
           if (!setPendingDelete(who.uid)) throw Object.assign(new Error("pending deletion marker unavailable"), { code: "account/pending-delete-storage" });
           pendingMarkerWritten = true;
-          await deleteCloudProgress(who.uid);
+          try {
+            await deleteCloudAccountData(who.uid);
+          } catch {
+            throw Object.assign(new Error(safeMessages.delete), { code: "account/cloud-delete-failed" });
+          }
           try {
             await sdk.deleteUser(who);
           } catch (e) {
@@ -25073,7 +25082,7 @@ ${isArabic(question) ? record.answer_ar : record.answer_it}`,
     <section class="profile-setting-card"><h2>${pair2("Display", "العرض")}</h2><div class="profile-setting-row"><span>${pair2("Text size", "حجم النص")}</span><div id="profileAppearanceControls" class="profile-control-set"></div></div><p>${pair2("Increase or reduce the text size, or switch between dark mode and the device appearance.", "كبّر النص أو صغّره، وبدّل بين الوضع الداكن ومظهر الجهاز.")}</p></section>
     <section class="profile-setting-card"><h2>${pair2("Language order", "ترتيب اللغات")}</h2><label class="profile-language-setting" for="languageOrderSelect"><span>${pair2("Keep both languages visible; choose which appears first.", "أبقِ اللغتين ظاهرتين واختر أيهما تظهر أولًا.")}</span><select id="languageOrderSelect"><option value="it">Italiano first · الإيطالية أولًا</option><option value="ar">العربية first · العربية أولًا</option></select></label></section>
     <section class="profile-setting-card"><h2>${pair2("Progress backup", "نسخ التقدم")}</h2><p>${pair2("Export or restore a local copy of your study progress.", "صدّر نسخة محلية من تقدمك الدراسي أو استعدها.")}</p><div id="profileProgressControls" class="profile-control-set"></div></section>
-    <section class="profile-setting-card"><h2>${pair2("Privacy and information", "الخصوصية والمعلومات")}</h2><p>${pair2("Review official source information and the account privacy notice. Google privacy choices appear here when required.", "راجع معلومات المصادر الرسمية وبيان خصوصية الحساب. تظهر خيارات خصوصية Google هنا عند الحاجة.")}</p><div id="profilePrivacyControls" class="profile-control-set"></div><div id="profileConnectivityControls" class="profile-connectivity"></div></section>
+    <section class="profile-setting-card"><h2>${pair2("Privacy and information", "الخصوصية والمعلومات")}</h2><p>${pair2("Review official source information and the account privacy notice. Google privacy choices appear here when required.", "راجع معلومات المصادر الرسمية وبيان خصوصية الحساب. تظهر خيارات خصوصية Google هنا عند الحاجة.")}</p><div id="profilePrivacyControls" class="profile-control-set"></div><p><a class="text-link" href="https://abdo112000anad-create.github.io/Patente-B-Final/docs/privacy-policy-v93.html" target="_blank" rel="noopener noreferrer">${pair2("Privacy policy (v93) ↗", "سياسة الخصوصية (v93) ↗")}</a></p><div id="profileConnectivityControls" class="profile-connectivity"></div></section>
     <section class="profile-setting-card lesson-reminder-card"><h2>${pair2("Lesson reminders", "تذكيرات الدروس")}</h2><p>${pair2("Optional daily reminders are stored on this device only. They are not push messages and are not sent to a server.", "تذكيرات يومية اختيارية تُحفظ على هذا الجهاز فقط، وليست إشعارات دفع ولا تُرسل إلى خادم.")}</p><form id="lessonReminderForm" class="lesson-reminder-form"><label class="lesson-reminder-enable" for="lessonReminderEnabled"><input id="lessonReminderEnabled" type="checkbox" ${reminder.enabled ? "checked" : ""}><span>${pair2("Remind me to continue studying", "ذكّرني بمتابعة الدروس")}</span></label><label class="lesson-reminder-time" for="lessonReminderTime"><span>${pair2("Daily reminder time", "وقت التذكير اليومي")}</span><input id="lessonReminderTime" type="time" value="${esc3(reminder.time)}" step="60"></label><button class="quiet-button" type="submit">${controlLabel("Save reminder settings", "احفظ إعدادات التذكير")}</button></form><p id="lessonReminderHelp" class="lesson-reminder-help">${pair2("Notifications are off until you opt in and grant Android permission. Delivery is approximate, not exact; tap a reminder to open the next available unfinished lesson.", "تظل الإشعارات متوقفة حتى تفعّلها وتمنح إذن Android. قد يصل التذكير بوقت تقريبي؛ انقره لفتح الدرس التالي المتاح وغير المكتمل.")}</p><p id="lessonReminderStatus" class="lesson-reminder-status" role="status" aria-live="polite"></p></section>
   </div></section>`;
   }

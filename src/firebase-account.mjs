@@ -86,7 +86,11 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
   }
   initialized = Promise.resolve().then(init);
   function docRef(uid) { return sdk.doc(db,'users',uid,'progress','state'); }
-  async function deleteCloudProgress(uid) { return sdk.deleteDoc(docRef(uid)); }
+  function usageDocRef(uid) { return sdk.doc(db,'usage',uid); }
+  async function deleteCloudAccountData(uid) {
+    await sdk.deleteDoc(docRef(uid));
+    await sdk.deleteDoc(usageDocRef(uid));
+  }
   function parseRemote(snapshot) { return snapshot.exists() ? snapshot.data()?.payload : null; }
   async function syncNow() {
     await initialized;
@@ -191,7 +195,8 @@ export function createAccountService({ firebaseConfig, getState, replaceState, g
         if (!live(who,token) || deletingUid !== who.uid) return;
         if (!setPendingDelete(who.uid)) throw Object.assign(new Error('pending deletion marker unavailable'),{code:'account/pending-delete-storage'});
         pendingMarkerWritten=true;
-        await deleteCloudProgress(who.uid);
+        try { await deleteCloudAccountData(who.uid); }
+        catch { throw Object.assign(new Error(safeMessages.delete), {code:'account/cloud-delete-failed'}); }
         try { await sdk.deleteUser(who); }
         catch(e) { const error=new Error(safeMessages.partialDelete); error.code='account/partial-delete'; throw error; }
         let localDeleted=true;

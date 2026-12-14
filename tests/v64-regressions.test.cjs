@@ -28,6 +28,19 @@ test('question figure markup has a bilingual source-linked note and no broken-im
   assert.equal(questionFigureMarkup({id: 83, it: 'La strada è urbana.'}), '');
 });
 
+test('question 24728 without an image displays the ministry warning and points to page 558', async () => {
+  const {questionFigureMarkup, hasQuestionVisualReference} = await import(path.join(root, 'src/question-figures.mjs'));
+  const bank = JSON.parse(read('data/questions.json')).questions;
+  const question = bank.find(item => item.id === 24728);
+  assert.ok(question, 'question 24728 is present in the source bank');
+  assert.equal(question.image ?? null, null);
+  assert.equal(question.page, 558);
+  assert.equal(question.hasFigureRef, true);
+  const markup = questionFigureMarkup(question, {sourceMarkup: '<a href="https://official.example/quiz.pdf#page=558">PDF</a>'});
+  assert.match(markup, /⚠️ الصورة غير متوفرة محلياً\. راجع صفحة 558 من ملف الوزارة الرسمي\./u);
+  assert.match(markup, /href="https:\/\/official\.example\/quiz\.pdf#page=558"/u);
+});
+
 test('question bank controls use Italian and Arabic rather than mixed English UI copy', () => {
   const app = read('src/app.js');
   const bank = app.slice(app.indexOf('function bankIndexPage(){'), app.indexOf('\nfunction sourceAnchor(q){'));
@@ -59,8 +72,8 @@ test('versioned build accepts already-current asset URLs and service worker neve
   const index = read('index.html');
   assert.match(build, /if \(!pattern\.test\(index\)\) throw new Error/u);
   assert.doesNotMatch(build, /next === index/u);
-  assert.match(index, /href="\/manifest\.webmanifest\?v=92"/u);
-  assert.match(sw, /const CACHE_NAME = 'patente-ar-v92-/u);
+  assert.match(index, /href="\/manifest\.webmanifest\?v=93"/u);
+  assert.match(sw, /const CACHE_NAME = 'patente-ar-v93-/u);
   assert.match(sw, /const cached = await cachedResponse\(cache, request\)/u);
   assert.doesNotMatch(sw, /caches\.match\(\s*request/u);
   assert.match(sw, /key\.startsWith\('patente-ar-'\)\s*&&\s*key !== CACHE_NAME/u);
