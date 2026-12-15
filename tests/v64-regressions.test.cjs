@@ -37,8 +37,11 @@ test('question 24728 without an image displays the ministry warning and points t
   assert.equal(question.page, 558);
   assert.equal(question.hasFigureRef, true);
   const markup = questionFigureMarkup(question, {sourceMarkup: '<a href="https://official.example/quiz.pdf#page=558">PDF</a>'});
-  assert.match(markup, /⚠️ الصورة غير متوفرة محلياً\. راجع صفحة 558 من ملف الوزارة الرسمي\./u);
+  assert.match(markup, /⚠️ الصورة غير متوفرة محلياً\. يرجى الرجوع إلى صفحة 558 من PDF الوزارة\./u);
   assert.match(markup, /href="https:\/\/official\.example\/quiz\.pdf#page=558"/u);
+  const defaultMarkup = questionFigureMarkup(question);
+  assert.match(defaultMarkup, /https:\/\/www\.ilportaledellautomobilista\.it\/documents\/[^" ]+#page=558/u);
+  assert.match(defaultMarkup, /⚠️ الصورة غير متوفرة محلياً/u);
 });
 
 test('question bank controls use Italian and Arabic rather than mixed English UI copy', () => {
@@ -72,8 +75,8 @@ test('versioned build accepts already-current asset URLs and service worker neve
   const index = read('index.html');
   assert.match(build, /if \(!pattern\.test\(index\)\) throw new Error/u);
   assert.doesNotMatch(build, /next === index/u);
-  assert.match(index, /href="\/manifest\.webmanifest\?v=93"/u);
-  assert.match(sw, /const CACHE_NAME = 'patente-ar-v93-/u);
+  assert.match(index, /href="\/manifest\.webmanifest\?v=94"/u);
+  assert.match(sw, /const CACHE_NAME = 'patente-ar-v94-/u);
   assert.match(sw, /const cached = await cachedResponse\(cache, request\)/u);
   assert.doesNotMatch(sw, /caches\.match\(\s*request/u);
   assert.match(sw, /key\.startsWith\('patente-ar-'\)\s*&&\s*key !== CACHE_NAME/u);

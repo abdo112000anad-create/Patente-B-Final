@@ -332,16 +332,12 @@ export function createSpeechController({
   function speak(text, locale = ITALIAN_TTS_LOCALE, button) {
     return runSegments([{text: String(text || '')}], locale, button);
   }
-  function speakAssistantArabic(text, button) {
-    return runSegments([{text: String(text || '')}], 'ar-EG', button, null, 'legal-assistant');
-  }
   function speakSequence(segments, locale = ITALIAN_TTS_LOCALE, button, onSegment) {
     return runSegments(segments, locale, button, onSegment, 'lesson-explainer');
   }
 
   return {
     speak,
-    speakAssistantArabic,
     speakSequence,
     pause,
     resume,

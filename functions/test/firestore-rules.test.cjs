@@ -21,6 +21,25 @@ test.after(async () => {
   if (env) await env.cleanup();
 });
 
+test('bounded valid JSON object string is accepted', async () => {
+  const db = env.authenticatedContext('json-valid-owner').firestore();
+  const payload = JSON.stringify({done: ['lesson-1']});
+  assert.ok(payload.length < 900000);
+  await assertSucceeds(setDoc(doc(db, 'users/json-valid-owner/progress/state'), {payload, updatedAt: serverTimestamp()}));
+});
+
+test('plain text without object delimiters is rejected', async () => {
+  const db = env.authenticatedContext('json-invalid-owner').firestore();
+  await assertFails(setDoc(doc(db, 'users/json-invalid-owner/progress/state'), {payload: 'plain text', updatedAt: serverTimestamp()}));
+});
+
+test('shape-only check does not validate JSON syntax: malformed braced input still passes', async () => {
+  const db = env.authenticatedContext('json-gap-owner').firestore();
+  const payload = '{broken}';
+  assert.throws(() => JSON.parse(payload));
+  await assertSucceeds(setDoc(doc(db, 'users/json-gap-owner/progress/state'), {payload, updatedAt: serverTimestamp()}));
+});
+
 test('an owner can sync a bounded JSON-string progress payload in their own UID path', async () => {
   const ownerDb = env.authenticatedContext('uid-a').firestore();
   const ownProgress = doc(ownerDb, 'users/uid-a/progress/state');

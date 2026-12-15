@@ -10,12 +10,9 @@ test('lesson audio stays Italian and routes availability checks through the nati
   const app = read('src/app.js');
   const speech = read('src/speech.mjs');
   const availability = read('src/audio-availability.mjs');
-  const assistantUi = read('src/legal-assistant-ui.mjs');
   const index = read('index.html');
   assert.match(app, /import \{checkAudioAvailability as checkSpeechAudioAvailability\} from '\.\/audio-availability\.mjs'/u);
   assert.match(app, /checkSpeechAudioAvailability\(\{locale,nativeTts:NativeTts/u);
-  assert.doesNotMatch(assistantUi, /checkAudioAvailability|dictate|MediaRecorder|attachment|audio/iu);
-  assert.doesNotMatch(index, /id="legalAssistant(?:Attach|FileInput|Record|Dictate)"/u);
   assert.match(availability, /removeEventListener\('voiceschanged'/u);
   assert.match(availability, /getVoices\(\)/u);
   assert.match(app, /registerPlugin\('NativeTts'\)/u);

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patente-ar-v93-native-tts-1-local-legal-1';
+const CACHE_NAME = 'patente-ar-v94-native-tts-1-no-assistant-1';
 const FETCH_TIMEOUT_MS = 10000;
 const SHELL = [
   '/',
@@ -18,7 +18,6 @@ const SHELL = [
   '/src/v53-mobile-nav.css',
   '/src/v57-learning-path.css',
   '/src/v64-ui-fixes.css',
-  '/src/legal-assistant.css',
   '/assets/codice_strada_summary.txt',
   '/app.bundle.js',
   '/manifest.webmanifest',
@@ -42,7 +41,6 @@ const OFFLINE_DATA = [
   '/data/topic-labels.json',
   '/data/similar-groups.json',
   '/data/italian_arabic_dictionary_lookup.json',
-  '/assets/local_legal_database.json',
   '/offline-assets.json'
 ];
 const NETWORK_FIRST = new Set([
@@ -63,7 +61,6 @@ const NETWORK_FIRST = new Set([
   '/src/v53-mobile-nav.css',
   '/src/v57-learning-path.css',
   '/src/v64-ui-fixes.css',
-  '/src/legal-assistant.css',
   '/assets/codice_strada_summary.txt',
   '/app.bundle.js',
   '/manifest.webmanifest',
@@ -74,7 +71,6 @@ const NETWORK_FIRST = new Set([
   '/data/topic-labels.json',
   '/data/similar-groups.json',
   '/data/italian_arabic_dictionary_lookup.json',
-  '/assets/local_legal_database.json'
 ]);
 
 async function cachedResponse(cache, request) {
@@ -153,23 +149,6 @@ function validJsonPayload(pathname, data) {
     return Array.isArray(data) && data.length > 0 && data.every(url =>
       typeof url === 'string' && url.startsWith('/quiz-images/') && !url.includes('..')
     );
-  }
-  if (pathname === '/assets/local_legal_database.json') {
-    if (!Array.isArray(data) || !data.length) return false;
-    const ids = new Set();
-    return data.every(entry => {
-      if (!entry || !Number.isSafeInteger(entry.id) || entry.id < 1 || ids.has(entry.id) ||
-          !Array.isArray(entry.keywords) || !entry.keywords.length ||
-          ['question_it', 'question_ar', 'answer_it', 'answer_ar', 'category'].some(key => typeof entry[key] !== 'string' || !entry[key].trim()) ||
-          !Array.isArray(entry.sources) || !entry.sources.length || entry.sources.some(source =>
-            !source || typeof source.name !== 'string' || !source.name.trim() ||
-            typeof source.reference !== 'string' || !source.reference.trim() ||
-            typeof source.url !== 'string' ||
-            !/^https:\/\/(?:www\.)?(?:normattiva\.it|aci\.gov\.it|aci\.it|gazzettaufficiale\.it|mit\.gov\.it)\//u.test(source.url)
-          )) return false;
-      ids.add(entry.id);
-      return true;
-    });
   }
   if (pathname === '/data/questions.json') {
     if (!data || !Array.isArray(data.questions) || data.count !== data.questions.length || !data.questions.length) return false;
@@ -268,14 +247,14 @@ function lessonPayloadsMatch(canonical, legacy) {
 
 async function hasCompatibleOfflineData(cache) {
   try {
-    const [bankResponse, canonicalLessonResponse, legacyLessonResponse, supportResponse, labelsResponse, similarResponse, dictionaryResponse, legalResponse] = await Promise.all([
+    const [bankResponse, canonicalLessonResponse, legacyLessonResponse, supportResponse, labelsResponse, similarResponse, dictionaryResponse] = await Promise.all([
       cache.match('/data/questions.json'), cache.match('/data/lessons-v2.json'), cache.match('/data/lessons.json'),
       cache.match('/data/lesson-support.json'), cache.match('/data/topic-labels.json'), cache.match('/data/similar-groups.json'),
-      cache.match('/data/italian_arabic_dictionary_lookup.json'), cache.match('/assets/local_legal_database.json')
+      cache.match('/data/italian_arabic_dictionary_lookup.json')
     ]);
-    if (![bankResponse, canonicalLessonResponse, legacyLessonResponse, supportResponse, labelsResponse, similarResponse, dictionaryResponse, legalResponse].every(Boolean)) return false;
-    const [bank, canonicalLessons, legacyLessons, support, labels, similar, dictionary, legalDatabase] = await Promise.all([
-      bankResponse.clone().json(), canonicalLessonResponse.clone().json(), legacyLessonResponse.clone().json(), supportResponse.clone().json(), labelsResponse.clone().json(), similarResponse.clone().json(), dictionaryResponse.clone().json(), legalResponse.clone().json()
+    if (![bankResponse, canonicalLessonResponse, legacyLessonResponse, supportResponse, labelsResponse, similarResponse, dictionaryResponse].every(Boolean)) return false;
+    const [bank, canonicalLessons, legacyLessons, support, labels, similar, dictionary] = await Promise.all([
+      bankResponse.clone().json(), canonicalLessonResponse.clone().json(), legacyLessonResponse.clone().json(), supportResponse.clone().json(), labelsResponse.clone().json(), similarResponse.clone().json(), dictionaryResponse.clone().json()
     ]);
     if (!validJsonPayload('/data/questions.json', bank) ||
         !validJsonPayload('/data/lessons-v2.json', canonicalLessons) ||
@@ -284,7 +263,6 @@ async function hasCompatibleOfflineData(cache) {
         !validJsonPayload('/data/lesson-support.json', support) ||
         !validJsonPayload('/data/topic-labels.json', labels) || !validJsonPayload('/data/similar-groups.json', similar) ||
         !validJsonPayload('/data/italian_arabic_dictionary_lookup.json', dictionary) ||
-        !validJsonPayload('/assets/local_legal_database.json', legalDatabase) ||
         similar.question_count !== bank.count || await sha256Hex(bankResponse) !== similar.question_bank_sha256) return false;
     const lessonIds = canonicalLessons.modules.flatMap(module => module.lessons.map(lesson => lesson.id));
     if (lessonIds.length !== 50 || new Set(lessonIds).size !== 50 || lessonIds.some(id => !Object.prototype.hasOwnProperty.call(support.lessons, id))) return false;

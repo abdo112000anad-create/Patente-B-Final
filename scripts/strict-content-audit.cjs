@@ -5,7 +5,6 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const FILES = Object.freeze({
-  database: 'public/assets/local_legal_database.json',
   course: 'data/lessons.json',
   support: 'data/lesson-support.json',
   questionBank: 'data/questions.json'
@@ -62,119 +61,6 @@ function extractArabicArticleNumbers(value) {
     .replace(/\p{M}/gu, '')
     .replace(/ـ/gu, '');
   return [...normalized.matchAll(/(?:للمادة|المادة)\s*(\d+)(?!\d)/gu)].map(match => match[1]);
-}
-
-function auditDatabase(records, errors) {
-  if (!Array.isArray(records) || records.length === 0) {
-    errors.push('database: expected a non-empty JSON array');
-    return;
-  }
-
-  const seen = new Set();
-  records.forEach((record, index) => {
-    const label = `database record ${record?.id ?? index + 1}`;
-    if (!isObject(record)) {
-      errors.push(`${label}: expected an object`);
-      return;
-    }
-
-    if (!Number.isSafeInteger(record.id) || record.id < 1) {
-      errors.push(`${label}: id must be a positive safe integer`);
-    } else if (seen.has(record.id)) {
-      errors.push(`${label}: duplicate id`);
-    } else {
-      seen.add(record.id);
-    }
-
-    checkText(errors, `${label}.question_ar`, record.question_ar, {minimum: 5, script: ARABIC_SCRIPT});
-    checkText(errors, `${label}.question_it`, record.question_it, {minimum: 5, script: LATIN_SCRIPT});
-    checkText(errors, `${label}.answer_ar`, record.answer_ar, {minimum: 10, script: ARABIC_SCRIPT});
-    checkText(errors, `${label}.answer_it`, record.answer_it, {minimum: 10, script: LATIN_SCRIPT});
-    checkText(errors, `${label}.category`, record.category);
-
-    const isMitHistoricalGuidance = record.id === 36 &&
-      record.researchStatus === 'verified_historical_guidance_only' &&
-      Array.isArray(record.sources) &&
-      record.sources.some(source => source?.url === MIT_HISTORICAL_GUIDANCE_URL &&
-        typeof source.reference === 'string' && /2020/u.test(source.reference) && /MIT/iu.test(source.reference)) &&
-      typeof record.answer_it === 'string' && /fonte storica/iu.test(record.answer_it) &&
-      typeof record.answer_ar === 'string' && /مصدر تاريخي/u.test(record.answer_ar);
-
-    if (typeof record.question_ar === 'string' && !/[؟?]$/u.test(record.question_ar.trim())) {
-      errors.push(`${label}.question_ar: must end with an Arabic or standard question mark`);
-    }
-    if (typeof record.question_it === 'string' && !record.question_it.trim().endsWith('?')) {
-      errors.push(`${label}.question_it: must end with a question mark`);
-    }
-    for (const field of ['answer_ar', 'answer_it']) {
-      if (typeof record[field] === 'string' && !record[field].trim().endsWith('.')) {
-        errors.push(`${label}.${field}: must end with a period`);
-      }
-    }
-
-    const italianArticles = typeof record.answer_it === 'string'
-      ? [...record.answer_it.matchAll(/\bArt\.\s*(\d+)\b/giu)].map(match => match[1])
-      : [];
-    const arabicArticles = typeof record.answer_ar === 'string'
-      ? extractArabicArticleNumbers(record.answer_ar)
-      : [];
-    const unique = values => [...new Set(values)].sort((a, b) => Number(a) - Number(b));
-    const sourceArticles = Array.isArray(record.sources)
-      ? record.sources.map(source => typeof source?.reference === 'string'
-        ? SOURCE_ARTICLE.exec(source.reference)?.[1] ?? null
-        : null).filter(Boolean)
-      : [];
-    const italianSet = new Set(italianArticles);
-    const arabicSet = new Set(arabicArticles);
-    const sourceSet = new Set(sourceArticles);
-    if (italianArticles.length === 0 && !isMitHistoricalGuidance) errors.push(`${label}.answer_it: missing official Art. citation`);
-    if (arabicArticles.length === 0 && !isMitHistoricalGuidance) errors.push(`${label}.answer_ar: missing المادة citation`);
-    if (italianArticles.length && arabicArticles.length &&
-        JSON.stringify(unique(italianArticles)) !== JSON.stringify(unique(arabicArticles))) {
-      errors.push(`${label}: Arabic and Italian article numbers differ`);
-    }
-    for (const article of new Set(italianArticles)) {
-      if (!sourceSet.has(article)) errors.push(`${label}.answer_it: Art. ${article} has no matching source`);
-    }
-    for (const article of new Set(arabicArticles)) {
-      if (!sourceSet.has(article)) errors.push(`${label}.answer_ar: المادة ${article} has no matching source`);
-    }
-
-    if (!Array.isArray(record.keywords) || record.keywords.length === 0 ||
-        record.keywords.some(keyword => typeof keyword !== 'string' || !keyword.trim())) {
-      errors.push(`${label}.keywords: expected non-empty keyword strings`);
-    }
-    if (!Array.isArray(record.required_signal_groups) || record.required_signal_groups.length === 0 ||
-        record.required_signal_groups.some(group => !Array.isArray(group) || group.length === 0 ||
-          group.some(term => typeof term !== 'string' || !term.trim()))) {
-      errors.push(`${label}.required_signal_groups: expected non-empty groups of keyword strings`);
-    }
-
-    if (!Array.isArray(record.sources) || record.sources.length === 0) {
-      errors.push(`${label}.sources: at least one documented source is required`);
-      return;
-    }
-    record.sources.forEach((source, sourceIndex) => {
-      const sourceLabel = `${label}.sources[${sourceIndex}]`;
-      if (!isObject(source)) {
-        errors.push(`${sourceLabel}: expected an object`);
-        return;
-      }
-      checkText(errors, `${sourceLabel}.name`, source.name);
-      checkText(errors, `${sourceLabel}.reference`, source.reference);
-      if (!isHttpsUrl(source.url)) errors.push(`${sourceLabel}.url: must be a valid HTTPS URL`);
-      const sourceMatch = typeof source.reference === 'string'
-        ? SOURCE_ARTICLE.exec(source.reference)
-        : null;
-      if (!sourceMatch) {
-        if (!isMitHistoricalGuidance || source.url !== MIT_HISTORICAL_GUIDANCE_URL) {
-          errors.push(`${sourceLabel}.reference: missing Art. number`);
-        }
-      } else if (italianSet.size && (!italianSet.has(sourceMatch[1]) || !arabicSet.has(sourceMatch[1]))) {
-        errors.push(`${sourceLabel}.reference: does not match the answer's cited articles`);
-      }
-    });
-  });
 }
 
 function auditQuestionBank(bank, support, errors, warnings) {
@@ -504,17 +390,15 @@ function auditLessonSupport(support, lessonIds, errors) {
   }
 }
 
-function auditProjectData({database, questionBank, course, support}) {
+function auditProjectData({questionBank, course, support}) {
   const errors = [];
   const warnings = [];
-  auditDatabase(database, errors);
   const bankSummary = auditQuestionBank(questionBank, support, errors, warnings);
   const courseSummary = auditCourse(course, support, errors);
   return {
     errors,
     warnings,
     summary: {
-      databaseRecords: Array.isArray(database) ? database.length : 0,
       questionBankQuestions: bankSummary.questions,
       questionBankTopics: bankSummary.topics,
       modules: courseSummary.modules,
@@ -536,11 +420,10 @@ function readJson(root, relativePath, errors) {
 
 function runAudit(root = ROOT) {
   const loadErrors = [];
-  const database = readJson(root, FILES.database, loadErrors);
   const questionBank = readJson(root, FILES.questionBank, loadErrors);
   const course = readJson(root, FILES.course, loadErrors);
   const support = readJson(root, FILES.support, loadErrors);
-  const result = auditProjectData({database, questionBank, course, support});
+  const result = auditProjectData({questionBank, course, support});
   return {...result, errors: [...loadErrors, ...result.errors]};
 }
 
@@ -552,8 +435,8 @@ if (require.main === module) {
     for (const error of result.errors) console.error(`- ${error}`);
     process.exitCode = 1;
   } else {
-    const {databaseRecords, questionBankQuestions, questionBankTopics, modules, lessons, supportRecords} = result.summary;
-    console.log(`Strict content audit passed (structural/reference checks only): ${databaseRecords} assistant legal records; ${questionBankQuestions} bank questions across ${questionBankTopics} topics; ${modules} modules; ${lessons} lessons; ${supportRecords} support records.`);
+    const {questionBankQuestions, questionBankTopics, modules, lessons, supportRecords} = result.summary;
+    console.log(`Strict content audit passed (structural/reference checks only): ${questionBankQuestions} bank questions across ${questionBankTopics} topics; ${modules} modules; ${lessons} lessons; ${supportRecords} support records.`);
     console.log('This audit checks required text, language scripts, IDs, source metadata, counts, bank-topic/support alignment, and lesson/support alignment; it does not certify legal accuracy or semantic Arabic translation.');
   }
 }

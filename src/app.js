@@ -35,18 +35,11 @@ import {referenceData} from './reference-data.mjs';
 import {renderReferencePage} from './reference-pages.mjs';
 import {renderLessonSections,renderLessonVisualSection} from './lesson-template.mjs';
 import {createSetEditTracker} from './progress-set-edits.mjs';
-import {initializeLegalAssistantUI} from './legal-assistant-ui.mjs';
-import {createLegalAssistantService} from './legal-assistant.mjs';
 import {createDeferredAction,createLessonReminderService} from './lesson-reminders.mjs';
 const NativeTts=registerPlugin('NativeTts');
 async function checkAudioAvailability(locale=ITALIAN_TTS_LOCALE){
   return checkSpeechAudioAvailability({locale,nativeTts:NativeTts,isAndroidNative:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android',speechSynthesis:globalThis.window?.speechSynthesis,nativeTimeoutMs:16000,browserTimeoutMs:1500});
 }
-const legalAssistantService=createLegalAssistantService();
-const legalAssistantUI=initializeLegalAssistantUI({
-  assistant:{initLegalAssistant:legalAssistantService.initLegalAssistant,askLegalAssistant:legalAssistantService.askLegalAssistant},
-  isAvailable:()=>Capacitor.isNativePlatform()&&Capacitor.getPlatform()==='android'
-});
 const examSourcePage='https://www.ilportaledellautomobilista.it/web/portale-automobilista/-/quiz-per-le-patenti-am-b-superiori-e-cqc';
 const stateKey='patente-ar-state-v1';
 const welcomeKey='patente-b-welcome-dismissed-v37';
@@ -123,7 +116,6 @@ function lessonVideoCTA(lesson,moduleId,index){
 function shuffle(array){const out=[...array];for(let i=out.length-1;i>0;i--){const j=Math.floor(Math.random()* (i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
 function showToast(it,ar){toastNode.innerHTML=pair(it,ar,'toast-pair');toastNode.classList.add('show');clearTimeout(toastHandle);toastHandle=setTimeout(()=>toastNode.classList.remove('show'),3200);}
 function syncSpeechControls({status='idle',button=null,locale='',progress=0,voiceName='',error='',kind='speech'}={}){
-  if(kind==='legal-assistant')return;
   if(status==='idle'||status==='error')clearLessonWordHighlight(button);
   const bar=document.querySelector('#speechPlaybackBar');if(!bar)return;
   const active=status!=='idle',playing=status==='playing',paused=status==='paused',preparing=status==='preparing',failed=status==='error';
@@ -619,7 +611,6 @@ function render(view,options={}){
   stopTimer();stopSpeech();currentView=view;
   if(view!=='quiz'&&view!=='result')quiz=null;
   setActiveNav(view);
-  legalAssistantUI.setVisible(view === 'lessons' || view === 'lesson');
   if(view==='home'||view==='lessons')main.innerHTML=homePage();
   else if(view==='lesson'){
     currentLessonId=options.moduleId||currentLessonId;

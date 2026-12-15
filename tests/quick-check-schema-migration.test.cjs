@@ -107,7 +107,6 @@ function offlineCache({canonical = canonicalLessons, legacy = legacyLessons, sim
     '/data/topic-labels.json': readJson('data/topic-labels.json'),
     '/data/similar-groups.json': similar,
     '/data/italian_arabic_dictionary_lookup.json': readJson('data/italian_arabic_dictionary_lookup.json'),
-    '/assets/local_legal_database.json': readJson('public/assets/local_legal_database.json')
   };
   return {
     match: async key => {

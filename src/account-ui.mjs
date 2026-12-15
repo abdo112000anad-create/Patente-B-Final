@@ -89,7 +89,7 @@ export function initializeAccountUI({ service } = {}) {
   const explanation = element('p', { className: 'account-privacy' }, accountPrivacyMessage(service.isConfigured));
   const actions = element('div', { className: 'account-actions' });
   const confirmed = element('section', { className: 'account-delete-confirm', hidden: true, 'aria-label': 'تأكيد حذف الحساب' });
-  const confirmText = element('p', {}, 'سيُحذف حساب Firebase وتقدمه السحابي ونسخة الحساب المحلية على هذا الجهاز. يبقى تقدم الزائر منفصلًا، ولا تُمسح تلقائيًا النسخ المحلية في الأجهزة الأخرى. لا يمكن التراجع عن الحذف السحابي.');
+  const confirmText = element('p', {}, 'عند نجاح الحذف، سيُحذف حساب Firebase وتقدمه على السحابة ونسخة الحساب المحلية على هذا الجهاز. قد تبقى نسخ محلية على أجهزة أخرى مسجلة بنفس الحساب. يبقى تقدم الزائر منفصلًا. لا يمكن التراجع عن الحذف السحابي.');
   const confirmDelete = element('button', { type: 'button', className: 'account-danger' }, LABEL.confirmDelete);
   const cancelDelete = element('button', { type: 'button', className: 'account-secondary' }, LABEL.cancel);
   confirmed.append(confirmText, confirmDelete, cancelDelete);
