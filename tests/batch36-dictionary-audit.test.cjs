@@ -92,7 +92,7 @@ const expected = {
   vietato: {
     questionTokens: 121, questionRecords: 121, uniqueItalianTexts: 121, uniquePairedTexts: 121,
     questionIdFingerprint: 'd33bc0e9feab68204f92593a6cc2899a2012bec68342e22cf5da267e3b7ef853',
-    lessonTokensPerFile: 2, currentLessonPaths: ['modules.4.lessons.1.quickChecks.0.qIt','modules.4.lessons.1.summaryIt'], legacyLessonPaths: ['modules.4.lessons.1.quickCheck.0.qIt','modules.4.lessons.1.summaryIt'],
+    lessonTokensPerFile: 5, currentLessonPaths: ["modules.4.lessons.1.quickChecks.0.qIt", "modules.4.lessons.1.summaryIt", "modules.5.lessons.5.quickChecks.0.qIt", "modules.5.lessons.5.summaryIt", "modules.6.lessons.5.quickChecks.0.qIt"], legacyLessonPaths: ['modules.4.lessons.1.quickCheck.0.qIt','modules.4.lessons.1.summaryIt','modules.5.lessons.5.quickCheck.0.qIt','modules.5.lessons.5.summaryIt','modules.6.lessons.5.quickCheck.0.qIt'],
   },
   circolare: {
     questionTokens: 120, questionRecords: 119, uniqueItalianTexts: 118, uniquePairedTexts: 119,
@@ -118,8 +118,8 @@ const expected = {
 const sourceHashes = {
   'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
   'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
-  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
-  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
+  'data/lessons-v2.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
 };
 
 const generatedHashes = {
@@ -228,8 +228,8 @@ test('batch 36 pins dictionary totals and proves source and generated artifact f
   const dictionaryBytes = fs.readFileSync(path.join(ROOT, 'data/italian_arabic_dictionary_lookup.json'));
   const bundleBytes = fs.readFileSync(path.join(ROOT, 'public/app.bundle.js'));
   const release = JSON.parse(fs.readFileSync(path.join(ROOT, 'public/release.json'), 'utf8'));
-  assert.equal(release.version, 94);
-  assert.equal(release.entry, '/app.bundle.js?v=94');
+  assert.equal(release.version, 95);
+  assert.equal(release.entry, '/app.bundle.js?v=95');
   assert.equal(release.dictionarySha256, sha256(dictionaryBytes));
   assert.equal(release.bundleSha256, sha256(bundleBytes));
   assert.equal(release.lessonsSha256, sourceHashes['data/lessons-v2.json']);

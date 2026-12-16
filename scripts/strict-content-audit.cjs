@@ -10,8 +10,8 @@ const FILES = Object.freeze({
   questionBank: 'data/questions.json'
 });
 const EXPECTED_MODULES = 11;
-const EXPECTED_LESSONS = 50;
-const EXPECTED_SUPPORT_RECORDS = 50;
+const EXPECTED_LESSONS = 55;
+const EXPECTED_SUPPORT_RECORDS = 55;
 const EXPECTED_QUESTION_BANK_RECORDS = 7020;
 const ARABIC_SCRIPT = /\p{Script=Arabic}/u;
 const LATIN_SCRIPT = /\p{Script=Latin}/u;

@@ -69,7 +69,7 @@ const expected = {
   intralcio: {
     questionTokens: 38, questionRecords: 38, uniqueItalianTexts: 38, uniquePairedTexts: 38,
     questionIdFingerprint: 'bcea78b037201ef028b12532479eb0ce592c56180ce6c275559359544b540fdd',
-    lessonTokensPerFile: 1,
+    lessonTokensPerFile: 3,
   },
   infortunato: {
     questionTokens: 39, questionRecords: 38, uniqueItalianTexts: 38, uniquePairedTexts: 38,
@@ -79,15 +79,15 @@ const expected = {
   posizione: {
     questionTokens: 44, questionRecords: 44, uniqueItalianTexts: 44, uniquePairedTexts: 44,
     questionIdFingerprint: 'f84a210f7902eed35edcc2847d24920815213f4c41af5ecd93a487f3cee474b7',
-    lessonTokensPerFile: 7,
+    lessonTokensPerFile: 9,
   },
 };
 
 const sourceHashes = {
   'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
   'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
-  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
-  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
+  'data/lessons-v2.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
 };
 
 const priorForms = {

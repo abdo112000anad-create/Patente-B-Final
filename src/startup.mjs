@@ -104,7 +104,7 @@ export async function loadCourseData({fetchImpl = globalThis.fetch, timeoutMs = 
         lessonCount += 1;
       }
     }
-    if (lessonCount !== 50 || Object.keys(support.lessons).length !== lessonCount || Object.keys(support.lessons).some(id => !expectedIds.has(id))) {
+    if (lessonCount !== 55 || Object.keys(support.lessons).length !== lessonCount || Object.keys(support.lessons).some(id => !expectedIds.has(id))) {
       const error = new Error('Il numero delle lezioni o dei dati di supporto non coincide. / عدد الدروس أو بيانات الدعم غير متطابق.');
       error.code = 'course_integrity';
       throw error;

@@ -18,11 +18,11 @@ async function getRenderers() {
   return {legacy, template};
 }
 
-test('v73 binds a valid, lesson-ID-specific SVG to every one of the 50 lessons', async () => {
+test('v73 binds a valid, lesson-ID-specific SVG to every one of the 55 lessons', async () => {
   const {legacy, template} = await getRenderers();
   const lessonIds = lessons.map(lesson => lesson.id).sort();
-  assert.equal(lessons.length, 50);
-  assert.equal(new Set(lessonIds).size, 50);
+  assert.equal(lessons.length, 55);
+  assert.equal(new Set(lessonIds).size, 55);
   assert.deepEqual(legacy.lessonVisualIds().sort(), lessonIds);
 
   const figures = lessons.map(lesson => template.renderLessonVisualSection(lesson));

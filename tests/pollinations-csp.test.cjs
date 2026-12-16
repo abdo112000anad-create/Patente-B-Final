@@ -21,7 +21,7 @@ test('CSP excludes all assistant AI providers and experimental Worker endpoints'
   const connect = connectSource(csp);
   assert.doesNotMatch(connect, /firebasevertexai|pollinations|workers\.dev|groq\.com/u);
   assert.doesNotMatch(read('public/runtime-config.js'), /legalAssistantWorkerEndpoint|POLLINATIONS|GEMINI_API_KEY/u);
-  assert.equal(headers['x-app-version'], '94');
+  assert.equal(headers['x-app-version'], '95');
   assert.match(headers['permissions-policy'], /microphone=\(\)/u);
 });
 

@@ -78,9 +78,9 @@ const expected = {
     questionTokens: 269,
     questionRecords: 261,
     questionIdFingerprint: '9f7b8e8d417cee9479789c56e536cfc3a9de34b011c88d5e9b2b879bedfff603',
-    lessonTokens: 24,
-    lessonIds: ["u10-l1","u10-l4","u11-l3","u11-l5","u7-l5","u8-l1","u9-l1","u9-l2","u9-l3","u9-l4","u9-l5"],
-    lessonIdFingerprint: '1b11d11a8566025d97c74daff104a843867a83467bfeabb6fea46fc2478d932d',
+    lessonTokens: 25,
+    lessonIds: ["u10-l1","u10-l4","u11-l3","u11-l5","u6-l6","u7-l5","u8-l1","u9-l1","u9-l2","u9-l3","u9-l4","u9-l5"],
+    lessonIdFingerprint: '61f9fd8aa7a5eb0cc49a2dd8ce0913bff190c63a9b02bd77bc16b1e6fda91f99',
   },
   abitato: {
     questionTokens: 47,
@@ -94,9 +94,9 @@ const expected = {
     questionTokens: 98,
     questionRecords: 98,
     questionIdFingerprint: '86f12a08b4f732c709ee76ca939359d21ba71a72f7016f637687423f548966b4',
-    lessonTokens: 0,
-    lessonIds: [],
-    lessonIdFingerprint: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+    lessonTokens: 1,
+    lessonIds: ["u11-l6"],
+    lessonIdFingerprint: 'dd331aa370c91e4d479dc2249f480a0f16fc2bc4bef98251508885735d860d8d',
   },
   delineatore: {
     questionTokens: 57,
@@ -130,8 +130,8 @@ const questionHashes = {
 };
 
 const lessonHashes = {
-  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
-  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
+  'data/lessons-v2.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
 };
 
 test('batch 26 pins every exact question context, token count, and paired record', () => {

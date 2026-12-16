@@ -90,9 +90,9 @@ const expected = {
     uniqueItalianTexts: 114,
     uniquePairedTexts: 117,
     questionIdFingerprint: 'c0c8ea272be77b60da7ed36fdbd2128936b6b452e982018113b8cae3629c680a',
-    lessonTokensPerFile: 2,
-    currentLessonPaths: ["modules.10.intro_it","official_syllabus.items.19.title_it"],
-    legacyLessonPaths: ["modules.10.intro_it","official_syllabus.items.19.title_it"],
+    lessonTokensPerFile: 3,
+    currentLessonPaths: ["modules.10.intro_it","modules.6.lessons.6.titleIt","official_syllabus.items.19.title_it"],
+    legacyLessonPaths: ["modules.10.intro_it","modules.6.lessons.6.titleIt","official_syllabus.items.19.title_it"],
   },
   divieto: {
     questionTokens: 107,
@@ -100,9 +100,9 @@ const expected = {
     uniqueItalianTexts: 94,
     uniquePairedTexts: 101,
     questionIdFingerprint: '40b98d4599359277fe92d3928c40550a633553412b63c42dd4dcf9df8e1c4bf3',
-    lessonTokensPerFile: 7,
-    currentLessonPaths: ["modules.1.lessons.1.keyPoints.1.it","modules.1.lessons.1.quickChecks.1.qIt","modules.1.lessons.1.summaryIt","modules.1.lessons.1.titleIt","modules.1.quiz.0.explanation_it","modules.5.lessons.1.keyPoints.3.it","modules.5.lessons.2.summaryIt"],
-    legacyLessonPaths: ["modules.1.lessons.1.keyPoints.1.it","modules.1.lessons.1.quickCheck.1.qIt","modules.1.lessons.1.summaryIt","modules.1.lessons.1.titleIt","modules.1.quiz.0.explanation_it","modules.5.lessons.1.keyPoints.3.it","modules.5.lessons.2.summaryIt"],
+    lessonTokensPerFile: 8,
+    currentLessonPaths: ["modules.1.lessons.1.keyPoints.1.it","modules.1.lessons.1.quickChecks.1.qIt","modules.1.lessons.1.summaryIt","modules.1.lessons.1.titleIt","modules.1.quiz.0.explanation_it","modules.5.lessons.1.keyPoints.3.it","modules.5.lessons.2.summaryIt","modules.6.lessons.5.summaryIt"],
+    legacyLessonPaths: ["modules.1.lessons.1.keyPoints.1.it","modules.1.lessons.1.quickCheck.1.qIt","modules.1.lessons.1.summaryIt","modules.1.lessons.1.titleIt","modules.1.quiz.0.explanation_it","modules.5.lessons.1.keyPoints.3.it","modules.5.lessons.2.summaryIt","modules.6.lessons.5.summaryIt"],
   },
   norme: {
     questionTokens: 143,
@@ -110,9 +110,9 @@ const expected = {
     uniqueItalianTexts: 139,
     uniquePairedTexts: 143,
     questionIdFingerprint: '4e955bfa6d551e3a261353c1def1ae7e00f91f3c59b933f2e0a38f08a3d1416d',
-    lessonTokensPerFile: 6,
-    currentLessonPaths: ["modules.2.quiz.0.explanation_it","modules.2.quiz.2.explanation_it","modules.3.intro_it","modules.3.lessons.2.summaryIt","modules.7.lessons.4.summaryIt","official_syllabus.items.5.title_it"],
-    legacyLessonPaths: ["modules.2.quiz.0.explanation_it","modules.2.quiz.2.explanation_it","modules.3.intro_it","modules.3.lessons.2.summaryIt","modules.7.lessons.4.summaryIt","official_syllabus.items.5.title_it"],
+    lessonTokensPerFile: 7,
+    currentLessonPaths: ["modules.2.quiz.0.explanation_it","modules.2.quiz.2.explanation_it","modules.3.intro_it","modules.3.lessons.2.summaryIt","modules.5.lessons.5.summaryIt","modules.7.lessons.4.summaryIt","official_syllabus.items.5.title_it"],
+    legacyLessonPaths: ["modules.2.quiz.0.explanation_it","modules.2.quiz.2.explanation_it","modules.3.intro_it","modules.3.lessons.2.summaryIt","modules.5.lessons.5.summaryIt","modules.7.lessons.4.summaryIt","official_syllabus.items.5.title_it"],
   },
   manovra: {
     questionTokens: 112,
@@ -139,8 +139,8 @@ const expected = {
 const sourceHashes = {
   'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
   'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
-  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
-  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
+  'data/lessons-v2.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
   'android/app/src/main/assets/dictionary.db': '25697bbec64b1fd2363dee4177e605d06affd4b7ce42bc7ec42bdc88be03365a',
 };
 

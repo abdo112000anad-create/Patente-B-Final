@@ -1,0 +1,40 @@
+{
+  "version": "v95",
+  "version_name": "2.9.5",
+  "version_code": 95,
+  "aab_sha256": "adaabeade4038440222aba5d7d6e0fda5c754b48465c568211dfc47d2f9f342c",
+  "aab_size_bytes": 13230043,
+  "aab_size_mb": 13.23,
+  "jarsigner_verified": true,
+  "upload_certificate_sha256": "6E:4A:D5:3C:3C:29:00:15:4C:7D:13:15:EA:61:61:CB:9B:62:55:B1:36:9A:8B:9E:9D:94:C3:B5:F0:8B:A1:64",
+  "certificate_matches_v94": true,
+  "play_track": "Closed testing - Alpha",
+  "play_upload_status": "Submission confirmed; Play Console groups release under changes in review, with pre-review automated checks still running and review to begin after successful checks",
+  "available_to_testers": false,
+  "managed_publishing_enabled": true,
+  "observed_at_utc": "2026-12-16T16:31:11.834046+00:00",
+  "play_warnings": [
+    "No deobfuscation mapping file uploaded; relevant if obfuscation is used",
+    "Native debug symbols not uploaded"
+  ],
+  "jarsigner_warnings": [
+    "Self-signed certificate and PKIX trust-chain warning",
+    "No timestamp",
+    "JarFile/JarInputStream discrepancies"
+  ],
+  "tests": {
+    "npm_test_passed": 341,
+    "npm_test_failed": 0,
+    "offline_24728_assertions": 5,
+    "offline_test_scope": "Simulated fetch failure and state reload, not a physical app restart"
+  },
+  "build_commands": [
+    "npm run build",
+    "npx cap sync android",
+    "./gradlew clean bundleRelease",
+    "jarsigner -verify -verbose -certs",
+    "sha256sum"
+  ],
+  "exit_code": 0,
+  "exit_code_scope": "build and signature verification commands; release is not yet available"
+}

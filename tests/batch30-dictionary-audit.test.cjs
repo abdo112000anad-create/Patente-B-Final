@@ -89,8 +89,8 @@ const expected = {
     uniqueItalianTexts: 202,
     uniquePairedTexts: 205,
     questionIdFingerprint: 'e6bd34f19e70a187a3e659d75c34b887c085d055e1d669a3a84f722a65e63e11',
-    lessonTokens: 13,
-    lessonIds: ["u11-l1","u3-l2","u4-l2","u5-l1","u5-l4","u7-l5"],
+    lessonTokens: 16,
+    lessonIds: ["u11-l1","u3-l2","u4-l2","u5-l1","u5-l4","u7-l5","u7-l6","u7-l7"],
   },
   accesa: {
     questionTokens: 71,
@@ -125,16 +125,16 @@ const expected = {
     uniqueItalianTexts: 47,
     uniquePairedTexts: 48,
     questionIdFingerprint: '78ca2d29377ef4903a04ebd0617bcb4dbc723480326e53b442e1dcfd746126d6',
-    lessonTokens: 4,
-    lessonIds: ["u4-l1","u5-l2","u6-l4","u7-l5"],
+    lessonTokens: 6,
+    lessonIds: ["u11-l6","u4-l1","u5-l2","u6-l4","u6-l6","u7-l5"],
   },
 };
 
 const sourceHashes = {
   'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
   'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
-  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
-  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
+  'data/lessons-v2.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
   'android/app/src/main/assets/dictionary.db': '25697bbec64b1fd2363dee4177e605d06affd4b7ce42bc7ec42bdc88be03365a',
 };
 

@@ -106,8 +106,8 @@ const expected = {
     questionTokens: 290,
     questionRecords: 290,
     questionIdFingerprint: 'fbb996afbb7095ec92f1703b859f36ed9b2df51a60e24b065cf670a9a3aa6416',
-    lessonTokens: 3,
-    lessonIds: ["u6-l5"],
+    lessonTokens: 4,
+    lessonIds: ["u6-l5", "u6-l6"],
   },
 };
 
@@ -124,8 +124,8 @@ const questionHashes = {
 };
 
 const lessonHashes = {
-  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
-  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
+  'data/lessons-v2.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
 };
 
 test('batch 27 pins every exact question context, token count, and paired record', () => {

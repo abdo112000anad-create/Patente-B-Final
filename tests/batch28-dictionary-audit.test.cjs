@@ -85,15 +85,15 @@ const expected = {
     questionTokens: 276,
     questionRecords: 273,
     questionIdFingerprint: '56f82cbfa6b80c2b833c8b6dd5196030df241a226630599547a267b068876a30',
-    lessonTokens: 5,
-    lessonIds: ["u11-l4","u5-l2","u5-l3","u8-l4"],
+    lessonTokens: 6,
+    lessonIds: ["u11-l4","u5-l2","u5-l3","u6-l6","u8-l4"],
   },
   dare: {
     questionTokens: 207,
     questionRecords: 206,
     questionIdFingerprint: '16f11db3f3d8f8614844dbc14b67df998c149436b2dbdb2550ac3ca1e307d4ff',
-    lessonTokens: 0,
-    lessonIds: [],
+    lessonTokens: 1,
+    lessonIds: ["u9-l7"],
   },
   'più': {
     questionTokens: 177,
@@ -115,8 +115,8 @@ const unresolved = { pannello: 'لوحة', caso: 'الحالة', dare: 'أعط',
 const sourceHashes = {
   'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
   'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
-  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
-  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
+  'data/lessons-v2.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
 };
 
 test('batch 28 pins exact question counts, ID fingerprints, and every paired Arabic record', () => {

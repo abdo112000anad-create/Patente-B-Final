@@ -69,6 +69,6 @@ for module in course.get("modules", []):
 failed = [row for row in rows if not row[3]]
 counts = [row[2] for row in rows]
 ids_match = canonical_ids == set(support)
-print(f"SUMMARY lessons={len(rows)}/50 | canonical/support IDs match={ids_match} | UI hooks={len(components)}/{len(components)} | Italian_words_min={min(counts) if counts else 0} | Italian_words_max={max(counts) if counts else 0} | failures={len(failed)}")
-if len(rows) != 50 or not ids_match or failed:
+print(f"SUMMARY lessons={len(rows)}/55 | canonical/support IDs match={ids_match} | UI hooks={len(components)}/{len(components)} | Italian_words_min={min(counts) if counts else 0} | Italian_words_max={max(counts) if counts else 0} | failures={len(failed)}")
+if len(rows) != 55 or not ids_match or failed:
     sys.exit(1)

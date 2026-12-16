@@ -10,7 +10,8 @@ const root = path.resolve(__dirname, '..');
 const readText = file => fs.readFileSync(path.join(root, file), 'utf8');
 const readJson = file => JSON.parse(readText(file));
 const canonicalLessons = readJson('data/lessons-v2.json');
-const legacyLessons = readJson('dist/data/lessons.json');
+const {toLegacyLessons} = require('../scripts/lesson-schema.cjs');
+const legacyLessons = toLegacyLessons(canonicalLessons);
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value));
@@ -117,13 +118,13 @@ function offlineCache({canonical = canonicalLessons, legacy = legacyLessons, sim
   };
 }
 
-test('canonical source retains exactly 50 ordered lessons and three ordered checks each', async () => {
+test('canonical source retains exactly 55 ordered lessons and three ordered checks each', async () => {
   const {result, calls} = await runStartup();
   const [, course, , similar] = result;
   const lessons = course.modules.flatMap(module => module.lessons);
   assert.equal(course.modules.length, 11);
-  assert.equal(lessons.length, 50);
-  assert.equal(new Set(lessons.map(lesson => lesson.id)).size, 50);
+  assert.equal(lessons.length, 55);
+  assert.equal(new Set(lessons.map(lesson => lesson.id)).size, 55);
   assert.ok(lessons.every(lesson => lesson.quickChecks.length === 3));
   assert.deepEqual(calls.slice(0, 5), [
     '/data/questions.json', '/data/lessons-v2.json', '/data/topic-labels.json',
@@ -166,7 +167,7 @@ test('network rejection on v2 falls back to the legacy payload', async () => {
     '/data/lessons-v2.json': new TypeError('offline')
   }});
   assert.ok(calls.includes('/data/lessons.json'));
-  assert.equal(result[1].modules.flatMap(module => module.lessons).length, 50);
+  assert.equal(result[1].modules.flatMap(module => module.lessons).length, 55);
 });
 
 test('challenge, malformed JSON, invalid schema, and non-404 server errors do not silently downgrade', async t => {

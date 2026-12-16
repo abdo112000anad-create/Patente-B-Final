@@ -1,0 +1,6 @@
+{
+  "file": "docs/KNOWN_LIMITATIONS.md",
+  "section_added": "مراقبة Cloud Logging",
+  "diff_lines_added": 8,
+  "note": "Blaze requirement for all Cloud Logging not asserted; official documentation describes no-cost usage."
+}

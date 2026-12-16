@@ -41,7 +41,7 @@ test('batch fifteen applies only source-supported decisions and retains four unc
 
   const expected = {
     autovettura: {old: 'سيارة ركاب', arabic: 'سيارة ركاب', questions: 83, contexts: 82, lessons: 4, lessonRecords: 1, decision: 'confirmed', sources: ['context.reverso.net/traduzione/italiano-arabo/autovettura']},
-    emergenza: {old: 'حالة طارئة', arabic: 'طارئ؛ حالة طارئة؛ طوارئ (بحسب السياق)', questions: 78, contexts: 78, lessons: 9, lessonRecords: 3, decision: 'corrected', sources: ['arabdict.com/ar/عربي-إيطالي/emergenza']},
+    emergenza: {old: 'حالة طارئة', arabic: 'طارئ؛ حالة طارئة؛ طوارئ (بحسب السياق)', questions: 78, contexts: 78, lessons: 14, lessonRecords: 5, decision: 'corrected', sources: ['arabdict.com/ar/عربي-إيطالي/emergenza']},
     autoveicolo: {old: 'مركبة آلية', arabic: 'مركبة آلية', questions: 67, contexts: 67, lessons: 3, lessonRecords: 1, decision: 'retained', status: 'legacy_glossary_needs_review'},
     intersezione: {old: 'ملتقى طرق', arabic: 'ملتقى طرق', questions: 50, contexts: 48, lessons: 2, lessonRecords: 1, decision: 'retained', status: 'legacy_glossary_needs_review'},
     biciclette: {old: 'الدراجات', arabic: 'الدراجات', questions: 47, contexts: 47, lessons: 0, lessonRecords: 0, decision: 'confirmed', sources: ['it.glosbe.com/it/ar/bicicletta', 'context.reverso.net/traduzione/italiano-arabo/bicicletta']},
@@ -49,8 +49,8 @@ test('batch fifteen applies only source-supported decisions and retains four unc
     rimorchi: {old: 'السحب', arabic: 'مقطورات', questions: 41, contexts: 41, lessons: 1, lessonRecords: 1, decision: 'corrected', sources: ['dizionario.reverso.net/italiano-arabo/rimorchio']},
     ferito: {old: 'مصاب', arabic: 'مصاب', questions: 38, contexts: 38, lessons: 0, lessonRecords: 0, decision: 'confirmed', sources: ['dizionario.reverso.net/italiano-arabo/ferito']},
     caduta: {old: 'سقوط', arabic: 'سقوط', questions: 35, contexts: 35, lessons: 0, lessonRecords: 0, decision: 'confirmed', sources: ['dizionario.reverso.net/italiano-arabo/caduta']},
-    clacson: {old: 'بوق', arabic: 'بوق', questions: 34, contexts: 34, lessons: 3, lessonRecords: 1, decision: 'confirmed', sources: ['context.reverso.net/translation/italian-arabic/clacson']},
-    motociclo: {old: 'دراجة نارية', arabic: 'دراجة نارية', questions: 34, contexts: 34, lessons: 0, lessonRecords: 0, decision: 'confirmed', sources: ['context.reverso.net/traduzione/italiano-arabo/motociclo']},
+    clacson: {old: 'بوق', arabic: 'بوق', questions: 34, contexts: 34, lessons: 4, lessonRecords: 2, decision: 'confirmed', sources: ['context.reverso.net/translation/italian-arabic/clacson']},
+    motociclo: {old: 'دراجة نارية', arabic: 'دراجة نارية', questions: 34, contexts: 34, lessons: 1, lessonRecords: 1, decision: 'confirmed', sources: ['context.reverso.net/traduzione/italiano-arabo/motociclo']},
     freno: {old: 'مكبح', arabic: 'مكبح', questions: 30, contexts: 30, lessons: 2, lessonRecords: 1, decision: 'confirmed', sources: ['dizionario.reverso.net/italiano-arabo/freno+di+stazionamento']},
     pedone: {old: 'مشاة', arabic: 'مشاة', questions: 29, contexts: 29, lessons: 3, lessonRecords: 2, decision: 'confirmed', sources: ['lexisrex.com/Arabo/Parole/pedone']},
     nebbia: {old: 'ضباب', arabic: 'ضباب', questions: 29, contexts: 27, lessons: 1, lessonRecords: 1, decision: 'confirmed', sources: ['ar.glosbe.com/it/ar/nebbia']},

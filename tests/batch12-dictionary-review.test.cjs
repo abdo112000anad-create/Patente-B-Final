@@ -41,7 +41,7 @@ test('batch twelve confirms four supported glosses, corrects obbliga, and retain
   const expected = {
     superiore: {arabic: 'أعلى', questions: 131, contexts: 122, lessons: 0, lessonRecords: 0, decision: 'confirmed', sources: ['dictionary.reverso.net/italian-arabic/superiore', 'glosbe.com/it/ar/superiore']},
     ore: {arabic: 'ساعات', questions: 119, contexts: 94, lessons: 0, lessonRecords: 0, decision: 'confirmed', sources: ['glosbe.com/it/ar/ora', 'dizionario.reverso.net/italiano-arabo/alle+ore']},
-    parte: {arabic: 'جزء', questions: 115, contexts: 115, lessons: 1, lessonRecords: 1, decision: 'retain', sources: []},
+    parte: {arabic: 'جزء', questions: 115, contexts: 115, lessons: 2, lessonRecords: 2, decision: 'retain', sources: []},
     centro: {arabic: 'وسط', questions: 107, contexts: 107, lessons: 0, lessonRecords: 0, decision: 'retain', sources: []},
     evitare: {arabic: 'تجنب', questions: 107, contexts: 106, lessons: 2, lessonRecords: 2, decision: 'confirmed', sources: ['arabita.news/dizionario/1265', 'context.reverso.net/traduzione/italiano-arabo/evitare']},
     autobus: {arabic: 'حافلة', questions: 106, contexts: 104, lessons: 0, lessonRecords: 0, decision: 'confirmed', sources: ['glosbe.com/it/ar/autobus', 'context.reverso.net/translation/italian-arabic/autobus']},

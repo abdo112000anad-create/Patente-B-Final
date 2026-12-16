@@ -60,7 +60,7 @@ const reviewedTerms = {
   fine: { tokens: 104, contexts: 104, lessons: 0, lessonRecords: 0 },
   vietata: { tokens: 91, contexts: 90, lessons: 0, lessonRecords: 0 },
   rappresentata: { tokens: 90, contexts: 90, lessons: 0, lessonRecords: 0 },
-  proseguire: { tokens: 88, contexts: 88, lessons: 2, lessonRecords: 2 },
+  proseguire: { tokens: 88, contexts: 88, lessons: 3, lessonRecords: 3 },
   preavvisa: { tokens: 84, contexts: 84, lessons: 0, lessonRecords: 0 },
   usare: { tokens: 84, contexts: 84, lessons: 5, lessonRecords: 5 },
   svolta: { tokens: 83, contexts: 81, lessons: 0, lessonRecords: 0 },
@@ -121,8 +121,8 @@ test('canonical lessons preserve all 11 units and 50 lesson IDs and contain the 
   assert.equal(lessons.module_count, 11);
   assert.equal(lessons.modules.length, 11);
   const flat = lessons.modules.flatMap(module => module.lessons);
-  assert.equal(flat.length, 50);
-  assert.equal(new Set(flat.map(lesson => lesson.id)).size, 50);
+  assert.equal(flat.length, 55);
+  assert.equal(new Set(flat.map(lesson => lesson.id)).size, 55);
 
   const hits = [];
   for (const module of lessons.modules) {

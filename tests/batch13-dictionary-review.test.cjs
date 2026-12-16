@@ -40,7 +40,7 @@ test('batch thirteen corrects four supported glosses and retains four uncertain 
 
   const expected = {
     vicinanza: {old: 'اقترب', arabic: 'قُرب؛ بالقرب من', questions: 104, contexts: 104, lessons: 0, lessonRecords: 0, decision: 'corrected', sources: ['glosbe.com/it/ar/vicinanza', 'context.reverso.net/traduzione/italiano-arabo/vicinanza']},
-    abitati: {old: 'مأهولة بالسكان', arabic: 'مأهولة بالسكان', questions: 98, contexts: 98, lessons: 0, lessonRecords: 0, decision: 'retain', sources: []},
+    abitati: {old: 'مأهولة بالسكان', arabic: 'مأهولة بالسكان', questions: 98, contexts: 98, lessons: 1, lessonRecords: 1, decision: 'retain', sources: []},
     attraversare: {old: 'عبر', arabic: 'عبر', questions: 97, contexts: 97, lessons: 1, lessonRecords: 1, decision: 'retain', sources: []},
     effettuare: {old: 'شغّل', arabic: 'يُجري؛ يقوم بـ', questions: 87, contexts: 87, lessons: 0, lessonRecords: 0, decision: 'corrected', sources: ['dictionary.reverso.net/italian-arabic/effettuare', 'context.reverso.net/traduzione/italiano-arabo/effettuare']},
     autocarri: {old: 'السيارات', arabic: 'الشاحنات', questions: 83, contexts: 83, lessons: 0, lessonRecords: 0, decision: 'corrected', sources: ['context.reverso.net/traduzione/italiano-arabo/autocarro', 'glosbe.com/ar/it/%D8%B4%D8%A7%D8%AD%D9%86%D8%A9', 'aci.gov.it/codice-della-strada/art-54/']},

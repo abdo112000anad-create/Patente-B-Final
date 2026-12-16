@@ -39,18 +39,18 @@ test('batch eighteen applies only source-backed decisions and retains cambio fla
   };
 
   const expected = {
-    conducenti: {old:'السائقون', arabic:'السائقون', questions:87, contexts:85, lessons:1, lessonRecords:1, decision:'confirmed', sources:['context.reverso.net','treccani.it/vocabolario/conducente/','aci.it/fileadmin/cds/art-201.php']},
-    segnaletica: {old:'الإشارات المرورية', arabic:'إشارات وعلامات المرور', questions:85, contexts:85, lessons:16, lessonRecords:5, decision:'corrected', sources:['dizionario.reverso.net/italiano-arabo/segnaletica+stradale','treccani.it/vocabolario/segnaletica/','aci.gov.it/codice-della-strada/art-38/']},
+    conducenti: {old:'السائقون', arabic:'السائقون', questions:87, contexts:85, lessons:2, lessonRecords:2, decision:'confirmed', sources:['context.reverso.net','treccani.it/vocabolario/conducente/','aci.it/fileadmin/cds/art-201.php']},
+    segnaletica: {old:'الإشارات المرورية', arabic:'إشارات وعلامات المرور', questions:85, contexts:85, lessons:19, lessonRecords:6, decision:'corrected', sources:['dizionario.reverso.net/italiano-arabo/segnaletica+stradale','treccani.it/vocabolario/segnaletica/','aci.gov.it/codice-della-strada/art-38/']},
     precede: {old:'يسبق', arabic:'يسبق', questions:55, contexts:55, lessons:0, lessonRecords:0, decision:'confirmed', sources:['context.reverso.net/traduzione/italiano-arabo/precedere','treccani.it/vocabolario/precedere/','aci.it/fileadmin/cds/art-149.php']},
     inversione: {old:'عكس', arabic:'عكس اتجاه السير', questions:47, contexts:47, lessons:1, lessonRecords:1, decision:'corrected', sources:['context.reverso.net','aci.gov.it/codice-della-strada/art-154/','treccani.it/vocabolario/inversione/']},
     segnalare: {old:'أبلغ', arabic:'يشير إلى / ينبّه إلى؛ يُبلّغ عن', questions:43, contexts:43, lessons:3, lessonRecords:3, decision:'corrected', sources:['context.reverso.net/traduzione/italiano-arabo/segnalare','it.glosbe.com/it/ar/segnalare','aci.it/fileadmin/cds/art-154.php']},
-    incroci: {old:'تقاطعات', arabic:'تقاطعات', questions:42, contexts:42, lessons:1, lessonRecords:1, decision:'confirmed', sources:['dizionario.reverso.net/italiano-arabo/incrocio','aci.it/fileadmin/cds/art-145.php','treccani.it/vocabolario/incrocio/']},
+    incroci: {old:'تقاطعات', arabic:'تقاطعات', questions:42, contexts:42, lessons:2, lessonRecords:2, decision:'confirmed', sources:['dizionario.reverso.net/italiano-arabo/incrocio','aci.it/fileadmin/cds/art-145.php','treccani.it/vocabolario/incrocio/']},
     freccia: {old:'سهم', arabic:'سهم', questions:40, contexts:39, lessons:0, lessonRecords:0, decision:'confirmed', sources:['treccani.it/vocabolario/freccia/','context.reverso.net/traduzione/italiano-arabo/freccia']},
     retromarcia: {old:'رجوع إلى الخلف', arabic:'رجوع إلى الخلف', questions:36, contexts:36, lessons:7, lessonRecords:2, decision:'confirmed', sources:['treccani.it/vocabolario/retromarcia/','dizionario.reverso.net/italiano-arabo/retromarcia','aci.gov.it/codice-della-strada/art-176/']},
     cambio: {old:'ناقل الحركة', arabic:'ناقل الحركة', questions:36, contexts:36, lessons:0, lessonRecords:0, decision:'retained', status:'legacy_glossary_needs_review'},
     ostacolo: {old:'عائق', arabic:'عائق', questions:32, contexts:32, lessons:3, lessonRecords:2, decision:'confirmed', sources:['arabita.news/dizionario/1014','treccani.it/vocabolario/ostacolo/','aci.gov.it/codice-della-strada/art-162/']},
-    fermo: {old:'قف', arabic:'متوقف', questions:32, contexts:32, lessons:1, lessonRecords:1, decision:'corrected', sources:['context.reverso.net/traduzione/italiano-arabo/fermo','treccani.it/vocabolario/fermo1/']},
-    limiti: {old:'الحدود', arabic:'الحدود', questions:29, contexts:29, lessons:3, lessonRecords:3, decision:'confirmed', sources:['context.reverso.net/traduzione/italiano-arabo/limiti','aci.it/fileadmin/cds/art-142.php','treccani.it/vocabolario/limite/']},
+    fermo: {old:'قف', arabic:'متوقف', questions:32, contexts:32, lessons:3, lessonRecords:2, decision:'corrected', sources:['context.reverso.net/traduzione/italiano-arabo/fermo','treccani.it/vocabolario/fermo1/']},
+    limiti: {old:'الحدود', arabic:'الحدود', questions:29, contexts:29, lessons:6, lessonRecords:4, decision:'confirmed', sources:['context.reverso.net/traduzione/italiano-arabo/limiti','aci.it/fileadmin/cds/art-142.php','treccani.it/vocabolario/limite/']},
     semafori: {old:'إشارات المرور', arabic:'إشارات المرور', questions:26, contexts:26, lessons:2, lessonRecords:2, decision:'confirmed', sources:['glosbe.com/it/ar/semaforo','aci.it/fileadmin/cds/art-41.php','treccani.it/vocabolario/semaforo/']},
     pista: {old:'المسار', arabic:'المسار', questions:26, contexts:26, lessons:0, lessonRecords:0, decision:'confirmed', sources:['context.reverso.net/traduzione/italiano-arabo/pista','treccani.it/vocabolario/pista/','glosbe.com/it/ar/Pista%20ciclabile']},
     asfalto: {old:'الأسفلت', arabic:'الأسفلت', questions:22, contexts:22, lessons:0, lessonRecords:0, decision:'confirmed', sources:['it.glosbe.com/it/ar/asfalto','treccani.it/vocabolario/asfalto/']},
@@ -67,7 +67,7 @@ test('batch eighteen applies only source-backed decisions and retains cambio fla
   }), {questions:0, contexts:0, lessons:0, lessonRecords:0});
 
   assert.equal(Object.keys(expected).length, 18);
-  assert.deepEqual(totals, {questions:683, contexts:679, lessons:42, lessonRecords:24});
+  assert.deepEqual(totals, {questions:683, contexts:679, lessons:52, lessonRecords:29});
   assert.equal(questionsIt.count, 7020);
   assert.equal(questionsAr.questions.length, 7020);
   assert.equal(dictionary.entries.length, 5336);

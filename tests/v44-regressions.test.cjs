@@ -41,7 +41,8 @@ test('lesson detail renders the short Italian then Arabic summary and keeps it s
   const arabicAt = markup.indexOf('الطريق مخصص لحركة المرور العامة.');
   assert.ok(italianAt >= 0 && arabicAt > italianAt);
   assert.match(markup, /class="lesson-it-text"/u);
-  assert.doesNotMatch(markup, /LEGACY_LONG_/u);
+  assert.match(markup, /data-lesson-section="summary"/u);
+  assert.match(markup, /data-lesson-section="body"/u);
   const app = read('src/app.js');
   assert.match(app, /node\.dataset\.translationTappable='true'/u);
   assert.match(read('src/speech.mjs'), /lesson\.summaryIt/u);

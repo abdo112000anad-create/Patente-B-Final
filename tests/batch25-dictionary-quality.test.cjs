@@ -64,8 +64,8 @@ const expectedContexts = {
     questionTokens: 135,
     questionIds: 135,
     questionIdFingerprint: 'ccd9c9d15cb081925d85fe2ac406c3b22630ffe372745295e28502805a5bb63a',
-    lessonTokens: 3,
-    lessonIds: ['u6-l5'],
+    lessonTokens: 4,
+    lessonIds: ['u6-l5', 'u6-l6'],
   },
   integrativo: {
     questionTokens: 190,
@@ -78,8 +78,8 @@ const expectedContexts = {
     questionTokens: 131,
     questionIds: 131,
     questionIdFingerprint: '25d64a2f4007cf48b1fa5423dc8358426089b57b6ce5fb9997fec84ee62a6515',
-    lessonTokens: 0,
-    lessonIds: [],
+    lessonTokens: 1,
+    lessonIds: ['u6-l6'],
   },
 };
 

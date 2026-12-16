@@ -43,17 +43,17 @@ test('batch seventeen applies supported decisions and retains three ambiguous en
     feriti: {old:'جرحى', arabic:'جرحى', questions:6, contexts:6, lessons:0, lessonRecords:0, decision:'confirmed', sources:['context.reverso.net/traduzione/italiano-arabo/ferito','treccani.it/vocabolario/ferito/']},
     volante: {old:'عجلة القيادة', arabic:'عجلة القيادة', questions:6, contexts:6, lessons:0, lessonRecords:0, decision:'confirmed', sources:['context.reverso.net/traduzione/italiano-arabo/volante','context.reverso.net/traduzione/italiano-arabo/al+volante']},
     acceleratore: {old:'مسرع', arabic:'دواسة الوقود', questions:4, contexts:4, lessons:0, lessonRecords:0, decision:'corrected', sources:['dizionario.reverso.net/italiano-arabo/acceleratore','context.reverso.net/traduzione/italiano-arabo/pedale+dell%27acceleratore']},
-    moto: {old:'حركة', arabic:'حركة', questions:3, contexts:3, lessons:0, lessonRecords:0, decision:'retained', status:'machine_draft_needs_review'},
+    moto: {old:'حركة', arabic:'حركة', questions:3, contexts:3, lessons:1, lessonRecords:1, decision:'retained', status:'machine_draft_needs_review'},
     seggiolino: {old:'مقعد', arabic:'مقعد أمان للأطفال (في السيارة)', questions:3, contexts:3, lessons:0, lessonRecords:0, decision:'corrected', sources:['dizionario.reverso.net/italiano-arabo/seggiolino+bambini','treccani.it/vocabolario/seggiolino/']},
     anabbagliante: {old:'متألق', arabic:'المصباح الأمامي المنخفض', questions:2, contexts:2, lessons:0, lessonRecords:0, decision:'corrected', sources:['dictionary.reverso.net/italian-arabic/anabbagliante','treccani.it/vocabolario/anabbagliante/']},
     precedere: {old:'يسبق', arabic:'يسبق', questions:1, contexts:1, lessons:0, lessonRecords:0, decision:'confirmed', sources:['dizionario.reverso.net/italiano-arabo/precedere','arabdict.com/it/italian-arabic/precedere']},
-    veicolo: {old:'مركبة', arabic:'مركبة', questions:1278, contexts:1057, lessons:53, lessonRecords:21, decision:'confirmed', sources:['context.reverso.net/traduzione/italiano-arabo/veicolo','arabdict.com/es/italian-arabic']},
+    veicolo: {old:'مركبة', arabic:'مركبة', questions:1278, contexts:1057, lessons:58, lessonRecords:24, decision:'confirmed', sources:['context.reverso.net/traduzione/italiano-arabo/veicolo','arabdict.com/es/italian-arabic']},
     strada: {old:'الطريق', arabic:'الطريق', questions:791, contexts:778, lessons:21, lessonRecords:11, decision:'confirmed', sources:['dizionario.reverso.net/italiano-arabo/strada','treccani.it/vocabolario/strada/']},
-    'velocità': {old:'السرعة', arabic:'السرعة', questions:496, contexts:494, lessons:21, lessonRecords:6, decision:'confirmed', sources:['glosbe.com/it/ar/velocit%C3%A0','treccani.it/vocabolario/velocita/']},
+    'velocità': {old:'السرعة', arabic:'السرعة', questions:496, contexts:494, lessons:27, lessonRecords:9, decision:'confirmed', sources:['glosbe.com/it/ar/velocit%C3%A0','treccani.it/vocabolario/velocita/']},
     precedenza: {old:'أولوية المرور', arabic:'أولوية المرور', questions:465, contexts:449, lessons:22, lessonRecords:5, decision:'confirmed', sources:['arabdict.com/en/italian-arabic/precedenza','treccani.it/vocabolario/precedenza/']},
-    circolazione: {old:'حركة المرور', arabic:'حركة المرور', questions:320, contexts:312, lessons:10, lessonRecords:7, decision:'retained', status:'legacy_glossary_needs_review'},
-    sosta: {old:'وقوف ممتد', arabic:'توقف / وقوف', questions:313, contexts:300, lessons:12, lessonRecords:3, decision:'corrected', sources:['aci.gov.it/codice-della-strada/art-157/','treccani.it/vocabolario/sosta/','dizionario.reverso.net/italiano-arabo/sosta']},
-    guida: {old:'مرشد', arabic:'مرشد', questions:269, contexts:261, lessons:24, lessonRecords:11, decision:'retained', status:'machine_draft_needs_review'},
+    circolazione: {old:'حركة المرور', arabic:'حركة المرور', questions:320, contexts:312, lessons:12, lessonRecords:9, decision:'retained', status:'legacy_glossary_needs_review'},
+    sosta: {old:'وقوف ممتد', arabic:'توقف / وقوف', questions:313, contexts:300, lessons:13, lessonRecords:4, decision:'corrected', sources:['aci.gov.it/codice-della-strada/art-157/','treccani.it/vocabolario/sosta/','dizionario.reverso.net/italiano-arabo/sosta']},
+    guida: {old:'مرشد', arabic:'مرشد', questions:269, contexts:261, lessons:25, lessonRecords:12, decision:'retained', status:'machine_draft_needs_review'},
     fermata: {old:'توقف مؤقت', arabic:'توقف مؤقت / موقف', questions:145, contexts:143, lessons:7, lessonRecords:2, decision:'corrected', sources:['aci.gov.it/codice-della-strada/art-157/','treccani.it/vocabolario/fermata/','dizionario.reverso.net/italiano-arabo/fermata','glosbe.com/it/ar/fermata%20dell\'autobus']},
   };
 
@@ -65,7 +65,7 @@ test('batch seventeen applies supported decisions and retains three ambiguous en
   }), {questions:0, contexts:0, lessons:0, lessonRecords:0});
 
   assert.equal(Object.keys(expected).length, 16);
-  assert.deepEqual(totals, {questions:4108, contexts:3825, lessons:170, lessonRecords:66});
+  assert.deepEqual(totals, {questions:4108, contexts:3825, lessons:186, lessonRecords:77});
   assert.equal(questionsIt.count, 7020);
   assert.equal(questionsAr.questions.length, 7020);
   assert.equal(dictionary.entries.length, 5336);

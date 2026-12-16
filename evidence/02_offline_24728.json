@@ -1,0 +1,7 @@
+{
+  "test_file": "tests/offline-24728.test.cjs",
+  "passed": true,
+  "assertions": 5,
+  "exit_code": 0,
+  "scope": "unit test uses real questionFigureMarkup and restoreActiveQuiz with a rejected fetch and in-memory mocked localStorage; no physical app restart"
+}

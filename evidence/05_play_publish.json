@@ -1,0 +1,12 @@
+{
+  "version": "v94",
+  "status_before": "Ready to Publish",
+  "action_taken": "Publish changes (managed publishing; full rollout to Closed testing Alpha)",
+  "status_after": "Available to selected testers",
+  "available_to_testers": true,
+  "tester_link": "https://play.google.com/apps/testing/it.patenteb.sideload.v29",
+  "exit_code": 0,
+  "observed_at_utc": "2026-12-16T16:04:48.391Z",
+  "evidence": "Play Console Alpha release list: 2.9.4 (94), متاح لمختبِرين محددين, release 16 December 5:03 PM; notification تم نشر تحديث التطبيق.",
+  "note": "Availability observed before submission of the v95 release."
+}

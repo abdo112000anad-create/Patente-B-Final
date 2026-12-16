@@ -99,9 +99,9 @@ const expected = {
     uniqueItalianTexts: 297,
     uniquePairedTexts: 300,
     questionIdFingerprint: '63f659e5e70d7b826c02f04015c23115970804b6bac98178d0ffba2bb27bae98',
-    lessonTokensPerFile: 16,
-    currentLessonPaths: ["modules.10.sources.2.title_it","modules.5.intro_it","modules.5.lessons.1.keyPoints.2.it","modules.5.lessons.1.keyPoints.3.it","modules.5.lessons.1.quickChecks.2.qIt","modules.5.lessons.1.summaryIt","modules.5.lessons.1.titleIt","modules.5.lessons.2.quickChecks.0.qIt","modules.5.lessons.2.quickChecks.2.qIt","modules.5.lessons.2.summaryIt","modules.5.lessons.2.titleIt","modules.5.lessons.4.keyPoints.3.it","modules.5.quiz.1.explanation_it","modules.5.sources.4.title_it"],
-    legacyLessonPaths: ["modules.10.sources.2.title_it","modules.5.intro_it","modules.5.lessons.1.keyPoints.2.it","modules.5.lessons.1.keyPoints.3.it","modules.5.lessons.1.quickCheck.2.qIt","modules.5.lessons.1.summaryIt","modules.5.lessons.1.titleIt","modules.5.lessons.2.quickCheck.0.qIt","modules.5.lessons.2.quickCheck.2.qIt","modules.5.lessons.2.summaryIt","modules.5.lessons.2.titleIt","modules.5.lessons.4.keyPoints.3.it","modules.5.quiz.1.explanation_it","modules.5.sources.4.title_it"],
+    lessonTokensPerFile: 18,
+    currentLessonPaths: ["modules.10.sources.2.title_it","modules.5.intro_it","modules.5.lessons.1.keyPoints.2.it","modules.5.lessons.1.keyPoints.3.it","modules.5.lessons.1.quickChecks.2.qIt","modules.5.lessons.1.summaryIt","modules.5.lessons.1.titleIt","modules.5.lessons.2.quickChecks.0.qIt","modules.5.lessons.2.quickChecks.2.qIt","modules.5.lessons.2.summaryIt","modules.5.lessons.2.titleIt","modules.5.lessons.4.keyPoints.3.it","modules.5.quiz.1.explanation_it","modules.5.sources.4.title_it","modules.6.lessons.5.summaryIt","modules.6.sources.7.title_it"],
+    legacyLessonPaths: ["modules.10.sources.2.title_it","modules.5.intro_it","modules.5.lessons.1.keyPoints.2.it","modules.5.lessons.1.keyPoints.3.it","modules.5.lessons.1.quickCheck.2.qIt","modules.5.lessons.1.summaryIt","modules.5.lessons.1.titleIt","modules.5.lessons.2.quickCheck.0.qIt","modules.5.lessons.2.quickCheck.2.qIt","modules.5.lessons.2.summaryIt","modules.5.lessons.2.titleIt","modules.5.lessons.4.keyPoints.3.it","modules.5.quiz.1.explanation_it","modules.5.sources.4.title_it","modules.6.lessons.5.summaryIt","modules.6.sources.7.title_it"],
   },
   fermata: {
     questionTokens: 145,
@@ -109,17 +109,17 @@ const expected = {
     uniqueItalianTexts: 141,
     uniquePairedTexts: 142,
     questionIdFingerprint: 'c4362d98ee887fbd99fdef0c31f27adee52227ca9aaa7116eabc92924e8f081f',
-    lessonTokensPerFile: 15,
-    currentLessonPaths: ["modules.1.sources.4.title_it","modules.10.sources.2.title_it","modules.3.sources.6.title_it","modules.5.intro_it","modules.5.lessons.1.keyPoints.1.it","modules.5.lessons.1.quickChecks.1.qIt","modules.5.lessons.1.summaryIt","modules.5.lessons.1.titleIt","modules.5.lessons.2.quickChecks.0.qIt","modules.5.lessons.2.summaryIt","modules.5.lessons.2.titleIt","modules.5.quiz.1.explanation_it","modules.5.quiz.2.explanation_it","modules.5.sources.4.title_it","modules.5.title_it"],
-    legacyLessonPaths: ["modules.1.sources.4.title_it","modules.10.sources.2.title_it","modules.3.sources.6.title_it","modules.5.intro_it","modules.5.lessons.1.keyPoints.1.it","modules.5.lessons.1.quickCheck.1.qIt","modules.5.lessons.1.summaryIt","modules.5.lessons.1.titleIt","modules.5.lessons.2.quickCheck.0.qIt","modules.5.lessons.2.summaryIt","modules.5.lessons.2.titleIt","modules.5.quiz.1.explanation_it","modules.5.quiz.2.explanation_it","modules.5.sources.4.title_it","modules.5.title_it"],
+    lessonTokensPerFile: 16,
+    currentLessonPaths: ["modules.1.sources.4.title_it","modules.10.sources.2.title_it","modules.3.sources.6.title_it","modules.5.intro_it","modules.5.lessons.1.keyPoints.1.it","modules.5.lessons.1.quickChecks.1.qIt","modules.5.lessons.1.summaryIt","modules.5.lessons.1.titleIt","modules.5.lessons.2.quickChecks.0.qIt","modules.5.lessons.2.summaryIt","modules.5.lessons.2.titleIt","modules.5.quiz.1.explanation_it","modules.5.quiz.2.explanation_it","modules.5.sources.4.title_it","modules.5.title_it","modules.6.sources.7.title_it"],
+    legacyLessonPaths: ["modules.1.sources.4.title_it","modules.10.sources.2.title_it","modules.3.sources.6.title_it","modules.5.intro_it","modules.5.lessons.1.keyPoints.1.it","modules.5.lessons.1.quickCheck.1.qIt","modules.5.lessons.1.summaryIt","modules.5.lessons.1.titleIt","modules.5.lessons.2.quickCheck.0.qIt","modules.5.lessons.2.summaryIt","modules.5.lessons.2.titleIt","modules.5.quiz.1.explanation_it","modules.5.quiz.2.explanation_it","modules.5.sources.4.title_it","modules.5.title_it","modules.6.sources.7.title_it"],
   },
 };
 
 const sourceHashes = {
   'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
   'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
-  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
-  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
+  'data/lessons-v2.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
   'android/app/src/main/assets/dictionary.db': '25697bbec64b1fd2363dee4177e605d06affd4b7ce42bc7ec42bdc88be03365a',
 };
 

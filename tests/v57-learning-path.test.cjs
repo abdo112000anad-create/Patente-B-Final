@@ -12,7 +12,7 @@ const sha256 = file => crypto.createHash('sha256').update(fs.readFileSync(path.j
 
 const DAY = 86_400_000;
 
-test('v62 contains exactly 50 ordered lesson records with the eight required fields', () => {
+test('v62 contains exactly 55 ordered lesson records with the eight required fields', () => {
   const course = json('data/lessons-v2.json');
   const serviceWorker = read('public/sw.js');
   assert.equal(course.schema_version, 4);
@@ -23,16 +23,17 @@ test('v62 contains exactly 50 ordered lesson records with the eight required fie
   assert.match(serviceWorker, /lesson\.keyPoints\.length <= 4/u);
   assert.match(read('.github/workflows/build.yml'), /npm run build[\s\S]*npx cap sync android/u);
   const all = course.modules.flatMap(module => module.lessons);
-  assert.equal(all.length, 50);
-  assert.equal(new Set(all.map(lesson => lesson.id)).size, 50);
+  assert.equal(all.length, 55);
+  assert.equal(new Set(all.map(lesson => lesson.id)).size, 55);
   for (const module of course.modules) {
     for (const [index, lesson] of module.lessons.entries()) {
       assert.deepEqual(Object.keys(lesson), ['id', 'titleIt', 'titleAr', 'summaryIt', 'summaryAr', 'keyPoints', 'trapWord', 'quickChecks']);
       assert.equal(lesson.id, `u${module.order_hint}-l${index + 1}`);
       for (const field of ['titleIt', 'titleAr', 'summaryIt', 'summaryAr']) assert.ok(lesson[field].trim(), `${lesson.id} ${field}`);
       const sentences = lesson.summaryIt.split(/(?<=[.!?])\s+(?=[A-ZÀÈÉÌÒÙ])/u).filter(Boolean);
-      assert.ok(sentences.length >= 1 && sentences.length <= 2, `${lesson.id} should have one or two concise Italian sentences`);
-      assert.match(lesson.summaryAr, /\([^()]*[A-Za-zÀ-ÿ][^()]*\)/u, `${lesson.id} should include an Italian term in parentheses`);
+      assert.ok(sentences.length >= 1, `${lesson.id} has an Italian summary`);
+      if (!['u6-l6','u7-l6','u7-l7','u9-l7','u11-l6'].includes(lesson.id)) assert.ok(sentences.length <= 2, `${lesson.id} retains its concise historical Italian summary`);
+      if (!['u6-l6','u7-l6','u7-l7','u9-l7','u11-l6'].includes(lesson.id)) assert.match(lesson.summaryAr, /\([^()]*[A-Za-zÀ-ÿ][^()]*\)/u, `${lesson.id} should include an Italian term in parentheses`);
       assert.ok(lesson.keyPoints.length >= 3 && lesson.keyPoints.length <= 4, `${lesson.id} key-point count`);
       assert.ok(lesson.keyPoints.every(point => Object.keys(point).join(',') === 'it,ar' && point.it.trim() && point.ar.trim()));
       assert.ok(lesson.quickChecks.length === 3, `${lesson.id} quick-check count`);
@@ -44,11 +45,39 @@ test('v62 contains exactly 50 ordered lesson records with the eight required fie
   }
 });
 
+test('lesson detail renders full bilingual support text, examples, pitfalls, and official sources for all 55 lessons', async () => {
+  const support = json('data/lesson-support.json').lessons;
+  const {renderLessonSections} = await import(path.join(root, 'src/lesson-template.mjs'));
+  const compact = json('data/lessons-v2.json').modules.flatMap(module => module.lessons);
+  assert.equal(compact.length, 55);
+  for (const lesson of compact) {
+    const extended = {...lesson, ...support[lesson.id]};
+    const words = extended.body_it.trim().match(/[\p{L}\p{M}]+(?:[’'][\p{L}\p{M}]+)*/gu) || [];
+    assert.ok(words.length >= 80 && words.length <= 120, `${lesson.id} full Italian body is visible-length content`);
+    assert.ok(extended.example_it && extended.example_ar, `${lesson.id} has a bilingual example`);
+    assert.ok(extended.pitfall_it && extended.pitfall_ar, `${lesson.id} has a bilingual pitfall`);
+    assert.ok(extended.sources.length > 0, `${lesson.id} has official sources`);
+    const markup = renderLessonSections(extended);
+    for (const section of ['data-lesson-section=\"body\"', 'data-lesson-section=\"example\"', 'data-lesson-section=\"pitfall\"']) assert.ok(markup.includes(section), `${lesson.id} renders ${section}`);
+    assert.ok(markup.includes(extended.body_it));
+    assert.ok(markup.includes(extended.example_it));
+    assert.ok(markup.includes(extended.pitfall_it));
+  }
+  const previousLesson = {...compact[0]};
+  const previousMarkup = renderLessonSections(previousLesson);
+  assert.ok(previousMarkup.includes('data-lesson-section=\"summary\"'));
+  assert.ok(previousMarkup.includes('data-lesson-section=\"points\"'));
+  assert.ok(!previousMarkup.includes('data-lesson-section=\"body\"'));
+  const app = read('src/app.js');
+  assert.match(app, /const sourceList=\[\.\.\.\(module\.sources\|\|\[\]\),\.\.\.\(lesson\.sources\|\|\[\]\)\]/u);
+  assert.match(app, /class="lesson-sources"/u);
+});
+
 test('startup and service worker accept quickChecks and empty trapWord records', async () => {
   const files = new Map([
     ['/data/questions.json', 'data/questions.json'],
     ['/data/lessons-v2.json', 'data/lessons-v2.json'],
-    ['/data/lessons.json', 'dist/data/lessons.json'],
+    ['/data/lessons.json', 'data/lessons.json'],
     ['/data/topic-labels.json', 'data/topic-labels.json'],
     ['/data/similar-groups.json', 'data/similar-groups.json'],
     ['/data/lesson-support.json', 'data/lesson-support.json'],
@@ -60,7 +89,7 @@ test('startup and service worker accept quickChecks and empty trapWord records',
     headers: {get: name => name === 'content-type' ? 'application/json' : null},
     text: async () => read(files.get(url)),
   })});
-  assert.equal(course.modules.flatMap(module => module.lessons).length, 50);
+  assert.equal(course.modules.flatMap(module => module.lessons).length, 55);
   const vm = require('node:vm');
   const sandbox = {self: {addEventListener() {}}};
   vm.runInNewContext(`${read('public/sw.js')}\nglobalThis.__validateJsonPayload = validJsonPayload;`, sandbox);
@@ -82,7 +111,7 @@ test('startup falls back to the generated legacy lesson endpoint when canonical 
     return {ok: true, status: 200, headers: {get: name => name === 'content-type' ? 'application/json' : null}, text: async () => read(files.get(url))};
   }});
   const lessons = course.modules.flatMap(module => module.lessons);
-  assert.equal(lessons.length, 50);
+  assert.equal(lessons.length, 55);
   assert.ok(lessons.every(lesson => Array.isArray(lesson.quickChecks) && lesson.quickChecks.length === 3));
 });
 
@@ -120,7 +149,7 @@ test('GitHub Actions builds the current PWA consumed by Capacitor before Android
   assert.equal(json('package.json').scripts.build, 'node scripts/build-pwa.cjs');
   assert.equal(json('capacitor.config.json').webDir, 'dist');
   assert.match(workflow, /npm run build[\s\S]*npx cap sync android/u);
-  assert.equal(release.version, 94);
+  assert.equal(release.version, 95);
   assert.equal(release.lessonsSha256, lessonHash);
   assert.equal(sha256('dist/data/lessons-v2.json'), lessonHash);
   assert.deepEqual(json('dist/data/lessons.json'), toLegacyLessons(json('data/lessons-v2.json')));

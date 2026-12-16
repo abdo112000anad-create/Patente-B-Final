@@ -18,7 +18,7 @@ function cloneData() {
   return structuredClone(loadData());
 }
 
-test('strict content audit passes all 50 lessons, their support records, and the question bank', () => {
+test('strict content audit passes all 55 lessons, their support records, and the question bank', () => {
   const result = auditProjectData(loadData());
   assert.deepEqual(result.errors, []);
   assert.deepEqual(result.warnings, [
@@ -28,8 +28,8 @@ test('strict content audit passes all 50 lessons, their support records, and the
     questionBankQuestions: 7020,
     questionBankTopics: 25,
     modules: 11,
-    lessons: 50,
-    supportRecords: 50
+    lessons: 55,
+    supportRecords: 55
   });
 });
 
@@ -54,7 +54,7 @@ test('strict content audit rejects bank_topics that do not exactly match the que
 test('restored bank topics have verified question and support-reference counts', () => {
   const {questionBank, support} = loadData();
   const expected = [
-    ['Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di motocicli', 126, 7],
+    ['Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di motocicli', 126, 8],
     ['Norme sulla circol. dei veicoli; pos. dei veicoli sulla carreggiata; cambio di direz. di corsia (svolta); comp. in presenza di funerali, cortei, convogli militari; comp. agli incroci; norme di prec.; obblighi verso veicoli di Polizia e di emergenza; rischi legati a manovra e a guida dei diversi tipi di veicolo e relativo campo visivo del cond.', 374, 3],
     ['Patenti di guida; documenti di circolazione del veicolo; obbligo verso funzionari ed agenti; sistema sanzionatorio; patente a punti; uso di lenti e di altri apparecchi', 208, 3]
   ];

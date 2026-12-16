@@ -91,8 +91,8 @@ const expected = {
 const sourceHashes = {
   'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
   'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
-  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
-  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
+  'data/lessons-v2.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
 };
 
 test('batch 42 terms were not previously named in dictionary audit notes or tests', () => {
@@ -241,8 +241,8 @@ test('batch 42 pins cumulative generated outputs and unchanged question/lesson i
   assert.equal(generatedDictionarySha256(dictionaryBytes), 'fa56dfa2102f525a24858a6d72a02677649c040091b8dffb65b0ab3ad836be0a');
   assert.equal(release.dictionarySha256, sha256(dictionaryBytes));
   assert.equal(release.bundleSha256, sha256(bundle));
-  assert.equal(release.version, 94);
-  assert.equal(release.entry, '/app.bundle.js?v=94');
+  assert.equal(release.version, 95);
+  assert.equal(release.entry, '/app.bundle.js?v=95');
   assert.equal(release.lessonsSha256, sourceHashes['data/lessons-v2.json']);
   assert.equal(release.questionBankSha256, sourceHashes['data/questions.json']);
   for (const [relative, digest] of Object.entries(sourceHashes)) {

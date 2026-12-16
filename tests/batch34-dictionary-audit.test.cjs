@@ -88,9 +88,9 @@ const expected = {
     uniqueItalianTexts: 139,
     uniquePairedTexts: 143,
     questionIdFingerprint: '4e955bfa6d551e3a261353c1def1ae7e00f91f3c59b933f2e0a38f08a3d1416d',
-    lessonTokensPerFile: 6,
-    currentLessonPaths: ["modules.2.quiz.0.explanation_it","modules.2.quiz.2.explanation_it","modules.3.intro_it","modules.3.lessons.2.summaryIt","modules.7.lessons.4.summaryIt","official_syllabus.items.5.title_it"],
-    legacyLessonPaths: ["modules.2.quiz.0.explanation_it","modules.2.quiz.2.explanation_it","modules.3.intro_it","modules.3.lessons.2.summaryIt","modules.7.lessons.4.summaryIt","official_syllabus.items.5.title_it"],
+    lessonTokensPerFile: 7,
+    currentLessonPaths: ["modules.2.quiz.0.explanation_it","modules.2.quiz.2.explanation_it","modules.3.intro_it","modules.3.lessons.2.summaryIt","modules.5.lessons.5.summaryIt","modules.7.lessons.4.summaryIt","official_syllabus.items.5.title_it"],
+    legacyLessonPaths: ["modules.2.quiz.0.explanation_it","modules.2.quiz.2.explanation_it","modules.3.intro_it","modules.3.lessons.2.summaryIt","modules.5.lessons.5.summaryIt","modules.7.lessons.4.summaryIt","official_syllabus.items.5.title_it"],
   },
   manovra: {
     questionTokens: 112,
@@ -117,8 +117,8 @@ const expected = {
 const sourceHashes = {
   'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
   'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
-  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
-  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
+  'data/lessons-v2.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
 };
 
 test('batch 34 pins all paired question contexts, Arabic text, and answer keys', () => {

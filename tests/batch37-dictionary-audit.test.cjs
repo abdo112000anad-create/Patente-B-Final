@@ -85,8 +85,8 @@ const expected = {
   circolazione: {
     questionTokens: 320, questionRecords: 312, uniqueItalianTexts: 311, uniquePairedTexts: 312,
     questionIdFingerprint: '73633c52d667473ac87ee36010d7e1301e5338ede16d58d6cf39df38e1832f24',
-    lessonTokensPerFile: 27,
-    currentLessonPaths: ["modules.0.lessons.0.quickChecks.0.qIt","modules.0.sources.3.title_it","modules.10.intro_it","modules.10.lessons.0.summaryIt","modules.10.sources.0.title_it","modules.10.sources.12.title_it","modules.10.sources.6.title_it","modules.2.lessons.0.quickChecks.2.qIt","modules.2.lessons.0.summaryIt","modules.2.quiz.2.explanation_it","modules.3.lessons.1.summaryIt","modules.4.quiz.2.explanation_it","modules.4.title_it","modules.5.lessons.1.keyPoints.0.it","modules.5.lessons.1.quickChecks.0.qIt","modules.5.lessons.1.summaryIt","modules.5.sources.7.title_it","modules.5.sources.8.title_it","modules.6.lessons.2.summaryIt","modules.6.sources.0.title_it","modules.7.lessons.2.summaryIt","modules.7.quiz.1.explanation_it","modules.7.sources.2.title_it","modules.7.sources.5.title_it","modules.8.sources.3.title_it","modules.9.sources.2.title_it","official_syllabus.items.9.title_it"],
+    lessonTokensPerFile: 29,
+    currentLessonPaths: ["modules.0.lessons.0.quickChecks.0.qIt", "modules.0.sources.3.title_it", "modules.10.intro_it", "modules.10.lessons.0.summaryIt", "modules.10.lessons.5.summaryIt", "modules.10.sources.0.title_it", "modules.10.sources.12.title_it", "modules.10.sources.6.title_it", "modules.2.lessons.0.quickChecks.2.qIt", "modules.2.lessons.0.summaryIt", "modules.2.quiz.2.explanation_it", "modules.3.lessons.1.summaryIt", "modules.4.quiz.2.explanation_it", "modules.4.title_it", "modules.5.lessons.1.keyPoints.0.it", "modules.5.lessons.1.quickChecks.0.qIt", "modules.5.lessons.1.summaryIt", "modules.5.sources.7.title_it", "modules.5.sources.8.title_it", "modules.6.lessons.2.summaryIt", "modules.6.lessons.5.summaryIt", "modules.6.sources.0.title_it", "modules.7.lessons.2.summaryIt", "modules.7.quiz.1.explanation_it", "modules.7.sources.2.title_it", "modules.7.sources.5.title_it", "modules.8.sources.3.title_it", "modules.9.sources.2.title_it", "official_syllabus.items.9.title_it"],
   },
   marcia: {
     questionTokens: 271, questionRecords: 262, uniqueItalianTexts: 262, uniquePairedTexts: 262,
@@ -97,8 +97,8 @@ const expected = {
   strade: {
     questionTokens: 290, questionRecords: 290, uniqueItalianTexts: 285, uniquePairedTexts: 287,
     questionIdFingerprint: '953a8943ea6e419735bb27af2c593f986ff2eda3cea22861558dc99c9b8e798d',
-    lessonTokensPerFile: 8,
-    currentLessonPaths: ["modules.10.sources.12.title_it","modules.5.lessons.4.keyPoints.1.it","modules.5.lessons.4.quickChecks.1.qIt","modules.5.lessons.4.summaryIt","modules.5.sources.7.title_it","modules.5.sources.8.title_it","modules.9.sources.2.title_it","official_syllabus.items.20.title_it"],
+    lessonTokensPerFile: 9,
+    currentLessonPaths: ["modules.10.sources.12.title_it", "modules.5.lessons.4.keyPoints.1.it", "modules.5.lessons.4.quickChecks.1.qIt", "modules.5.lessons.4.summaryIt", "modules.5.lessons.5.summaryIt", "modules.5.sources.7.title_it", "modules.5.sources.8.title_it", "modules.9.sources.2.title_it", "official_syllabus.items.20.title_it"],
   },
   passaggio: {
     questionTokens: 122, questionRecords: 122, uniqueItalianTexts: 120, uniquePairedTexts: 121,
@@ -117,8 +117,8 @@ const expected = {
 const sourceHashes = {
   'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
   'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
-  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
-  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
+  'data/lessons-v2.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
 };
 
 test('batch 37 counts every question context and verifies paired Italian text and answer keys', () => {

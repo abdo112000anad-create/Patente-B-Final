@@ -76,7 +76,7 @@ test('versioned build accepts already-current asset URLs and service worker neve
   assert.match(build, /if \(!pattern\.test\(index\)\) throw new Error/u);
   assert.doesNotMatch(build, /next === index/u);
   assert.match(index, /href="\/manifest\.webmanifest\?v=94"/u);
-  assert.match(sw, /const CACHE_NAME = 'patente-ar-v94-/u);
+  assert.match(sw, /const CACHE_NAME = 'patente-ar-v95-/u);
   assert.match(sw, /const cached = await cachedResponse\(cache, request\)/u);
   assert.doesNotMatch(sw, /caches\.match\(\s*request/u);
   assert.match(sw, /key\.startsWith\('patente-ar-'\)\s*&&\s*key !== CACHE_NAME/u);
@@ -106,12 +106,12 @@ test('phone UI stylesheet and Cairo font are served directly with correct types 
   assert.equal(lessons.status, 200);
   const sourcePayload = await lessons.json();
   assert.equal(sourcePayload.modules.length, 11);
-  assert.equal(sourcePayload.modules.reduce((n, unit) => n + unit.lessons.length, 0), 50);
+  assert.equal(sourcePayload.modules.reduce((n, unit) => n + unit.lessons.length, 0), 55);
   assert.ok(sourcePayload.modules.every(module => module.lessons.every(lesson => Array.isArray(lesson.quickCheck) && !Object.hasOwn(lesson, 'quickChecks'))));
   const canonicalResponse = await fetch(`${base}/data/lessons-v2.json`);
   assert.equal(canonicalResponse.status, 200);
   const canonicalPayload = await canonicalResponse.json();
   assert.equal(canonicalPayload.modules.length, 11);
-  assert.equal(canonicalPayload.modules.reduce((n, unit) => n + unit.lessons.length, 0), 50);
+  assert.equal(canonicalPayload.modules.reduce((n, unit) => n + unit.lessons.length, 0), 55);
   assert.ok(canonicalPayload.modules.every(module => module.lessons.every(lesson => Array.isArray(lesson.quickChecks) && !Object.hasOwn(lesson, 'quickCheck'))));
 });

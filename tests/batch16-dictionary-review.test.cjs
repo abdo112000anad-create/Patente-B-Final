@@ -41,11 +41,11 @@ test('batch sixteen applies only supported decisions and retains three uncertain
 
   const expected = {
     frenata: {old:'كبح', arabic:'فرملة', questions:23, contexts:23, lessons:4, lessonRecords:2, decision:'corrected', sources:['context.reverso.net/traduzione/italiano-arabo/frenata','dizionario.reverso.net/italiano-arabo/frenare']},
-    traino: {old:'سحب', arabic:'سحب', questions:23, contexts:22, lessons:0, lessonRecords:0, decision:'confirmed', sources:['context.reverso.net/traduzione/italiano-arabo/traino','dizionario.reverso.net/italiano-arabo/fune+di+traino']},
+    traino: {old:'سحب', arabic:'سحب', questions:23, contexts:22, lessons:1, lessonRecords:1, decision:'confirmed', sources:['context.reverso.net/traduzione/italiano-arabo/traino','dizionario.reverso.net/italiano-arabo/fune+di+traino']},
     marciare: {old:'سر', arabic:'السير', questions:22, contexts:22, lessons:0, lessonRecords:0, decision:'corrected', sources:['context.reverso.net/traduzione/italiano-arabo/marciare','treccani.it/vocabolario/marciare']},
     arrestare: {old:'أوقف', arabic:'أوقف', questions:17, contexts:17, lessons:3, lessonRecords:2, decision:'confirmed', sources:['dizionario.reverso.net/italiano-arabo/arrestare','treccani.it/vocabolario/arrestare2']},
     sterzo: {old:'نظام توجيه', arabic:'المقود؛ نظام التوجيه', questions:17, contexts:17, lessons:0, lessonRecords:0, decision:'corrected', sources:['context.reverso.net/traduzione/italiano-arabo/sterzo','it.glosbe.com/ar/it/%D8%B9%D8%AC%D9%84%D8%A9']},
-    guasto: {old:'عطل', arabic:'عطل', questions:16, contexts:16, lessons:4, lessonRecords:1, decision:'retained', status:'legacy_glossary_needs_review'},
+    guasto: {old:'عطل', arabic:'عطل', questions:16, contexts:16, lessons:7, lessonRecords:3, decision:'retained', status:'legacy_glossary_needs_review'},
     fari: {old:'أضواء', arabic:'أضواء', questions:16, contexts:15, lessons:1, lessonRecords:1, decision:'retained', status:'machine_draft_needs_review'},
     banchina: {old:'كتف الطريق', arabic:'كتف الطريق', questions:16, contexts:16, lessons:0, lessonRecords:0, decision:'retained', status:'legacy_glossary_needs_review'},
     consentire: {old:'اسمح', arabic:'يسمح، يتيح', questions:16, contexts:16, lessons:1, lessonRecords:1, decision:'corrected', sources:['dizionario.reverso.net/italiano-arabo/consentire','treccani.it/vocabolario/consentire']},
@@ -68,7 +68,7 @@ test('batch sixteen applies only supported decisions and retains three uncertain
   }), {questions:0, contexts:0, lessons:0, lessonRecords:0});
 
   assert.equal(Object.keys(expected).length, 18);
-  assert.deepEqual(totals, {questions:266, contexts:263, lessons:22, lessonRecords:11});
+  assert.deepEqual(totals, {questions:266, contexts:263, lessons:26, lessonRecords:14});
   assert.equal(questionsIt.count, 7020);
   assert.equal(questionsAr.questions.length, 7020);
   assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);

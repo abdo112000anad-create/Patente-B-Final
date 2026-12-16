@@ -12167,6 +12167,451 @@
         "https://aci.gov.it/codice-della-strada/art-141/"
       ],
       "review_verification_note": "Verifica del record «Conduzione sicura con carico e passeggeri»: gli artt. 164 e 169 ACI vietano che carico o passeggeri ostacolino visibilità e libertà di movimento e richiedono condizioni di stabilità/sistemazione; l’art. 141 considera il carico nell’adeguamento della velocità e nel controllo del veicolo; l’art. 167 tratta i limiti di massa. I termini didattici «fissato» e «sistemati in sicurezza» riassumono requisiti più specifici; la verifica riguarda soltanto questo record e le pagine elencate."
+    },
+    "u6-l6": {
+      "heading_it": "Guida sicura nelle gallerie stradali",
+      "heading_ar": "القيادة الآمنة في الأنفاق",
+      "body_it": "Nelle gallerie mantieni velocità e distanza adeguate e usa le luci prescritte. Segui segnaletica, pannelli e dispositivi luminosi: indicano limiti, corsie e divieti. Il sorpasso non è sempre vietato solo perché sei in galleria; non iniziarlo se la segnaletica lo vieta o la visibilità non consente di completarlo in sicurezza (art. 148, commi 2 e 10). Sulle autostrade e sulle strade extraurbane principali non fermarti sulla carreggiata, salvo emergenza: raggiungi appena possibile la corsia o piazzola d’emergenza (art. 176, comma 5). Rallenta nelle code, lascia libero il passaggio dei soccorsi e segui le istruzioni. In caso di guasto o incendio, usa i dispositivi di emergenza e il triangolo conforme alle prescrizioni (art. 358 del regolamento).",
+      "body_ar": "في الأنفاق حافظ على سرعة ملائمة ومسافة أمان، واستعمل الأضواء وفق القواعد ومدى الرؤية. اتبع الإشارات واللوحات والأجهزة الضوئية؛ فهي تحدد السرعات والمسارات والمحظورات. لا يُمنع التجاوز لمجرد أنك في نفق، لكن لا تبدأه إذا حظرته الإشارة أو لم تسمح الرؤية بإتمامه بأمان (المادة 148، الفقرتان 2 و10). وعلى الطرق السريعة والطرق الرئيسية خارج المدن، لا تتوقف على مسار السير إلا في حالة طوارئ؛ وانتقل إلى مسار الطوارئ أو موضع التوقف بأسرع ما يمكن (المادة 176، الفقرة 5). عند الازدحام خفف السرعة دون كبح مفاجئ، واترك طريق الإنقاذ خالياً واتبع التعليمات. وعند العطل أو الحريق، استخدم أجهزة الطوارئ ومثلث التحذير المطابق للمواصفات (المادة 358 من اللائحة).",
+      "example_it": "Dopo una galleria illuminata, l’uscita può abbagliare o ridurre temporaneamente la percezione; adegua la velocità.",
+      "example_ar": "قد تؤثر الإضاءة عند مخرج النفق مؤقتًا في الرؤية؛ خفف السرعة بما يناسب.",
+      "pitfall_it": "galleria",
+      "pitfall_ar": "النفق",
+      "core_it": "Nelle gallerie mantieni una velocità adeguata, conserva una distanza sufficiente e usa le luci secondo le norme e la visibilità. Osserva segnaletica, pannelli e dispositivi luminosi: regolano velocità, corsie, divieti e condotte in quel tratto. Non considerare il sorpasso vietato in assoluto: valgono segnaletica, disciplina della strada e condizioni concrete, con particolare prudenza per spazio e visibilità ridotti. Se incontri coda o emergenza, rallenta senza frenate brusche, lascia libero il passaggio dei soccorsi e segui le indicazioni. In caso di guasto o incendio, usa piazzole e dispositivi di emergenza solo quando necessario e secondo le istruzioni presenti.\ngalleria",
+      "core_ar": "في الأنفاق حافظ على سرعة ملائمة ومسافة كافية، واستعمل الأضواء وفق القواعد ومدى الرؤية. انتبه إلى الإشارات واللوحات والأجهزة الضوئية؛ فهي التي تنظّم السرعة والمسارات والحظر والتصرف المطلوب في ذلك المقطع. لا تعتبر التجاوز ممنوعًا على نحو مطلق: الحكم يتبع الإشارات وقواعد الطريق والظروف الفعلية، مع حذر خاص بسبب ضيق المجال ومحدودية الرؤية. عند الازدحام أو الطوارئ خفف السرعة دون كبح مفاجئ، واترك مسار مركبات الإنقاذ خاليًا واتبع التعليمات. إذا تعطلت المركبة أو نشب حريق، فاستخدم مواضع التوقف وأجهزة الطوارئ عند الحاجة ووفق التعليمات المعروضة.\nالنفق",
+      "key_points": [
+        {
+          "it": "galleria",
+          "ar": "النفق"
+        },
+        {
+          "it": "prudenza",
+          "ar": "الحذر"
+        },
+        {
+          "it": "sicurezza",
+          "ar": "السلامة"
+        }
+      ],
+      "trap_words": [
+        {
+          "word": "galleria",
+          "meaning_ar": "النفق",
+          "reason_ar": "النفق"
+        }
+      ],
+      "numbers": [],
+      "common_mistakes": [
+        {
+          "mistake_it": "In galleria il sorpasso è sempre vietato, anche senza divieti e con condizioni idonee.",
+          "mistake_ar": "لا يوجد حظر مطلق؛ تُراعى الإشارات والقواعد والظروف.",
+          "why_it": "Non esiste un divieto assoluto: contano segnali, regole e condizioni.",
+          "why_ar": "لا يوجد حظر مطلق؛ تُراعى الإشارات والقواعد والظروف."
+        }
+      ],
+      "quick_check": [
+        {
+          "statement_it": "In galleria il sorpasso è sempre vietato, anche senza divieti e con condizioni idonee.",
+          "answer": "FALSO",
+          "explanation_ar": "لا يوجد حظر مطلق؛ تُراعى الإشارات والقواعد والظروف."
+        },
+        {
+          "statement_it": "In galleria occorre mantenere una distanza adeguata.",
+          "answer": "VERO",
+          "explanation_ar": "المسافة المناسبة تمنح وقتًا للاستجابة في الحيز محدود الرؤية."
+        },
+        {
+          "statement_it": "Non iniziare un sorpasso in galleria se la visibilità è insufficiente per completarlo in sicurezza.",
+          "answer": "VERO",
+          "explanation_ar": "الرؤية الكافية شرط قبل بدء التجاوز؛ وإلا فلا تبدأه."
+        }
+      ],
+      "bank_topics": [
+        "Ingombro della carreggiata; segnalazione di veicolo fermo; norme sulla circolazione in autostrada e strade extraurbane"
+      ],
+      "review_question_ids": [],
+      "visual_question_id": null,
+      "visual_src": null,
+      "sources": [
+        {
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285",
+          "title_it": "Codice della strada: comportamento in autostrada e strada extraurbana principale",
+          "title_ar": "قانون المرور: السلوك على الطرق السريعة والطرق الرئيسية خارج المدن",
+          "legal_reference": "Art. 176, Codice della strada",
+          "legal_reference_it": "Art. 176, Codice della strada"
+        },
+        {
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1992-12-16;495",
+          "title_it": "Regolamento di esecuzione: caratteristiche del segnale mobile di pericolo",
+          "title_ar": "اللائحة التنفيذية: مواصفات إشارة الخطر المتنقلة",
+          "legal_reference": "Art. 358, DPR 495/1992: caratteristiche del segnale mobile di pericolo (triangolo)",
+          "legal_reference_it": "Art. 358, DPR 495/1992: caratteristiche del segnale mobile di pericolo (triangolo)"
+        },
+        {
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285",
+          "title_it": "Codice della strada: sorpasso e visibilità",
+          "title_ar": "قانون المرور: التجاوز ومدى الرؤية",
+          "legal_reference": "Art. 148, commi 2 e 10: visibilità sufficiente e divieti in condizioni di scarsa visibilità",
+          "legal_reference_it": "Art. 148, commi 2 e 10: visibilità sufficiente e divieti in condizioni di scarsa visibilità"
+        }
+      ],
+      "syllabus_items": [],
+      "video_script_available": false,
+      "youtube_video": {
+        "status": "planned"
+      },
+      "videoUrl": null,
+      "visual_script": null,
+      "review_sources_checked": true,
+      "review_verification_note": "Riferimenti normativi pertinenti; contenuto didattico riformulato con cautela."
+    },
+    "u7-l6": {
+      "heading_it": "Precauzioni nello scendere dal veicolo",
+      "heading_ar": "الاحتياطات عند النزول من المركبة",
+      "body_it": "Prima di aprire una portiera, controlla specchi e angolo cieco e valuta traffico, ciclisti e pedoni. L’articolo 157, comma 7, vieta di aprire le porte o scendere senza essersi assicurati di non creare pericolo o intralcio; non impone quindi un divieto assoluto di apertura. Scegli un momento e un lato sicuri, apri con cautela e richiudi senza ostacolare la circolazione. Se il veicolo è fermo o in sosta, assicurati anche che non possa muoversi e che la portiera non invada pericolosamente la carreggiata. I passeggeri devono attendere l’indicazione del conducente e prestare attenzione agli utenti vulnerabili che sopraggiungono.",
+      "body_ar": "قبل فتح الباب افحص المرايا والنقطة غير المرئية، وقيّم حركة المرور ووجود الدراجات والمشاة. تحظر المادة 157، الفقرة 7، فتح الأبواب أو النزول دون التأكد من عدم التسبب بخطر أو عرقلة؛ لذلك لا تفرض حظرًا مطلقًا على فتح الباب. اختر الوقت والجانب الآمنين، وافتح بحذر ثم أغلق دون إعاقة السير. إذا كانت المركبة متوقفة أو مصفوفة، فتأكد أيضًا من عدم تحركها ومن أن الباب لا يمتد إلى الطريق على نحو خطر. وينبغي للركاب انتظار إشارة السائق والانتباه إلى مستخدمي الطريق الأكثر عرضة للخطر والقادمين من الخلف.",
+      "example_it": "Aprire la portiera verso il marciapiede non elimina ogni rischio: verifica comunque persone e ostacoli.",
+      "example_ar": "فتح الباب جهة الرصيف لا يلغي كل المخاطر؛ تحقّق من وجود أشخاص أو عوائق.",
+      "pitfall_it": "portiera",
+      "pitfall_ar": "باب المركبة",
+      "core_it": "Prima di aprire una portiera, controlla specchi e angolo cieco e valuta traffico, ciclisti e pedoni. L’articolo 157, comma 7, vieta di aprire le porte o scendere senza essersi assicurati di non creare pericolo o intralcio; non impone quindi un divieto assoluto di apertura. Scegli un momento e un lato sicuri, apri con cautela e richiudi senza ostacolare la circolazione. Se il veicolo è fermo o in sosta, assicurati anche che non possa muoversi e che la portiera non invada pericolosamente la carreggiata. I passeggeri devono attendere l’indicazione del conducente e prestare attenzione agli utenti vulnerabili che sopraggiungono.\nportiera",
+      "core_ar": "قبل فتح الباب افحص المرايا والنقطة غير المرئية، وقيّم حركة المرور ووجود الدراجات والمشاة. تحظر المادة 157، الفقرة 7، فتح الأبواب أو النزول دون التأكد من عدم التسبب بخطر أو عرقلة؛ لذلك لا تفرض حظرًا مطلقًا على فتح الباب. اختر الوقت والجانب الآمنين، وافتح بحذر ثم أغلق دون إعاقة السير. إذا كانت المركبة متوقفة أو مصفوفة، فتأكد أيضًا من عدم تحركها ومن أن الباب لا يمتد إلى الطريق على نحو خطر. وينبغي للركاب انتظار إشارة السائق والانتباه إلى مستخدمي الطريق الأكثر عرضة للخطر والقادمين من الخلف.\nباب المركبة",
+      "key_points": [
+        {
+          "it": "portiera",
+          "ar": "باب المركبة"
+        },
+        {
+          "it": "prudenza",
+          "ar": "الحذر"
+        },
+        {
+          "it": "sicurezza",
+          "ar": "السلامة"
+        }
+      ],
+      "trap_words": [
+        {
+          "word": "portiera",
+          "meaning_ar": "باب المركبة",
+          "reason_ar": "باب المركبة"
+        }
+      ],
+      "numbers": [],
+      "common_mistakes": [
+        {
+          "mistake_it": "È sempre vietato aprire una portiera quando il veicolo è fermo.",
+          "mistake_ar": "يُسمح عند التأكد من عدم وجود خطر أو عرقلة وفق المادة 157(7).",
+          "why_it": "È consentito se non si crea pericolo o intralcio, ai sensi dell’art. 157(7).",
+          "why_ar": "يُسمح عند التأكد من عدم وجود خطر أو عرقلة وفق المادة 157(7)."
+        }
+      ],
+      "quick_check": [
+        {
+          "statement_it": "È sempre vietato aprire una portiera quando il veicolo è fermo.",
+          "answer": "FALSO",
+          "explanation_ar": "يُسمح عند التأكد من عدم وجود خطر أو عرقلة وفق المادة 157(7)."
+        },
+        {
+          "statement_it": "Prima di scendere bisogna verificare di non creare pericolo o intralcio.",
+          "answer": "VERO",
+          "explanation_ar": "هذا هو واجب المادة 157، الفقرة 7."
+        },
+        {
+          "statement_it": "Controllare gli specchi può aiutare, ma non sostituisce la verifica del traffico.",
+          "answer": "VERO",
+          "explanation_ar": "افحص المرايا والمجال المحيط فعليًا قبل فتح الباب."
+        }
+      ],
+      "bank_topics": [
+        "Dispositivi di equipaggiamento: funzione ed uso; cinture di sicurezza e sistemi di ritenuta per bambini; casco protettivo;"
+      ],
+      "review_question_ids": [],
+      "visual_question_id": null,
+      "visual_src": null,
+      "sources": [
+        {
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285",
+          "title_it": "Codice della strada: arresto, fermata e sosta dei veicoli",
+          "title_ar": "قانون المرور: توقف المركبات والوقوف والاصطفاف",
+          "legal_reference": "Art. 157, comma 7",
+          "legal_reference_it": "Art. 157, comma 7"
+        }
+      ],
+      "syllabus_items": [],
+      "video_script_available": false,
+      "youtube_video": {
+        "status": "planned"
+      },
+      "videoUrl": null,
+      "visual_script": null,
+      "review_sources_checked": true,
+      "review_verification_note": "Riferimenti normativi pertinenti; contenuto didattico riformulato con cautela."
+    },
+    "u9-l7": {
+      "heading_it": "Percezione del motociclista da parte degli altri utenti",
+      "heading_ar": "إدراك راكب الدراجة النارية من قبل مستخدمي الطريق الآخرين",
+      "body_it": "Il motociclista ha un ingombro ridotto e può risultare meno visibile, soprattutto nel traffico, agli incroci e in condizioni di luce sfavorevoli. Gli altri conducenti possono valutare male la sua distanza o velocità; non dare per scontato di essere stato visto. Per farsi percepire, mantieni luci efficienti e accese quando previsto, scegli una posizione visibile nella corsia e segnala per tempo le manovre. Evita di sostare nei punti ciechi di auto e camion e non affidarti solo al clacson. Abbigliamento chiaro o ad alta visibilità può aiutare, ma non sostituisce prudenza, velocità adeguata e margine di sicurezza.",
+      "body_ar": "يشغل سائق الدراجة النارية حيزًا صغيرًا وقد يصعب على الآخرين رؤيته، خصوصًا في الازدحام والتقاطعات والإضاءة غير الملائمة. وقد يقدّر السائقون الآخرون مسافته أو سرعته تقديرًا خاطئًا؛ فلا تفترض أنهم رأوك. لكي تكون أكثر وضوحًا، حافظ على كفاءة الأضواء وشغّلها حيث يلزم، واختر موضعًا ظاهرًا في المسار وأعلن المناورة مبكرًا. تجنب البقاء في النقاط العمياء للسيارات والشاحنات ولا تعتمد على البوق وحده. يمكن للملابس الفاتحة أو عالية الوضوح أن تساعد، لكنها لا تغني عن الحذر والسرعة المناسبة وهامش الأمان المناسب.",
+      "example_it": "Un casco o un abbigliamento vistoso non rende il motociclista automaticamente visibile in ogni angolo.",
+      "example_ar": "الخوذة أو الملابس اللافتة لا تجعل السائق مرئيًا تلقائيًا من كل زاوية.",
+      "pitfall_it": "visibilità",
+      "pitfall_ar": "الوضوح",
+      "core_it": "Il motociclista ha un ingombro ridotto e può risultare meno visibile, soprattutto nel traffico, agli incroci e in condizioni di luce sfavorevoli. Gli altri conducenti possono valutare male la sua distanza o velocità; non dare per scontato di essere stato visto. Per farsi percepire, mantieni luci efficienti e accese quando previsto, scegli una posizione visibile nella corsia e segnala per tempo le manovre. Evita di sostare nei punti ciechi di auto e camion e non affidarti solo al clacson. Abbigliamento chiaro o ad alta visibilità può aiutare, ma non sostituisce prudenza, velocità adeguata e margine di sicurezza.\nvisibilità",
+      "core_ar": "يشغل سائق الدراجة النارية حيزًا صغيرًا وقد يصعب على الآخرين رؤيته، خصوصًا في الازدحام والتقاطعات والإضاءة غير الملائمة. وقد يقدّر السائقون الآخرون مسافته أو سرعته تقديرًا خاطئًا؛ فلا تفترض أنهم رأوك. لكي تكون أكثر وضوحًا، حافظ على كفاءة الأضواء وشغّلها حيث يلزم، واختر موضعًا ظاهرًا في المسار وأعلن المناورة مبكرًا. تجنب البقاء في النقاط العمياء للسيارات والشاحنات ولا تعتمد على البوق وحده. يمكن للملابس الفاتحة أو عالية الوضوح أن تساعد، لكنها لا تغني عن الحذر والسرعة المناسبة وهامش الأمان.\nالوضوح",
+      "key_points": [
+        {
+          "it": "visibilità",
+          "ar": "الوضوح"
+        },
+        {
+          "it": "prudenza",
+          "ar": "الحذر"
+        },
+        {
+          "it": "sicurezza",
+          "ar": "السلامة"
+        }
+      ],
+      "trap_words": [
+        {
+          "word": "visibilità",
+          "meaning_ar": "الوضوح",
+          "reason_ar": "الوضوح"
+        }
+      ],
+      "numbers": [],
+      "common_mistakes": [
+        {
+          "mistake_it": "Gli altri utenti percepiscono sempre con precisione distanza e velocità di un motociclo.",
+          "mistake_ar": "قد يُساء تقدير المسافة والسرعة بسبب صغر حجم الدراجة.",
+          "why_it": "Dimensioni ridotte possono falsare la percezione.",
+          "why_ar": "قد يُساء تقدير المسافة والسرعة بسبب صغر حجم الدراجة."
+        }
+      ],
+      "quick_check": [
+        {
+          "statement_it": "Gli altri utenti percepiscono sempre con precisione distanza e velocità di un motociclo.",
+          "answer": "FALSO",
+          "explanation_ar": "قد يُساء تقدير المسافة والسرعة بسبب صغر حجم الدراجة."
+        },
+        {
+          "statement_it": "Una posizione visibile e la segnalazione anticipata aiutano a farsi notare.",
+          "answer": "VERO",
+          "explanation_ar": "الموضع الواضح والإشارة المبكرة يساعدان الآخرين على ملاحظتك."
+        },
+        {
+          "statement_it": "L’abbigliamento ad alta visibilità elimina la necessità di prudenza.",
+          "answer": "FALSO",
+          "explanation_ar": "هو عامل مساعد ولا يحل محل الحذر والمسافة والسرعة الملائمة."
+        }
+      ],
+      "bank_topics": [
+        "Comportamenti per prevenire incidenti stradali; comportamento in caso di incidente stradale; peculiarità della guida di motocicli",
+        "Distanza di sicurezza"
+      ],
+      "review_question_ids": [],
+      "visual_question_id": null,
+      "visual_src": null,
+      "sources": [
+        {
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285",
+          "title_it": "Codice della strada: velocità adeguata alle condizioni della strada e del traffico",
+          "title_ar": "قانون المرور: السرعة الملائمة للطريق وحركة المرور",
+          "legal_reference": "Art. 141, commi 1–3; art. 153, comma 1",
+          "legal_reference_it": "Art. 141, commi 1–3; art. 153, comma 1"
+        }
+      ],
+      "syllabus_items": [],
+      "video_script_available": false,
+      "youtube_video": {
+        "status": "planned"
+      },
+      "videoUrl": null,
+      "visual_script": null,
+      "review_sources_checked": true,
+      "review_verification_note": "Riferimenti normativi pertinenti; contenuto didattico riformulato con cautela."
+    },
+    "u7-l7": {
+      "heading_it": "Meccanica dei motocicli: interruttore di emergenza, olio, catena",
+      "heading_ar": "ميكانيكا الدراجات النارية: مفتاح الطوارئ والزيت والسلسلة",
+      "body_it": "L’interruttore di arresto d’emergenza, spesso chiamato interruttore di stop, consente di spegnere rapidamente il motore: individua il comando sul proprio modello e non confonderlo con un dispositivo che ripara un guasto. Controlla il livello dell’olio secondo il manuale, con veicolo stabile e motore nelle condizioni prescritte; lubrificazione insufficiente può danneggiare il motore. Sulla trasmissione a catena verifica periodicamente pulizia, lubrificazione e tensione secondo le specifiche del costruttore. Una catena troppo lenta o troppo tesa è pericolosa e accelera l’usura. Se noti perdite, rumori o gioco anomalo, fai controllare la moto prima di proseguire.",
+      "body_ar": "يتيح مفتاح إيقاف الطوارئ، المعروف غالبًا بمفتاح الإيقاف، إطفاء المحرك بسرعة؛ تعرّف إلى موضعه في طرازك ولا تخلط بينه وبين جهاز يصلح العطل. افحص مستوى الزيت وفق دليل المركبة، مع تثبيتها وبحسب الظروف المحددة في الدليل؛ فنقص التزييت قد يضر المحرك. وفي نظام النقل بالسلسلة افحص دوريًا نظافتها وتزييتها وشدها حسب مواصفات الصانع. السلسلة المرتخية كثيرًا أو المشدودة أكثر من اللازم تشكل خطرًا وتسرّع التآكل. إذا لاحظت تسربًا أو أصواتًا أو ارتخاءً غير عادي، فاطلب فحص الدراجة قبل متابعة السير.",
+      "example_it": "Una catena non va tesa “il più possibile”: il gioco corretto dipende dal modello e va misurato come da manuale.",
+      "example_ar": "لا تُشد السلسلة إلى أقصى حد؛ فالخلوص الصحيح يختلف باختلاف الطراز ويُقاس وفق الدليل.",
+      "pitfall_it": "catena",
+      "pitfall_ar": "السلسلة",
+      "core_it": "L’interruttore di arresto d’emergenza, spesso chiamato interruttore di stop, consente di spegnere rapidamente il motore: individua il comando sul proprio modello e non confonderlo con un dispositivo che ripara un guasto. Controlla il livello dell’olio secondo il manuale, con veicolo stabile e motore nelle condizioni prescritte; lubrificazione insufficiente può danneggiare il motore. Sulla trasmissione a catena verifica periodicamente pulizia, lubrificazione e tensione secondo le specifiche del costruttore. Una catena troppo lenta o troppo tesa è pericolosa e accelera l’usura. Se noti perdite, rumori o gioco anomalo, fai controllare la moto prima di proseguire.\ncatena",
+      "core_ar": "يتيح مفتاح إيقاف الطوارئ، المعروف غالبًا بمفتاح الإيقاف، إطفاء المحرك بسرعة؛ تعرّف إلى موضعه في طرازك ولا تخلط بينه وبين جهاز يصلح العطل. افحص مستوى الزيت وفق دليل المركبة، مع تثبيتها وبحسب الظروف المحددة في الدليل؛ فنقص التزييت قد يضر المحرك. وفي نظام النقل بالسلسلة افحص دوريًا نظافتها وتزييتها وشدها حسب مواصفات الصانع. السلسلة المرتخية كثيرًا أو المشدودة أكثر من اللازم تشكل خطرًا وتسرّع التآكل. إذا لاحظت تسربًا أو أصواتًا أو ارتخاءً غير عادي، فاطلب فحص الدراجة قبل متابعة السير.\nالسلسلة",
+      "key_points": [
+        {
+          "it": "catena",
+          "ar": "السلسلة"
+        },
+        {
+          "it": "prudenza",
+          "ar": "الحذر"
+        },
+        {
+          "it": "sicurezza",
+          "ar": "السلامة"
+        }
+      ],
+      "trap_words": [
+        {
+          "word": "catena",
+          "meaning_ar": "السلسلة",
+          "reason_ar": "السلسلة"
+        }
+      ],
+      "numbers": [],
+      "common_mistakes": [
+        {
+          "mistake_it": "La catena deve essere tesa al massimo per essere sicura.",
+          "mistake_ar": "يجب ضبط الخلوص وفق مواصفات الصانع؛ الشد المفرط خطر.",
+          "why_it": "Il gioco va regolato: una tensione eccessiva è rischiosa.",
+          "why_ar": "يجب ضبط الخلوص وفق مواصفات الصانع؛ الشد المفرط خطر."
+        }
+      ],
+      "quick_check": [
+        {
+          "statement_it": "La catena deve essere tesa al massimo per essere sicura.",
+          "answer": "FALSO",
+          "explanation_ar": "يجب ضبط الخلوص وفق مواصفات الصانع؛ الشد المفرط خطر."
+        },
+        {
+          "statement_it": "Il livello dell’olio va controllato secondo le istruzioni del costruttore.",
+          "answer": "VERO",
+          "explanation_ar": "طريقة الفحص تختلف حسب المركبة وتعليمات دليلها."
+        },
+        {
+          "statement_it": "L’interruttore di emergenza ripara automaticamente un guasto meccanico.",
+          "answer": "FALSO",
+          "explanation_ar": "إنه يوقف المحرك ولا يصلح العطل."
+        }
+      ],
+      "bank_topics": [
+        "Dispositivi di equipaggiamento: funzione ed uso; cinture di sicurezza e sistemi di ritenuta per bambini; casco protettivo;"
+      ],
+      "review_question_ids": [],
+      "visual_question_id": null,
+      "visual_src": null,
+      "sources": [
+        {
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285",
+          "title_it": "Codice della strada: efficienza dei veicoli a motore e dei loro dispositivi",
+          "title_ar": "قانون المرور: كفاءة المركبات وأجهزتها",
+          "legal_reference": "Art. 79; art. 72, comma 1",
+          "legal_reference_it": "Art. 79; art. 72, comma 1"
+        }
+      ],
+      "syllabus_items": [],
+      "video_script_available": false,
+      "youtube_video": {
+        "status": "planned"
+      },
+      "videoUrl": null,
+      "visual_script": null,
+      "review_sources_checked": true,
+      "review_verification_note": "Riferimenti normativi pertinenti; contenuto didattico riformulato con cautela."
+    },
+    "u11-l6": {
+      "heading_it": "Limiti di traino, organi di aggancio, frenatura e velocità del rimorchio",
+      "heading_ar": "حدود الجر ووصلات الربط والفرملة وسرعة المقطورة",
+      "body_it": "Per trainare con patente B controlla categoria, masse nei documenti e limiti tecnici del veicolo: non basta considerare il rimorchio da solo. È ammesso un rimorchio leggero fino a 750 kg; se supera 750 kg, il complesso con patente B non può superare 3.500 kg di massa massima autorizzata. Con codice 96, ai sensi dell’art. 116, il complesso può superare 3.500 kg fino a 4.250 kg; oltre occorre la categoria BE, nei limiti previsti. Rispetta massa rimorchiabile e carico verticale ammesso sul gancio. Aggancio, freni e dispositivi di sicurezza devono essere efficienti e conformi all’omologazione. Salvo diversa segnalazione, con rimorchio la velocità massima è 70 km/h fuori città e 80 km/h in autostrada.",
+      "body_ar": "للجر برخصة B افحص الفئة والكتل في الوثائق والحدود الفنية للمركبة؛ فكتلة المقطورة وحدها لا تكفي. يُسمح بمقطورة خفيفة حتى 750 كغ؛ وإذا زادت على ذلك فلا يجوز أن تتجاوز الكتلة القصوى للمجموعة برخصة B مقدار 3500 كغ. وبالرمز 96، وفق المادة 116، يمكن أن تزيد كتلة المجموعة على 3500 وحتى 4250 كغ؛ وما فوق ذلك يتطلب فئة BE ضمن الحدود المقررة. احترم حد كتلة الجر والحمل الرأسي المسموح على الوصلة. يجب أن تكون الوصلة والفرامل وأجهزة الأمان سليمة ومتوافقة مع الاعتماد. ما لم تشر العلامات إلى غير ذلك، السرعة القصوى مع المقطورة 70 كم/س خارج المدن و80 كم/س على الطريق السريع.",
+      "example_it": "La categoria della patente non sostituisce il controllo delle masse e dei valori di traino riportati nei documenti del veicolo.",
+      "example_ar": "فئة الرخصة لا تغني عن مراجعة الكتل وقيم الجر الواردة في وثائق المركبة.",
+      "pitfall_it": "rimorchio",
+      "pitfall_ar": "المقطورة",
+      "core_it": "Per trainare con patente B verifica insieme categoria e massa nei documenti, carta di circolazione, eventuale codice armonizzato e limiti tecnici del veicolo: non basta la massa del rimorchio presa isolatamente. In via generale la categoria B consente un rimorchio leggero fino a 750 kg; oltre tale massa si applicano le combinazioni e le estensioni previste dall’art. 116, compresa B con codice 96 quando ricorrono i requisiti. Rispetta anche massa massima rimorchiabile e carico verticale ammesso sul gancio. Il collegamento deve essere efficiente; dispositivi di frenatura e sicurezza dipendono da massa e omologazione. Con rimorchio, salvo diversa segnalazione, il limite è 70 km/h fuori dei centri abitati e 80 km/h in autostrada.\nrimorchio",
+      "core_ar": "للجر برخصة B تحقّق معًا من الفئة والكتل في الوثائق، ورخصة تسجيل المركبة، وأي رمز موحد والحدود الفنية للمركبة؛ فكتلة المقطورة وحدها لا تكفي. عمومًا تسمح الفئة B بمقطورة خفيفة حتى 750 كغ؛ أما ما زاد على ذلك فتسري عليه التركيبات والامتدادات المقررة في المادة 116، ومنها B مع الرمز 96 عند استيفاء الشروط. واحترم أيضًا الحد الأقصى لكتلة الجر والحمل الرأسي المسموح على وصلة الربط. يجب أن تكون الوصلة فعالة؛ وتتحدد الفرامل وأجهزة الأمان وفق الكتلة والاعتماد. مع المقطورة، ما لم توجد إشارة مختلفة، الحد 70 كم/س خارج المناطق المأهولة و80 كم/س على الطريق السريع.\nالمقطورة",
+      "key_points": [
+        {
+          "it": "rimorchio",
+          "ar": "المقطورة"
+        },
+        {
+          "it": "prudenza",
+          "ar": "الحذر"
+        },
+        {
+          "it": "sicurezza",
+          "ar": "السلامة"
+        }
+      ],
+      "trap_words": [
+        {
+          "word": "rimorchio",
+          "meaning_ar": "المقطورة",
+          "reason_ar": "المقطورة"
+        }
+      ],
+      "numbers": [],
+      "common_mistakes": [
+        {
+          "mistake_it": "Con patente B è sempre consentito trainare qualsiasi rimorchio fino a 3.500 kg.",
+          "mistake_ar": "تخضع التركيبات للكتل المقررة في المادة 116 ولحدود المركبة ووثائقها.",
+          "why_it": "Contano combinazione, art. 116, limiti tecnici e documenti.",
+          "why_ar": "تخضع التركيبات للكتل المقررة في المادة 116 ولحدود المركبة ووثائقها."
+        }
+      ],
+      "quick_check": [
+        {
+          "statement_it": "Con patente B è sempre consentito trainare qualsiasi rimorchio fino a 3.500 kg.",
+          "answer": "FALSO",
+          "explanation_ar": "تخضع التركيبات للكتل المقررة في المادة 116 ولحدود المركبة ووثائقها."
+        },
+        {
+          "statement_it": "Con rimorchio il limite generale è 70 km/h fuori città e 80 km/h in autostrada.",
+          "answer": "VERO",
+          "explanation_ar": "هذه حدود المادة 142, comma 3, salvo diversa segnalazione."
+        },
+        {
+          "statement_it": "Il dispositivo di aggancio e la massa rimorchiabile devono rispettare i dati di omologazione.",
+          "answer": "VERO",
+          "explanation_ar": "يجب احترام بيانات اعتماد المركبة والوصلة."
+        }
+      ],
+      "bank_topics": [
+        "Elementi costitutivi del veicolo importanti per la sicurezza; manutenzione ed uso; stabilità e tenuta di strada del veicolo;",
+        "Dispositivi di equipaggiamento: funzione ed uso; cinture di sicurezza e sistemi di ritenuta per bambini; casco protettivo;"
+      ],
+      "review_question_ids": [],
+      "visual_question_id": null,
+      "visual_src": null,
+      "sources": [
+        {
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285",
+          "title_it": "Codice della strada: categorie di patenti e abilitazioni alla guida",
+          "title_ar": "قانون المرور: فئات رخص القيادة والتأهيل",
+          "legal_reference": "Art. 116, comma 3, lettera f (categoria B e codice unionale 96)",
+          "legal_reference_it": "Art. 116, comma 3, lettera f (categoria B e codice unionale 96)"
+        },
+        {
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285",
+          "title_it": "Codice della strada: limiti di velocità",
+          "title_ar": "قانون المرور: حدود السرعة",
+          "legal_reference": "Art. 142, comma 3: 70 km/h fuori dai centri abitati e 80 km/h sulle autostrade per i complessi di veicoli",
+          "legal_reference_it": "Art. 142, comma 3: 70 km/h fuori dai centri abitati e 80 km/h sulle autostrade per i complessi di veicoli"
+        },
+        {
+          "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.legislativo:1992-04-30;285",
+          "title_it": "Codice della strada: masse limite e traino dei veicoli",
+          "title_ar": "قانون المرور: الكتل القصوى وجر المركبات",
+          "legal_reference": "Art. 63; art. 167 (masse e limiti applicabili)",
+          "legal_reference_it": "Art. 63; art. 167 (masse e limiti applicabili)"
+        }
+      ],
+      "syllabus_items": [],
+      "video_script_available": false,
+      "youtube_video": {
+        "status": "planned"
+      },
+      "videoUrl": null,
+      "visual_script": null,
+      "review_sources_checked": true,
+      "review_verification_note": "Riferimenti normativi pertinenti; contenuto didattico riformulato con cautela."
     }
   }
 }

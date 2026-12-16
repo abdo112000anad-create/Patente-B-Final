@@ -12551,7 +12551,7 @@
           lessonCount += 1;
         }
       }
-      if (lessonCount !== 50 || Object.keys(support.lessons).length !== lessonCount || Object.keys(support.lessons).some((id) => !expectedIds.has(id))) {
+      if (lessonCount !== 55 || Object.keys(support.lessons).length !== lessonCount || Object.keys(support.lessons).some((id) => !expectedIds.has(id))) {
         const error = new Error("Il numero delle lezioni o dei dati di supporto non coincide. / عدد الدروس أو بيانات الدعم غير متطابق.");
         error.code = "course_integrity";
         throw error;
@@ -20998,11 +20998,14 @@
     "u6-l3": ["curves", "Curve, dossi e discesa", "المنحنيات والنتوءات والمنحدرات"],
     "u6-l4": ["highway-emergency", "Autostrada e corsia di emergenza", "الطريق السريع وحارة الطوارئ"],
     "u6-l5": ["highway-merge", "Ingresso, corsie e uscita", "الدخول والحارات والخروج"],
+    "u6-l6": ["tunnel", "Guida sicura nelle gallerie", "القيادة الآمنة في الأنفاق"],
     "u7-l1": ["tire", "Battistrada e aderenza", "نقشة الإطار والتماسك"],
     "u7-l2": ["brake", "Freni e controllo", "الفرامل والسيطرة"],
     "u7-l3": ["lights", "Luci e visibilità", "الأضواء ومدى الرؤية"],
     "u7-l4": ["cargo", "Carico e stabilità", "الحمولة والثبات"],
     "u7-l5": ["restraint", "Cinture e sistemi di ritenuta", "الأحزمة وأنظمة التثبيت"],
+    "u7-l6": ["exit-safety", "Precauzioni nello scendere", "احتياطات النزول من المركبة"],
+    "u7-l7": ["motorcycle-maintenance", "Meccanica dei motocicli", "ميكانيكا الدراجات النارية"],
     "u8-l1": ["license", "Patente e idoneità", "الرخصة والأهلية"],
     "u8-l2": ["documents", "Documenti del veicolo", "وثائق المركبة"],
     "u8-l3": ["insurance", "Assicurazione e responsabilità", "التأمين والمسؤولية"],
@@ -21014,6 +21017,7 @@
     "u9-l4": ["phone", "Distrazione da telefono", "التشتت بسبب الهاتف"],
     "u9-l5": ["emotion", "Equilibrio del conducente", "اتزان السائق"],
     "u9-l6": ["vulnerable", "Utenti vulnerabili", "مستخدمو الطريق الأكثر عرضة للخطر"],
+    "u9-l7": ["motorcycle-visibility", "Visibilità del motociclista", "رؤية راكب الدراجة النارية"],
     "u10-l1": ["eco", "Guida efficiente", "القيادة الموفّرة"],
     "u10-l2": ["noise", "Rumore e rispetto", "الضوضاء والاحترام"],
     "u10-l3": ["pollution", "Manutenzione e emissioni", "الصيانة والانبعاثات"],
@@ -21022,7 +21026,8 @@
     "u11-l2": ["dashboard", "Spie e anomalie", "المؤشرات والأعطال"],
     "u11-l3": ["safety", "Sistemi di sicurezza", "أنظمة الأمان"],
     "u11-l4": ["heat", "Temperatura e guasto", "الحرارة والعطل"],
-    "u11-l5": ["passengers", "Carico e passeggeri", "الحمولة والركاب"]
+    "u11-l5": ["passengers", "Carico e passeggeri", "الحمولة والركاب"],
+    "u11-l6": ["trailer", "Traino e rimorchio", "الجر والمقطورة"]
   };
   var text = (x2, y2, value, fill = "#e8f2f7", size = 13, weight = 700, anchor = "start") => `<text x="${x2}" y="${y2}" fill="${fill}" font-size="${size}" font-weight="${weight}" text-anchor="${anchor}">${xml(value)}</text>`;
   var car = (x2, y2, color = "#10b981", rotate = 0, scale = 1) => `<g transform="translate(${x2} ${y2}) rotate(${rotate} 42 20) scale(${scale})" filter="url(#shadow)"><path d="M8 28 12 16q2-5 8-5h24q7 0 10 6l5 11v8H8z" fill="${color}" stroke="#a8fff0" stroke-width="2"/><path d="m18 16 3-4h20l5 6H16z" fill="url(#glass)"/><path d="M31 12v7m-14 0h32" stroke="#102433" stroke-width="2" opacity=".72"/><circle cx="20" cy="36" r="5" fill="#0b1722" stroke="#8aa2b2" stroke-width="2"/><circle cx="48" cy="36" r="5" fill="#0b1722" stroke="#8aa2b2" stroke-width="2"/><path d="M10 28h5m39 0h4" stroke="#f7c46a" stroke-width="2" stroke-linecap="round"/></g>`;
@@ -21036,6 +21041,16 @@
       return `<g filter="url(#shadow)">${symbol}${labelMarkup}</g>`;
     };
     switch (theme) {
+      case "tunnel":
+        return `<path d="M83 263V190a297 297 0 0 1 594 0v73Z" fill="#172b3c" stroke="#7892a2" stroke-width="8"/><path d="M113 263V190a267 267 0 0 1 534 0v73" fill="#0b1722" stroke="#3b82f6" stroke-width="3"/><path d="M145 218h470" stroke="#dce9ed" stroke-width="3" stroke-dasharray="18 16"/>${[190, 300, 410, 520].map((x2) => `<path d="M${x2} 112v20" stroke="#f3c75d" stroke-width="8"/><circle cx="${x2}" cy="140" r="12" fill="#f3c75d"/>`).join("")}${car(325, 180, "#10b981", 0, 0.8)}${text(380, 285, "DISTANZA · LUCI · EVITA LA SOSTA", "#dcebf0", 12, 800, "middle")}`;
+      case "exit-safety":
+        return `<path d="M88 232h584" stroke="#3b5264" stroke-width="52"/><path d="M88 232h584" stroke="#dce9ed" stroke-width="3" stroke-dasharray="18 16"/><rect x="163" y="144" width="196" height="86" rx="16" fill="#172e40" stroke="#718c9c" stroke-width="3"/>${car(211, 164, "#10b981", 0, 0.72)}<path d="M390 228v-66m0 0-14 18m14-18 14 18" fill="none" stroke="#3b82f6" stroke-width="6" stroke-linecap="round"/>${text(430, 160, "CONTROLLA IL TRAFFICO", "#dcebf0", 12, 800)}${text(430, 186, "APRI LA PORTIERA CON PRUDENZA", "#96c3d2", 10, 700)}`;
+      case "motorcycle-maintenance":
+        return `<circle cx="206" cy="215" r="48" fill="none" stroke="#728b9a" stroke-width="9"/><circle cx="500" cy="215" r="48" fill="none" stroke="#728b9a" stroke-width="9"/><path d="M206 215 294 173h76l65 42h65m-130-42 34 42h-100" fill="none" stroke="#10b981" stroke-width="7"/><circle cx="370" cy="215" r="13" fill="#f3c75d"/>${text(380, 122, "CATENA · OLIO · INTERRUTTORE DI EMERGENZA", "#dcebf0", 12, 800, "middle")}${text(380, 290, "CONTROLLI PERIODICI", "#96c3d2", 10, 700, "middle")}`;
+      case "motorcycle-visibility":
+        return `<path d="M100 232h560" stroke="#3b5264" stroke-width="48"/><path d="M100 232h560" stroke="#dce9ed" stroke-width="3" stroke-dasharray="18 16"/><circle cx="278" cy="241" r="20" fill="none" stroke="#8aa2b2" stroke-width="6"/><circle cx="370" cy="241" r="20" fill="none" stroke="#8aa2b2" stroke-width="6"/><path d="M278 241l35-30h26l31 30h-57l-20-23" fill="none" stroke="#10b981" stroke-width="6"/><circle cx="321" cy="173" r="15" fill="#f3c75d"/><path d="M321 188l-9 24 25 15m-21-25 28 8" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round"/><path d="M380 170q55-41 110 0m-97 15q42-29 84 0" fill="none" stroke="#3b82f6" stroke-width="4"/>${car(475, 199, "#3b82f6", 0, 0.62)}${text(380, 119, "MANTIENI DISTANZA E ATTENZIONE", "#dcebf0", 12, 800, "middle")}`;
+      case "trailer":
+        return `<path d="M80 240h600" stroke="#3b5264" stroke-width="42"/><path d="M80 240h600" stroke="#dce9ed" stroke-width="3" stroke-dasharray="18 16"/><rect x="182" y="160" width="140" height="68" rx="14" fill="#10b981" stroke="#9bfff0" stroke-width="3"/><path d="M322 213h54" stroke="#f3c75d" stroke-width="8"/><rect x="376" y="174" width="194" height="54" rx="8" fill="#3b82f6" stroke="#a6d4ff" stroke-width="3"/><circle cx="221" cy="237" r="13" fill="#09131c"/><circle cx="286" cy="237" r="13" fill="#09131c"/><circle cx="418" cy="237" r="13" fill="#09131c"/><circle cx="530" cy="237" r="13" fill="#09131c"/>${text(380, 125, "AGGANCIO · FRENI · VELOCITÀ", "#dcebf0", 12, 800, "middle")}`;
       case "tire":
         return `<g><ellipse cx="174" cy="193" rx="91" ry="94" fill="none" stroke="#07121d" stroke-width="48"/><ellipse cx="174" cy="193" rx="91" ry="94" fill="none" stroke="url(#${id}-rubber)" stroke-width="38"/><ellipse cx="174" cy="193" rx="63" ry="66" fill="none" stroke="#92a6b4" stroke-width="8" opacity=".8"/><path d="M128 113q46-26 91 3M127 270q48 26 94-3" fill="none" stroke="#10b981" stroke-width="4" stroke-dasharray="7 7"/>${wheel(174, 193, 42)}<path d="M338 103h368a16 16 0 0 1 16 16v145a16 16 0 0 1-16 16H338a16 16 0 0 1-16-16V119a16 16 0 0 1 16-16Z" fill="#132637" stroke="#3f6178" stroke-width="2"/><path d="M348 226h352" stroke="#aebbc5" stroke-width="5"/><path d="M348 218h352" stroke="#60798b" stroke-width="16"/><path d="M364 218v-35h47v35m9 0v-35h46v35m10 0v-35h46v35m10 0v-35h46v35m10 0v-35h46v35m10 0v-35h46v35" fill="#263c4e" stroke="#7890a0" stroke-width="2"/><path d="M393 185v26m72-26v26m72-26v26m72-26v26" stroke="#081723" stroke-width="7" stroke-linecap="round"/><path d="M375 180v-30m0 0-8 10m8-10 8 10m290 20v-20m0 0-8 10m8-10 8 10" fill="none" stroke="#10b981" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>${text(380, 140, "BATTISTRADA", "#e9f5f8", 13, 800)}${text(558, 263, "PROFONDITÀ DEL BATTISTRADA", "#8ee9d4", 11, 800, "middle")}${text(174, 302, "Sezione del pneumatico", "#b5c9d5", 11, 700, "middle")}<path d="M375 180h-20v22" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="4 4"/></g>`;
       case "priority":
@@ -21526,7 +21541,10 @@
     const trapMarkup = String(options.trapMarkup || "");
     const quickCheckMarkup = String(options.quickCheckMarkup || "");
     const summary = `<section class="lesson-content-block" data-lesson-section="summary"><h2>${pair("Sintesi della lezione", "خلاصة الدرس")}</h2><div class="lesson-summary-card"><div class="lesson-it-text" lang="it" dir="ltr">${italianWordMarkup(lesson.summaryIt)}</div><div class="lesson-ar-full" lang="ar" dir="rtl">${esc2(lesson.summaryAr)}</div></div></section>`;
-    return `${summary}${pointCards(lesson.keyPoints || [], italianWordMarkup)}${trapMarkup}${quickCheckMarkup}`;
+    const body = lesson.body_it || lesson.body_ar ? `<section class="lesson-content-block lesson-body-block" data-lesson-section="body"><h2>${pair("Spiegazione completa", "الشرح الكامل")}</h2><div class="lesson-body"><div class="lesson-it-text" lang="it" dir="ltr">${italianWordMarkup(lesson.body_it || "")}</div><div class="lesson-ar-full" lang="ar" dir="rtl">${esc2(lesson.body_ar || "")}</div></div></section>` : "";
+    const example = lesson.example_it || lesson.example_ar ? `<section class="lesson-example-block" data-lesson-section="example"><h2>${pair("Esempio", "مثال")}</h2><div class="lesson-it-text" lang="it" dir="ltr">${italianWordMarkup(lesson.example_it || "")}</div><div class="lesson-ar-full" lang="ar" dir="rtl">${esc2(lesson.example_ar || "")}</div></section>` : "";
+    const pitfall = lesson.pitfall_it || lesson.pitfall_ar ? `<aside class="lesson-pitfall lesson-warning-block" data-lesson-section="pitfall"><h2>${pair("Errore da evitare", "خطأ يجب تجنبه")}</h2><div class="lesson-it-text" lang="it" dir="ltr">${italianWordMarkup(lesson.pitfall_it || "")}</div><div class="lesson-ar-full" lang="ar" dir="rtl">${esc2(lesson.pitfall_ar || "")}</div></aside>` : "";
+    return `${summary}${body}${example}${pitfall}${pointCards(lesson.keyPoints || [], italianWordMarkup)}${trapMarkup}${quickCheckMarkup}`;
   }
 
   // src/progress-set-edits.mjs
@@ -22175,7 +22193,7 @@
       const moduleLabel = moduleFirst ? `<small class="lesson-path-unit">${esc3(item.module.title_it)} · ${esc3(item.module.title_ar)}</small>` : "";
       return `<li class="lesson-path-node ${status}" data-path-status="${status}">${moduleLabel}<button class="lesson-path-step" type="button" data-open-lesson="${esc3(item.module.module_id)}" data-lesson-index="${item.index}" aria-current="${isCurrent ? "step" : "false"}"><span class="lesson-path-marker" aria-hidden="true">${mark}</span><span class="lesson-path-copy"><strong>${esc3(item.lesson.titleIt)}</strong><span lang="ar" dir="rtl">${esc3(item.lesson.titleAr)}</span><small>${pair2(statusIt, statusAr)}</small></span><span class="lesson-path-arrow" aria-hidden="true">›</span></button></li>`;
     }).join("");
-    return `<section class="lesson-path-shell" aria-label="مسار الدروس"><header class="lesson-path-heading"><div><span class="eyebrow">50 LEZIONI · PERCORSO DI APPRENDIMENTO</span><h1>${pair2("Il tuo percorso di studio", "مسار التعلّم")}</h1></div><button class="quick-error-review-button" type="button" data-action="quick-error-review">Ripasso Errori · مراجعة الأخطاء <span>${state.wrongAnswers.length.toLocaleString("ar")}</span></button></header><ol class="lesson-path">${path}</ol></section>`;
+    return `<section class="lesson-path-shell" aria-label="مسار الدروس"><header class="lesson-path-heading"><div><span class="eyebrow">55 LEZIONI · PERCORSO DI APPRENDIMENTO</span><h1>${pair2("Il tuo percorso di studio", "مسار التعلّم")}</h1></div><button class="quick-error-review-button" type="button" data-action="quick-error-review">Ripasso Errori · مراجعة الأخطاء <span>${state.wrongAnswers.length.toLocaleString("ar")}</span></button></header><ol class="lesson-path">${path}</ol></section>`;
   }
   function quickCheckDate(timestamp) {
     return new Date(Number(timestamp) || 0).toLocaleDateString("ar-IT", { day: "numeric", month: "short" });
@@ -23609,7 +23627,7 @@
       const expectedTopics = new Set(questions.map((q2) => q2.topic));
       if (expectedTopics.size !== 25 || Object.keys(topicLabels).length !== 25 || [...expectedTopics].some((t) => !topicLabels[t])) throw new Error("Topic index incomplete / فهرس الموضوعات غير مكتمل");
       const lessonList = flatLessons(), wordCount = (text2) => (String(text2 || "").match(/[\p{L}\p{M}]+(?:[’'][\p{L}\p{M}]+)*/gu) || []).length;
-      if (lessonModules.length !== 11 || lessonList.length !== 50 || lessonList.some((x2) => {
+      if (lessonModules.length !== 11 || lessonList.length !== 55 || lessonList.some((x2) => {
         var _a11, _b2;
         const l2 = x2.lesson, n2 = wordCount(l2.body_it);
         return !l2.heading_it || !l2.heading_ar || !l2.body_it || !l2.body_ar || n2 < 80 || n2 > 120 || !l2.core_it || !l2.core_ar || !Array.isArray(l2.key_points) || l2.key_points.length < 4 || l2.key_points.length > 6 || !Array.isArray(l2.trap_words) || l2.trap_words.length > 2 || !Array.isArray(l2.numbers) || l2.numbers.length > 2 || !Array.isArray(l2.common_mistakes) || l2.common_mistakes.length < 2 || l2.common_mistakes.length > 3 || !Array.isArray(l2.quick_check) || l2.quick_check.length !== 3 || !Array.isArray(l2.sources) || !l2.sources.length || !((_a11 = l2.bank_topics) == null ? void 0 : _a11.length) || !l2.visual_src && !l2.visual_question_id || !((_b2 = l2.review_question_ids) == null ? void 0 : _b2.length) && !l2.source_check;

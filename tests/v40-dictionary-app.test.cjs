@@ -407,8 +407,8 @@ test('source-backed vieta and occorre corrections match contexts; unresolved ter
   assert.equal(dictionary.metadata.review_required_entries, 5069);
   assert.equal(questionOccurrences('vieta'), 202);
   assert.equal(questionOccurrences('occorre'), 129);
-  assert.equal(countLessonWord('vieta'), 0);
-  assert.equal(countLessonWord('occorre'), 9);
+  assert.equal(countLessonWord('vieta'), 2);
+  assert.equal(countLessonWord('occorre'), 11);
 
   const vieta = byWord.get('vieta');
   const prohibition = questionsIt.questions.find(question => question.id === 20455);
@@ -453,8 +453,8 @@ test('source-backed vieta and occorre corrections match contexts; unresolved ter
 
   const stillFlagged = {
     rappresentato: {arabic:'ممثّل', questions:336, lessons:0},
-    guida: {arabic:'مرشد', questions:269, lessons:24},
-    extraurbane: {arabic:'خارج المناطق المأهولة', questions: 135, lessons: 3},
+    guida: {arabic:'مرشد', questions:269, lessons:25},
+    extraurbane: {arabic:'خارج المناطق المأهولة', questions: 135, lessons: 4},
     passaggio: {arabic:'تمرير', questions:122, lessons:5},
     circolare: {arabic:'دائري', questions:120, lessons:3},
   };
@@ -502,7 +502,7 @@ test('source-backed km and traffico corrections match app contexts; unresolved h
   const km = byWord.get('km');
   assert.equal(questionOccurrences('km'), 176);
   assert.equal(distinctQuestionContexts('km'), 175);
-  assert.equal(countLessonWord('km'), 0);
+  assert.equal(countLessonWord('km'), 4);
   assert.match(questionsIt.questions.find(question => question.id === 21533).it, /90 km\/h/u);
   assert.match(arabicById.get(21533).ar, /90 كم\/س/u);
   assert.match(questionsIt.questions.find(question => question.id === 18990).it, /3,8 km/u);
@@ -520,7 +520,7 @@ test('source-backed km and traffico corrections match app contexts; unresolved h
   const traffico = byWord.get('traffico');
   assert.equal(questionOccurrences('traffico'), 153);
   assert.equal(distinctQuestionContexts('traffico'), 151);
-  assert.equal(countLessonWord('traffico'), 9);
+  assert.equal(countLessonWord('traffico'), 12);
   assert.match(questionsIt.questions.find(question => question.id === 21481).it, /strada chiusa al traffico/u);
   assert.match(arabicById.get(21481).ar, /طريق مغلق أمام المرور/u);
   assert.match(questionsIt.questions.find(question => question.id === 21492).it, /zona a traffico limitato/u);
@@ -540,7 +540,7 @@ test('source-backed km and traffico corrections match app contexts; unresolved h
   assert.match(traffico.note, /21481.*21492.*18729.*22155/u);
 
   const reviewedInBatch34 = {
-    norme: {arabic: 'قواعد؛ معايير', questions: 143, lessons: 2},
+    norme: {arabic: 'قواعد؛ معايير', questions: 143, lessons: 3},
     diritto: {arabic: 'حق؛ مستقيم/مباشرة', questions: 120, lessons: 1},
   };
   for (const [word, expected] of Object.entries(reviewedInBatch34)) {
@@ -555,9 +555,9 @@ test('source-backed km and traffico corrections match app contexts; unresolved h
   }
 
   const stillFlagged = {
-    centri: {arabic: 'وسط', questions: 109, lessons: 0},
+    centri: {arabic: 'وسط', questions: 109, lessons: 1},
     manovra: {arabic: 'المناورة', questions: 112, lessons: 7},
-    livello: {arabic: 'المستوى', questions: 116, lessons: 0},
+    livello: {arabic: 'المستوى', questions: 116, lessons: 2},
   };
   for (const [word, expected] of Object.entries(stillFlagged)) {
     const row = byWord.get(word);
@@ -606,7 +606,7 @@ test('source-backed consente correction matches app contexts and leaves other ba
     }
   };
   countLessonItalian(json('data/lessons.json').modules);
-  assert.equal(lessonOccurrences, 3);
+  assert.equal(lessonOccurrences, 6);
 
   const stillFlagged = {
     raffigurato: 'مُصوّر',
@@ -646,9 +646,9 @@ test('batch-six confirms supported existing glosses unchanged and retains unreso
   };
   const confirmed = {
     incrocio: {arabic: 'تقاطع', occurrences: 634, questions: 601, lessons: 3, sources: [/dizionario\.reverso\.net\/italiano-arabo\/incrocio/u, /glosbe\.com\/it\/ar\/incrocio/u]},
-    sorpasso: {arabic: 'تجاوز مركبة', occurrences: 216, questions: 213, lessons: 8, sources: [/arabdict\.com.*sorpasso/u, /context\.reverso\.net.*sorpassare/u, /treccani\.it\/vocabolario\/sorpasso/u]},
-    pericolo: {arabic: 'خطر', occurrences: 213, questions: 210, lessons: 9, sources: [/arabita\.news\/dizionario\/944/u, /context\.reverso\.net.*pericolo/u]},
-    distanza: {arabic: 'المسافة', occurrences: 205, questions: 202, lessons: 13, sources: [/it\.glosbe\.com\/it\/ar\/distanza/u, /context\.reverso\.net.*distanza/u]},
+    sorpasso: {arabic: 'تجاوز مركبة', occurrences: 216, questions: 213, lessons: 11, sources: [/arabdict\.com.*sorpasso/u, /context\.reverso\.net.*sorpassare/u, /treccani\.it\/vocabolario\/sorpasso/u]},
+    pericolo: {arabic: 'خطر', occurrences: 213, questions: 210, lessons: 11, sources: [/arabita\.news\/dizionario\/944/u, /context\.reverso\.net.*pericolo/u]},
+    distanza: {arabic: 'المسافة', occurrences: 205, questions: 202, lessons: 17, sources: [/it\.glosbe\.com\/it\/ar\/distanza/u, /context\.reverso\.net.*distanza/u]},
     semaforo: {arabic: 'إشارة ضوئية', occurrences: 204, questions: 178, lessons: 0, sources: [/ar\.glosbe\.com\/it\/ar\/semaforo/u, /context\.reverso\.net.*semaforo/u, /aci\.gov\.it\/codice-della-strada\/art-41/u]},
   };
 
@@ -713,14 +713,14 @@ test('batch-seven contextual reviews correct two obligation glosses, confirm fou
     return count;
   };
   const reviewed = {
-    deve: {arabic: 'يجب أن', questions: 702, contexts: 699, lessons: 20, type: 'corrected', sources: [/context\.reverso\.net.*ma\+deve/u, /dizionario\.reverso\.net.*sottoscrivere/u, /wisc\.pb\.unizin\.org/u], examples: [[21296, /\bdeve\b/u, /يجب التجاوز من اليمين/u], [18726, /\bdeve\b/u, /على سائق المركبة/u]]},
-    'può': {arabic: 'يستطيع', questions: 603, contexts: 599, lessons: 42, type: 'flagged', examples: [[23116, /veicolo P può passare/u, /يمكن للمركبة P أن تمر/u], [18718, /si può incorrere/u, /قد.*غرامة/u]]},
-    conducente: {arabic: 'سائق', questions: 540, contexts: 536, lessons: 35, type: 'confirmed', sources: [/context\.reverso\.net.*conducente/u, /aci\.gov\.it/u], examples: [[21413, /al conducente/u, /للسائق المتجه/u], [18716, /Il conducente/u, /لقائد مركبة/u]]},
+    deve: {arabic: 'يجب أن', questions: 702, contexts: 699, lessons: 23, type: 'corrected', sources: [/context\.reverso\.net.*ma\+deve/u, /dizionario\.reverso\.net.*sottoscrivere/u, /wisc\.pb\.unizin\.org/u], examples: [[21296, /\bdeve\b/u, /يجب التجاوز من اليمين/u], [18726, /\bdeve\b/u, /على سائق المركبة/u]]},
+    'può': {arabic: 'يستطيع', questions: 603, contexts: 599, lessons: 46, type: 'flagged', examples: [[23116, /veicolo P può passare/u, /يمكن للمركبة P أن تمر/u], [18718, /si può incorrere/u, /قد.*غرامة/u]]},
+    conducente: {arabic: 'سائق', questions: 540, contexts: 536, lessons: 36, type: 'confirmed', sources: [/context\.reverso\.net.*conducente/u, /aci\.gov\.it/u], examples: [[21413, /al conducente/u, /للسائق المتجه/u], [18716, /Il conducente/u, /لقائد مركبة/u]]},
     destra: {arabic: 'يمين', questions: 330, contexts: 323, lessons: 5, type: 'confirmed', sources: [/it\.glosbe\.com.*destra/u, /context\.reverso\.net.*destra/u, /treccani\.it.*destra/u], examples: [[20454, /a destra/u, /يمين/u], [23124, /la destra occupata/u, /الجهة اليمنى/u]]},
-    strade: {arabic: 'الطرق', questions: 290, contexts: 290, lessons: 3, type: 'corrected', sources: [/treccani\.it\/vocabolario\/strada/u, /glosbe\.com\/it\/ar\/strada/u], examples: [[22244, /pulizia delle strade/u, /تنظيف الشوارع/u], [18351, /Le strade extraurbane/u, /الطرق خارج المناطق/u]]},
-    bisogna: {arabic: 'يجب أن', questions: 284, contexts: 284, lessons: 1, type: 'corrected', sources: [/dizionario\.reverso\.net.*bisogna/u, /context\.reverso\.net.*bisogna/u, /treccani\.it.*bisognare/u], examples: [[21230, /bisogna percorrere/u, /يجب السير/u], [18670, /Bisogna lasciare/u, /يجب ترك التقاطعات/u]]},
-    consentito: {arabic: 'مسموح', questions: 273, contexts: 273, lessons: 1, type: 'confirmed', sources: [/dizionario\.reverso\.net.*consentito/u, /aci\.it.*art-148/u, /gazzettaufficiale\.it.*art\.idArticolo=148/u], examples: [[22113, /non è consentito superare/u, /لا يُسمح بتجاوز/u], [20823, /è consentito al conducente/u, /يُسمح للسائق/u]]},
-    patente: {arabic: 'رخصة القيادة', questions: 270, contexts: 231, lessons: 6, type: 'confirmed', sources: [/dizionario\.reverso\.net.*patente/u, /dizionario\.reverso\.net.*patente\+di\+guida/u, /ilportaledellautomobilista\.it.*la-patente-di-guida/u], examples: [[18559, /senza patente/u, /دون رخصة قيادة/u], [24537, /La patente di categoria B/u, /رخصة الفئة B/u]]},
+    strade: {arabic: 'الطرق', questions: 290, contexts: 290, lessons: 4, type: 'corrected', sources: [/treccani\.it\/vocabolario\/strada/u, /glosbe\.com\/it\/ar\/strada/u], examples: [[22244, /pulizia delle strade/u, /تنظيف الشوارع/u], [18351, /Le strade extraurbane/u, /الطرق خارج المناطق/u]]},
+    bisogna: {arabic: 'يجب أن', questions: 284, contexts: 284, lessons: 2, type: 'corrected', sources: [/dizionario\.reverso\.net.*bisogna/u, /context\.reverso\.net.*bisogna/u, /treccani\.it.*bisognare/u], examples: [[21230, /bisogna percorrere/u, /يجب السير/u], [18670, /Bisogna lasciare/u, /يجب ترك التقاطعات/u]]},
+    consentito: {arabic: 'مسموح', questions: 273, contexts: 273, lessons: 2, type: 'confirmed', sources: [/dizionario\.reverso\.net.*consentito/u, /aci\.it.*art-148/u, /gazzettaufficiale\.it.*art\.idArticolo=148/u], examples: [[22113, /non è consentito superare/u, /لا يُسمح بتجاوز/u], [20823, /è consentito al conducente/u, /يُسمح للسائق/u]]},
+    patente: {arabic: 'رخصة القيادة', questions: 270, contexts: 231, lessons: 8, type: 'confirmed', sources: [/dizionario\.reverso\.net.*patente/u, /dizionario\.reverso\.net.*patente\+di\+guida/u, /ilportaledellautomobilista\.it.*la-patente-di-guida/u], examples: [[18559, /senza patente/u, /دون رخصة قيادة/u], [24537, /La patente di categoria B/u, /رخصة الفئة B/u]]},
   };
 
   assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
@@ -784,14 +784,14 @@ test('batch-nine corrects two supported glosses, confirms four, and retains two 
     return count;
   };
   const reviewed = {
-    caso: {arabic: 'الحالة', occurrences: 276, contexts: 273, lessons: 5, type: 'flagged', examples: [[24939, /In caso di incidente stradale/u, /في حالة حادث مروري/u]]},
+    caso: {arabic: 'الحالة', occurrences: 276, contexts: 273, lessons: 6, type: 'flagged', examples: [[24939, /In caso di incidente stradale/u, /في حالة حادث مروري/u]]},
     "nell'incrocio": {arabic: 'في التقاطع', occurrences: 268, contexts: 268, lessons: 0, type: 'confirmed', sources: [/glosbe\.com\/it\/ar\/incrocio/u, /dizionario\.reverso\.net\/italiano-arabo\/incrocio/u], examples: [[23043, /Nell'incrocio rappresentato in figura/u, /في التقاطع الممثل في الشكل/u]]},
-    motore: {arabic: 'محرك', occurrences: 241, contexts: 224, lessons: 2, type: 'confirmed', sources: [/context\.reverso\.net.*motore/u, /arabita\.news\/dizionario\/2210/u], examples: [[24274, /riscaldamento del motore/u, /المحرّك/u]]},
-    dare: {arabic: 'أعط', occurrences: 207, contexts: 206, lessons: 0, type: 'flagged', examples: [[22119, /dare la precedenza a destra/u, /إفساح أولوية المرور/u]]},
+    motore: {arabic: 'محرك', occurrences: 241, contexts: 224, lessons: 5, type: 'confirmed', sources: [/context\.reverso\.net.*motore/u, /arabita\.news\/dizionario\/2210/u], examples: [[24274, /riscaldamento del motore/u, /المحرّك/u]]},
+    dare: {arabic: 'أعط', occurrences: 207, contexts: 206, lessons: 1, type: 'flagged', examples: [[22119, /dare la precedenza a destra/u, /إفساح أولوية المرور/u]]},
     svoltare: {arabic: 'انعطف', occurrences: 173, contexts: 173, lessons: 0, type: 'corrected', sources: [/glosbe\.com\/it\/ar\/svoltare/u, /arabdict\.com.*svoltare/u, /arabicacademy\.gov\.eg/u], examples: [[20456, /obbligo di svoltare a destra/u, /بوجوب الانعطاف يمين/u]]},
     stradale: {arabic: 'متعلق بالطريق / مروري (صفة)', occurrences: 153, contexts: 152, lessons: 5, type: 'corrected', sources: [/context\.reverso\.net.*stradale/u, /arabdict\.com.*stradale/u], examples: [[22117, /incidente stradale/u, /حادث مروري/u]]},
     ruote: {arabic: 'عجلات', occurrences: 147, contexts: 142, lessons: 0, type: 'confirmed', sources: [/context\.reverso\.net.*ruota/u, /it\.glosbe\.com\/ar\/it/u], examples: [[21509, /su tutte le quattro ruote/u, /على جميع العجلات الأربع/u]]},
-    massa: {arabic: 'كتلة', occurrences: 129, contexts: 120, lessons: 0, type: 'confirmed', sources: [/context\.reverso\.net.*massa/u, /glosbe\.com\/it\/ar\/massa/u], examples: [[20454, /di massa superiore a 3,5 t/u, /ذات كتلة تزيد عن 3,5/u]]},
+    massa: {arabic: 'كتلة', occurrences: 129, contexts: 120, lessons: 6, type: 'confirmed', sources: [/context\.reverso\.net.*massa/u, /glosbe\.com\/it\/ar\/massa/u], examples: [[20454, /di massa superiore a 3,5 t/u, /ذات كتلة تزيد عن 3,5/u]]},
   };
 
   assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
@@ -856,11 +856,11 @@ test('batch-eight confirms six supported glosses and keeps figura and pedoni fla
   };
   const confirmed = {
     sinistra: {arabic: 'يسار', occurrences: 277, contexts: 268, lessons: 1, sources: [/glosbe\.com\/it\/ar\/sinistra/u, /glosbe\.com\/ar\/it/u], example: [20457, /svolta a sinistra/u, /يسار/u]},
-    luce: {arabic: 'ضوء', occurrences: 174, contexts: 168, lessons: 4, sources: [/glosbe\.com\/it\/ar\/luce/u, /dizionario\.reverso\.net\/italiano-arabo\/luce/u, /arabdict\.com.*luce/u], example: [21949, /ha luce propria/u, /إضاءة خاصة/u]},
+    luce: {arabic: 'ضوء', occurrences: 174, contexts: 168, lessons: 5, sources: [/glosbe\.com\/it\/ar\/luce/u, /dizionario\.reverso\.net\/italiano-arabo\/luce/u, /arabdict\.com.*luce/u], example: [21949, /ha luce propria/u, /إضاءة خاصة/u]},
     obbligatorio: {arabic: 'إلزامي', occurrences: 137, contexts: 137, lessons: 1, sources: [/context\.reverso\.net.*obbligatorio/u], example: [21297, /è obbligatorio svoltare a sinistra/u, /الإلزامي.*الانعطاف/u]},
     direzione: {arabic: 'الاتجاه', occurrences: 134, contexts: 133, lessons: 3, sources: [/arabdict\.com.*direzione/u, /dictionary\.reverso\.net\/italian-arabic\/direzione/u], example: [21820, /direzione obbligatoria/u, /باتجاه إلزامي/u]},
     obbligo: {arabic: 'التزام', occurrences: 132, contexts: 132, lessons: 5, sources: [/arabita\.news\/dizionario\/945/u, /context\.reverso\.net.*obbligo/u, /glosbe\.com\/it\/ar\/obbligo/u], example: [21817, /obbligo di arresto alla frontiera/u, /بوجوب التوقف على الحدود/u]},
-    limite: {arabic: 'الحد', occurrences: 130, contexts: 130, lessons: 5, sources: [/context\.reverso\.net.*limite/u], example: [21532, /limite massimo di velocità/u, /الحد الأقصى للسرعة/u]},
+    limite: {arabic: 'الحد', occurrences: 130, contexts: 130, lessons: 7, sources: [/context\.reverso\.net.*limite/u], example: [21532, /limite massimo di velocità/u, /الحد الأقصى للسرعة/u]},
   };
 
   assert.equal(dictionary.metadata.question_bank_verified_contextual_corrections, 90);
@@ -889,7 +889,7 @@ test('batch-eight confirms six supported glosses and keeps figura and pedoni fla
   // This historical counter scans only modules and excludes *_it fields; batch 40 pins the canonical 14-field count separately.
   const held = {
     figura: {arabic: 'صورة', occurrences: 1014, contexts: 1012, lessons: 0, example: [20462, /rappresentati in figura/u, /مركبات.*مرسومة في الشكل/u]},
-    pedoni: {arabic: 'المشاه', occurrences: 137, contexts: 137, lessons: 11, example: [21584, /pedoni transitano/u, /يعبر المشاة/u]},
+    pedoni: {arabic: 'المشاه', occurrences: 137, contexts: 137, lessons: 12, example: [21584, /pedoni transitano/u, /يعبر المشاة/u]},
   };
   for (const [word, expected] of Object.entries(held)) {
     const row = byWord.get(word);
@@ -939,10 +939,10 @@ test('batch ten source terms reflect current dictionary review and retain four u
   const reviewed = {
     striscia: {arabic: 'شريط', occurrences: 128, contexts: 128, lessons: 0, status: 'machine_draft_needs_review', example: [20973, /striscia trasversale d'arresto/u, /شريط التوقف العرضي/u]},
     sorpassare: {arabic: 'تخطّي', occurrences: 121, contexts: 118, lessons: 3, status: 'machine_draft_needs_review', example: [22163, /obbligo di sorpassare a sinistra/u, /وجوب التجاوز من اليسار/u]},
-    vietato: {arabic: 'ممنوع', occurrences: 121, contexts: 121, lessons: 2, status: 'confirmed', sources: [/treccani\.it\/vocabolario\/vietare/u, /context\.reverso\.net.*vietato/u, /aci\.gov\.it\/codice-della-strada\/art-(15|39)\//u], example: [19535, /SENSO VIETATO/u, /ممنوع الاتجاه/u]},
+    vietato: {arabic: 'ممنوع', occurrences: 121, contexts: 121, lessons: 5, status: 'confirmed', sources: [/treccani\.it\/vocabolario\/vietare/u, /context\.reverso\.net.*vietato/u, /aci\.gov\.it\/codice-della-strada\/art-(15|39)\//u], example: [19535, /SENSO VIETATO/u, /ممنوع الاتجاه/u]},
     manovra: {arabic: 'المناورة', occurrences: 112, contexts: 111, lessons: 7, status: 'machine_draft_needs_review', example: [21619, /vieta la manovra di inversione/u, /تحظر مناورات/u]},
-    rimorchio: {arabic: 'مقطورة', occurrences: 103, contexts: 94, lessons: 6, status: 'legacy_glossary_needs_review', example: [24079, /Nel rimorchio è presente/u, /في المقطورة يوجد جهاز أمان/u]},
-    autostrade: {arabic: 'الطرق السريعة', occurrences: 102, contexts: 102, lessons: 2, status: 'confirmed', sources: [/glosbe\.com\/it\/ar\/autostrada/u, /context\.reverso\.net.*autostrada/u, /patente\.it.*articolo-2/u], example: [21535, /130 km \/h.*sulle autostrade/u, /على الطرق السريعة/u]},
+    rimorchio: {arabic: 'مقطورة', occurrences: 103, contexts: 94, lessons: 14, status: 'legacy_glossary_needs_review', example: [24079, /Nel rimorchio è presente/u, /في المقطورة يوجد جهاز أمان/u]},
+    autostrade: {arabic: 'الطرق السريعة', occurrences: 102, contexts: 102, lessons: 3, status: 'confirmed', sources: [/glosbe\.com\/it\/ar\/autostrada/u, /context\.reverso\.net.*autostrada/u, /patente\.it.*articolo-2/u], example: [21535, /130 km \/h.*sulle autostrade/u, /على الطرق السريعة/u]},
     fermarsi: {arabic: 'توقّف', occurrences: 86, contexts: 86, lessons: 9, status: 'confirmed', sources: [/dictionary\.reverso\.net.*fermarsi/u, /glosbe\.com\/it\/ar\/fermare/u, /normattiva\.it.*art157/u], example: [22119, /indica di fermarsi e dare la precedenza/u, /ضرورة التوقف وإفساح أولوية المرور/u]},
     pneumatici: {arabic: 'إطارات', occurrences: 78, contexts: 76, lessons: 9, status: 'confirmed', sources: [/glosbe\.com\/it\/ar\/pneumatico/u, /context\.reverso\.net.*pneumatici/u, /lautomobile\.aci\.it.*pneumatici-invernali/u], example: [21503, /pneumatici invernali/u, /إطارات شتوية/u]},
   };

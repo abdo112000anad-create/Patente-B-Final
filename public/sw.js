@@ -1,4 +1,4 @@
-const CACHE_NAME = 'patente-ar-v94-native-tts-1-no-assistant-1';
+const CACHE_NAME = 'patente-ar-v95-native-tts-1-no-assistant-1';
 const FETCH_TIMEOUT_MS = 10000;
 const SHELL = [
   '/',
@@ -164,7 +164,7 @@ function validJsonPayload(pathname, data) {
   if (pathname === '/data/lessons.json') return validLessonPayload(data, 'legacy');
   if (pathname === '/data/lesson-support.json') {
     return !!data && data.schema_version === 1 && !!data.lessons && typeof data.lessons === 'object' && !Array.isArray(data.lessons) &&
-      Object.keys(data.lessons).length === 50 && Object.entries(data.lessons).every(([id, metadata]) => /^u(?:[1-9]|1[01])-l[1-9][0-9]*$/.test(id) && metadata && typeof metadata === 'object' && !Array.isArray(metadata));
+      Object.keys(data.lessons).length === 55 && Object.entries(data.lessons).every(([id, metadata]) => /^u(?:[1-9]|1[01])-l[1-9][0-9]*$/.test(id) && metadata && typeof metadata === 'object' && !Array.isArray(metadata));
   }
   if (pathname === '/data/topic-labels.json') {
     return !!data && !Array.isArray(data) && typeof data === 'object' && Object.keys(data).length > 0 &&
@@ -223,7 +223,7 @@ function validLessonPayload(data, shape) {
         lesson.trapWord && !Array.isArray(lesson.trapWord) && Object.keys(lesson.trapWord).join(',') === trapWordKeys && typeof lesson.trapWord.word === 'string' && typeof lesson.trapWord.reasonAr === 'string' && ((lesson.trapWord.word === '' && lesson.trapWord.reasonAr === '') || (lesson.trapWord.word.trim() && lesson.trapWord.reasonAr.trim())) &&
         Array.isArray(quickChecks) && quickChecks.length === 3 && quickChecks.every(item => item && !Array.isArray(item) && Object.keys(item).join(',') === quickCheckKeys && typeof item.qIt === 'string' && item.qIt.trim() && ['VERO', 'FALSO'].includes(item.a) && typeof item.explainAr === 'string' && item.explainAr.trim());
       })) &&
-    data.modules.reduce((count, module) => count + module.lessons.length, 0) === 50;
+    data.modules.reduce((count, module) => count + module.lessons.length, 0) === 55;
 }
 
 async function sha256Hex(response) {
@@ -265,7 +265,7 @@ async function hasCompatibleOfflineData(cache) {
         !validJsonPayload('/data/italian_arabic_dictionary_lookup.json', dictionary) ||
         similar.question_count !== bank.count || await sha256Hex(bankResponse) !== similar.question_bank_sha256) return false;
     const lessonIds = canonicalLessons.modules.flatMap(module => module.lessons.map(lesson => lesson.id));
-    if (lessonIds.length !== 50 || new Set(lessonIds).size !== 50 || lessonIds.some(id => !Object.prototype.hasOwnProperty.call(support.lessons, id))) return false;
+    if (lessonIds.length !== 55 || new Set(lessonIds).size !== 55 || lessonIds.some(id => !Object.prototype.hasOwnProperty.call(support.lessons, id))) return false;
     const byId = new Map(bank.questions.map(question => [Number(question.id), question]));
     const groupedIds = new Set();
     for (const group of similar.groups) {

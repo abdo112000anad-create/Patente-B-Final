@@ -11,10 +11,10 @@ const read = file => fs.readFileSync(path.join(root, file), 'utf8');
 const course = JSON.parse(read('data/lessons-v2.json'));
 const lessons = course.modules.flatMap(module => module.lessons);
 
- test('all 50 lessons render a local visual; shared SVGs keep accessibility metadata', async () => {
+ test('all 55 lessons render a local visual; shared SVGs keep accessibility metadata', async () => {
   const visuals = await import(path.join(root, 'src/lesson-visuals.mjs'));
   const ids = visuals.lessonVisualIds().sort();
-  assert.equal(ids.length, 50);
+  assert.equal(ids.length, 55);
   assert.deepEqual(ids, lessons.map(lesson => lesson.id).sort());
   for (const lesson of lessons) {
     const svg = visuals.renderLessonVisual(lesson);

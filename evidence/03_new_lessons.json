@@ -1,0 +1,68 @@
+{
+  "new_ids": [
+    "u6-l6",
+    "u7-l6",
+    "u9-l7",
+    "u7-l7",
+    "u11-l6"
+  ],
+  "total_lessons": 55,
+  "curriculum_matrix_updated": true,
+  "cap_sync_done": true,
+  "exit_code": 0,
+  "checks": {
+    "u6-l6": {
+      "title_it": "Guida sicura nelle gallerie stradali",
+      "title_ar": "القيادة الآمنة في الأنفاق",
+      "body_words": {
+        "it": 115,
+        "ar": 106
+      },
+      "quick_checks": 3
+    },
+    "u7-l6": {
+      "title_it": "Precauzioni nello scendere dal veicolo",
+      "title_ar": "الاحتياطات عند النزول من المركبة",
+      "body_words": {
+        "it": 98,
+        "ar": 86
+      },
+      "quick_checks": 3
+    },
+    "u9-l7": {
+      "title_it": "Percezione del motociclista da parte degli altri utenti",
+      "title_ar": "إدراك راكب الدراجة النارية من قبل مستخدمي الطريق الآخرين",
+      "body_words": {
+        "it": 97,
+        "ar": 80
+      },
+      "quick_checks": 3
+    },
+    "u7-l7": {
+      "title_it": "Meccanica dei motocicli: interruttore di emergenza, olio, catena",
+      "title_ar": "ميكانيكا الدراجات النارية: مفتاح الطوارئ والزيت والسلسلة",
+      "body_words": {
+        "it": 93,
+        "ar": 80
+      },
+      "quick_checks": 3
+    },
+    "u11-l6": {
+      "title_it": "Limiti di traino, organi di aggancio, frenatura e velocità del rimorchio",
+      "title_ar": "حدود الجر ووصلات الربط والفرملة وسرعة المقطورة",
+      "body_words": {
+        "it": 113,
+        "ar": 102
+      },
+      "quick_checks": 3
+    }
+  },
+  "sha256": {
+    "dist/data/lessons.json": "a8f169e90073756c826e6901304d43161259d6aea2f5f1eabebf12723dcec0ca",
+    "android/app/src/main/assets/public/data/lessons.json": "a8f169e90073756c826e6901304d43161259d6aea2f5f1eabebf12723dcec0ca",
+    "data/lesson-support.json": "1be87a6079e6d234e4dc9cc12018fd061251df0db5735a9b24574d117d9ce10d",
+    "dist/data/lesson-support.json": "1be87a6079e6d234e4dc9cc12018fd061251df0db5735a9b24574d117d9ce10d",
+    "android/app/src/main/assets/public/data/lesson-support.json": "1be87a6079e6d234e4dc9cc12018fd061251df0db5735a9b24574d117d9ce10d"
+  },
+  "note": "Canonical lesson objects hold summaries and checks; bilingual full bodies, examples, pitfalls and sources are in lesson-support.json and merged at startup. Build converts quickChecks to quickCheck in compatibility dist."
+}

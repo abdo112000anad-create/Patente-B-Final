@@ -45,5 +45,8 @@ export function renderLessonSections(lesson,_visualMarkup='',options={}){
   const trapMarkup=String(options.trapMarkup||'');
   const quickCheckMarkup=String(options.quickCheckMarkup||'');
   const summary=`<section class="lesson-content-block" data-lesson-section="summary"><h2>${pair('Sintesi della lezione','خلاصة الدرس')}</h2><div class="lesson-summary-card"><div class="lesson-it-text" lang="it" dir="ltr">${italianWordMarkup(lesson.summaryIt)}</div><div class="lesson-ar-full" lang="ar" dir="rtl">${esc(lesson.summaryAr)}</div></div></section>`;
-  return `${summary}${pointCards(lesson.keyPoints||[],italianWordMarkup)}${trapMarkup}${quickCheckMarkup}`;
+  const body=lesson.body_it||lesson.body_ar?`<section class="lesson-content-block lesson-body-block" data-lesson-section="body"><h2>${pair('Spiegazione completa','الشرح الكامل')}</h2><div class="lesson-body"><div class="lesson-it-text" lang="it" dir="ltr">${italianWordMarkup(lesson.body_it||'')}</div><div class="lesson-ar-full" lang="ar" dir="rtl">${esc(lesson.body_ar||'')}</div></div></section>`:'';
+  const example=lesson.example_it||lesson.example_ar?`<section class="lesson-example-block" data-lesson-section="example"><h2>${pair('Esempio','مثال')}</h2><div class="lesson-it-text" lang="it" dir="ltr">${italianWordMarkup(lesson.example_it||'')}</div><div class="lesson-ar-full" lang="ar" dir="rtl">${esc(lesson.example_ar||'')}</div></section>`:'';
+  const pitfall=lesson.pitfall_it||lesson.pitfall_ar?`<aside class="lesson-pitfall lesson-warning-block" data-lesson-section="pitfall"><h2>${pair('Errore da evitare','خطأ يجب تجنبه')}</h2><div class="lesson-it-text" lang="it" dir="ltr">${italianWordMarkup(lesson.pitfall_it||'')}</div><div class="lesson-ar-full" lang="ar" dir="rtl">${esc(lesson.pitfall_ar||'')}</div></aside>`:'';
+  return `${summary}${body}${example}${pitfall}${pointCards(lesson.keyPoints||[],italianWordMarkup)}${trapMarkup}${quickCheckMarkup}`;
 }

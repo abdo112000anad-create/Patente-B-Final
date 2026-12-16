@@ -107,8 +107,8 @@ const expected = {
     uniqueItalianTexts: 236,
     uniquePairedTexts: 239,
     questionIdFingerprint: '0113049efaf1f7aa820f2351e9bfc6a8c591085469a59ecaec1eec6c90df1b23',
-    lessonTokens: 6,
-    lessonIds: ["u4-l1","u4-l2","u5-l2","u5-l4","u6-l5"],
+    lessonTokens: 8,
+    lessonIds: ["u4-l1","u4-l2","u5-l2","u5-l4","u6-l5","u6-l6","u9-l7"],
   },
   secondo: {
     questionTokens: 156,
@@ -116,8 +116,8 @@ const expected = {
     uniqueItalianTexts: 150,
     uniquePairedTexts: 154,
     questionIdFingerprint: '5d96afdb2a03435284c61c7ea9f8e41b401192079eb24932d0b353a4c335ccbb',
-    lessonTokens: 2,
-    lessonIds: ["u7-l4","u7-l5"],
+    lessonTokens: 6,
+    lessonIds: ["u6-l6","u7-l4","u7-l5","u7-l7"],
   },
   corsie: {
     questionTokens: 156,
@@ -125,16 +125,16 @@ const expected = {
     uniqueItalianTexts: 151,
     uniquePairedTexts: 151,
     questionIdFingerprint: '008f8e79f32e45c36097afc649e48e2dcdc4bd05251eb2c095899e65492058d8',
-    lessonTokens: 8,
-    lessonIds: ["u1-l1","u4-l4","u6-l4","u6-l5"],
+    lessonTokens: 9,
+    lessonIds: ["u1-l1","u4-l4","u6-l4","u6-l5","u6-l6"],
   },
 };
 
 const sourceHashes = {
   'data/questions.json': '6bc6410429ab4b3626107f5ab77efb88fef88e00b4e8720ab810f2a1a0069d26',
   'data/questions.it.json': 'a243bb8d15704482175e2faa73fb44a4f3a2c4d0cf0787f5586c4e788d67a2d8',
-  'data/lessons.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
-  'data/lessons-v2.json': '9d0b0cc07c0c1ba0f60638521e59c83936459fc70573dca76702fbb2a01192a8',
+  'data/lessons.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
+  'data/lessons-v2.json': '0c115e61a249e2a59a19373f0f8e93f05c6ee977692571db974b1a36f3a95edd',
 };
 
 test('batch 29 pins all exact question occurrences and validates every Arabic pair and answer key', () => {
