@@ -13,7 +13,7 @@ When an authenticated user syncs, the app reads and writes structured study prog
 
 Speech playback uses the Android native text-to-speech engine and the device's installed system voice. The device's speech engine may process the text being spoken; we have not verified whether the selected engine sends text outside the device or how it handles it. This app source does not establish use of an external TTS service.
 
-To delete an account, use the in-app **Delete account** action after recent sign-in when requested. The app attempts, in order, to delete `users/{uid}/progress/state`, delete `usage/{uid}`, delete the Firebase Authentication user, and then remove the account-progress copy on the current device. The process is not atomic and can fail partway through. The public [account deletion page](https://abdo112000anad-create.github.io/Patente-B-Final/delete-account.html) is static: it explains the in-app route and opens an email link for help; it is not an automatic deletion form. Deletion does not automatically remove shared `usage_daily` records, separate guest data, exports, or copies on other devices.
+To delete an account, use the in-app **Delete account** action after recent sign-in when requested. The app attempts, in order, to delete `users/{uid}/progress/state`, delete `usage/{uid}`, delete the Firebase Authentication user, and then remove the account-progress copy on the current device. The process is not atomic and can fail partway through. The public [account deletion page](https://abdo112000anad-create.github.io/Patente-B-Final/delete-account-v2.html) includes a Google Form for requests and an email alternative. The request is processed manually after account ownership verification; a receipt is not confirmation of deletion. Deletion does not automatically remove shared `usage_daily` records, separate guest data, exports, or copies on other devices.
 
 The reviewed sources do not establish comprehensive runtime network behavior, all SDK data flows, backend deployment/configuration, or retention for Firestore and local/exported copies. Firebase's documented Authentication retention periods are not a guarantee for every record or service. For privacy questions or deletion assistance, contact [abdo112000anad@gmail.com](mailto:abdo112000anad@gmail.com).
 
@@ -54,7 +54,7 @@ The reviewed sources do not establish comprehensive runtime network behavior, al
 
 ## 6. صفحة طلب الحذف والتواصل
 
-تتوفر [صفحة حذف الحساب العامة](https://abdo112000anad-create.github.io/Patente-B-Final/delete-account.html) لشرح مسار الحذف داخل التطبيق. الصفحة ثابتة؛ رابط البريد فيها يفتح تطبيق البريد للمساعدة عند تعذر تسجيل الدخول. ليست الصفحة نموذجًا آليًا يعمل ولا تحذف الحساب أو البيانات بمجرد فتحها أو إرسال رسالة. لا تمثل الرسالة تأكيدًا باكتمال الحذف ولا تحدد مدة معالجة مضمونة.
+تتوفر [صفحة حذف الحساب العامة](https://abdo112000anad-create.github.io/Patente-B-Final/delete-account-v2.html) وبداخلها نموذج Google لطلب الحذف، مع رابط بريد بديل. لا تشترط إعدادات النموذج تسجيل الدخول، ويُراجع الطلب يدويًا بعد التحقق من ملكية الحساب. تعالج Google Forms بريد الحساب وسبب الطلب الاختياري والتأكيد لاستلام الطلب، وترسل نسخة إلى البريد المُدخل. لا يحذف إرسال النموذج الحساب تلقائيًا، ولا يمثل تأكيد الاستلام إقرارًا باكتمال الحذف؛ ولا تحدد هذه الصفحة مدة معالجة مضمونة.
 
 للاستفسارات المتعلقة بالخصوصية أو طلب المساعدة في حذف الحساب: [abdo112000anad@gmail.com](mailto:abdo112000anad@gmail.com). لا ترسل كلمة المرور أو رموز تسجيل الدخول إلى الدعم.
 
